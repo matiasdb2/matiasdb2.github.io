@@ -21,8 +21,8 @@ test('guided design journey: scenario → build → validate → cost → score 
 
   // Connect compute → ADLS by dragging between handles.
   const nodes = page.getByTestId('canvas-node');
-  const from = nodes.nth(2).locator('.react-flow__handle-right');
-  const to = nodes.nth(0).locator('.react-flow__handle-left');
+  const from = nodes.nth(2).locator('.react-flow__handle-right.source');
+  const to = nodes.nth(0).locator('.react-flow__handle-left.target');
   await page.waitForTimeout(500); // fit-view animation
   const a = (await from.boundingBox())!;
   const b = (await to.boundingBox())!;
