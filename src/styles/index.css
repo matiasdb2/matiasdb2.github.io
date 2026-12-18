@@ -125,6 +125,15 @@ body {
   animation: flow 1.2s linear infinite;
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 150ms ease-out;
+}
+
 /* Snake easter egg (kept from the original site; snake.js reads these variables) */
 dialog.snake {
   --bg: var(--color-panel);

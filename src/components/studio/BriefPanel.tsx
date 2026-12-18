@@ -107,7 +107,7 @@ function NextDecision({ evaluation }: { evaluation: Evaluation }) {
   const [index, setIndex] = useState(0);
   const req = unmet[Math.min(index, unmet.length - 1)];
   if (!req) {
-    return <div className="rounded-md border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and cost to optimise the design.</div>;
+    return <div className="rounded-md border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and the cost estimate to refine the design.</div>;
   }
   return (
     <div className="rounded-md border border-accent/40 bg-accent/5 p-3" data-testid="next-decision">
@@ -159,14 +159,14 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
         <>
           <section>
             <SectionLabel>Free architecture</SectionLabel>
-            <p className="text-[13px] text-soft">No scenario: design anything with Azure and Databricks services. Pick a scenario from the toolbar for guided coaching and requirement checks.</p>
+            <p className="text-[13px] text-soft">No scenario is selected, so there is no brief or requirement check. Select a scenario in the toolbar to get guided hints and requirement checks.</p>
           </section>
           <Environments />
           <FreeProfile />
         </>
       )}
       <section className="rounded-md border border-dashed border-line p-3 text-[12px] text-muted">
-        <b className="text-soft">AI Architect assistant — planned.</b> {assistant.available ? '' : 'Not available in this release; all feedback here comes from the deterministic rules engine.'}
+        <b className="text-soft">AI assistant (planned).</b> {assistant.available ? '' : 'Not available in this release. All feedback here comes from the deterministic rules engine.'}
       </section>
     </div>
   );

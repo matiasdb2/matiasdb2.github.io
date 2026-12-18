@@ -10,9 +10,10 @@ import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
 import { PALETTE, useTheme, type Palette } from '../../theme';
-import { LayoutGrid, SquareDashed, Type } from 'lucide-react';
+import { ChevronDown, ChevronUp, LayoutGrid, SquareDashed, Type } from 'lucide-react';
 import { ANNOTATION_HEX, TextNode, ZoneNode, type TextFlowNode, type ZoneFlowNode } from './annotations';
 import { GRID, alignLayout } from '../../utils/align';
+import { useSessionFlag } from '../../utils/use-session-flag';
 
 export const DRAG_MIME = 'application/x-architecture-component';
 export const NODE_W = 196;
@@ -62,6 +63,36 @@ function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): 
 const edgeLegend = (p: Palette): [string, string, boolean][] => [
   ['Data flow', p.edge.data, false], ['Orchestration', p.edge.control, true], ['Deploy / source', p.edge.deploy, true], ['Security, governance, telemetry', p.edge.other, true], ['Invalid', p.edge.invalid, false],
 ];
+
+/** Edge-colour key in the top-left corner; collapses to a small "Legend" button. */
+function EdgeLegend({ palette }: { palette: Palette }) {
+  const [collapsed, setCollapsed] = useSessionFlag('as.studio.legendCollapsed', false);
+  if (collapsed) {
+    return (
+      <Panel position="top-left" className="!m-3 hidden md:block">
+        <button type="button" onClick={() => setCollapsed(false)} aria-expanded={false} aria-controls="edge-legend" title="Show the edge legend"
+          className="animate-fade-in flex items-center gap-1 rounded-md border border-line bg-panel/90 px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted backdrop-blur hover:border-soft hover:text-fg">
+          Legend <ChevronDown size={12} aria-hidden />
+        </button>
+      </Panel>
+    );
+  }
+  return (
+    <Panel position="top-left" id="edge-legend" className="animate-fade-in !m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
+      <button type="button" onClick={() => setCollapsed(true)} aria-expanded aria-controls="edge-legend" aria-label="Hide legend" title="Hide legend"
+        className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded text-muted hover:bg-raised hover:text-fg">
+        <ChevronUp size={12} aria-hidden />
+      </button>
+      {edgeLegend(palette).map(([label, color, dashed]) => (
+        <div key={label} className="flex items-center gap-2 leading-5">
+          <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
+          {label}
+        </div>
+      ))}
+      <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
+    </Panel>
+  );
+}
 
 function Canvas({ evaluation }: { evaluation: Evaluation }) {
   const theme = useTheme();
@@ -271,24 +302,14 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             </button>
           )}
         </Panel>
-        {arch.edges.length > 0 && (
-          <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
-            {edgeLegend(palette).map(([label, color, dashed]) => (
-              <div key={label} className="flex items-center gap-2 leading-5">
-                <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
-                {label}
-              </div>
-            ))}
-            <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
-          </Panel>
-        )}
+        {arch.edges.length > 0 && <EdgeLegend palette={palette} />}
         {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const v = getComponent((n.data as ArchNodeData).type)?.vendor; return v === 'databricks' ? palette.databricks : v === 'external' ? palette.soft : palette.azure; }} />}
       </ReactFlow>
       {!arch.nodes.length && !annotations.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
           <div className="max-w-sm text-sm text-muted">
-            <p className="font-semibold tracking-tight text-xl text-soft">An empty canvas.</p>
-            <p className="mt-2">Drag components from the library (or tap them on mobile), then drag from one node’s handle to another to connect them. Data flows left to right.</p>
+            <p className="font-semibold tracking-tight text-xl text-soft">No components yet</p>
+            <p className="mt-2">Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.</p>
           </div>
         </div>
       )}
