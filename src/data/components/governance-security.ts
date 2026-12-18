@@ -146,7 +146,7 @@ export const securityComponents: ComponentDefinition[] = [
     formerly: 'Azure Active Directory',
     vendor: 'azure',
     category: 'security',
-    icon: 'Fingerprint',
+    icon: 'FingerprintPattern',
     tagline: 'Identities, groups, SSO and service principals',
     description:
       'The identity provider for Azure and Azure Databricks: users, groups, service principals and managed identities, with conditional access and automatic provisioning (SCIM) of groups into Databricks.',

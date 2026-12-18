@@ -1,0 +1,165 @@
+import { ArrowRight, CircleCheck, Lightbulb, CircleX } from 'lucide-react';
+import { Link } from '../router';
+import { CATEGORY_LABELS, CATEGORY_ORDER, componentsInCategory } from '../data/components';
+import { SCENARIOS } from '../data/scenarios';
+import { ComponentIcon } from '../components/ui';
+import { formatUSD } from '../engine/requirements';
+import { evaluateArchitecture } from '../engine/evaluate';
+import { referenceLakehouse } from '../data/samples/reference-lakehouse';
+
+const reference = evaluateArchitecture(referenceLakehouse());
+
+/** Static, hand-laid preview of a reference lakehouse (decorative but accurate). */
+function PreviewDiagram() {
+  const nodes = [
+    { x: 20, y: 40, label: 'SQL Server', sub: 'on-prem', c: '#7d8696' },
+    { x: 20, y: 150, label: 'Event Hubs', sub: 'IoT telemetry', c: '#4aa3ff' },
+    { x: 200, y: 40, label: 'Data Factory', sub: 'self-hosted IR', c: '#4aa3ff' },
+    { x: 200, y: 150, label: 'Structured Streaming', sub: 'Databricks', c: '#ff5f46' },
+    { x: 380, y: 95, label: 'ADLS Gen2 · Delta', sub: 'bronze → gold', c: '#4aa3ff' },
+    { x: 560, y: 40, label: 'SQL Warehouse', sub: 'serverless', c: '#ff5f46' },
+    { x: 560, y: 150, label: 'Power BI', sub: 'self-service', c: '#4aa3ff' },
+  ];
+  const links = [[0, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6]];
+  const W = 150, H = 50;
+  const mid = (i: number, side: 'l' | 'r') => ({ x: nodes[i].x + (side === 'r' ? W : 0), y: nodes[i].y + H / 2 });
+  return (
+    <svg viewBox="0 0 730 270" className="w-full" role="img" aria-label="Example architecture: on-prem SQL Server and IoT telemetry flowing through Data Factory and Structured Streaming into ADLS Gen2 with Delta Lake, served by a SQL Warehouse to Power BI, governed by Unity Catalog.">
+      {links.map(([a, b]) => {
+        const s = mid(a, 'r'), t = mid(b, 'l');
+        const mx = (s.x + t.x) / 2;
+        return <path key={`${a}-${b}`} d={`M${s.x},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x},${t.y}`} fill="none" stroke="#c5f04a" strokeOpacity={0.7} strokeWidth={1.5} className="animate-flow" />;
+      })}
+      {nodes.map((n) => (
+        <g key={n.label}>
+          <rect x={n.x} y={n.y} width={W} height={H} rx={7} fill="#121822" stroke="#2a3442" />
+          <rect x={n.x} y={n.y} width={3} height={H} rx={1.5} fill={n.c} />
+          <text x={n.x + 14} y={n.y + 21} fill="#e7eaf0" fontSize={12.5} fontFamily="var(--font-sans)">{n.label}</text>
+          <text x={n.x + 14} y={n.y + 37} fill="#7d8696" fontSize={10.5} fontFamily="var(--font-mono)">{n.sub}</text>
+        </g>
+      ))}
+      <rect x={200} y={228} width={510} height={30} rx={7} fill="none" stroke="#ff5f46" strokeOpacity={0.5} strokeDasharray="4 4" />
+      <text x={214} y={247} fill="#b6bdc9" fontSize={11} fontFamily="var(--font-mono)">Unity Catalog · Entra ID · Key Vault · Private Link — governs &amp; secures every layer</text>
+    </svg>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <main id="main">
+      <section className="grid-bg border-b border-line">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div>
+            <p className="mb-5 font-mono text-xs uppercase tracking-wider text-muted">Azure · Azure Databricks · Solutions architecture simulator</p>
+            <h1 className="font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
+              Design. Architect. <em className="text-accent">Optimize.</em>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-soft">
+              An interactive environment to design Azure and Databricks data platforms, solve real-world architecture challenges, and understand the trade-offs behind every decision.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/scenarios" className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 font-medium text-accent-ink">Start a scenario <ArrowRight size={16} /></Link>
+              <Link to="/studio?mode=free" className="rounded-md border border-line px-4 py-2.5 hover:border-soft">Free architecture mode</Link>
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-panel/80 p-4 shadow-2xl shadow-black/40">
+            <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted">
+              <span>reference-lakehouse · live evaluation</span>
+              <span>{reference.validation.counts.error} errors · {reference.score.overall}/100 · {formatUSD(reference.cost.total)}/mo (illustrative)</span>
+            </div>
+            <PreviewDiagram />
+            <Link to="/studio?sample=reference" className="mt-2 inline-block font-mono text-xs text-accent">Open this reference design in the Studio →</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="font-serif text-4xl">Not a quiz. A design review that never gets tired.</h2>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-4">
+            {[
+              ['01 · Brief', 'Read a realistic business scenario: existing estate, volumes, constraints, budget, success criteria.'],
+              ['02 · Design', 'Drag Azure and Databricks services onto a canvas, connect data, control and governance flows, configure each one.'],
+              ['03 · Validate', 'A rules engine checks layers, dependencies, security, environments and CI/CD — and explains every finding.'],
+              ['04 · Optimize', 'Watch the illustrative monthly cost and the scorecard react to every change. Trade-offs become visible.'],
+            ].map(([t, d]) => (
+              <div key={t} className="bg-panel p-6">
+                <div className="font-mono text-xs text-accent">{t}</div>
+                <p className="mt-3 text-sm text-soft">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line bg-ink">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <h2 className="font-serif text-4xl">Every finding teaches something.</h2>
+            <p className="mt-4 text-soft">Findings say what is wrong, why it matters, which requirement it affects and how to fix it. Components explain when to use them — and when they add complexity you do not need.</p>
+          </div>
+          <div className="space-y-3 font-mono text-[13px]">
+            <div className="rounded-lg border border-err/30 bg-err/5 p-4"><CircleX size={14} className="mr-2 inline text-err" />Production workloads without governance<p className="mt-1 font-sans text-sm text-soft">Databricks processes data but nothing controls who can access which tables. Add Unity Catalog and grant to Entra ID groups.</p></div>
+            <div className="rounded-lg border border-rec/30 bg-rec/5 p-4"><Lightbulb size={14} className="mr-2 inline text-rec" />Long retention in the Hot tier<p className="mt-1 font-sans text-sm text-soft">Seven years of history sit in the Hot tier. The studio quantifies what lifecycle tiering would save with the illustrative price table.</p></div>
+            <div className="rounded-lg border border-ok/30 bg-ok/5 p-4"><CircleCheck size={14} className="mr-2 inline text-ok" />Data path: Event Hubs → Structured Streaming → ADLS Gen2</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-serif text-4xl">Scenarios</h2>
+            <Link to="/scenarios" className="text-sm text-accent">All scenarios →</Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {SCENARIOS.map((s) => (
+              <Link key={s.id} to={`/scenarios?id=${s.id}`} className="group rounded-lg border border-line bg-panel p-5 hover:border-soft">
+                <div className="font-mono text-[11px] uppercase text-muted">{s.industry} · {s.difficulty}</div>
+                <h3 className="mt-2 text-lg font-medium group-hover:text-accent">{s.title}</h3>
+                <p className="mt-2 text-sm text-soft">{s.summary}</p>
+                <div className="mt-4 font-mono text-xs text-muted">{s.requirements.length} requirements · budget {formatUSD(s.budget.monthlyUSD)}/mo</div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="font-serif text-4xl">The ecosystem: Azure and Azure Databricks only.</h2>
+          <p className="mt-3 max-w-2xl text-soft">
+            <span className="text-azure">■ Azure</span> and <span className="text-databricks">■ Databricks</span> services, with current names and their former ones. No other clouds, no third-party CI — Azure DevOps handles delivery.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {CATEGORY_ORDER.map((cat) => (
+              <div key={cat}>
+                <div className="mb-2 font-mono text-xs uppercase text-muted">{CATEGORY_LABELS[cat]}</div>
+                <ul className="space-y-1.5 text-sm">
+                  {componentsInCategory(cat).filter((c) => c.category === cat).map((c) => (
+                    <li key={c.type} className="flex items-center gap-2"><ComponentIcon def={c} size={14} /> {c.shortName}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p className="font-mono text-xs uppercase text-muted">Built by</p>
+            <h2 className="mt-2 font-serif text-4xl">Matias Bertuzzi</h2>
+            <p className="mt-1 text-soft">Data Engineer at SunnyData · Buenos Aires</p>
+          </div>
+          <div className="text-soft">
+            <p>I build data platforms on Databricks and Azure: lakehouses, Synapse-to-Databricks migrations and AI workflows on governed data. Databricks Certified Data Engineer Professional; Azure Solutions Architect Expert and DevOps Engineer Expert.</p>
+            <p className="mt-3">This studio encodes the questions I ask in real architecture reviews.</p>
+            <Link to="/about" className="mt-5 inline-block text-accent">Experience, certifications &amp; contact →</Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

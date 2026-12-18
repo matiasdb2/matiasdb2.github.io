@@ -1,0 +1,107 @@
+import { useRef, useState } from 'react';
+import { Download, FolderOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
+import { toPng } from 'html-to-image';
+import { getViewportForBounds } from '@xyflow/react';
+import { SCENARIOS } from '../../data/scenarios';
+import type { Evaluation } from '../../engine/evaluate';
+import { persistence, useArchitectureStore } from '../../store/architecture-store';
+import { downloadDataUrl, downloadText, parseArchitectureJSON, slug, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../../utils/exporters';
+import { NODE_H, NODE_W } from '../architecture-canvas/ArchitectureCanvas';
+import { Button } from '../ui';
+
+async function exportPng(name: string) {
+  const arch = useArchitectureStore.getState().arch;
+  const viewport = document.querySelector<HTMLElement>('.react-flow__viewport');
+  if (!viewport || !arch.nodes.length) return;
+  const xs = arch.nodes.map((n) => n.position.x);
+  const ys = arch.nodes.map((n) => n.position.y);
+  const bounds = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs) + NODE_W, height: Math.max(...ys) - Math.min(...ys) + NODE_H };
+  const width = Math.min(3000, Math.max(1200, bounds.width + 200));
+  const height = Math.min(2000, Math.max(700, bounds.height + 200));
+  const vp = getViewportForBounds(bounds, width, height, 0.2, 2, 0.1);
+  const url = await toPng(viewport, {
+    backgroundColor: '#0a0d13',
+    width,
+    height,
+    style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
+  });
+  downloadDataUrl(`${name}.png`, url);
+}
+
+export function StudioToolbar({ evaluation, onValidate, flash }: { evaluation: Evaluation; onValidate: () => void; flash: (msg: string) => void }) {
+  const arch = useArchitectureStore((s) => s.arch);
+  const canUndo = useArchitectureStore((s) => s.past.length > 0);
+  const canRedo = useArchitectureStore((s) => s.future.length > 0);
+  const store = useArchitectureStore.getState;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [savesOpen, setSavesOpen] = useState(false);
+  const name = slug(arch.name);
+
+  const exports: [string, () => void | Promise<void>][] = [
+    ['Architecture JSON', () => downloadText(`${name}.json`, toJSON(arch, evaluation), 'application/json')],
+    ['Diagram PNG', () => exportPng(name).catch(() => flash('PNG export failed'))],
+    ['Mermaid diagram', () => downloadText(`${name}.mmd`, toMermaid(arch, evaluation))],
+    ['Architecture summary (Markdown)', () => downloadText(`${name}-summary.md`, toSummary(arch, evaluation), 'text/markdown')],
+    ['Bill of materials (CSV)', () => downloadText(`${name}-bom.csv`, toBillOfMaterials(arch, evaluation), 'text/csv')],
+  ];
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
+      <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="min-w-0 max-w-64 flex-1 rounded border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
+      <select aria-label="Scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-md border border-line bg-ink px-2 py-1.5 text-[13px]"
+        onChange={(e) => {
+          const id = e.target.value || null;
+          if (arch.nodes.length && !confirm('Switch scenario? Your current design stays on the canvas and will be evaluated against the new brief.')) return;
+          store().apply((a) => ({ ...a, scenarioId: id, mode: id ? 'guided' : 'free' }));
+        }}>
+        <option value="">Free architecture</option>
+        {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+      </select>
+      <div className="flex items-center gap-1">
+        <Button variant="subtle" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => store().undo()}><Undo2 size={15} /></Button>
+        <Button variant="subtle" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => store().redo()}><Redo2 size={15} /></Button>
+      </div>
+      <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <Button variant="primary" onClick={onValidate}><ShieldCheck size={15} /> Validate</Button>
+        <Button onClick={() => { const ok = persistence.save(arch); flash(ok ? 'Saved to this browser' : 'Could not save (storage unavailable)'); }}><Save size={15} /> Save</Button>
+        <div className="relative">
+          <Button onClick={() => setSavesOpen(!savesOpen)} aria-expanded={savesOpen}><FolderOpen size={15} /> Open</Button>
+          {savesOpen && (
+            <div className="absolute right-0 z-50 mt-1 w-72 rounded-md border border-line bg-raised p-1 shadow-xl" role="menu">
+              {persistence.listSaves().length === 0 && <p className="p-2 text-[12.5px] text-muted">No saved architectures in this browser yet.</p>}
+              {persistence.listSaves().map((s) => (
+                <div key={s.id} className="flex items-center gap-1 rounded hover:bg-line">
+                  <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) store().loadArchitecture(a); setSavesOpen(false); flash(`Loaded "${s.name}"`); }}>
+                    {s.name}<span className="block font-mono text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString()}</span>
+                  </button>
+                  <button className="px-2 text-[11px] text-muted hover:text-err" aria-label={`Delete ${s.name}`} onClick={() => { persistence.remove(s.id); setSavesOpen(false); }}>✕</button>
+                </div>
+              ))}
+              <button role="menuitem" className="mt-1 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { fileRef.current?.click(); setSavesOpen(false); }}><Upload size={14} /> Import JSON file…</button>
+              <button role="menuitem" className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { if (!arch.nodes.length || confirm('Start a new blank architecture? Unsaved changes stay in undo history.')) store().newArchitecture(arch.scenarioId ? 'guided' : 'free', arch.scenarioId); setSavesOpen(false); }}><FilePlus size={14} /> New blank canvas</button>
+            </div>
+          )}
+        </div>
+        <details className="relative">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[13px] font-medium hover:border-soft"><Download size={15} /> Export</summary>
+          <div className="absolute right-0 z-50 mt-1 w-64 rounded-md border border-line bg-raised p-1 shadow-xl" role="menu">
+            {exports.map(([label, fn]) => (
+              <button key={label} role="menuitem" className="block w-full rounded px-2 py-1.5 text-left text-[13px] hover:bg-line"
+                onClick={async (e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; await fn(); }}>{label}</button>
+            ))}
+          </div>
+        </details>
+      </div>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Import architecture JSON"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          const result = parseArchitectureJSON(await file.text());
+          if (!result.ok) return flash(result.error);
+          store().loadArchitecture(result.architecture);
+          flash(result.warnings.length ? `Imported with warnings: ${result.warnings.join(' ')}` : 'Architecture imported');
+        }} />
+    </div>
+  );
+}

@@ -1,0 +1,173 @@
+/** Profile page — content preserved from the original portfolio site. */
+const JOBS = [
+  {
+    when: 'Sep 2026 — now', title: 'Data Engineer', org: 'SunnyData', client: null,
+    groups: [
+      { h: 'Customer-support modernization · agentic workflow · Freshdesk', items: [
+        'Contributing to a customer-support modernization project that uses the Databricks platform to introduce an agentic workflow into the client’s Freshdesk support process.',
+        'Developing within a Databricks-native architecture using Unity Catalog, Databricks Asset Bundles, AI Search indexes, Unity Gateway, and Databricks Apps.',
+        'Supporting custom-model and retrieval-based capabilities designed to help support representatives retrieve relevant knowledge, streamline ticket handling, and automate repetitive work.',
+        'Working across governed data and AI components, with deployment and version-control practices supported by Automation Bundles and Git-based workflows.',
+      ] },
+      { h: 'Synapse → Databricks migration · Dynamics 365 F&O · Synapse Link (400 tables, 100 views)', items: [
+        'Helping drive architectural decisions for moving an existing Azure Synapse workload to Databricks.',
+        'Developing the migration of 400 tables and 100 views fed by a Synapse Link that loads Finance & Operations data from Dynamics 365.',
+      ] },
+    ],
+  },
+  {
+    when: 'Mar 2026 — Aug 2026', title: 'Lead Data Engineer / SME', org: 'Pi Data Strategy & Consulting', client: 'Raízen Argentina',
+    groups: [{ h: null, items: [
+      'Designed and built an automated documentation MVP using Azure Data Factory and Azure Databricks on top of an existing data platform.',
+      'Metadata correlation logic in Databricks to group pipelines and notebooks into process-level workflows.',
+      'Integration with Azure AI Foundry to generate technical documentation via API calls.',
+      'Published process-oriented documentation to the Azure DevOps Wiki.',
+      'Architecture built on existing Azure services, with room for future RAG/AI integration.',
+    ] }],
+  },
+  {
+    when: 'Sep 2024 — Mar 2026', title: 'Azure Data Engineer', org: 'Pi Data Strategy & Consulting', client: 'Raízen Argentina',
+    groups: [{ h: null, items: [
+      'ELT/ETL design, development and maintenance with Apache Spark on Databricks.',
+      'Data warehousing on Azure Synapse (SQL Data Warehouse).',
+      'REST APIs in Flask for data integration.',
+      'Containerized applications with Docker.',
+      'Version control and collaboration through Git and Azure DevOps.',
+    ] }],
+  },
+  {
+    when: 'Nov 2022 — Sep 2024', title: 'Data Engineer', org: 'NTT DATA Europe & Latam', client: 'Pan American Energy',
+    groups: [{ h: null, items: [
+      'Data pipelines in Azure Data Factory for orchestration and workflow automation.',
+      'Processing and upload of seismic files to Azure Cloud Storage.',
+      'Azure Functions in C# and Python for inventory management on Azure SQL Database.',
+      'Log Analytics integration for application logging and troubleshooting.',
+      'Version control with Git and Bitbucket.',
+    ] }],
+  },
+];
+
+const CERTS = [
+  ['DB-PRO', 'Databricks Certified Data Engineer Professional', 'Databricks'],
+  ['AZ-305', 'Azure Solutions Architect Expert', 'Microsoft'],
+  ['AZ-400', 'DevOps Engineer Expert', 'Microsoft'],
+  ['DP-203', 'Azure Data Engineer Associate', 'Microsoft'],
+  ['AZ-204', 'Azure Developer Associate', 'Microsoft'],
+  ['AZ-104', 'Azure Administrator Associate', 'Microsoft'],
+  ['PL-300', 'Power BI Data Analyst Associate', 'Microsoft'],
+  ['DP-900', 'Azure Data Fundamentals', 'Microsoft'],
+  ['AZ-900', 'Azure Fundamentals', 'Microsoft'],
+  ['CLF-C02', 'AWS Certified Cloud Practitioner', 'AWS'],
+];
+
+const STACK = [
+  ['Databricks', 'Unity Catalog, Asset Bundles, Databricks Apps, AI Search, Unity Gateway, Delta Lake, Workflows'],
+  ['Processing', 'Apache Spark / PySpark, ELT & ETL, lakehouse modelling'],
+  ['Azure', 'Synapse, Synapse Link, Data Factory, Functions, DevOps, AI Foundry'],
+  ['Sources', 'Dynamics 365 F&O, Azure SQL, Freshdesk, file-based ingestion'],
+  ['AI', 'Agentic workflows, retrieval (RAG), LLM-generated documentation'],
+  ['Languages', 'Python, SQL, C#, Bash'],
+  ['Engineering', 'Git, Docker, Flask, REST APIs, CI/CD, Power BI, Log Analytics'],
+  ['Also', 'Pre-sales architecture, technical leadership, professional English'],
+];
+
+const CONTACT = [
+  ['mailto:matiasdbertuzzi@gmail.com', 'matiasdbertuzzi@gmail.com', 'email'],
+  ['https://www.linkedin.com/in/matiasdb', 'linkedin.com/in/matiasdb', 'linkedin'],
+  ['https://github.com/matiasdb2', 'github.com/matiasdb2', 'github'],
+  ['tel:+5491123913513', '+54 11 2391 3513', 'phone'],
+];
+
+function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-line py-14">
+      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+        <div className="font-mono text-xs text-muted">{n}</div>
+        <div>
+          <h2 className="mb-8 font-serif text-4xl">{title}</h2>
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <main id="main" className="mx-auto max-w-5xl px-5">
+      <section className="py-16">
+        <p className="font-mono text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> — Data Engineer at SunnyData · Buenos Aires, Argentina</p>
+        <h1 className="mt-5 max-w-3xl font-serif text-5xl leading-[1.02] sm:text-6xl">Data platforms that <em className="text-accent">hold up</em> in production.</h1>
+        <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-4 text-lg text-soft">
+            <p className="text-fg">I’m a Data Engineer at SunnyData with 4+ years building cloud data platforms for enterprise clients, mostly in oil &amp; gas and energy.</p>
+            <p>Right now I split my time between an agentic customer-support workflow built natively on Databricks, and the architecture and development of a Synapse-to-Databricks migration covering 400 tables and 100 views of Dynamics 365 F&amp;O data.</p>
+            <p>Before that I led an automated documentation platform at Raízen, tying ADF, Databricks and AI-generated docs into the DevOps Wiki. I also do pre-sales architecture: turning a messy data problem into something both engineers and the business can sign off on.</p>
+          </div>
+          <ul className="self-start divide-y divide-line border-y border-line text-sm">
+            <li className="flex justify-between py-2.5"><span>Data engineering since 2022</span><span className="font-mono text-muted">4+ yrs</span></li>
+            <li className="flex justify-between py-2.5"><span>Microsoft certifications</span><span className="font-mono text-muted">8</span></li>
+            <li className="flex justify-between py-2.5"><span>Databricks Data Engineer</span><span className="font-mono text-muted">Professional</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <Section n="01 / Work" title="Where I’ve been, what I shipped.">
+        <div className="space-y-10">
+          {JOBS.map((j) => (
+            <article key={j.when} className="grid gap-2 md:grid-cols-[170px_1fr]">
+              <div className="font-mono text-xs text-muted">{j.when}</div>
+              <div>
+                <h3 className="text-lg font-medium">{j.title} <span className="font-normal text-muted">· {j.org}</span></h3>
+                {j.client && <p className="font-mono text-xs text-muted">Client: {j.client}</p>}
+                {j.groups.map((g, i) => (
+                  <div key={i} className="mt-3">
+                    {g.h && <h4 className="mb-1.5 text-sm font-medium text-fg">{g.h}</h4>}
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-soft marker:text-muted">{g.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      <Section n="02 / Certifications" title="Paper trail.">
+        <table className="w-full text-sm">
+          <tbody>
+            {CERTS.map(([code, name, who], i) => (
+              <tr key={code} className="border-t border-line last:border-b">
+                <td className={`w-24 py-2.5 font-mono text-xs ${i === 0 ? 'text-accent' : 'text-muted'}`}>{code}</td>
+                <td className={i === 0 ? 'font-medium' : ''}>{name}</td>
+                <td className="hidden text-right font-mono text-xs text-muted sm:table-cell">{who}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+
+      <Section n="03 / Stack" title="Tools I reach for.">
+        <dl className="text-sm">
+          {STACK.map(([k, v]) => (
+            <div key={k} className="grid gap-1 border-t border-line py-3 last:border-b sm:grid-cols-[180px_1fr]">
+              <dt className="font-mono text-xs text-muted">{k}</dt><dd className="text-soft">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section n="04 / Contact" title="Let’s talk.">
+        <p className="mb-4 font-mono text-xs text-muted">Open to interesting data architecture problems and pre-sales collaborations.</p>
+        <ul>
+          {CONTACT.map(([href, label, kind]) => (
+            <li key={href} className="border-t border-line last:border-b">
+              <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} className="flex justify-between gap-4 py-4 text-xl hover:text-accent">
+                <span className="break-all">{label}</span><span className="shrink-0 self-center font-mono text-xs text-muted">{kind} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </main>
+  );
+}

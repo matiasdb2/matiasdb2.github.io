@@ -1,31 +1,29 @@
-# Architecture Studio — work in progress (≈55%)
+# Architecture Studio — implementation status
 
-## Run locally
-Requires Node 20.19+. `npm install`, then `npm run dev` · `npm test` · `npm run build`.
+Feature-complete for v1 on `feature/redesign`.
 
 ## Done
-- Vite + React + TypeScript + Tailwind v4 + @xyflow/react 13 foundation (replaces the static index.html).
-- `src/data/` — 29 Azure/Databricks components (properties, dependencies, learning content),
-  3 data-driven scenarios with declarative requirement checks, illustrative pricing table.
-- `src/engine/` — UI-independent engine: dependency graph + edge classification,
-  cost calculator, requirement evaluator, 17 modular validation rules, scoring with caps.
-- `src/App.tsx` — **interim** single-page studio: library, canvas (add/connect/move/delete),
-  properties editor, scenario selector, environments, live validation/cost/score, JSON export,
-  localStorage draft.
-- Vitest engine tests (`src/engine/engine.test.ts`).
+- **Foundation:** Vite + React 19 + TypeScript + Tailwind v4 + @xyflow/react 13; custom history router; 404.html SPA fallback; CNAME preserved.
+- **Pages:** landing (live evaluation of the reference lakehouse), scenario library and briefs, studio, about (all the original portfolio content), 404. The snake easter egg is kept in the footer.
+- **Studio:**
+  - Component library: search, drag or "+".
+  - React Flow canvas with typed, semantic edges.
+  - Inspector: Configure and Learn tabs for nodes; reverse and delete for edges.
+  - Brief: guided next-decision with two hint levels, environments, a free-mode workload profile editor.
+  - Validation: requirements checklist and findings with what / why / fix / suggested components.
+  - Cost dashboard: Recharts; editable assumptions and price overrides.
+  - Scorecard: caps, dimensions and method explanation.
+  - Toolbar: undo/redo (also Ctrl/Cmd+Z), save/open/import, exports (JSON, PNG, Mermaid, Markdown summary, BOM CSV).
+  - Autosaved draft; mobile layout with bottom panels.
+- **Engine:** 29 components, 3 scenarios, 17 rules, declarative requirement checks, illustrative cost models, scoring.
+- **AI:** an assistant interface boundary in `src/engine/assistant` that reports itself unavailable. There is no fake AI.
+- **Tests:** 31 Vitest unit tests and 3 Playwright e2e tests (full guided journey, reference sample plus deep links, mobile).
+- **CI/CD:** `.github/workflows/deploy.yml`. Docs are in `README.md` and `docs/`.
 
-## Remaining
-1. Landing page, scenario library page, profile page (port content from the old
-   `index.html` in git history: experience, certifications, stack, contact) and snake easter egg
-   (`public/snake.js` — switch its `[data-snake-open]` binding to event delegation).
-2. Zustand store with undo; guided-mode hints panel (scenario `guidance`/`candidates` data already exists);
-   free-mode profile editor; assumptions/price-override panel.
-3. Recharts cost dashboard, richer scorecard, edge inspector (reverse direction), mobile layout.
-4. Exports: PNG (html-to-image pinned 1.11.11), Mermaid, Markdown summary, BOM CSV; JSON import;
-   named saves. AI assistant interface boundary (`src/engine/assistant/`, no live AI).
-5. More unit tests + Playwright e2e of the full journey.
-6. Deployment: add `.github/workflows/deploy.yml` (build + actions/deploy-pages).
-   **Before merging to main, switch repo Settings → Pages → Source to "GitHub Actions"** —
-   otherwise Pages would serve the un-built Vite `index.html`. `CNAME` stays at the repo root and is
-   copied into `dist/` by `vite.config.ts`.
-7. README / docs: architecture, adding components, scenarios and pricing.
+## Before merging to main
+Switch **Settings → Pages → Source** to **GitHub Actions** (see [deployment.md](deployment.md)).
+
+## Ideas for later
+- Implement `ArchitectureAssistant` against a real model behind a server-side proxy.
+- More scenarios (e.g. GenAI/RAG platform, cross-region DR).
+- Code-split Recharts and React Flow further; the studio chunk is about 700 kB (213 kB gzip) and is already lazy-loaded.

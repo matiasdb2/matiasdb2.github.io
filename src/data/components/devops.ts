@@ -119,7 +119,7 @@ export const devopsComponents: ComponentDefinition[] = [
     shortName: 'Terraform',
     vendor: 'partner',
     category: 'devops',
-    icon: 'FileCode2',
+    icon: 'FileCode',
     tagline: 'Infrastructure as code for Azure and Databricks resources',
     description:
       'Declarative provisioning of Azure infrastructure (workspaces, storage, networking, Key Vault, private endpoints) and Databricks account objects (metastores, catalogs, grants) with the azurerm and databricks providers.',

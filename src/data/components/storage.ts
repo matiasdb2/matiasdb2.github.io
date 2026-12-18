@@ -186,7 +186,7 @@ export const storageComponents: ComponentDefinition[] = [
     shortName: 'Cosmos DB',
     vendor: 'azure',
     category: 'storage',
-    icon: 'Globe2',
+    icon: 'Globe',
     tagline: 'Globally distributed operational NoSQL',
     description: 'Multi-model NoSQL database with single-digit-millisecond latency and global distribution. Serves applications and personalisation, not analytics.',
     capabilities: ['operational-store'],

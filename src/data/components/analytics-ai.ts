@@ -8,7 +8,7 @@ export const analyticsComponents: ComponentDefinition[] = [
     vendor: 'databricks',
     category: 'analytics',
     secondaryCategories: ['processing'],
-    icon: 'BarChart3',
+    icon: 'ChartColumn',
     tagline: 'SQL endpoint for BI and analysts on the lakehouse',
     description:
       'Photon-powered SQL compute for BI tools, dashboards and analysts. Serverless warehouses start in seconds and scale out clusters for concurrency; Power BI connects to them directly.',
@@ -65,7 +65,7 @@ export const analyticsComponents: ComponentDefinition[] = [
     shortName: 'Power BI',
     vendor: 'azure',
     category: 'analytics',
-    icon: 'PieChart',
+    icon: 'ChartPie',
     tagline: 'Enterprise reporting and self-service BI',
     description:
       'Microsoft’s BI platform: semantic models, reports and dashboards. Connects to Databricks SQL warehouses in Import or DirectQuery mode. Licensing is per user (Pro/PPU) or via Fabric capacity.',
