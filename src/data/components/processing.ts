@@ -27,12 +27,17 @@ export const processingComponents: ComponentDefinition[] = [
         { value: 'enabled', label: 'Enabled' },
         { value: 'disabled', label: 'Disabled (Private Link only)' },
       ] },
+      { key: 'onPremConnectivity', label: 'Private connectivity to on-premises', type: 'select', default: 'none', affects: ['cost', 'validation'], options: [
+        { value: 'none', label: 'None' },
+        { value: 'vpn', label: 'Site-to-site VPN', hint: 'VPN gateway in the hub VNet' },
+        { value: 'expressroute', label: 'ExpressRoute', hint: 'Private circuit to the datacentre' },
+      ], help: 'Routes the injected VNet to the datacentre so classic compute (including Lakehouse Federation on a Pro/Classic SQL warehouse) can reach on-prem sources. Serverless compute does not use this route.' },
     ],
     dependencies: [],
     graph: { acceptsData: false, emitsData: false, emits: 'control', emitLabel: 'hosts' },
     environmentScoped: false,
-    pricingKey: 'included',
-    costCharacteristics: 'The workspace itself is free; you pay for the compute that runs inside it (DBUs + VMs for classic, DBUs for serverless).',
+    pricingKey: 'databricks-workspace',
+    costCharacteristics: 'The workspace itself is free; you pay for the compute that runs inside it (DBUs + VMs for classic, DBUs for serverless). A VPN or ExpressRoute gateway to on-premises is billed hourly, plus the ExpressRoute circuit.',
     useCases: ['Every Azure Databricks deployment', 'Separation of dev/test/prod', 'Network isolation boundary'],
     limitations: ['Network topology (VNet injection) must be chosen at creation time', 'Standard tier lacks Unity Catalog and fine-grained access control'],
     bestPractices: ['Use Premium tier', 'Separate workspaces per environment for production isolation', 'Enable VNet injection + secure cluster connectivity in regulated environments', 'Manage workspaces with Terraform or Bicep'],
@@ -62,6 +67,7 @@ export const processingComponents: ComponentDefinition[] = [
       'spark-compute',
       'batch-processing',
       { capability: 'stream-processing', when: { prop: 'workloadType', in: ['streaming', 'mixed'] } },
+      { capability: 'lakehouse-federation', when: { prop: 'federationSource', neq: 'none' } },
     ],
     properties: [
       { key: 'workloadType', label: 'Workload type', type: 'select', default: 'batch', affects: ['validation', 'score'], options: [
@@ -74,6 +80,13 @@ export const processingComponents: ComponentDefinition[] = [
         { value: 'jobs', label: 'Jobs compute', hint: 'Ephemeral, cheapest classic DBU rate' },
         { value: 'all-purpose', label: 'All-purpose compute', hint: 'Interactive; ~1.8× DBU rate' },
       ] },
+      { key: 'federationSource', label: 'Lakehouse Federation source', type: 'select', default: 'none', affects: ['validation'], options: [
+        { value: 'none', label: 'None' },
+        { value: 'sqlserver', label: 'SQL Server' },
+        { value: 'postgresql', label: 'PostgreSQL' },
+        { value: 'mysql', label: 'MySQL' },
+        { value: 'oracle', label: 'Oracle' },
+      ], help: 'Queries an external database in place through a Unity Catalog connection and foreign catalog. On-premises sources need classic compute in a VNet-injected workspace with ExpressRoute or site-to-site VPN.' },
       { key: 'nodeType', label: 'Worker VM size', type: 'select', default: 'D8ds_v5', affects: ['cost'], options: [
         { value: 'D4ds_v5', label: 'Standard_D4ds_v5 — 4 vCPU / 16 GiB' },
         { value: 'D8ds_v5', label: 'Standard_D8ds_v5 — 8 vCPU / 32 GiB' },

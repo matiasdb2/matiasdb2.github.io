@@ -4,6 +4,8 @@
  */
 import type { Finding } from '../../types';
 import { makeFinding, type ValidationRule } from './types';
+import { assessFederation, onPremLinkLabel } from '../connectivity';
+import type { ArchitectureGraph, GraphNode } from '../dependency-engine';
 
 export const storageFoundationRule: ValidationRule = {
   id: 'storage-foundation',
@@ -58,20 +60,41 @@ export const storageFoundationRule: ValidationRule = {
   },
 };
 
+const FILE_INGESTION_COMPUTE = new Set(['serverless-compute', 'databricks-compute', 'lakeflow-pipelines']);
+
+/**
+ * Files landed in ADLS (e.g. an ERP export) and read by Databricks compute that a Lakeflow job
+ * orchestrates: ADLS → compute → ADLS/Delta, with lakeflow-jobs → compute.
+ */
+function landedFileIngestion(graph: ArchitectureGraph) {
+  const found: { compute: GraphNode; source: GraphNode; destination: GraphNode; orchestrator: GraphNode }[] = [];
+  for (const compute of graph.nodes.filter((n) => FILE_INGESTION_COMPUTE.has(n.def.type))) {
+    const orchestrator = graph.neighbours(compute.node.id).find((n) => n.def.type === 'lakeflow-jobs');
+    if (!orchestrator) continue;
+    const source = graph.dataPredecessors(compute.node.id).find((n) => n.caps.has('lake-storage'));
+    const destination = graph.dataSuccessors(compute.node.id).find((n) => n.node.id !== source?.node.id && (n.caps.has('lake-storage') || n.caps.has('table-format')));
+    if (source && destination) found.push({ compute, source, destination, orchestrator });
+  }
+  return found;
+}
+
 export const ingestionPathsRule: ValidationRule = {
   id: 'ingestion-paths',
   title: 'Ingestion paths',
   description: 'Every source type in the workload profile needs a way in, and every ingestion component needs a destination.',
-  run({ graph, profile }) {
+  run({ graph, profile, arch }) {
     const out: Finding[] = [];
     if (!graph.nodes.length) return out;
     const ingestion = graph.nodes.filter((n) => n.def.category === 'ingestion' && n.def.graph.emitsData);
-    if (!ingestion.length && !graph.has('cdc-ingestion')) {
+    const landedFiles = landedFileIngestion(graph);
+    const federation = assessFederation(graph.nodes, arch.edges);
+    const reachableFederation = federation.filter((f) => f.reachable);
+    if (!ingestion.length && !graph.has('cdc-ingestion') && !landedFiles.length && !reachableFederation.length) {
       out.push(makeFinding('ingestion-paths', 'none', 'warning', 'maintainability', {
         title: 'No ingestion path',
         what: 'Nothing in the design brings data into the platform.',
         why: 'A platform without ingestion only processes data that someone copies in manually.',
-        fix: 'Add the ingestion services that match your sources: ADF or Lakeflow Connect for databases and SaaS, Event Hubs for events, Auto Loader for files.',
+        fix: 'Add the ingestion services that match your sources: ADF or Lakeflow Connect for databases and SaaS, Event Hubs for events, Auto Loader for files. A Lakeflow job that runs compute reading files landed in ADLS and writing to the lake also counts.',
         suggestedComponents: ['adf', 'lakeflow-connect', 'event-hubs', 'auto-loader'],
         tags: ['ingestion'],
         weight: 2,
@@ -99,28 +122,51 @@ export const ingestionPathsRule: ValidationRule = {
       }));
     }
 
+    for (const f of landedFiles) {
+      out.push(makeFinding('ingestion-paths', `files:${f.compute.node.id}`, 'passed', 'maintainability', {
+        title: 'Landed files are ingested',
+        what: `${f.orchestrator.label} runs ${f.compute.label}, which reads files from ${f.source.label} and writes to ${f.destination.label}.`,
+        why: 'Files exported to storage (for example an ERP extract) and picked up by a scheduled job are a valid batch ingestion path.',
+        nodeIds: [f.compute.node.id],
+        tags: ['ingestion', 'files'],
+      }));
+    }
+
     if (profile.onPremSources) {
       if (graph.has('onprem-connectivity')) {
+        const how = (n: { node: { id: string }; label: string }) => {
+          const fed = reachableFederation.find((f) => f.node.node.id === n.node.id);
+          return fed?.workspace ? `${n.label} (Lakehouse Federation over ${onPremLinkLabel(fed.workspace)})` : n.label;
+        };
         out.push(makeFinding('ingestion-paths', 'onprem', 'passed', 'maintainability', {
           title: 'On-premises sources reachable',
-          what: `${graph.withCapability('onprem-connectivity').map((n) => n.label).join(', ')} can reach sources inside the corporate network.`,
+          what: `${graph.withCapability('onprem-connectivity').map(how).join(', ')} can reach sources inside the corporate network.`,
           why: 'Cloud services cannot reach private on-prem databases without a runtime or gateway inside a connected network.',
           tags: ['onprem', 'ingestion'],
         }));
       } else {
         const adf = graph.ofType('adf');
         const connect = graph.ofType('lakeflow-connect');
+        const blocked = federation.filter((f) => !f.reachable);
+        const options =
+          'Options: (a) Azure Data Factory with a self-hosted integration runtime; (b) Lakeflow Connect with its ingestion gateway over private connectivity; ' +
+          '(c) Lakehouse Federation from a Pro/Classic SQL warehouse or classic compute, in a VNet-injected workspace with ExpressRoute or site-to-site VPN to the datacentre.';
+        const first = adf.length
+          ? 'Enable a self-hosted integration runtime on Azure Data Factory (two nodes for production).'
+          : connect.length
+            ? 'Enable private connectivity for the Lakeflow Connect SQL Server gateway (ExpressRoute/VPN).'
+            : blocked.length
+              ? `Fix the federation path: ${blocked[0].reasons.join(' ')}`
+              : null;
         out.push(makeFinding('ingestion-paths', 'onprem-missing', 'error', 'maintainability', {
           title: 'No connectivity to on-premises sources',
-          what: 'The workload depends on on-premises databases, but nothing in the design can reach them.',
-          why: 'Azure-hosted integration runtimes and serverless compute cannot open connections into a private datacentre.',
-          fix: adf.length
-            ? 'Enable a self-hosted integration runtime on Azure Data Factory (two nodes for production).'
-            : connect.length
-              ? 'Enable private connectivity for the Lakeflow Connect SQL Server gateway (ExpressRoute/VPN).'
-              : 'Add Azure Data Factory with a self-hosted IR, or Lakeflow Connect with a gateway over private connectivity.',
+          what: blocked.length
+            ? `The workload depends on on-premises databases. Lakehouse Federation is configured, but it cannot reach them: ${blocked.flatMap((f) => f.reasons).join(' ')}`
+            : 'The workload depends on on-premises databases, but nothing in the design can reach them.',
+          why: 'Azure-hosted integration runtimes and serverless compute cannot open connections into a private datacentre; classic compute can only through a VNet with a private route to it.',
+          fix: first ? `${first} ${options}` : options,
           suggestedComponents: ['adf', 'lakeflow-connect'],
-          nodeIds: [...adf, ...connect].map((n) => n.node.id),
+          nodeIds: [...adf, ...connect, ...blocked.map((f) => f.node)].map((n) => n.node.id),
           tags: ['onprem', 'ingestion'],
           weight: 2,
         }));

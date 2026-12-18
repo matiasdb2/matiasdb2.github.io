@@ -18,6 +18,7 @@ import { ILLUSTRATIVE_PRICES, type PriceKey } from '../data/pricing/illustrative
 import { CATEGORY_ORDER } from '../data/components';
 import { getScenario } from '../data/scenarios';
 import { ArchitectureGraph, type GraphNode } from './dependency-engine';
+import { summarizeEnvironments } from './environments';
 
 export type PriceFn = (key: PriceKey) => number;
 
@@ -259,6 +260,20 @@ export const COST_MODELS: Record<string, CostModel> = {
     return { lines };
   },
 
+  'databricks-workspace': (p, price, hpm) => {
+    const link = str(p, 'onPremConnectivity', 'none');
+    if (link === 'vpn') return { lines: [line('VPN gateway to on-premises', hpm, 'gateway-hours', price('network.vpnGatewayHour'))], notes: ['Site-to-site VPN; data transfer and the on-prem device are not modelled.'] };
+    if (link === 'expressroute') {
+      return {
+        lines: [
+          line('ExpressRoute gateway', hpm, 'gateway-hours', price('network.expressRouteGatewayHour')),
+          line('ExpressRoute circuit', 1, 'circuit-months', price('network.expressRouteCircuitMonth')),
+        ],
+        notes: ['Metered circuit; outbound data and the connectivity provider’s charges are not modelled. If a shared hub already pays for it, override these prices to 0.'],
+      };
+    }
+    return { lines: [], includedElsewhere: true, notes: ['No separate charge — billed through the compute that runs in the workspace.'] };
+  },
   'private-link': (p, price, hpm) => ({
     lines: [
       line('Private endpoints', num(p, 'endpoints') * hpm, 'endpoint-hours', price('privatelink.endpointHour')),
@@ -318,9 +333,9 @@ function round1(n: number): number {
 }
 
 export function environmentBreakdown(arch: Pick<Architecture, 'settings'>): { total: number; nonProd: number } {
-  const envs = Array.from(new Set(arch.settings.environments));
-  const total = Math.max(1, envs.length);
-  return { total, nonProd: envs.includes('prod') ? total - 1 : Math.max(0, total - 1) };
+  // Every declared name counts (dev, uat, qa, staging, custom…); one environment is production.
+  const envs = summarizeEnvironments(arch.settings.environments);
+  return { total: Math.max(1, envs.count), nonProd: envs.nonProductionCount };
 }
 
 export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProdCount: number): ComponentCost {
@@ -369,7 +384,7 @@ export function calculateCost(arch: Architecture, graph: ArchitectureGraph = new
     utilization: budget === null || budget === 0 ? null : total / budget,
     topDrivers,
     assumptions: [
-      `${envCount} environment${envCount === 1 ? '' : 's'} (${arch.settings.environments.join(', ')}); each non-production environment sized at ${Math.round(a.nonProdFactor * 100)}% of production for environment-scoped services.`,
+      `${envCount} environment${envCount === 1 ? '' : 's'} (${summarizeEnvironments(arch.settings.environments).names.join(', ')}); each non-production environment sized at ${Math.round(a.nonProdFactor * 100)}% of production for environment-scoped services.`,
       `Region price factor ×${a.regionFactor}; ${a.hoursPerMonth} hours per month.`,
       'Pay-as-you-go list prices, rounded; no reservations, savings plans or negotiated discounts.',
       'Existing organisation-wide licences (Entra ID) are excluded; Power BI licences are included as configured.',

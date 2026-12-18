@@ -8,6 +8,7 @@ import { getScenario, DEFAULT_FREE_PROFILE } from '../data/scenarios';
 import { PRICING_DISCLAIMER } from '../data/pricing/illustrative-prices';
 import { DEFAULT_ASSUMPTIONS, nodeLabel } from '../engine/architecture';
 import { resolveProps } from '../engine/conditions';
+import { normalizeEnvironmentName, normalizeEnvironments } from '../engine/environments';
 import type { Evaluation } from '../engine/evaluate';
 import { formatUSD } from '../engine/requirements';
 
@@ -70,9 +71,10 @@ export function parseArchitectureJSON(text: string): ParseResult {
     (e) => e && typeof e.id === 'string' && ids.has(e.source) && ids.has(e.target) && e.source !== e.target,
   );
   if (edges.length < raw.edges.length) warnings.push(`${raw.edges.length - edges.length} connection(s) referenced missing components and were skipped.`);
-  const envs = Array.isArray(raw.settings?.environments)
-    ? raw.settings!.environments.filter((e): e is 'dev' | 'test' | 'prod' => e === 'dev' || e === 'test' || e === 'prod')
-    : ['prod' as const];
+  const rawEnvs: unknown[] = Array.isArray(raw.settings?.environments) ? raw.settings!.environments : ['prod'];
+  const envs = normalizeEnvironments(rawEnvs);
+  const invalidEnvs = rawEnvs.filter((e) => normalizeEnvironmentName(e) === null);
+  if (invalidEnvs.length) warnings.push(`Skipped environment name(s) that are not valid identifiers: ${invalidEnvs.map((e) => JSON.stringify(e)).join(', ')}.`);
   const scenarioId = typeof raw.scenarioId === 'string' && getScenario(raw.scenarioId) ? raw.scenarioId : null;
   const now = new Date().toISOString();
   return {
@@ -86,7 +88,7 @@ export function parseArchitectureJSON(text: string): ParseResult {
       scenarioId,
       nodes,
       edges,
-      settings: { environments: envs.length ? Array.from(new Set(envs)) : ['prod'] },
+      settings: { environments: envs.length ? envs : ['prod'] },
       assumptions: {
         ...DEFAULT_ASSUMPTIONS,
         ...(raw.assumptions ?? {}),

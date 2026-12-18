@@ -2,6 +2,7 @@ import type { Architecture, ComponentDefinition, CostReport, PropertyCondition, 
 import { CAPABILITY_LABELS } from '../data/capabilities';
 import { evaluateCondition } from './conditions';
 import type { ArchitectureGraph } from './dependency-engine';
+import { summarizeEnvironments } from './environments';
 
 export interface CheckOutcome {
   met: boolean;
@@ -71,10 +72,10 @@ export function evaluateCheck(
         : { met: true, detail: `All ${CAPABILITY_LABELS[check.capability]} components configured with ${describeCondition(check, providers[0].def)}` };
     }
     case 'environments': {
-      const n = new Set(arch.settings.environments).size;
+      const { count: n, names } = summarizeEnvironments(arch.settings.environments);
       return n >= check.min
-        ? { met: true, detail: `${n} environments declared (${arch.settings.environments.join(', ')})` }
-        : { met: false, detail: `${n} environment${n === 1 ? '' : 's'} declared; ${check.min} required` };
+        ? { met: true, detail: `${plural(n, 'environment')} declared (${names.join(', ')})` }
+        : { met: false, detail: `${plural(n, 'environment')} declared; ${check.min} required` };
     }
     case 'budget': {
       if (cost.budget === null) return { met: true, detail: 'No budget defined' };

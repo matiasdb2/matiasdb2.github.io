@@ -36,6 +36,7 @@ export type Capability =
   | 'cdc-ingestion'
   | 'saas-ingestion'
   | 'onprem-connectivity'
+  | 'lakehouse-federation'
   | 'lake-storage'
   | 'table-format'
   | 'relational-store'
@@ -219,8 +220,11 @@ export interface ArchitectureEdge {
 }
 
 export interface EnvironmentSettings {
-  /** dev / test / prod. */
-  environments: ('dev' | 'test' | 'prod')[];
+  /**
+   * Declared environment names, normalised to lowercase (e.g. dev, uat, prod).
+   * Any name is allowed; `engine/environments.ts` maps common names to a role.
+   */
+  environments: string[];
 }
 
 export interface CostAssumptions {

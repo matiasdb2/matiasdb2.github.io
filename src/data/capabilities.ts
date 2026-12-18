@@ -28,6 +28,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   identity: 'identity provider',
   secrets: 'secret management',
   'private-network': 'private networking',
+  'lakehouse-federation': 'Lakehouse Federation (query federation)',
   monitoring: 'monitoring',
   alerting: 'alerting',
   'source-control': 'source control',

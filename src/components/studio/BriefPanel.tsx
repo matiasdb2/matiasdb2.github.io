@@ -4,31 +4,51 @@ import type { WorkloadProfile } from '../../types';
 import { CATEGORY_LABELS, getComponent } from '../../data/components';
 import { getScenario } from '../../data/scenarios';
 import { formatUSD } from '../../engine/requirements';
+import { environmentRole, normalizeEnvironmentName, normalizeEnvironments } from '../../engine/environments';
 import type { Evaluation } from '../../engine/evaluate';
 import { assistant } from '../../engine/assistant';
 import { Link } from '../../router';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { Button, SectionLabel } from '../ui';
 
-const ENVS = ['dev', 'test', 'prod'] as const;
+const DEFAULT_ENVS = ['dev', 'test', 'prod'];
+const ROLE_SHORT = { development: 'dev', 'pre-production': 'pre-prod', production: 'prod' } as const;
 
 function Environments() {
   const envs = useArchitectureStore((s) => s.arch.settings.environments);
+  const [draft, setDraft] = useState('');
+  const set = (next: string[]) => useArchitectureStore.getState().setEnvironments(next);
+  // Show the standard trio plus anything the design declares (uat, qa, staging, custom…).
+  const shown = normalizeEnvironments([...DEFAULT_ENVS, ...envs]);
+  const draftName = normalizeEnvironmentName(draft);
+  const add = () => {
+    if (!draftName) return;
+    set([...envs, draftName]);
+    setDraft('');
+  };
   return (
     <section>
       <SectionLabel>Environments</SectionLabel>
-      <div className="flex gap-2" role="group" aria-label="Environments">
-        {ENVS.map((e) => {
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Environments">
+        {shown.map((e) => {
           const on = envs.includes(e);
+          const role = environmentRole(e);
+          const hint = role === null ? 'role not recognised' : e === ROLE_SHORT[role] ? null : ROLE_SHORT[role];
           return (
             <label key={e} className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] ${on ? 'border-accent/60 text-fg' : 'border-line text-muted'}`}>
-              <input type="checkbox" className="accent-[var(--color-accent)]" checked={on} onChange={(ev) => useArchitectureStore.getState().setEnvironments(ev.target.checked ? [...envs, e] : envs.filter((x) => x !== e))} />
+              <input type="checkbox" className="accent-[var(--color-accent)]" checked={on} onChange={(ev) => set(ev.target.checked ? [...envs, e] : envs.filter((x) => x !== e))} />
               {e}
+              {hint && <span className={`text-[11px] ${role === null ? 'text-warn' : 'text-muted'}`}>· {hint}</span>}
             </label>
           );
         })}
       </div>
-      <p className="mt-1.5 text-[11.5px] text-muted">Non-production environments add cost at the sizing factor set in the Cost tab.</p>
+      <form className="mt-2 flex gap-2" onSubmit={(ev) => { ev.preventDefault(); add(); }}>
+        <input value={draft} onChange={(ev) => setDraft(ev.target.value)} placeholder="Add environment (e.g. uat, qa)" aria-label="Add environment"
+          className="min-w-0 flex-1 rounded-md border border-line bg-ink px-2 py-1 text-[13px]" />
+        <Button type="submit" variant="subtle" disabled={!draftName || envs.includes(draftName)}>Add</Button>
+      </form>
+      <p className="mt-1.5 text-[11.5px] text-muted">Every environment except production adds cost at the non-production sizing factor set in the Cost tab.</p>
     </section>
   );
 }
