@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Architecture, ArchitectureMode, CostAssumptions, PropertyValue, WorkloadProfile } from '../types';
 import { createArchitecture, createEdge, createNode } from '../engine/architecture';
 import { createPersistence } from '../utils/persistence';
+import { normalizeEnvironments } from '../engine/environments';
 
 const persistence = createPersistence();
 const HISTORY_LIMIT = 60;
@@ -28,7 +29,7 @@ interface State {
   removeEdges: (ids: string[]) => void;
   reverseEdge: (id: string) => void;
   setName: (name: string) => void;
-  setEnvironments: (envs: ('dev' | 'test' | 'prod')[]) => void;
+  setEnvironments: (envs: string[]) => void;
   setAssumptions: (patch: Partial<CostAssumptions>) => void;
   setProfile: (patch: Partial<WorkloadProfile>) => void;
 }
@@ -109,8 +110,7 @@ export const useArchitectureStore = create<State>((set, get) => ({
     get().apply((a) => ({ ...a, name }));
   },
   setEnvironments(envs) {
-    const order = ['dev', 'test', 'prod'] as const;
-    get().apply((a) => ({ ...a, settings: { environments: order.filter((e) => envs.includes(e)) } }));
+    get().apply((a) => ({ ...a, settings: { environments: normalizeEnvironments(envs) } }));
   },
   setAssumptions(patch) {
     get().apply((a) => ({ ...a, assumptions: { ...a.assumptions, ...patch } }));

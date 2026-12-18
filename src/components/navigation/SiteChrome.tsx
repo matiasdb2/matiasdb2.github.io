@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from '../../router';
 import { FEEDBACK_ISSUE_URL, LINKEDIN_URL } from '../../data/feedback';
+import { setTheme, useTheme } from '../../theme';
 
 const LINKS = [
   { to: '/studio', label: 'Studio' },
   { to: '/scenarios', label: 'Scenarios' },
   { to: '/about', label: 'About' },
 ];
+
+function ThemeToggle() {
+  const theme = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return (
+    <button onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}
+      className="ml-2 grid h-8 w-8 place-items-center rounded-md border border-line text-soft hover:border-soft hover:text-fg">
+      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
+  );
+}
 
 export function SiteNav() {
   const { pathname } = useLocation();
@@ -33,6 +45,7 @@ export function SiteNav() {
         <button className="ml-auto sm:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
+        <ThemeToggle />
       </div>
       {open && (
         <nav aria-label="Mobile" className="border-t border-line px-5 py-2 sm:hidden">

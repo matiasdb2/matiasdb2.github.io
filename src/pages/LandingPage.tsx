@@ -13,13 +13,13 @@ const reference = evaluateArchitecture(referenceLakehouse());
 /** Static, hand-laid preview of a reference lakehouse (decorative but accurate). */
 function PreviewDiagram() {
   const nodes = [
-    { x: 20, y: 40, label: 'SQL Server', sub: 'on-prem', c: '#7d8696' },
-    { x: 20, y: 150, label: 'Event Hubs', sub: 'IoT telemetry', c: '#4aa3ff' },
-    { x: 200, y: 40, label: 'Data Factory', sub: 'self-hosted IR', c: '#4aa3ff' },
-    { x: 200, y: 150, label: 'Structured Streaming', sub: 'Databricks', c: '#ff5f46' },
-    { x: 380, y: 95, label: 'ADLS Gen2 · Delta', sub: 'bronze → gold', c: '#4aa3ff' },
-    { x: 560, y: 40, label: 'SQL Warehouse', sub: 'serverless', c: '#ff5f46' },
-    { x: 560, y: 150, label: 'Power BI', sub: 'self-service', c: '#4aa3ff' },
+    { x: 20, y: 40, label: 'SQL Server', sub: 'on-prem', c: 'var(--color-muted)' },
+    { x: 20, y: 150, label: 'Event Hubs', sub: 'IoT telemetry', c: 'var(--color-azure)' },
+    { x: 200, y: 40, label: 'Data Factory', sub: 'self-hosted IR', c: 'var(--color-azure)' },
+    { x: 200, y: 150, label: 'Structured Streaming', sub: 'Databricks', c: 'var(--color-databricks)' },
+    { x: 380, y: 95, label: 'ADLS Gen2 · Delta', sub: 'bronze → gold', c: 'var(--color-azure)' },
+    { x: 560, y: 40, label: 'SQL Warehouse', sub: 'serverless', c: 'var(--color-databricks)' },
+    { x: 560, y: 150, label: 'Power BI', sub: 'self-service', c: 'var(--color-azure)' },
   ];
   const links = [[0, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6]];
   const W = 150, H = 50;
@@ -29,18 +29,18 @@ function PreviewDiagram() {
       {links.map(([a, b]) => {
         const s = mid(a, 'r'), t = mid(b, 'l');
         const mx = (s.x + t.x) / 2;
-        return <path key={`${a}-${b}`} d={`M${s.x},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x},${t.y}`} fill="none" stroke="#c5f04a" strokeOpacity={0.7} strokeWidth={1.5} className="animate-flow" />;
+        return <path key={`${a}-${b}`} d={`M${s.x},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x},${t.y}`} fill="none" style={{ stroke: 'var(--color-accent)' }} strokeOpacity={0.7} strokeWidth={1.5} className="animate-flow" />;
       })}
       {nodes.map((n) => (
         <g key={n.label}>
-          <rect x={n.x} y={n.y} width={W} height={H} rx={7} fill="#121822" stroke="#2a3442" />
-          <rect x={n.x} y={n.y} width={3} height={H} rx={1.5} fill={n.c} />
-          <text x={n.x + 14} y={n.y + 21} fill="#e7eaf0" fontSize={12.5} fontFamily="var(--font-sans)">{n.label}</text>
-          <text x={n.x + 14} y={n.y + 37} fill="#7d8696" fontSize={10.5} fontFamily="var(--font-sans)">{n.sub}</text>
+          <rect x={n.x} y={n.y} width={W} height={H} rx={7} style={{ fill: 'var(--color-panel)', stroke: 'var(--color-line)' }} />
+          <rect x={n.x} y={n.y} width={3} height={H} rx={1.5} style={{ fill: n.c }} />
+          <text x={n.x + 14} y={n.y + 21} style={{ fill: 'var(--color-fg)' }} fontSize={12.5} fontFamily="var(--font-sans)">{n.label}</text>
+          <text x={n.x + 14} y={n.y + 37} style={{ fill: 'var(--color-muted)' }} fontSize={10.5} fontFamily="var(--font-sans)">{n.sub}</text>
         </g>
       ))}
-      <rect x={200} y={228} width={510} height={30} rx={7} fill="none" stroke="#ff5f46" strokeOpacity={0.5} strokeDasharray="4 4" />
-      <text x={214} y={247} fill="#b6bdc9" fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · Private Link</text>
+      <rect x={200} y={228} width={510} height={30} rx={7} fill="none" style={{ stroke: 'var(--color-databricks)' }} strokeOpacity={0.5} strokeDasharray="4 4" />
+      <text x={214} y={247} style={{ fill: 'var(--color-soft)' }} fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · Private Link</text>
     </svg>
   );
 }

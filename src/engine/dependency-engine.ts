@@ -21,6 +21,7 @@ import { getComponent } from '../data/components';
 import { CAPABILITY_LABELS, EDGE_KIND_LABELS } from '../data/capabilities';
 import { evaluateCondition, resolveCapabilities, resolveProps } from './conditions';
 import { nodeLabel } from './architecture';
+import { assessFederation } from './connectivity';
 
 export interface GraphNode {
   node: ArchitectureNode;
@@ -105,6 +106,8 @@ export class ArchitectureGraph {
       if (!source || !target || source === target) continue;
       this.edges.push({ edge, source, target, ...classifyEdge(source.def, target.def) });
     }
+    // Cross-node capability: federation reaches on-prem only through a connected workspace.
+    for (const a of assessFederation(this.nodes, arch.edges)) if (a.reachable) a.node.caps.add('onprem-connectivity');
   }
 
   get(id: string): GraphNode | undefined {

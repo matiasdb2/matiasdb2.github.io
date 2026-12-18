@@ -1,6 +1,7 @@
 /** Operational maturity rules: environments, CI/CD, monitoring. */
 import type { Finding } from '../../types';
 import { escalate, makeFinding, type ValidationRule } from './types';
+import { summarizeEnvironments } from '../environments';
 
 export const environmentsRule: ValidationRule = {
   id: 'environments',
@@ -9,12 +10,14 @@ export const environmentsRule: ValidationRule = {
   run({ graph, profile, arch }) {
     const out: Finding[] = [];
     if (graph.nodes.length < 2) return out;
-    const envs = new Set(arch.settings.environments);
-    const n = envs.size;
+    // Every declared name counts, whatever it is called (uat, qa, staging, custom…).
+    const envs = summarizeEnvironments(arch.settings.environments);
+    const n = envs.count;
+    const list = envs.names.join(', ') || 'none';
     if (n < profile.requiredEnvironments) {
       out.push(makeFinding('environments', 'count', escalate(profile.production && profile.requiredEnvironments >= 3, 'warning', 'error'), 'cicd', {
         title: 'Not enough environments',
-        what: `${n} environment${n === 1 ? '' : 's'} declared (${[...envs].join(', ')}); ${profile.requiredEnvironments} expected.`,
+        what: `${n} environment${n === 1 ? '' : 's'} declared (${list}); ${profile.requiredEnvironments} expected.`,
         why: 'Without separate development and test environments, changes are tested in production.',
         fix: 'Add the missing environments in the design settings. Their cost is estimated at the non-production sizing factor.',
         tags: ['environments'],
@@ -23,15 +26,26 @@ export const environmentsRule: ValidationRule = {
     } else {
       out.push(makeFinding('environments', 'count', 'passed', 'cicd', {
         title: 'Environments separated',
-        what: `${[...envs].join(', ')} declared.`,
+        what: `${n} environment${n === 1 ? '' : 's'} declared (${list}).`,
         why: 'Separate environments let changes be tested before they reach production.',
         tags: ['environments'],
       }));
     }
-    if (!envs.has('prod')) {
+    if (envs.unrecognised.length) {
+      const names = envs.unrecognised.map((e) => `"${e}"`).join(', ');
+      out.push(makeFinding('environments', 'unrecognised', 'recommendation', 'cicd', {
+        title: `Environment role not recognised: ${envs.unrecognised.join(', ')}`,
+        what: `${names} ${envs.unrecognised.length === 1 ? 'is' : 'are'} counted as ${envs.unrecognised.length === 1 ? 'an environment' : 'environments'}, but the role (development, pre-production or production) cannot be inferred from the name.`,
+        why: 'Role names tell reviewers which environment gates releases. Recognised: dev/development; test, uat, qa, staging, stage, preprod, sit; prod/production/prd.',
+        fix: 'Rename it to a recognised name if it has one of these roles. Otherwise no change is needed: it is still counted and costed as non-production.',
+        tags: ['environments'],
+        weight: 0.25,
+      }));
+    }
+    if (!envs.hasProduction) {
       out.push(makeFinding('environments', 'no-prod', 'recommendation', 'cicd', {
         title: 'No production environment declared',
-        what: 'The environment list does not include prod.',
+        what: 'None of the declared environments is production (prod, production or prd).',
         why: 'Cost and validation assume one environment is production.',
         fix: 'Include prod in the environment settings.',
         tags: ['environments'],

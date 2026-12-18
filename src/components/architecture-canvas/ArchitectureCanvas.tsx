@@ -9,6 +9,9 @@ import { nodeLabel } from '../../engine/architecture';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
+import { PALETTE, useTheme, type Palette } from '../../theme';
+import { LayoutGrid } from 'lucide-react';
+import { GRID, alignLayout } from '../../utils/align';
 
 export const DRAG_MIME = 'application/x-architecture-component';
 export const NODE_W = 196;
@@ -54,16 +57,25 @@ function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): 
   return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
 }
 
-export const EDGE_LEGEND: [string, string, boolean][] = [
-  ['Data flow', '#c5f04a', false], ['Orchestration', '#82a8ff', true], ['Deploy / source', '#b48cff', true], ['Security, governance, telemetry', '#5d6a7e', true], ['Invalid', '#f26d78', false],
+const edgeLegend = (p: Palette): [string, string, boolean][] => [
+  ['Data flow', p.edge.data, false], ['Orchestration', p.edge.control, true], ['Deploy / source', p.edge.deploy, true], ['Security, governance, telemetry', p.edge.other, true], ['Invalid', p.edge.invalid, false],
 ];
-const EDGE_COLORS: Record<string, string> = { data: '#c5f04a', control: '#82a8ff', deploy: '#b48cff', source: '#b48cff' };
 
 function Canvas({ evaluation }: { evaluation: Evaluation }) {
+  const theme = useTheme();
+  const palette = PALETTE[theme];
+  const edgeColor = (kind: string) => ({ data: palette.edge.data, control: palette.edge.control, deploy: palette.edge.deploy, source: palette.edge.deploy })[kind] ?? palette.edge.other;
   const arch = useArchitectureStore((s) => s.arch);
   const selectedNodeId = useArchitectureStore((s) => s.selectedNodeId);
   const selectedEdgeId = useArchitectureStore((s) => s.selectedEdgeId);
   const { screenToFlowPosition, fitView } = useReactFlow();
+  const alignAll = useCallback(() => {
+    const store = useArchitectureStore.getState();
+    const moves = alignLayout(store.arch.nodes, { width: NODE_W, height: NODE_H });
+    if (!moves.length) return;
+    store.moveNodes(moves, true); // one undo step
+    setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: 250 }), 60);
+  }, [fitView]);
   const nodeCount = useArchitectureStore((s) => s.arch.nodes.length);
   const prevCount = useRef(nodeCount);
   // Keep newly added (or loaded) nodes in view; deletions don't move the camera.
@@ -99,7 +111,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
 
   const positions = new Map(arch.nodes.map((n) => [n.id, n.position]));
   const edges: Edge[] = evaluation.graph.edges.map((e) => {
-    const color = !e.valid ? '#f26d78' : EDGE_COLORS[e.kind] ?? '#5d6a7e';
+    const color = !e.valid ? palette.edge.invalid : edgeColor(e.kind);
     const selected = e.edge.id === selectedEdgeId;
     const related = selected || (selectedNodeId !== null && (e.edge.source === selectedNodeId || e.edge.target === selectedNodeId));
     const focus = selectedNodeId !== null || selectedEdgeId !== null;
@@ -122,8 +134,8 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       className: e.kind === 'data' ? undefined : 'flow-dash',
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
       style: { stroke: color, strokeWidth: related ? 2.25 : primary ? 1.6 : 1.2, opacity },
-      labelStyle: { fill: '#e6e9ef', fontSize: 10, fontFamily: 'var(--font-sans)' },
-      labelBgStyle: { fill: '#11151c' },
+      labelStyle: { fill: palette.edgeLabel.text, fontSize: 10, fontFamily: 'var(--font-sans)' },
+      labelBgStyle: { fill: palette.edgeLabel.bg },
       labelBgPadding: [5, 3] as [number, number],
       labelBgBorderRadius: 4,
     };
@@ -167,10 +179,12 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeDragStart={() => useArchitectureStore.getState().apply((a) => a, true)}
+        snapToGrid
+        snapGrid={[GRID, GRID]}
         onPaneClick={() => useArchitectureStore.getState().select(null)}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={['Backspace', 'Delete']}
-        forceColorMode="dark"
+        forceColorMode={theme}
         fitView
         fitViewOptions={{ padding: '48px', maxZoom: 1.1 }}
         minZoom={0.2}
@@ -179,9 +193,17 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-left" />
+        {arch.nodes.length > 1 && (
+          <Panel position="top-right" className="!m-3">
+            <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
+              className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+              <LayoutGrid size={14} /> Align
+            </button>
+          </Panel>
+        )}
         {arch.edges.length > 0 && (
           <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
-            {EDGE_LEGEND.map(([label, color, dashed]) => (
+            {edgeLegend(palette).map(([label, color, dashed]) => (
               <div key={label} className="flex items-center gap-2 leading-5">
                 <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
                 {label}
@@ -190,7 +212,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
           </Panel>
         )}
-        {arch.nodes.length > 0 && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? '#ff5f46' : '#4aa3ff')} />}
+        {arch.nodes.length > 0 && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? palette.databricks : palette.azure)} />}
       </ReactFlow>
       {!arch.nodes.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
