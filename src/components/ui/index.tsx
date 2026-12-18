@@ -4,6 +4,7 @@ import {
   FingerprintPattern, FlaskConical, FolderInput, Gauge, GitBranch, GitFork, Globe, KeyRound, Layers, Lock,
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap, Box,
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
+  ArrowUpFromLine, BrickWall, Castle, Network, Route, Signpost, Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentCategory, ComponentDefinition, Severity } from '../../types';
@@ -14,6 +15,7 @@ const ICONS: Record<string, LucideIcon> = {
   FingerprintPattern, FlaskConical, FolderInput, Gauge, GitBranch, GitFork, Globe, KeyRound, Layers, Lock,
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap,
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
+  ArrowUpFromLine, BrickWall, Castle, Network, Route, Signpost, Waypoints,
 };
 
 /** Component icon, coloured by what the component does (its category), not by vendor. */

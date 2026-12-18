@@ -3,7 +3,7 @@
  * Severity escalates with the workload profile (production, sensitive, regulated).
  */
 import type { Finding } from '../../types';
-import { escalate, makeFinding, type ValidationRule } from './types';
+import { escalate, makeFinding, type RuleContext, type ValidationRule } from './types';
 
 export const governanceRule: ValidationRule = {
   id: 'governance',
@@ -393,8 +393,166 @@ export const networkRule: ValidationRule = {
         }));
       }
     }
+    out.push(...networkInfrastructureFindings(graph, profile, privateLink.length > 0));
     return out;
   },
 };
+
+/** Compute that runs in the Databricks serverless plane, outside the customer VNet. */
+function serverlessNodes(graph: RuleContext['graph']) {
+  return graph.nodes.filter((n) =>
+    n.caps.has('serverless-compute') ||
+    n.def.type === 'lakeflow-connect' ||
+    (n.def.type === 'lakeflow-pipelines' && n.props.serverless !== false) ||
+    (n.def.type === 'dbsql-warehouse' && n.props.warehouseType === 'serverless'));
+}
+
+/**
+ * Checks for the network infrastructure itself: VNets, egress, hybrid connectivity, DNS and
+ * serverless private access. They only fire once the design uses private networking, so
+ * simple public designs are not flooded with network advice.
+ */
+function networkInfrastructureFindings(graph: RuleContext['graph'], profile: RuleContext['profile'], hasPrivateLink: boolean): Finding[] {
+  const out: Finding[] = [];
+  const sensitive = profile.sensitiveData || profile.regulated;
+  const injected = graph.ofType('databricks-workspace').filter((w) => w.props.vnetInjection === true);
+  const names = (ns: { label: string }[]) => ns.map((n) => n.label).join(', ');
+
+  for (const v of graph.ofType('vnet')) {
+    if (v.props.nsgOnSubnets === false) {
+      out.push(makeFinding('network', `nsg:${v.node.id}`, 'warning', 'security', {
+        title: 'Subnets without network security groups',
+        what: `${v.label} has subnets with no network security group.`,
+        why: 'Without NSGs any resource in the VNet can reach any other on any port, and a VNet-injected workspace will not deploy without them on its subnets.',
+        fix: `Attach NSGs to every subnet of ${v.label}.`,
+        nodeIds: [v.node.id],
+        tags: ['network'],
+      }));
+    }
+  }
+
+  // Explicit outbound path for clusters with no public IP.
+  const noPublicIp = injected.filter((w) => w.props.secureClusterConnectivity === true);
+  if (noPublicIp.length) {
+    if (!graph.has('stable-egress')) {
+      out.push(makeFinding('network', 'egress-path', escalate(profile.production, 'recommendation', 'warning'), 'operations', {
+        title: 'No explicit outbound path for clusters',
+        what: `${names(noPublicIp)} runs clusters with no public IP in your VNet, but the design has no NAT gateway or firewall.`,
+        why: 'Clusters still open outbound connections to the Databricks control plane and package repositories. Azure is retiring implicit default outbound access, so the path has to be explicit or clusters can fail to start.',
+        fix: 'Add a NAT gateway on the workspace subnets, or route them through Azure Firewall.',
+        suggestedComponents: ['nat-gateway', 'azure-firewall'],
+        nodeIds: noPublicIp.map((w) => w.node.id),
+        tags: ['network'],
+      }));
+    } else {
+      out.push(makeFinding('network', 'egress-path', 'passed', 'operations', {
+        title: 'Explicit outbound path for clusters',
+        what: 'Clusters leave the VNet through a NAT gateway or firewall.',
+        why: 'A stable, explicit egress keeps clusters starting and gives one IP that partners can allow-list.',
+        tags: ['network'],
+      }));
+    }
+  }
+
+  if (sensitive && injected.length) {
+    if (!graph.has('egress-control')) {
+      out.push(makeFinding('network', 'egress-filter', escalate(profile.regulated, 'recommendation', 'warning'), 'security', {
+        title: 'Outbound traffic from clusters is not filtered',
+        what: 'Classic compute can reach any address on the internet.',
+        why: 'Code on a cluster can send sensitive data anywhere. Filtering egress closes the main exfiltration path and logs every outbound connection.',
+        fix: 'Route the workspace subnets through Azure Firewall with user-defined routes, allowing only the Databricks endpoints and approved destinations.',
+        suggestedComponents: ['azure-firewall'],
+        tags: ['network'],
+      }));
+    } else {
+      out.push(makeFinding('network', 'egress-filter', 'passed', 'security', {
+        title: 'Cluster egress filtered',
+        what: 'Outbound traffic from classic compute goes through a firewall.',
+        why: 'Only approved destinations are reachable, and connections are logged.',
+        tags: ['network'],
+      }));
+    }
+  }
+
+  const serverless = serverlessNodes(graph);
+  if (serverless.length) {
+    // Private endpoints pointing at the lake mean storage can disable public access.
+    const privateLake = graph.edges.some((e) =>
+      (e.source.def.type === 'private-link' && e.target.caps.has('lake-storage')) ||
+      (e.target.def.type === 'private-link' && e.source.caps.has('lake-storage')));
+    if (privateLake && !graph.has('serverless-private-access')) {
+      out.push(makeFinding('network', 'serverless-private', 'warning', 'operations', {
+        title: 'Serverless compute cannot reach private storage',
+        what: `Storage is reached through private endpoints, but ${names(serverless)} run on serverless compute, outside your VNet.`,
+        why: 'Once public network access on the storage account is disabled, serverless compute needs its own private endpoints to read and write it.',
+        fix: 'Add a serverless network connectivity configuration (NCC) with private endpoints to ADLS (dfs and blob).',
+        suggestedComponents: ['databricks-ncc'],
+        nodeIds: serverless.map((n) => n.node.id),
+        tags: ['network'],
+      }));
+    }
+    if (sensitive && !graph.has('serverless-egress-control')) {
+      out.push(makeFinding('network', 'serverless-egress', 'recommendation', 'security', {
+        title: 'Serverless egress is unrestricted',
+        what: `${names(serverless)} can reach any internet destination.`,
+        why: 'Serverless compute does not pass through your firewall. A serverless network policy is the equivalent control for it.',
+        fix: 'Attach an NCC and set its serverless network policy to restricted, allowing only approved destinations.',
+        suggestedComponents: ['databricks-ncc'],
+        tags: ['network'],
+      }));
+    }
+  }
+
+  // People and systems need a way in to private-only workspaces and endpoints.
+  const routedToOnPrem = graph.has('hybrid-network') || graph.ofType('databricks-workspace').some((w) => String(w.props.onPremConnectivity ?? 'none') !== 'none');
+  for (const w of graph.ofType('databricks-workspace').filter((x) => x.props.publicNetworkAccess === 'disabled')) {
+    if (!routedToOnPrem && !graph.has('admin-access')) {
+      out.push(makeFinding('network', `reach:${w.node.id}`, 'warning', 'operations', {
+        title: 'Nobody can open the private workspace',
+        what: `${w.label} has public access disabled, and the design has no ExpressRoute, VPN or Bastion.`,
+        why: 'With public access off, the workspace UI and APIs are reachable only from networks connected to its front-end private endpoint.',
+        fix: 'Add an ExpressRoute or VPN gateway so corporate users reach the VNet, or Azure Bastion with a jump VM for administrators.',
+        suggestedComponents: ['expressroute-gateway', 'vpn-gateway', 'bastion'],
+        nodeIds: [w.node.id],
+        tags: ['network'],
+      }));
+    }
+  }
+
+  if (hasPrivateLink && routedToOnPrem) {
+    if (!graph.has('hybrid-dns')) {
+      out.push(makeFinding('network', 'hybrid-dns', 'recommendation', 'maintainability', {
+        title: 'On-premises clients cannot resolve private endpoints',
+        what: 'The design connects to the datacentre and uses private endpoints, but nothing forwards privatelink.* DNS queries from on-premises.',
+        why: 'On-premises DNS keeps resolving public addresses, so users and tools in the datacentre fail once public access is disabled.',
+        fix: 'Add an Azure DNS Private Resolver in the hub and conditional forwarders on the on-premises DNS servers.',
+        suggestedComponents: ['dns-private-resolver'],
+        tags: ['network'],
+      }));
+    } else {
+      out.push(makeFinding('network', 'hybrid-dns', 'passed', 'maintainability', {
+        title: 'Private endpoints resolvable from on-premises',
+        what: 'A DNS Private Resolver answers privatelink.* queries forwarded from the datacentre.',
+        why: 'Users and on-prem systems reach private services by their normal names.',
+        tags: ['network'],
+      }));
+    }
+  }
+
+  const gateways = graph.withCapability('hybrid-network');
+  if (gateways.length && profile.onPremSources) {
+    for (const w of injected.filter((x) => String(x.props.onPremConnectivity ?? 'none') === 'none')) {
+      out.push(makeFinding('network', `route:${w.node.id}`, 'recommendation', 'maintainability', {
+        title: 'Workspace not routed to the datacentre',
+        what: `${names(gateways)} is in the design, but ${w.label} has on-premises connectivity set to none.`,
+        why: 'Classic compute in the workspace then has no route to on-prem sources, even though the gateway exists.',
+        fix: `Set “Private connectivity to on-premises” on ${w.label} to match the gateway (ExpressRoute or VPN), and peer its VNet to the hub with gateway transit.`,
+        nodeIds: [w.node.id],
+        tags: ['network'],
+      }));
+    }
+  }
+  return out;
+}
 
 export const securityRules: ValidationRule[] = [governanceRule, identityRule, secretsRule, networkRule];

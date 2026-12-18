@@ -214,7 +214,7 @@ export class ArchitectureGraph {
   }
 }
 
-const SECURITY_CAPS: Capability[] = ['catalog', 'identity', 'secrets', 'private-network', 'audit', 'lineage', 'fine-grained-access'];
+const SECURITY_CAPS: Capability[] = ['catalog', 'identity', 'secrets', 'private-network', 'virtual-network', 'egress-control', 'stable-egress', 'hybrid-network', 'hybrid-dns', 'admin-access', 'serverless-private-access', 'serverless-egress-control', 'audit', 'lineage', 'fine-grained-access'];
 const CICD_CAPS: Capability[] = ['source-control', 'ci-cd', 'deployment-approvals', 'infrastructure-as-code', 'databricks-deployment'];
 
 function dimensionForCapability(cap: Capability): ScoreDimension {

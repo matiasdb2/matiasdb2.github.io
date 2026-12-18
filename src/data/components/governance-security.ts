@@ -223,7 +223,7 @@ export const securityComponents: ComponentDefinition[] = [
     name: 'Azure Private Link',
     shortName: 'Private Link',
     vendor: 'azure',
-    category: 'security',
+    category: 'network',
     icon: 'Lock',
     tagline: 'Private endpoints: no public network paths',
     description:

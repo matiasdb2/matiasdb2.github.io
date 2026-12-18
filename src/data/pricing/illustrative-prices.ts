@@ -25,6 +25,7 @@ export interface UnitPrice {
     | 'Streaming'
     | 'Databases'
     | 'Security & operations'
+    | 'Networking'
     | 'DevOps'
     | 'Analytics'
     | 'AI';
@@ -111,11 +112,27 @@ export const ILLUSTRATIVE_PRICES = {
   // ── Security & operations ────────────────────────────────────────────────
   'keyvault.per10kOps': { value: 0.03, unit: 'per 10,000 operations', label: 'Key Vault operations', group: 'Security & operations' },
   'keyvault.hsmKey': { value: 1, unit: 'per key-month', label: 'Key Vault Premium HSM key', group: 'Security & operations' },
-  'privatelink.endpointHour': { value: 0.01, unit: 'per endpoint-hour', label: 'Private endpoint', group: 'Security & operations' },
-  'privatelink.perGB': { value: 0.01, unit: 'per GB processed', label: 'Private endpoint data processing', group: 'Security & operations' },
-  'network.vpnGatewayHour': { value: 0.19, unit: 'per gateway-hour', label: 'VPN gateway (VpnGw1)', group: 'Security & operations' },
-  'network.expressRouteGatewayHour': { value: 0.42, unit: 'per gateway-hour', label: 'ExpressRoute gateway (ErGw1AZ)', group: 'Security & operations' },
-  'network.expressRouteCircuitMonth': { value: 436, unit: 'per circuit-month', label: 'ExpressRoute circuit (1 Gbps, metered)', group: 'Security & operations' },
+  'privatelink.endpointHour': { value: 0.01, unit: 'per endpoint-hour', label: 'Private endpoint', group: 'Networking' },
+  'privatelink.perGB': { value: 0.01, unit: 'per GB processed', label: 'Private endpoint data processing', group: 'Networking' },
+  'network.vpnGatewayHour': { value: 0.19, unit: 'per gateway-hour', label: 'VPN gateway (VpnGw1)', group: 'Networking' },
+  'network.expressRouteGatewayHour': { value: 0.42, unit: 'per gateway-hour', label: 'ExpressRoute gateway (ErGw1AZ)', group: 'Networking' },
+  'network.expressRouteCircuitMonth': { value: 436, unit: 'per circuit-month', label: 'ExpressRoute circuit (1 Gbps, metered)', group: 'Networking' },
+  'network.vpnGatewayHour.VpnGw2': { value: 0.49, unit: 'per gateway-hour', label: 'VPN gateway (VpnGw2)', group: 'Networking' },
+  'network.vpnGatewayHour.VpnGw3': { value: 1.25, unit: 'per gateway-hour', label: 'VPN gateway (VpnGw3)', group: 'Networking' },
+  'network.expressRouteGatewayHour.ErGw2AZ': { value: 1.0, unit: 'per gateway-hour', label: 'ExpressRoute gateway (ErGw2AZ)', group: 'Networking' },
+  'network.expressRouteGatewayHour.ErGw3AZ': { value: 1.87, unit: 'per gateway-hour', label: 'ExpressRoute gateway (ErGw3AZ)', group: 'Networking' },
+  'network.peeringPerGB': { value: 0.01, unit: 'per GB, each direction', label: 'VNet peering (same region)', group: 'Networking' },
+  'network.firewallHour.basic': { value: 0.395, unit: 'per deployment-hour', label: 'Azure Firewall Basic', group: 'Networking' },
+  'network.firewallHour.standard': { value: 1.25, unit: 'per deployment-hour', label: 'Azure Firewall Standard', group: 'Networking' },
+  'network.firewallHour.premium': { value: 1.75, unit: 'per deployment-hour', label: 'Azure Firewall Premium', group: 'Networking' },
+  'network.firewallPerGB.basic': { value: 0.065, unit: 'per GB processed', label: 'Azure Firewall Basic data processing', group: 'Networking' },
+  'network.firewallPerGB': { value: 0.016, unit: 'per GB processed', label: 'Azure Firewall Standard/Premium data processing', group: 'Networking' },
+  'network.natGatewayHour': { value: 0.045, unit: 'per gateway-hour', label: 'NAT gateway', group: 'Networking' },
+  'network.natPerGB': { value: 0.045, unit: 'per GB processed', label: 'NAT gateway data processing', group: 'Networking' },
+  'network.publicIpHour': { value: 0.005, unit: 'per IP-hour', label: 'Standard public IP address', group: 'Networking' },
+  'network.dnsResolverEndpointHour': { value: 0.25, unit: 'per endpoint-hour', label: 'DNS Private Resolver endpoint', group: 'Networking' },
+  'network.bastionHour.basic': { value: 0.19, unit: 'per hour', label: 'Azure Bastion Basic', group: 'Networking' },
+  'network.bastionHour.standard': { value: 0.29, unit: 'per hour', label: 'Azure Bastion Standard', group: 'Networking' },
   'monitor.ingestGB': { value: 2.3, unit: 'per GB ingested', label: 'Log Analytics ingestion', group: 'Security & operations' },
   'monitor.retentionGB': { value: 0.1, unit: 'per GB-month', label: 'Log retention beyond 31 days', group: 'Security & operations' },
   'monitor.alertRule': { value: 1.5, unit: 'per rule-month', label: 'Log search alert rule', group: 'Security & operations' },

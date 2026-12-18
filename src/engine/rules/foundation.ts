@@ -567,7 +567,7 @@ export const graphHygieneRule: ValidationRule = {
     if (graph.nodes.length > 1) {
       for (const o of graph.orphans().filter((n) => n.def.category !== 'sources')) {
         // Shared platform services are often implicit; flag them gently.
-        const implicit = ['governance', 'security', 'devops'].includes(o.def.category) || o.def.type === 'databricks-workspace';
+        const implicit = ['governance', 'security', 'network', 'devops'].includes(o.def.category) || o.def.type === 'databricks-workspace';
         out.push(makeFinding('graph-hygiene', `orphan:${o.node.id}`, implicit ? 'recommendation' : 'warning', 'operations', {
           title: `${o.label} is not connected`,
           what: `${o.label} has no connections to the rest of the design.`,

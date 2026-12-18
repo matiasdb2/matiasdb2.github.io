@@ -61,7 +61,7 @@ function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): 
 }
 
 const edgeLegend = (p: Palette): [string, string, boolean][] => [
-  ['Data flow', p.edge.data, false], ['Orchestration', p.edge.control, true], ['Deploy / source', p.edge.deploy, true], ['Security, governance, telemetry', p.edge.other, true], ['Invalid', p.edge.invalid, false],
+  ['Data flow', p.edge.data, false], ['Orchestration', p.edge.control, true], ['Deploy / source', p.edge.deploy, true], ['Security, network, governance, telemetry', p.edge.other, true], ['Invalid', p.edge.invalid, false],
 ];
 
 /** Edge-colour key in the top-left corner; collapses to a small "Legend" button. */

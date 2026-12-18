@@ -283,6 +283,59 @@ export const COST_MODELS: Record<string, CostModel> = {
     ],
   }),
 
+  vnet: (p, price) => ({
+    lines: num(p, 'peeringTB') > 0 ? [line('Peered traffic (in + out)', num(p, 'peeringTB') * 1024 * 2, 'GB', price('network.peeringPerGB'))] : [],
+    notes: ['The VNet itself is free.'],
+    includedElsewhere: num(p, 'peeringTB') <= 0,
+  }),
+  'azure-firewall': (p, price, hpm) => {
+    const sku = str(p, 'sku', 'standard');
+    return {
+      lines: [
+        line(`Azure Firewall ${sku}`, hpm, 'deployment-hours', price(`network.firewallHour.${sku}` as PriceKey)),
+        line('Data processed', num(p, 'dataProcessedTB') * 1024, 'GB', price(sku === 'basic' ? 'network.firewallPerGB.basic' : 'network.firewallPerGB')),
+      ],
+      notes: ['Usually one firewall in the hub, shared by every environment.'],
+    };
+  },
+  'nat-gateway': (p, price, hpm) => ({
+    lines: [
+      line('NAT gateway', hpm, 'gateway-hours', price('network.natGatewayHour')),
+      line('Public IP addresses', num(p, 'publicIps', 1) * hpm, 'IP-hours', price('network.publicIpHour')),
+      line('Data processed', num(p, 'dataProcessedTB') * 1024, 'GB', price('network.natPerGB')),
+    ],
+  }),
+  'vpn-gateway': (p, price, hpm) => {
+    const sku = str(p, 'sku', 'VpnGw1');
+    return {
+      lines: [line(`VPN gateway (${sku})`, hpm, 'gateway-hours', price(sku === 'VpnGw1' ? 'network.vpnGatewayHour' : (`network.vpnGatewayHour.${sku}` as PriceKey)))],
+      notes: ['Data transfer and the on-premises VPN device are not modelled.'],
+    };
+  },
+  'expressroute-gateway': (p, price, hpm) => {
+    const sku = str(p, 'sku', 'ErGw1AZ');
+    const lines = [line(`ExpressRoute gateway (${sku})`, hpm, 'gateway-hours', price(sku === 'ErGw1AZ' ? 'network.expressRouteGatewayHour' : (`network.expressRouteGatewayHour.${sku}` as PriceKey)))];
+    if (str(p, 'circuit', 'existing') === 'metered-1g') lines.push(line('ExpressRoute circuit (1 Gbps, metered)', 1, 'circuit-months', price('network.expressRouteCircuitMonth')));
+    return {
+      lines,
+      notes: [str(p, 'circuit', 'existing') === 'metered-1g' ? 'Metered circuit; outbound data and the connectivity provider’s charges are not modelled.' : 'Uses an existing circuit, paid elsewhere (excluded).'],
+    };
+  },
+  'dns-private-resolver': (p, price, hpm) => ({
+    lines: [line('Resolver endpoints', (num(p, 'inboundEndpoints') + num(p, 'outboundEndpoints')) * hpm, 'endpoint-hours', price('network.dnsResolverEndpointHour'))],
+  }),
+  bastion: (p, price, hpm) => {
+    const sku = str(p, 'sku', 'basic');
+    return { lines: [line(`Azure Bastion ${sku}`, hpm, 'hours', price(`network.bastionHour.${sku}` as PriceKey))], notes: ['Outbound data is not modelled.'] };
+  },
+  'databricks-ncc': (p, price, hpm) => ({
+    lines: [
+      line('Serverless private endpoints', num(p, 'privateEndpoints') * hpm, 'endpoint-hours', price('privatelink.endpointHour')),
+      line('Data processed', num(p, 'dataProcessedTB') * 1024, 'GB', price('privatelink.perGB')),
+    ],
+    notes: ['Billed through Databricks; modelled at Azure private endpoint rates.'],
+  }),
+
   'azure-monitor': (p, price) => {
     const perDay = num(p, 'ingestGBPerDay');
     const extraDays = Math.max(0, num(p, 'retentionDays', 31) - 31);
@@ -340,10 +393,18 @@ export function environmentBreakdown(arch: Pick<Architecture, 'settings'>): { to
   return { total: Math.max(1, envs.count), nonProd: envs.nonProductionCount };
 }
 
-export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProdCount: number): ComponentCost {
+/**
+ * `gatewayDrawn`: an ExpressRoute or VPN gateway component is on the canvas. The workspace's
+ * on-premises connectivity setting then only describes the route; the gateway component
+ * carries the cost, so it is not counted twice.
+ */
+export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProdCount: number, gatewayDrawn = false): ComponentCost {
   const price = makePriceFn(assumptions);
   const model = COST_MODELS[gn.def.pricingKey] ?? COST_MODELS.included;
-  const result = model(gn.props, price, assumptions.hoursPerMonth);
+  const result: ModelResult =
+    gatewayDrawn && gn.def.type === 'databricks-workspace' && str(gn.props, 'onPremConnectivity', 'none') !== 'none'
+      ? { lines: [], includedElsewhere: true, notes: ['The on-premises gateway is costed on its own component.'] }
+      : model(gn.props, price, assumptions.hoursPerMonth);
   const region = assumptions.regionFactor;
   const lines = result.lines.map((l) => ({ ...l, unitPrice: l.unitPrice * region, monthly: l.monthly * region }));
   const production = lines.reduce((s, l) => s + l.monthly, 0);
@@ -365,7 +426,8 @@ export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProd
 export function calculateCost(arch: Architecture, graph: ArchitectureGraph = new ArchitectureGraph(arch)): CostReport {
   const { total: envCount, nonProd } = environmentBreakdown(arch);
   const a = arch.assumptions;
-  const components = graph.nodes.map((gn) => costForNode(gn, a, nonProd));
+  const gatewayDrawn = graph.has('hybrid-network');
+  const components = graph.nodes.map((gn) => costForNode(gn, a, nonProd, gatewayDrawn));
   const total = components.reduce((s, c) => s + c.total, 0);
   const production = components.reduce((s, c) => s + c.production, 0);
   const byCategoryMap = new Map<ComponentCategory, number>();

@@ -46,7 +46,7 @@ function PreviewDiagram() {
         </g>
       ))}
       <rect x={20} y={228} width={690} height={30} rx={7} style={{ fill: `color-mix(in srgb, ${categoryColor('governance')} 7%, transparent)`, stroke: categoryColor('governance') }} strokeOpacity={0.55} strokeDasharray="4 4" />
-      <text x={34} y={247} style={{ fill: 'var(--color-soft)' }} fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · Private Link · Azure Monitor · DevOps · Terraform</text>
+      <text x={34} y={247} style={{ fill: 'var(--color-soft)' }} fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · VNet · Private Link · Firewall · ExpressRoute · Terraform</text>
     </svg>
   );
 }
