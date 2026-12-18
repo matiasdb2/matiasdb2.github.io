@@ -362,9 +362,9 @@
         title = (lastResult && lastResult.record ? 'New best: ' : 'Game over: ') + score;
         sub = 'enter / tap to play again';
       }
-      ctx.font = '400 38px "Instrument Serif", serif';
+      ctx.font = '600 34px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText(title, size / 2, size / 2 - 12);
-      ctx.font = '400 13px "Geist Mono", monospace';
+      ctx.font = '400 13px Menlo, ui-monospace, monospace';
       ctx.fillStyle = colors['--muted'];
       ctx.fillText(sub, size / 2, size / 2 + 26);
     }

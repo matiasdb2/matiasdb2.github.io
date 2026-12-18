@@ -39,7 +39,7 @@ function PreviewDiagram() {
         </g>
       ))}
       <rect x={200} y={228} width={510} height={30} rx={7} fill="none" stroke="#ff5f46" strokeOpacity={0.5} strokeDasharray="4 4" />
-      <text x={214} y={247} fill="#b6bdc9" fontSize={11} fontFamily="var(--font-mono)">Unity Catalog · Entra ID · Key Vault · Private Link — governs &amp; secures every layer</text>
+      <text x={214} y={247} fill="#b6bdc9" fontSize={11} fontFamily="var(--font-mono)">Unity Catalog · Entra ID · Key Vault · Private Link</text>
     </svg>
   );
 }
@@ -51,8 +51,8 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <p className="mb-5 font-mono text-xs uppercase tracking-wider text-muted">Azure · Azure Databricks · Solutions architecture simulator</p>
-            <h1 className="font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-              Design. Architect. <em className="text-accent">Optimize.</em>
+            <h1 className="font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">
+              Design. Architect. <span className="text-accent">Optimize.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-soft">
               An interactive environment to design Azure and Databricks data platforms, solve real-world architecture challenges, and understand the trade-offs behind every decision.
@@ -63,9 +63,9 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="rounded-xl border border-line bg-panel/80 p-4 shadow-2xl shadow-black/40">
-            <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted">
-              <span>reference-lakehouse · live evaluation</span>
-              <span>{reference.validation.counts.error} errors · {reference.score.overall}/100 · {formatUSD(reference.cost.total)}/mo (illustrative)</span>
+            <div className="mb-3 flex items-center justify-between gap-3 whitespace-nowrap font-mono text-[11px] text-muted">
+              <span>reference lakehouse · live</span>
+              <span>{reference.validation.counts.error} errors · {reference.score.overall}/100 · {formatUSD(reference.cost.total)}/mo est.</span>
             </div>
             <PreviewDiagram />
             <Link to="/studio?sample=reference" className="mt-2 inline-block font-mono text-xs text-accent">Open this reference design in the Studio →</Link>
@@ -75,7 +75,7 @@ export default function LandingPage() {
 
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-serif text-4xl">Not a quiz. A design review that never gets tired.</h2>
+          <h2 className="font-semibold tracking-[-0.03em] text-4xl">Not a quiz. A design review that never gets tired.</h2>
           <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-4">
             {[
               ['01 · Brief', 'Read a realistic business scenario: existing estate, volumes, constraints, budget, success criteria.'],
@@ -95,7 +95,7 @@ export default function LandingPage() {
       <section className="border-b border-line bg-ink">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="font-serif text-4xl">Every finding teaches something.</h2>
+            <h2 className="font-semibold tracking-[-0.03em] text-4xl">Every finding teaches something.</h2>
             <p className="mt-4 text-soft">Findings say what is wrong, why it matters, which requirement it affects and how to fix it. Components explain when to use them — and when they add complexity you do not need.</p>
           </div>
           <div className="space-y-3 font-mono text-[13px]">
@@ -109,7 +109,7 @@ export default function LandingPage() {
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-serif text-4xl">Scenarios</h2>
+            <h2 className="font-semibold tracking-[-0.03em] text-4xl">Scenarios</h2>
             <Link to="/scenarios" className="text-sm text-accent">All scenarios →</Link>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -127,7 +127,7 @@ export default function LandingPage() {
 
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-serif text-4xl">The ecosystem: Azure and Azure Databricks only.</h2>
+          <h2 className="font-semibold tracking-[-0.03em] text-4xl">The ecosystem: Azure and Azure Databricks only.</h2>
           <p className="mt-3 max-w-2xl text-soft">
             <span className="text-azure">■ Azure</span> and <span className="text-databricks">■ Databricks</span> services, with current names and their former ones. No other clouds, no third-party CI — Azure DevOps handles delivery.
           </p>
@@ -150,7 +150,7 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.4fr]">
           <div>
             <p className="font-mono text-xs uppercase text-muted">Built by</p>
-            <h2 className="mt-2 font-serif text-4xl">Matias Bertuzzi</h2>
+            <h2 className="mt-2 font-semibold tracking-[-0.03em] text-4xl">Matias Bertuzzi</h2>
             <p className="mt-1 text-soft">Data Engineer at SunnyData · Buenos Aires</p>
           </div>
           <div className="text-soft">

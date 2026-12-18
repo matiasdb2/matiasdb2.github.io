@@ -195,7 +195,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       {!arch.nodes.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
           <div className="max-w-sm text-sm text-muted">
-            <p className="font-serif text-2xl text-soft">An empty canvas.</p>
+            <p className="font-semibold tracking-tight text-xl text-soft">An empty canvas.</p>
             <p className="mt-2">Drag components from the library (or tap them on mobile), then drag from one node’s handle to another to connect them. Data flows left to right.</p>
           </div>
         </div>
