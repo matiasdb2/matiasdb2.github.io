@@ -218,3 +218,16 @@ describe('persistence and export', () => {
     expect(bom.length).toBe(a.nodes.length + 2);
   });
 });
+
+describe('readability', () => {
+  it('the reference lakehouse is free of errors and warnings', () => {
+    const { counts } = evaluateArchitecture(referenceLakehouse()).validation;
+    expect([counts.error, counts.warning]).toEqual([0, 0]);
+  });
+  it('requirement details use property labels, not internal keys', () => {
+    const ev = evaluateArchitecture(arch('manufacturing-modernization', ['adls']));
+    const detail = ev.validation.requirements.find((r) => r.id === 'm-retention')?.detail ?? '';
+    expect(detail).toContain('Retention period ≥ 7 years');
+    expect(detail).not.toContain('retentionYears');
+  });
+});

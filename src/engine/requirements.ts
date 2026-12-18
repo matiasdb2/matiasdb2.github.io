@@ -1,4 +1,4 @@
-import type { Architecture, CostReport, PropertyCondition, RequirementCheck, RequirementResult, Scenario } from '../types';
+import type { Architecture, ComponentDefinition, CostReport, PropertyCondition, RequirementCheck, RequirementResult, Scenario } from '../types';
 import { CAPABILITY_LABELS } from '../data/capabilities';
 import { evaluateCondition } from './conditions';
 import type { ArchitectureGraph } from './dependency-engine';
@@ -9,18 +9,27 @@ export interface CheckOutcome {
 }
 
 /** Human-readable rendering of a property condition, e.g. "retentionYears ≥ 7". */
-export function conditionText(c: PropertyCondition): string {
-  if ('all' in c) return c.all.map(conditionText).join(' and ');
-  if ('any' in c) return `(${c.any.map(conditionText).join(' or ')})`;
-  if ('eq' in c) return `${c.prop} = ${String(c.eq)}`;
-  if ('neq' in c) return `${c.prop} ≠ ${String(c.neq)}`;
-  if ('in' in c) return `${c.prop} ∈ {${c.in.map(String).join(', ')}}`;
-  if ('gte' in c) return `${c.prop} ≥ ${c.gte}`;
-  return `${c.prop} ≤ ${c.lte}`;
+export function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
-function describeCondition(check: Extract<RequirementCheck, { type: 'property' | 'every-property' }>): string {
-  return conditionText(check.condition);
+/** Renders a condition in plain language, using the component's property labels when known. */
+export function conditionText(c: PropertyCondition, def?: ComponentDefinition): string {
+  if ('all' in c) return c.all.map((x) => conditionText(x, def)).join(' and ');
+  if ('any' in c) return `(${c.any.map((x) => conditionText(x, def)).join(' or ')})`;
+  const prop = def?.properties.find((p) => p.key === c.prop);
+  const label = prop?.label ?? c.prop;
+  const unit = prop && 'unit' in prop && prop.unit ? ` ${prop.unit}` : '';
+  const value = (v: unknown) => (prop?.type === 'select' ? prop.options.find((o) => o.value === v)?.label.split(' — ')[0] ?? String(v) : String(v));
+  if ('eq' in c) return prop?.type === 'boolean' ? `${label} ${c.eq ? 'enabled' : 'disabled'}` : `${label}: ${value(c.eq)}`;
+  if ('neq' in c) return prop?.type === 'boolean' ? `${label} ${c.neq ? 'disabled' : 'enabled'}` : `${label} not ${value(c.neq)}`;
+  if ('in' in c) return `${label}: ${c.in.map(value).join(' or ')}`;
+  if ('gte' in c) return `${label} ≥ ${c.gte}${unit}`;
+  return `${label} ≤ ${c.lte}${unit}`;
+}
+
+function describeCondition(check: Extract<RequirementCheck, { type: 'property' | 'every-property' }>, def?: ComponentDefinition): string {
+  return conditionText(check.condition, def);
 }
 
 /** Evaluates one declarative requirement check. Pure. */
@@ -50,16 +59,16 @@ export function evaluateCheck(
       if (!providers.length) return { met: false, detail: `Nothing provides ${CAPABILITY_LABELS[check.capability]}` };
       const ok = providers.find((p) => evaluateCondition(check.condition, p.props));
       return ok
-        ? { met: true, detail: `${ok.label} is configured with ${describeCondition(check)}` }
-        : { met: false, detail: `${providers.map((p) => p.label).join(', ')} not configured with ${describeCondition(check)}` };
+        ? { met: true, detail: `${ok.label} is configured with ${describeCondition(check, ok.def)}` }
+        : { met: false, detail: `${providers.map((p) => p.label).join(', ')} needs ${describeCondition(check, providers[0].def)}` };
     }
     case 'every-property': {
       const providers = graph.withCapability(check.capability);
       if (!providers.length) return { met: false, detail: `Nothing provides ${CAPABILITY_LABELS[check.capability]}` };
       const bad = providers.filter((p) => !evaluateCondition(check.condition, p.props));
       return bad.length
-        ? { met: false, detail: `${bad.map((p) => p.label).join(', ')} not configured with ${describeCondition(check)}` }
-        : { met: true, detail: `All ${CAPABILITY_LABELS[check.capability]} components configured with ${describeCondition(check)}` };
+        ? { met: false, detail: `${bad.map((p) => p.label).join(', ')} needs ${describeCondition(check, bad[0].def)}` }
+        : { met: true, detail: `All ${CAPABILITY_LABELS[check.capability]} components configured with ${describeCondition(check, providers[0].def)}` };
     }
     case 'environments': {
       const n = new Set(arch.settings.environments).size;

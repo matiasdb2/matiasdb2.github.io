@@ -3,7 +3,7 @@ import { BookOpen, ChartColumn, Layers, ShieldCheck, SlidersHorizontal, Gauge, X
 import { evaluateArchitecture } from '../engine/evaluate';
 import { getScenario } from '../data/scenarios';
 import { referenceLakehouse } from '../data/samples/reference-lakehouse';
-import { formatUSD } from '../engine/requirements';
+import { formatUSD, plural } from '../engine/requirements';
 import { navigate, useLocation } from '../router';
 import { useArchitectureStore } from '../store/architecture-store';
 import { ArchitectureCanvas } from '../components/architecture-canvas/ArchitectureCanvas';
@@ -84,10 +84,10 @@ export default function StudioPage() {
   const open = (t: Tab) => (desktop ? setTab(t) : setSheet(t));
 
   const statusBar = (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-panel/95 p-1 font-mono text-[11.5px] shadow-lg backdrop-blur" aria-label="Design status">
-      <button onClick={() => open('validate')} className="rounded px-2 py-1 hover:bg-raised"><span className="text-err">{counts.error} errors</span> · <span className="text-warn">{counts.warning} warnings</span></button>
-      <button onClick={() => open('cost')} className="rounded px-2 py-1 hover:bg-raised" data-testid="status-cost">{formatUSD(evaluation.cost.total)}/mo{evaluation.cost.utilization !== null ? ` · ${Math.round(evaluation.cost.utilization * 100)}%` : ''}</button>
-      <button onClick={() => open('score')} className="rounded px-2 py-1 hover:bg-raised" data-testid="status-score">score {evaluation.score.overall}</button>
+    <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1.5 rounded-lg border border-line bg-panel/95 p-1 font-sans tabular-nums text-[10.5px] whitespace-nowrap sm:text-[11.5px] shadow-lg backdrop-blur" aria-label="Design status">
+      <button onClick={() => open('validate')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2"><span className="text-err">{plural(counts.error, 'error')}</span> · <span className="text-warn">{plural(counts.warning, 'warning')}</span></button>
+      <button onClick={() => open('cost')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-cost">{formatUSD(evaluation.cost.total)}/mo{evaluation.cost.utilization !== null ? ` · ${Math.round(evaluation.cost.utilization * 100)}%` : ''}</button>
+      <button onClick={() => open('score')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-score">score {evaluation.score.overall}</button>
     </div>
   );
 
@@ -105,7 +105,7 @@ export default function StudioPage() {
             <div className="flex border-b border-line" role="tablist" aria-label="Studio panels">
               {tabs.map(({ id, label, badge }) => (
                 <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
-                  {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-mono text-[10px] text-ink">{badge}</span>}
+                  {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
                 </button>
               ))}
             </div>

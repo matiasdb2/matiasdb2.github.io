@@ -26,7 +26,7 @@ export function VendorBadge({ vendor }: { vendor: ComponentDefinition['vendor'] 
     partner: ['IaC tool', 'text-soft border-line'],
   } as const;
   const [label, cls] = map[vendor];
-  return <span className={`rounded border px-1.5 py-px font-mono text-[10px] uppercase tracking-wide ${cls}`}>{label}</span>;
+  return <span className={`rounded border px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide ${cls}`}>{label}</span>;
 }
 
 export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot: string }> = {
@@ -54,7 +54,7 @@ export function Button({ variant = 'ghost', className = '', ...rest }: ButtonHTM
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-muted">{children}</div>;
+  return <div className="mb-2 font-sans tabular-nums text-[11px] uppercase tracking-wider text-muted">{children}</div>;
 }
 
 export function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
@@ -65,7 +65,7 @@ export function ScoreRing({ score, size = 64 }: { score: number; size?: number }
     <svg width={size} height={size} role="img" aria-label={`Score ${score} of 100`}>
       <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-line)" strokeWidth={5} fill="none" />
       <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={5} fill="none" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-      <text x="50%" y="52%" dominantBaseline="middle" textAnchor="middle" fill="var(--color-fg)" fontSize={size / 3.4} fontFamily="var(--font-mono)">{score}</text>
+      <text x="50%" y="52%" dominantBaseline="middle" textAnchor="middle" fill="var(--color-fg)" fontSize={size / 3.4} fontFamily="var(--font-sans)">{score}</text>
     </svg>
   );
 }

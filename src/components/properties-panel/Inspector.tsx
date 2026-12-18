@@ -16,7 +16,7 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
   const label = (
     <label htmlFor={id} className="flex items-center gap-1.5 text-[13px] text-soft">
       {def.label}
-      {def.affects?.map((a) => <span key={a} title={`Affects ${a}`} className="font-mono text-[10px] text-muted">{EFFECT_LABEL[a]}</span>)}
+      {def.affects?.map((a) => <span key={a} title={`Affects ${a}`} className="font-sans tabular-nums text-[10px] text-muted">{EFFECT_LABEL[a]}</span>)}
     </label>
   );
   const help = def.help && <p className="mt-1 text-[11.5px] leading-snug text-muted">{def.help}</p>;
@@ -57,9 +57,9 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
             const n = Number(e.target.value);
             if (Number.isFinite(n)) onChange(Math.min(def.max ?? Infinity, Math.max(def.min ?? -Infinity, n)));
           }}
-          className="w-full rounded-md border border-line bg-ink px-2 py-1.5 font-mono text-[13px]"
+          className="w-full rounded-md border border-line bg-ink px-2 py-1.5 font-sans tabular-nums text-[13px]"
         />
-        {def.unit && <span className="shrink-0 font-mono text-[11px] text-muted">{def.unit}</span>}
+        {def.unit && <span className="shrink-0 font-sans tabular-nums text-[11px] text-muted">{def.unit}</span>}
       </div>
       {help}
     </div>
@@ -103,7 +103,7 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
         <SectionLabel>Connection</SectionLabel>
         <p className="text-sm"><b>{edge.source.label}</b> → <b>{edge.target.label}</b></p>
         <dl className="mt-3 space-y-1 text-[13px]">
-          <div className="flex justify-between"><dt className="text-muted">Kind</dt><dd className="font-mono">{edge.kind}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Kind</dt><dd className="font-sans tabular-nums">{edge.kind}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Label</dt><dd>{edge.label}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Valid</dt><dd className={edge.valid ? 'text-ok' : 'text-err'}>{edge.valid ? 'yes' : 'no'}</dd></div>
         </dl>
@@ -141,7 +141,7 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold leading-tight">{def.name}</h2>
           {def.formerly && <p className="text-[12px] text-muted">formerly {def.formerly}</p>}
-          <div className="mt-1.5 flex flex-wrap gap-1.5"><VendorBadge vendor={def.vendor} /><span className="rounded border border-line px-1.5 py-px font-mono text-[10px] uppercase text-muted">{def.category}</span></div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5"><VendorBadge vendor={def.vendor} /><span className="rounded border border-line px-1.5 py-px font-sans tabular-nums text-[10px] uppercase text-muted">{def.category}</span></div>
         </div>
       </div>
       <p className="mt-3 text-[13px] leading-relaxed text-soft">{def.description}</p>
@@ -165,11 +165,11 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
           {!visible.length && <p className="py-2 text-[13px] text-muted">No configurable properties.</p>}
 
           <div className="mt-4 rounded-md border border-line bg-ink p-3">
-            <div className="flex items-baseline justify-between"><SectionLabel>Estimated cost</SectionLabel><span className="font-mono text-sm">{cost && !cost.includedElsewhere ? `${formatUSD(cost.total)}/mo` : 'billed elsewhere'}</span></div>
+            <div className="flex items-baseline justify-between"><SectionLabel>Estimated cost</SectionLabel><span className="font-sans tabular-nums text-sm">{cost && !cost.includedElsewhere ? `${formatUSD(cost.total)}/mo` : 'billed elsewhere'}</span></div>
             {cost?.lines.filter((l) => l.monthly > 0.005).map((l) => (
-              <div key={l.label} className="flex justify-between gap-2 text-[12px] text-muted"><span>{l.label}</span><span className="font-mono">{formatUSD(l.monthly)}</span></div>
+              <div key={l.label} className="flex justify-between gap-2 text-[12px] text-muted"><span>{l.label}</span><span className="font-sans tabular-nums">{formatUSD(l.monthly)}</span></div>
             ))}
-            {cost && cost.nonProduction > 0 && <div className="flex justify-between text-[12px] text-muted"><span>Non-production environments</span><span className="font-mono">{formatUSD(cost.nonProduction)}</span></div>}
+            {cost && cost.nonProduction > 0 && <div className="flex justify-between text-[12px] text-muted"><span>Non-production environments</span><span className="font-sans tabular-nums">{formatUSD(cost.nonProduction)}</span></div>}
             {cost?.notes.map((n) => <p key={n} className="mt-1 text-[11.5px] text-muted">{n}</p>)}
             <p className="mt-2 text-[11.5px] text-muted">{def.costCharacteristics}</p>
           </div>

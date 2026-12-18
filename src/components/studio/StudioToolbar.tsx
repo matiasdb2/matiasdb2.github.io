@@ -47,7 +47,7 @@ export function StudioToolbar({ evaluation, onValidate, flash }: { evaluation: E
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
-      <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="min-w-0 max-w-64 flex-1 rounded border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
+      <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
       <select aria-label="Scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-md border border-line bg-ink px-2 py-1.5 text-[13px]"
         onChange={(e) => {
           const id = e.target.value || null;
@@ -72,7 +72,7 @@ export function StudioToolbar({ evaluation, onValidate, flash }: { evaluation: E
               {persistence.listSaves().map((s) => (
                 <div key={s.id} className="flex items-center gap-1 rounded hover:bg-line">
                   <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) store().loadArchitecture(a); setSavesOpen(false); flash(`Loaded "${s.name}"`); }}>
-                    {s.name}<span className="block font-mono text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString()}</span>
+                    {s.name}<span className="block font-sans tabular-nums text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString()}</span>
                   </button>
                   <button className="px-2 text-[11px] text-muted hover:text-err" aria-label={`Delete ${s.name}`} onClick={() => { persistence.remove(s.id); setSavesOpen(false); }}>✕</button>
                 </div>

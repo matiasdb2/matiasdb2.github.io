@@ -18,7 +18,7 @@ function Assumptions() {
   const num = (label: string, value: number, onChange: (n: number) => void, step: number, min: number, max: number) => (
     <label className="flex items-center justify-between gap-3 py-1 text-[13px] text-soft">
       {label}
-      <input type="number" value={value} step={step} min={min} max={max} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) onChange(n); }} className="w-24 rounded border border-line bg-ink px-2 py-1 text-right font-mono text-[12px]" />
+      <input type="number" value={value} step={step} min={min} max={max} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) onChange(n); }} className="w-24 rounded border border-line bg-ink px-2 py-1 text-right font-sans tabular-nums text-[12px]" />
     </label>
   );
   return (
@@ -34,7 +34,7 @@ function Assumptions() {
         <div className="mt-2 max-h-80 overflow-y-auto rounded border border-line">
           {groups.map((g) => (
             <div key={g}>
-              <div className="sticky top-0 bg-raised px-2 py-1 font-mono text-[10.5px] uppercase text-muted">{g}</div>
+              <div className="sticky top-0 bg-raised px-2 py-1 font-sans tabular-nums text-[10.5px] uppercase text-muted">{g}</div>
               {(Object.entries(ILLUSTRATIVE_PRICES) as [PriceKey, (typeof ILLUSTRATIVE_PRICES)[PriceKey]][]).filter(([, p]) => p.group === g).map(([key, p]) => {
                 const v = a.priceOverrides[key];
                 return (
@@ -42,7 +42,7 @@ function Assumptions() {
                     <span className={v !== undefined ? 'text-accent' : 'text-soft'} title={p.unit}>{p.label}<span className="block text-[10.5px] text-muted">{p.unit}</span></span>
                     <input type="number" min={0} step="any" value={v ?? p.value} aria-label={p.label}
                       onChange={(e) => { const n = Number(e.target.value); if (!Number.isFinite(n) || n < 0) return; const next = { ...a.priceOverrides }; if (n === p.value) delete next[key]; else next[key] = n; set({ priceOverrides: next }); }}
-                      className="w-20 rounded border border-line bg-ink px-1.5 py-0.5 text-right font-mono" />
+                      className="w-20 rounded border border-line bg-ink px-1.5 py-0.5 text-right font-sans tabular-nums" />
                   </label>
                 );
               })}
@@ -65,14 +65,14 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
       <p className="rounded border border-warn/30 bg-warn/5 p-2 text-[11.5px] text-warn">{PRICING_DISCLAIMER}</p>
       <section className="grid grid-cols-2 gap-2">
         <div className="col-span-2 rounded-md border border-line bg-ink p-3">
-          <div className="font-mono text-[11px] uppercase text-muted">Estimated monthly total</div>
-          <div className="font-mono text-2xl" data-testid="cost-total">{formatUSD(cost.total)}</div>
+          <div className="font-sans tabular-nums text-[11px] uppercase text-muted">Estimated monthly total</div>
+          <div className="font-sans tabular-nums text-2xl" data-testid="cost-total">{formatUSD(cost.total)}</div>
           <div className="text-[12px] text-muted">production {formatUSD(cost.production)} · non-production {formatUSD(cost.nonProduction)}</div>
         </div>
         {cost.budget !== null && util !== null && (
           <>
-            <div className="rounded-md border border-line bg-ink p-3"><div className="font-mono text-[11px] uppercase text-muted">Budget used</div><div className={`font-mono text-lg ${util > 1 ? 'text-err' : util > 0.9 ? 'text-warn' : 'text-ok'}`}>{Math.round(util * 100)}%</div></div>
-            <div className="rounded-md border border-line bg-ink p-3"><div className="font-mono text-[11px] uppercase text-muted">{cost.remaining! >= 0 ? 'Remaining' : 'Over budget'}</div><div className="font-mono text-lg">{formatUSD(Math.abs(cost.remaining!))}</div></div>
+            <div className="rounded-md border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">Budget used</div><div className={`font-sans tabular-nums text-lg ${util > 1 ? 'text-err' : util > 0.9 ? 'text-warn' : 'text-ok'}`}>{Math.round(util * 100)}%</div></div>
+            <div className="rounded-md border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">{cost.remaining! >= 0 ? 'Remaining' : 'Over budget'}</div><div className="font-sans tabular-nums text-lg">{formatUSD(Math.abs(cost.remaining!))}</div></div>
             <div className="col-span-2 h-2 overflow-hidden rounded bg-line" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(util * 100)} aria-label="Budget utilisation">
               <div className={`h-full ${util > 1 ? 'bg-err' : util > 0.9 ? 'bg-warn' : 'bg-accent'}`} style={{ width: `${Math.min(100, util * 100)}%` }} />
             </div>
@@ -82,7 +82,7 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
       {cost.topDrivers.length > 0 && (
         <section>
           <SectionLabel>Largest cost drivers</SectionLabel>
-          <ol className="space-y-1 text-[13px]">{cost.topDrivers.map((d, i) => <li key={d.nodeId} className="flex justify-between"><span>{i + 1}. {d.name}</span><span className="font-mono">{formatUSD(d.total)} · {Math.round((d.total / cost.total) * 100)}%</span></li>)}</ol>
+          <ol className="space-y-1 text-[13px]">{cost.topDrivers.map((d, i) => <li key={d.nodeId} className="flex justify-between"><span>{i + 1}. {d.name}</span><span className="font-sans tabular-nums">{formatUSD(d.total)} · {Math.round((d.total / cost.total) * 100)}%</span></li>)}</ol>
         </section>
       )}
       {data.length > 0 && (
@@ -107,7 +107,7 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
             {components.map((c) => (
               <tr key={c.nodeId} className="border-t border-line/60">
                 <td className="py-1.5"><button className="text-left hover:text-accent" onClick={() => useArchitectureStore.getState().select(c.nodeId)}>{c.name}</button></td>
-                <td className="py-1.5 text-right font-mono text-muted">{c.includedElsewhere ? 'incl.' : formatUSD(c.total)}</td>
+                <td className="py-1.5 text-right font-sans tabular-nums text-muted">{c.includedElsewhere ? 'incl.' : formatUSD(c.total)}</td>
               </tr>
             ))}
           </tbody>
