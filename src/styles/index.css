@@ -27,6 +27,33 @@
 
 :root {
   color-scheme: dark;
+  --dots-color: #2a3342;
+  --grid-dot: #1e2633;
+  --overlay: rgba(10, 13, 19, 0.7);
+}
+/* Light theme: overrides the @theme tokens; keep in sync with PALETTE.light in src/theme.ts. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f3f1ec;
+  --color-page: #faf9f6;
+  --color-panel: #ffffff;
+  --color-raised: #f1eee8;
+  --color-line: #e2ddd4;
+  --color-line-strong: #cfc8bc80;
+  --color-fg: #161b22;
+  --color-soft: #3f4752;
+  --color-muted: #6b7380;
+  --color-accent: #4d7c0f;
+  --color-accent-ink: #ffffff;
+  --color-azure: #1f6fd1;
+  --color-databricks: #dc4a2f;
+  --color-err: #cf3a48;
+  --color-warn: #b26b00;
+  --color-rec: #3b62d6;
+  --color-ok: #13866a;
+  --dots-color: #d6d0c5;
+  --grid-dot: #e3ded5;
+  --overlay: rgba(243, 241, 236, 0.7);
 }
 html,
 body,
@@ -60,7 +87,7 @@ body {
 /* React Flow theming */
 .react-flow {
   --xy-background-color: var(--color-ink);
-  --xy-background-pattern-dots-color: #2a3342;
+  --xy-background-pattern-dots-color: var(--dots-color);
   --xy-edge-label-background-color: var(--color-ink);
   --xy-edge-label-color: var(--color-soft);
   --xy-controls-button-background-color: var(--color-panel);
@@ -68,7 +95,7 @@ body {
   --xy-controls-button-color: var(--color-fg);
   --xy-controls-button-border-color: var(--color-line);
   --xy-minimap-background-color: var(--color-panel);
-  --xy-minimap-mask-background-color: rgba(10, 13, 19, 0.7);
+  --xy-minimap-mask-background-color: var(--overlay);
   --xy-handle-background-color: var(--color-accent);
   --xy-handle-border-color: var(--color-ink);
 }
@@ -84,7 +111,7 @@ body {
 }
 
 .grid-bg {
-  background-image: radial-gradient(circle at 1px 1px, #1e2633 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
   background-size: 22px 22px;
 }
 

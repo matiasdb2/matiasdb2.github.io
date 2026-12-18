@@ -6,8 +6,8 @@ import { formatUSD } from '../../engine/requirements';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { Button, SectionLabel } from '../ui';
+import { usePalette } from '../../theme';
 
-const CAT_COLORS = ['#c5f04a', '#4aa3ff', '#ff5f46', '#82a8ff', '#3fd5b0', '#f3b54a', '#b48cff', '#7d8696', '#e7eaf0'];
 
 function Assumptions() {
   const a = useArchitectureStore((s) => s.arch.assumptions);
@@ -56,6 +56,7 @@ function Assumptions() {
 }
 
 export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
+  const palette = usePalette();
   const { cost } = evaluation;
   const util = cost.utilization;
   const data = cost.byCategory.filter((c) => c.total > 0).map((c) => ({ name: CATEGORY_LABELS[c.category], value: Math.round(c.total) }));
@@ -92,9 +93,9 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} layout="vertical" margin={{ left: 4, right: 12 }}>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={110} tick={{ fill: '#b6bdc9', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#18202c' }} contentStyle={{ background: '#121822', border: '1px solid #232c3a', fontSize: 12 }} formatter={(v) => formatUSD(Number(v))} />
-                <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={false}>{data.map((_, i) => <Cell key={i} fill={CAT_COLORS[i % CAT_COLORS.length]} />)}</Bar>
+                <YAxis type="category" dataKey="name" width={110} tick={{ fill: palette.soft, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip cursor={{ fill: palette.raised }} contentStyle={{ background: palette.panel, border: `1px solid ${palette.line}`, color: palette.fg, fontSize: 12 }} formatter={(v) => formatUSD(Number(v))} />
+                <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={false}>{data.map((_, i) => <Cell key={i} fill={palette.chart[i % palette.chart.length]} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

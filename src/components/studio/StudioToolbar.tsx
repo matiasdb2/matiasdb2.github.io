@@ -8,6 +8,7 @@ import { persistence, useArchitectureStore } from '../../store/architecture-stor
 import { downloadDataUrl, downloadText, parseArchitectureJSON, slug, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../../utils/exporters';
 import { NODE_H, NODE_W } from '../architecture-canvas/ArchitectureCanvas';
 import { Button } from '../ui';
+import { PALETTE, getTheme } from '../../theme';
 
 async function exportPng(name: string) {
   const arch = useArchitectureStore.getState().arch;
@@ -20,7 +21,7 @@ async function exportPng(name: string) {
   const height = Math.min(2000, Math.max(700, bounds.height + 200));
   const vp = getViewportForBounds(bounds, width, height, 0.2, 2, 0.1);
   const url = await toPng(viewport, {
-    backgroundColor: '#0a0d13',
+    backgroundColor: PALETTE[getTheme()].ink,
     width,
     height,
     style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },

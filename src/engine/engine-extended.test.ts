@@ -11,6 +11,7 @@ import { evaluateArchitecture } from './evaluate';
 import { budgetScore } from './scoring-engine';
 import { evaluateCheck } from './requirements';
 import { createPersistence, type KeyValueStore } from '../utils/persistence';
+import { alignLayout } from '../utils/align';
 import { parseArchitectureJSON, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../utils/exporters';
 
 function arch(scenarioId: string | null, types: string[], links: [number, number][] = []): Architecture {
@@ -229,5 +230,29 @@ describe('readability', () => {
     const detail = ev.validation.requirements.find((r) => r.id === 'm-retention')?.detail ?? '';
     expect(detail).toContain('Retention period ≥ 7 years');
     expect(detail).not.toContain('retentionYears');
+  });
+});
+
+describe('canvas align', () => {
+  const size = { width: 196, height: 58 };
+  it('snaps nearly aligned boxes into shared rows and columns on the grid', () => {
+    const moves = alignLayout([
+      { id: 'a', position: { x: 3, y: 7 } },
+      { id: 'b', position: { x: 287, y: -12 } },
+      { id: 'c', position: { x: 11, y: 151 } },
+    ], size);
+    const at = Object.fromEntries(moves.map((m) => [m.id, m.position]));
+    expect(at.a?.y ?? 0).toBe(at.b?.y);
+    expect(at.a?.x ?? 0).toBe(at.c?.x ?? 0);
+    for (const p of Object.values(at)) expect([Math.abs(p.x % 20), Math.abs(p.y % 20)]).toEqual([0, 0]);
+  });
+  it('pushes apart boxes that would overlap in a row', () => {
+    const moves = alignLayout([{ id: 'a', position: { x: 0, y: 0 } }, { id: 'b', position: { x: 100, y: 10 } }], size);
+    const b = moves.find((m) => m.id === 'b')!.position;
+    expect(b.y).toBe(0);
+    expect(b.x).toBeGreaterThanOrEqual(196 + 24);
+  });
+  it('leaves an already aligned layout untouched', () => {
+    expect(alignLayout(referenceLakehouse().nodes, size)).toEqual([]);
   });
 });
