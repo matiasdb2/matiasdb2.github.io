@@ -22,6 +22,7 @@ export const CATEGORY_GROUP: Record<ComponentCategory, CategoryGroup> = {
   storage: 'storage',
   governance: 'governance',
   security: 'governance',
+  network: 'governance',
   orchestration: 'orchestration',
   devops: 'orchestration',
   analytics: 'analytics',

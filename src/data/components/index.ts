@@ -5,6 +5,7 @@ import { storageComponents } from './storage';
 import { processingComponents, orchestrationComponents } from './processing';
 import { governanceComponents, securityComponents } from './governance-security';
 import { devopsComponents } from './devops';
+import { networkComponents } from './network';
 import { analyticsComponents, aiComponents } from './analytics-ai';
 
 /**
@@ -20,6 +21,7 @@ export const COMPONENTS: ComponentDefinition[] = [
   ...orchestrationComponents,
   ...governanceComponents,
   ...securityComponents,
+  ...networkComponents,
   ...devopsComponents,
   ...analyticsComponents,
   ...aiComponents,
@@ -45,6 +47,7 @@ export const CATEGORY_ORDER: ComponentCategory[] = [
   'orchestration',
   'governance',
   'security',
+  'network',
   'devops',
   'analytics',
   'ai',
@@ -58,6 +61,7 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   orchestration: 'Orchestration',
   governance: 'Governance',
   security: 'Security',
+  network: 'Networking',
   devops: 'DevOps',
   analytics: 'Analytics',
   ai: 'AI & Machine Learning',

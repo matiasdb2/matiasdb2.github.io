@@ -7,8 +7,9 @@ import { resolveProps } from '../../engine/conditions';
  * Reference design: an industry retail and supply-chain lakehouse. It shows every part of
  * the Studio together: several source systems with different ingestion methods (Data
  * Factory, Lakeflow Connect over ExpressRoute, SAP BDC sharing, event streaming), a
- * medallion lakehouse, BI and AI serving, governance, monitoring, CI/CD, Terraform, and
- * zones and labels for what the catalogue cannot express.
+ * medallion lakehouse, BI and AI serving, governance, monitoring, CI/CD, Terraform, a private
+ * hub-and-spoke network (nothing exposed to the internet), and zones and labels for what the
+ * catalogue cannot express.
  * Used by the landing page and `/studio?sample=reference`. Not used to auto-solve scenarios.
  */
 export function referenceLakehouse(): Architecture {
@@ -40,18 +41,26 @@ export function referenceLakehouse(): Architecture {
     n('delta', 'delta-lake', C[4], R(1), { medallion: 'bronze-silver-gold', changeDataFeed: true }, 'medallion'),
     // Serving & AI
     n('dbsql', 'dbsql-warehouse', C[5], R(0), { size: 'S', maxClusters: 2, hoursPerDay: 3, daysPerMonth: 30 }, 'gold SQL'),
-    n('pbi', 'power-bi', C[6], R(0), { licensing: 'pro', creators: 25, viewers: 300, connectionMode: 'import', gateway: false }, 'Retail dashboards'),
+    n('pbi', 'power-bi', C[6], R(0), { licensing: 'pro', creators: 25, viewers: 300, connectionMode: 'import', gateway: true }, 'Retail dashboards'),
     n('mlflow', 'mlflow', C[5], R(2), {}, 'demand forecasting'),
     n('serving', 'model-serving', C[6], R(2), { scaleToZero: true }, 'forecast API'),
     // Governance, security & monitoring
     n('entra', 'entra-id', C[0], R(6), { pim: false }),
     n('kv', 'key-vault', C[1], R(6)),
-    n('pl', 'private-link', C[2], R(6)),
-    n('mon', 'azure-monitor', C[3], R(6)),
-    n('uc', 'unity-catalog', C[4], R(6), { rowFilters: true, columnMasks: true, dataQualityMonitoring: true }),
+    n('mon', 'azure-monitor', C[2], R(6)),
+    n('uc', 'unity-catalog', C[3], R(6), { rowFilters: true, columnMasks: true, dataQualityMonitoring: true }),
+    // Network: hub with shared connectivity, spoke hosting the workspace and private endpoints
+    n('hub', 'vnet', C[0], R(8), { role: 'hub', subnets: 5, peeringTB: 0 }, 'hub-vnet'),
+    n('er', 'expressroute-gateway', C[1], R(8), { circuit: 'metered-1g' }, 'ExpressRoute · stores & DC'),
+    n('fw', 'azure-firewall', C[2], R(8), { sku: 'standard', dataProcessedTB: 5 }, 'hub firewall'),
+    n('dns', 'dns-private-resolver', C[3], R(8)),
+    n('bastion', 'bastion', C[0], R(9)),
+    n('spoke', 'vnet', C[4], R(8), { role: 'spoke', subnets: 4, peeringTB: 2 }, 'spoke-vnet · workspace'),
+    n('pl', 'private-link', C[5], R(8), { endpoints: 8 }, 'private endpoints'),
+    n('ncc', 'databricks-ncc', C[6], R(8), { privateEndpoints: 2, egressPolicy: 'restricted' }, 'serverless NCC'),
     // CI/CD & IaC
     n('repos', 'devops-repos', C[0], R(-3)),
-    n('pipes', 'devops-pipelines', C[1], R(-3)),
+    n('pipes', 'devops-pipelines', C[1], R(-3), { selfHostedParallelJobs: 1 }),
     n('dab', 'asset-bundles', C[2], R(-3), { targets: 3 }),
     n('tf', 'terraform', C[3], R(-3)),
   ];
@@ -63,6 +72,9 @@ export function referenceLakehouse(): Architecture {
     ['uc', 'delta'], ['uc', 'dbsql'], ['uc', 'mlflow'], ['entra', 'uc'], ['kv', 'adf'], ['kv', 'etl'],
     ['pl', 'adls'], ['pl', 'ws'], ['adf', 'mon'], ['etl', 'mon'], ['dlt', 'mon'],
     ['repos', 'pipes'], ['pipes', 'dab'], ['pipes', 'tf'], ['dab', 'ws'], ['tf', 'uc'],
+    ['hub', 'er'], ['hub', 'fw'], ['hub', 'dns'], ['hub', 'bastion'], ['spoke', 'ws'],
+    ['er', 'ws'], ['fw', 'ws'], ['bastion', 'ws'], ['dns', 'pl'],
+    ['pl', 'kv'], ['pl', 'eh'], ['ncc', 'adls'], ['ncc', 'ws'],
   ];
   arch.edges = links.map(([s, t], i) => ({ id: `ref-e${i}`, source: s, target: t }));
   arch.annotations = referenceAnnotations();
@@ -90,7 +102,11 @@ function referenceAnnotations(): Annotation[] {
     t('t-lh', 820, 300, 476, 80, 'orange', 'Bronze → silver → gold Delta tables · expectations on silver · SAP data products shared in with zero copy · 7-year retention'),
     z('z-srv', 1360, -40, 516, 420, 'green', 'Serving · BI & AI'),
     t('t-srv', 1380, 110, 476, 80, 'green', 'Gold star schema (40 facts and dims) for Power BI · demand-forecast model served as an API'),
-    z('z-gov', -20, 780, 1336, 200, 'purple', 'Governance, security & monitoring'),
-    t('t-gov', 0, 910, 1296, 50, 'purple', 'Unity Catalog per environment with row filters and column masks · Entra ID groups · secrets in Key Vault · private endpoints · logs and alerts in Azure Monitor'),
+    z('z-gov', -20, 780, 1056, 200, 'purple', 'Governance, security & monitoring'),
+    t('t-gov', 0, 910, 1016, 50, 'purple', 'Unity Catalog per environment with row filters and column masks · Entra ID groups · secrets in Key Vault · logs and alerts in Azure Monitor'),
+    z('z-hub', -20, 1060, 1056, 300, 'pink', 'Hub VNet · shared connectivity'),
+    t('t-hub', 280, 1270, 736, 70, 'pink', 'ExpressRoute to the stores and the datacentre · all spoke egress through Azure Firewall · on-prem DNS forwards privatelink.* zones to the resolver · admin access through Bastion'),
+    z('z-spoke', 1060, 1060, 816, 300, 'slate', 'Spoke VNet · one per environment, peered to the hub'),
+    t('t-spoke', 1080, 1240, 776, 90, 'slate', 'Workspace injected here with no public IPs · public access disabled on the workspace, ADLS, Key Vault and Event Hubs · serverless reaches ADLS through NCC private endpoints with restricted egress · Power BI through a VNet data gateway'),
   ];
 }

@@ -68,8 +68,8 @@ test('guided design journey: scenario → build → validate → cost → score 
 test('reference sample loads with no errors and deep links work', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/studio?sample=reference');
-  await expect(page.getByTestId('canvas-node')).toHaveCount(28);
-  await expect(page.getByTestId('canvas-zone')).toHaveCount(6);
+  await expect(page.getByTestId('canvas-node')).toHaveCount(35);
+  await expect(page.getByTestId('canvas-zone')).toHaveCount(8);
   await expect(page.getByRole('button', { name: /0 errors/ })).toBeVisible();
   await page.goto('/about');
   await expect(page.getByText('Matias Bertuzzi').first()).toBeVisible();

@@ -7,7 +7,7 @@ src/
   engine/           Pure TypeScript, no React — fully unit-tested
     conditions.ts          Declarative property conditions → capabilities
     dependency-engine.ts   ArchitectureGraph: edge classification, data paths, dependencies
-    rules/                 Validation rules (foundation, security, operations, cost-efficiency)
+    rules/                 Validation rules (foundation, sources, security and network, operations, cost-efficiency)
     requirements.ts        Declarative scenario requirement checks
     cost-calculator.ts     Cost models keyed by component pricingKey
     scoring-engine.ts      Weighted dimension scores with caps
