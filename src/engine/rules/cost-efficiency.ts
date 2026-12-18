@@ -1,0 +1,198 @@
+/** Cost, retention and compute-efficiency rules. */
+import type { Finding } from '../../types';
+import { adlsMonthly } from '../cost-calculator';
+import { formatUSD } from '../requirements';
+import { makeFinding, type ValidationRule } from './types';
+
+export const budgetRule: ValidationRule = {
+  id: 'budget',
+  title: 'Budget',
+  description: 'The estimated run-rate must fit the scenario budget.',
+  run({ cost, graph }) {
+    const out: Finding[] = [];
+    if (cost.budget === null || !graph.nodes.length) return out;
+    const u = cost.utilization ?? 0;
+    const pct = Math.round(u * 100);
+    const drivers = cost.topDrivers.map((d) => `${d.name} (${formatUSD(d.total)})`).join(', ');
+    if (u > 1) {
+      out.push(makeFinding('budget', 'over', 'error', 'cost', {
+        title: 'Estimated cost exceeds the budget',
+        what: `Estimated ${formatUSD(cost.total)}/month is ${pct}% of the ${formatUSD(cost.budget)} budget.`,
+        why: 'A design the organisation cannot afford will not be approved, or will be cut in ways that remove important controls.',
+        fix: `Start with the largest drivers: ${drivers}. Typical levers: jobs instead of all-purpose compute, autoscaling, fewer always-on hours, smaller non-production environments, lifecycle tiering.`,
+        nodeIds: cost.topDrivers.map((d) => d.nodeId),
+        tags: ['cost', 'budget'],
+        weight: 2,
+      }));
+    } else if (u > 0.9) {
+      out.push(makeFinding('budget', 'tight', 'warning', 'cost', {
+        title: 'Little budget headroom',
+        what: `Estimated cost is ${pct}% of budget.`,
+        why: 'Estimates are illustrative; real usage typically grows after go-live. Under 10% headroom leaves no room for growth.',
+        fix: `Review the largest drivers: ${drivers}.`,
+        tags: ['cost', 'budget'],
+      }));
+    } else {
+      out.push(makeFinding('budget', 'within', 'passed', 'cost', {
+        title: 'Within budget',
+        what: `Estimated cost is ${pct}% of the ${formatUSD(cost.budget)} budget.`,
+        why: 'Headroom absorbs growth and estimation error.',
+        tags: ['cost', 'budget'],
+        weight: 2,
+      }));
+    }
+    return out;
+  },
+};
+
+export const computeEfficiencyRule: ValidationRule = {
+  id: 'compute-efficiency',
+  title: 'Compute efficiency',
+  description: 'Compute type, scaling and runtime choices for classic Databricks compute.',
+  run({ graph, profile }) {
+    const out: Finding[] = [];
+    for (const c of graph.ofType('databricks-compute')) {
+      const workload = String(c.props.workloadType);
+      if (c.props.computeType === 'all-purpose' && workload !== 'ml' && profile.production) {
+        out.push(makeFinding('compute-efficiency', `all-purpose:${c.node.id}`, 'warning', 'cost', {
+          title: 'Production pipelines on all-purpose compute',
+          what: `${c.label} runs ${workload} workloads on all-purpose (interactive) compute.`,
+          why: 'All-purpose DBUs cost roughly 1.8× jobs DBUs, and interactive clusters are shared with ad-hoc users — slower and less isolated.',
+          fix: 'Run scheduled pipelines on jobs compute (or serverless); keep all-purpose for development.',
+          suggestedComponents: ['serverless-compute'],
+          nodeIds: [c.node.id],
+          tags: ['cost', 'processing'],
+          weight: 1.5,
+        }));
+      }
+      if (c.props.autoscaling !== true) {
+        const peaks = profile.seasonalPeaks;
+        out.push(makeFinding('compute-efficiency', `autoscale:${c.node.id}`, peaks ? 'warning' : 'recommendation', 'scalability', {
+          title: peaks ? 'Fixed-size cluster for a seasonal workload' : 'Autoscaling disabled',
+          what: `${c.label} runs a fixed ${c.props.workers} workers.`,
+          why: peaks
+            ? 'Seasonal peaks need more capacity for a few weeks; a fixed cluster either fails at peak or overpays all year.'
+            : 'Fixed clusters overpay during light stages and cannot absorb unexpected volume.',
+          fix: 'Enable autoscaling, or move the workload to serverless compute.',
+          nodeIds: [c.node.id],
+          tags: ['scalability', 'seasonal'],
+        }));
+      } else {
+        out.push(makeFinding('compute-efficiency', `autoscale:${c.node.id}`, 'passed', 'scalability', {
+          title: `${c.label} scales with load`,
+          what: 'Autoscaling adds and removes workers with demand.',
+          why: 'Capacity follows workload instead of being sized for peak.',
+          nodeIds: [c.node.id],
+          tags: ['scalability'],
+        }));
+      }
+      if (c.props.runtime === '13.3') {
+        out.push(makeFinding('compute-efficiency', `runtime:${c.node.id}`, 'recommendation', 'maintainability', {
+          title: 'Ageing Databricks Runtime',
+          what: `${c.label} uses 13.3 LTS.`,
+          why: 'Older runtimes reach end of support and miss performance and Unity Catalog improvements.',
+          fix: 'Plan an upgrade to a current LTS runtime.',
+          nodeIds: [c.node.id],
+          tags: ['maintainability'],
+        }));
+      }
+      if (workload === 'batch' && Number(c.props.hoursPerDay) >= 20) {
+        out.push(makeFinding('compute-efficiency', `always-on-batch:${c.node.id}`, 'recommendation', 'cost', {
+          title: 'Batch cluster running almost all day',
+          what: `${c.label} is a batch cluster estimated at ${c.props.hoursPerDay} hours/day.`,
+          why: 'Batch job clusters should terminate when work completes; near-24h usage suggests idle time or a misclassified streaming workload.',
+          fix: 'Use job clusters that terminate after each run, or reclassify as streaming.',
+          nodeIds: [c.node.id],
+          tags: ['cost'],
+        }));
+      }
+    }
+    if (profile.dailyBatchTB >= 1) {
+      const spark = graph.withCapability('spark-compute');
+      const classicOnly = spark.length > 0 && spark.every((n) => n.def.type === 'databricks-compute');
+      const maxWorkers = Math.max(0, ...spark.filter((n) => n.def.type === 'databricks-compute').map((n) => Number(n.props.workers) || 0));
+      if (classicOnly && maxWorkers <= 2) {
+        out.push(makeFinding('compute-efficiency', 'batch-window', 'warning', 'scalability', {
+          title: 'Compute likely undersized for the batch window',
+          what: `~${profile.dailyBatchTB} TB/day must be processed, but the largest cluster has ${maxWorkers} worker(s).`,
+          why: 'Two workers rarely transform terabytes within a nightly window; jobs will overrun into business hours.',
+          fix: 'Increase max workers (with autoscaling) or use serverless compute.',
+          tags: ['scalability', 'batch'],
+        }));
+      }
+    }
+    return out;
+  },
+};
+
+export const retentionRule: ValidationRule = {
+  id: 'retention',
+  title: 'Retention',
+  description: 'Retention requirements, immutability and the cost of keeping data for years.',
+  run({ graph, profile, price }) {
+    const out: Finding[] = [];
+    const lakes = graph.withCapability('lake-storage');
+    if (profile.retentionYears > 0 && lakes.length) {
+      const ok = lakes.some((l) => Number(l.props.retentionYears) >= profile.retentionYears);
+      out.push(
+        ok
+          ? makeFinding('retention', 'period', 'passed', 'maintainability', {
+              title: `${profile.retentionYears}-year retention configured`,
+              what: 'Lake storage retention meets the requirement.',
+              why: 'Retention requirements typically come from audit and regulatory obligations.',
+              tags: ['retention'],
+            })
+          : makeFinding('retention', 'period', 'warning', 'maintainability', {
+              title: 'Retention shorter than required',
+              what: `Data must be retained ${profile.retentionYears} years; storage is configured for ${Math.max(...lakes.map((l) => Number(l.props.retentionYears)))}.`,
+              why: 'Deleting data before its retention period ends is a compliance breach.',
+              fix: `Set retention to at least ${profile.retentionYears} years on ADLS (and keep bronze or snapshot data that long).`,
+              nodeIds: lakes.map((l) => l.node.id),
+              tags: ['retention'],
+            }),
+      );
+      if (profile.regulated && !lakes.some((l) => l.props.immutability === true)) {
+        out.push(makeFinding('retention', 'immutability', 'warning', 'security', {
+          title: 'Regulated records can be altered',
+          what: 'No immutability (WORM) policy on lake storage.',
+          why: 'Regulators expect retained records to be tamper-proof, not merely kept.',
+          fix: 'Enable time-based immutability policies on the containers holding reported data.',
+          nodeIds: lakes.map((l) => l.node.id),
+          tags: ['retention', 'compliance'],
+        }));
+      }
+    }
+    for (const l of lakes) {
+      if (Number(l.props.retentionYears) >= 3 && l.props.lifecyclePolicy !== true) {
+        const now = adlsMonthly(l.props, price).lines.reduce((s, x) => s + x.monthly, 0);
+        const tiered = adlsMonthly({ ...l.props, lifecyclePolicy: true }, price).lines.reduce((s, x) => s + x.monthly, 0);
+        const saving = now - tiered;
+        if (saving > 1) {
+          out.push(makeFinding('retention', `lifecycle:${l.node.id}`, 'recommendation', 'cost', {
+            title: 'Long retention in the Hot tier',
+            what: `${l.label} keeps ${l.props.retentionYears} years of data entirely in the Hot tier.`,
+            why: `Most history is rarely read. Lifecycle tiering would save about ${formatUSD(saving)}/month in production alone (illustrative).`,
+            fix: 'Enable lifecycle rules (Hot → Cool → Cold) for data older than 30–90 days.',
+            nodeIds: [l.node.id],
+            tags: ['retention', 'cost'],
+          }));
+        }
+      }
+    }
+    for (const d of graph.ofType('delta-lake')) {
+      if (Number(d.props.timeTravelDays) > 30) {
+        out.push(makeFinding('retention', `timetravel:${d.node.id}`, 'recommendation', 'cost', {
+          title: 'Time travel used as retention',
+          what: `Delta time travel is kept for ${d.props.timeTravelDays} days.`,
+          why: 'Long time-travel windows keep every superseded file and block VACUUM. Time travel is for recovery, not archiving.',
+          fix: 'Keep time travel short (7–30 days) and create explicit snapshots or historised (SCD) tables for long retention.',
+          nodeIds: [d.node.id],
+          tags: ['retention', 'cost'],
+        }));
+      }
+    }
+    return out;
+  },
+};
+
+export const costRules: ValidationRule[] = [budgetRule, computeEfficiencyRule, retentionRule];

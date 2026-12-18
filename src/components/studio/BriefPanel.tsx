@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import { Lightbulb } from 'lucide-react';
+import type { WorkloadProfile } from '../../types';
+import { CATEGORY_LABELS, getComponent } from '../../data/components';
+import { getScenario } from '../../data/scenarios';
+import { formatUSD } from '../../engine/requirements';
+import type { Evaluation } from '../../engine/evaluate';
+import { assistant } from '../../engine/assistant';
+import { Link } from '../../router';
+import { useArchitectureStore } from '../../store/architecture-store';
+import { Button, SectionLabel } from '../ui';
+
+const ENVS = ['dev', 'test', 'prod'] as const;
+
+function Environments() {
+  const envs = useArchitectureStore((s) => s.arch.settings.environments);
+  return (
+    <section>
+      <SectionLabel>Environments</SectionLabel>
+      <div className="flex gap-2" role="group" aria-label="Environments">
+        {ENVS.map((e) => {
+          const on = envs.includes(e);
+          return (
+            <label key={e} className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] ${on ? 'border-accent/60 text-fg' : 'border-line text-muted'}`}>
+              <input type="checkbox" className="accent-[var(--color-accent)]" checked={on} onChange={(ev) => useArchitectureStore.getState().setEnvironments(ev.target.checked ? [...envs, e] : envs.filter((x) => x !== e))} />
+              {e}
+            </label>
+          );
+        })}
+      </div>
+      <p className="mt-1.5 text-[11.5px] text-muted">Non-production environments add cost at the sizing factor set in the Cost tab.</p>
+    </section>
+  );
+}
+
+const PROFILE_FLAGS: [keyof WorkloadProfile, string][] = [
+  ['production', 'Production workload'],
+  ['streaming', 'Streaming / event data'],
+  ['onPremSources', 'On-premises sources'],
+  ['sensitiveData', 'Sensitive data (PII, financial)'],
+  ['regulated', 'Regulated industry'],
+  ['selfServiceBI', 'Self-service BI'],
+  ['dataQuality', 'Data-quality rules required'],
+  ['lineage', 'Lineage required'],
+  ['auditability', 'Auditability required'],
+  ['separationOfDuties', 'Separation of duties'],
+  ['seasonalPeaks', 'Seasonal peaks'],
+  ['aiWorkloads', 'AI / ML workloads'],
+];
+
+function FreeProfile() {
+  const p = useArchitectureStore((s) => s.arch.profile);
+  const set = useArchitectureStore.getState().setProfile;
+  const num = (key: keyof WorkloadProfile, label: string, min: number, max: number) => (
+    <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">{label}
+      <input type="number" min={min} max={max} value={p[key] as number} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) set({ [key]: n }); }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-mono text-[12px]" />
+    </label>
+  );
+  return (
+    <section>
+      <SectionLabel>Workload context</SectionLabel>
+      <p className="mb-2 text-[12px] text-muted">Free mode has no brief, so describe the workload. The validator adapts its rules (severity, required controls) to this context.</p>
+      <div className="grid grid-cols-1 gap-x-3">
+        {PROFILE_FLAGS.map(([key, label]) => (
+          <label key={key} className="flex items-center justify-between py-1 text-[13px] text-soft">{label}
+            <input type="checkbox" className="accent-[var(--color-accent)]" checked={p[key] === true} onChange={(e) => set({ [key]: e.target.checked })} />
+          </label>
+        ))}
+        {num('requiredEnvironments', 'Environments expected', 1, 3)}
+        {num('retentionYears', 'Retention (years)', 0, 15)}
+        {num('peakIngressMBps', 'Peak event ingress (MB/s)', 0, 1000)}
+        {num('dailyBatchTB', 'Daily batch volume (TB)', 0, 1000)}
+        {num('streamingLatencySeconds', 'Streaming latency target (s)', 0, 86400)}
+      </div>
+    </section>
+  );
+}
+
+function NextDecision({ evaluation }: { evaluation: Evaluation }) {
+  const scenarioId = useArchitectureStore((s) => s.arch.scenarioId);
+  const scenario = getScenario(scenarioId)!;
+  const [level, setLevel] = useState(0);
+  const order = { must: 0, should: 1, could: 2 } as const;
+  const unmet = scenario.requirements
+    .filter((r) => !evaluation.validation.requirements.find((x) => x.id === r.id)?.met)
+    .sort((a, b) => order[a.priority] - order[b.priority]);
+  const [index, setIndex] = useState(0);
+  const req = unmet[Math.min(index, unmet.length - 1)];
+  if (!req) {
+    return <div className="rounded-md border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and cost to optimise the design.</div>;
+  }
+  return (
+    <div className="rounded-md border border-accent/40 bg-accent/5 p-3" data-testid="next-decision">
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-accent"><Lightbulb size={13} /> Next decision · {req.priority}</span>
+        {unmet.length > 1 && <button className="text-[12px] text-muted hover:text-fg" onClick={() => { setIndex((index + 1) % unmet.length); setLevel(0); }}>Skip ({unmet.length - 1} more)</button>}
+      </div>
+      <p className="mt-1.5 text-sm font-medium">{req.title}</p>
+      <p className="mt-1 text-[13px] text-soft">{req.guidance}</p>
+      {level >= 1 && req.exploreCategories.length > 0 && <p className="mt-2 text-[12.5px] text-soft">Explore: {req.exploreCategories.map((c) => CATEGORY_LABELS[c]).join(', ')}.</p>}
+      {level >= 2 && req.candidates.length > 0 && (
+        <ul className="mt-2 space-y-1 text-[12.5px]">
+          {req.candidates.map((c) => <li key={c.type}><b className="font-medium">{getComponent(c.type)?.shortName}</b> <span className="text-soft">— {c.note}</span></li>)}
+        </ul>
+      )}
+      {level < 2 && (req.exploreCategories.length > 0 || req.candidates.length > 0) && (
+        <Button variant="subtle" className="mt-2 -ml-2" onClick={() => setLevel(level + 1)}>{level === 0 ? 'Show a hint' : 'Show candidate services and trade-offs'}</Button>
+      )}
+    </div>
+  );
+}
+
+export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
+  const arch = useArchitectureStore((s) => s.arch);
+  const scenario = getScenario(arch.scenarioId);
+  return (
+    <div className="space-y-5 p-4">
+      {scenario ? (
+        <>
+          <section>
+            <SectionLabel>Guided scenario</SectionLabel>
+            <h2 className="text-base font-semibold">{scenario.title}</h2>
+            <p className="mt-1 text-[13px] text-soft">{scenario.summary}</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 font-mono text-[11.5px] text-muted">
+              <span>budget {formatUSD(scenario.budget.monthlyUSD)}/mo</span>
+              <span>{scenario.profile.requiredEnvironments} environments</span>
+              <span>{scenario.requirements.length} requirements</span>
+            </div>
+            <Link to={`/scenarios?id=${scenario.id}`} className="mt-2 inline-block text-[12.5px] text-accent">Read the full brief →</Link>
+          </section>
+          <NextDecision key={scenario.id} evaluation={evaluation} />
+          <section>
+            <SectionLabel>Key volumes</SectionLabel>
+            <dl className="text-[12.5px]">{scenario.dataVolumes.map((d) => <div key={d.label} className="flex justify-between border-t border-line/60 py-1"><dt className="text-muted">{d.label}</dt><dd className="font-mono">{d.value}</dd></div>)}</dl>
+          </section>
+          <Environments />
+        </>
+      ) : (
+        <>
+          <section>
+            <SectionLabel>Free architecture</SectionLabel>
+            <p className="text-[13px] text-soft">No scenario: design anything with Azure and Databricks services. Pick a scenario from the toolbar for guided coaching and requirement checks.</p>
+          </section>
+          <Environments />
+          <FreeProfile />
+        </>
+      )}
+      <section className="rounded-md border border-dashed border-line p-3 text-[12px] text-muted">
+        <b className="text-soft">AI Architect assistant — planned.</b> {assistant.available ? '' : 'Not available in this release; all feedback here comes from the deterministic rules engine.'}
+      </section>
+    </div>
+  );
+}
