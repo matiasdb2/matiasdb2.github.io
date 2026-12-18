@@ -3,6 +3,7 @@ import {
   Activity, Bot, Boxes, Cable, ChartColumn, ChartPie, CloudLightning, Cpu, Database, Factory, FileCode,
   FingerprintPattern, FlaskConical, FolderInput, Gauge, GitBranch, GitFork, Globe, KeyRound, Layers, Lock,
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap, Box,
+  Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentDefinition, Severity } from '../../types';
@@ -11,6 +12,7 @@ const ICONS: Record<string, LucideIcon> = {
   Activity, Bot, Boxes, Cable, ChartColumn, ChartPie, CloudLightning, Cpu, Database, Factory, FileCode,
   FingerprintPattern, FlaskConical, FolderInput, Gauge, GitBranch, GitFork, Globe, KeyRound, Layers, Lock,
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap,
+  Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
 };
 
 export function ComponentIcon({ def, size = 16 }: { def: Pick<ComponentDefinition, 'icon' | 'vendor'>; size?: number }) {
@@ -24,6 +26,7 @@ export function VendorBadge({ vendor }: { vendor: ComponentDefinition['vendor'] 
     azure: ['Azure', 'text-azure border-azure/40'],
     databricks: ['Databricks', 'text-databricks border-databricks/40'],
     partner: ['IaC tool', 'text-soft border-line'],
+    external: ['Source system', 'text-soft border-line'],
   } as const;
   const [label, cls] = map[vendor];
   return <span className={`rounded border px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide ${cls}`}>{label}</span>;

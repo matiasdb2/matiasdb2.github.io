@@ -10,7 +10,8 @@ import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
 import { PALETTE, useTheme, type Palette } from '../../theme';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, SquareDashed, Type } from 'lucide-react';
+import { ANNOTATION_HEX, TextNode, ZoneNode, type TextFlowNode, type ZoneFlowNode } from './annotations';
 import { GRID, alignLayout } from '../../utils/align';
 
 export const DRAG_MIME = 'application/x-architecture-component';
@@ -47,7 +48,8 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
 });
 
 const SIDES = [Position.Left, Position.Right, Position.Top, Position.Bottom] as const;
-const nodeTypes = { arch: ArchNode };
+const nodeTypes = { arch: ArchNode, zone: ZoneNode, text: TextNode };
+type FlowNode = ArchFlowNode | ZoneFlowNode | TextFlowNode;
 
 /** Pick the facing sides of two nodes so edges take the short way instead of looping around. */
 function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): [string, string] {
@@ -68,6 +70,10 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
   const arch = useArchitectureStore((s) => s.arch);
   const selectedNodeId = useArchitectureStore((s) => s.selectedNodeId);
   const selectedEdgeId = useArchitectureStore((s) => s.selectedEdgeId);
+  const selectedAnnotationId = useArchitectureStore((s) => s.selectedAnnotationId);
+  const wrapper = useRef<HTMLDivElement>(null);
+  /** Boxes and labels inside a zone at drag start, so they move with it. */
+  const carried = useRef<{ zone: string; start: { x: number; y: number }; nodes: Map<string, { x: number; y: number }>; notes: Map<string, { x: number; y: number }> } | null>(null);
   const { screenToFlowPosition, fitView } = useReactFlow();
   const alignAll = useCallback(() => {
     const store = useArchitectureStore.getState();
@@ -99,7 +105,43 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
     return map;
   }, [evaluation]);
 
-  const nodes: ArchFlowNode[] = arch.nodes.map((n) => ({
+  const annotations = arch.annotations ?? [];
+  const annotationIds = useMemo(() => new Set(annotations.map((a) => a.id)), [annotations]);
+  const annotationNodes: (ZoneFlowNode | TextFlowNode)[] = annotations.map((a) => ({
+    id: a.id,
+    type: a.kind,
+    position: a.position,
+    width: a.width,
+    height: a.height,
+    selected: a.id === selectedAnnotationId,
+    zIndex: a.kind === 'zone' ? -1 : 5,
+    data: { annotation: a },
+    ariaLabel: a.kind === 'zone' ? `Zone ${a.text}` : `Label ${a.text}`,
+  }));
+
+  const addAnnotation = useCallback((kind: 'zone' | 'text') => {
+    const r = wrapper.current?.getBoundingClientRect();
+    const c = screenToFlowPosition({ x: (r?.left ?? 0) + (r?.width ?? 800) / 2, y: (r?.top ?? 0) + (r?.height ?? 600) / 2 });
+    const [w, h] = kind === 'zone' ? [280, 360] : [200, 40];
+    useArchitectureStore.getState().addAnnotation(kind, { x: Math.round((c.x - w / 2) / GRID) * GRID, y: Math.round((c.y - h / 2) / GRID) * GRID });
+  }, [screenToFlowPosition]);
+
+  const onNodeDragStart = useCallback((_: unknown, node: Node) => {
+    const store = useArchitectureStore.getState();
+    store.apply((a) => a, true); // one undo snapshot per drag
+    const zone = (store.arch.annotations ?? []).find((a) => a.id === node.id && a.kind === 'zone');
+    if (!zone) { carried.current = null; return; }
+    const inside = (p: { x: number; y: number }, w: number, h: number) =>
+      p.x >= zone.position.x && p.y >= zone.position.y && p.x + w <= zone.position.x + zone.width && p.y + h <= zone.position.y + zone.height;
+    carried.current = {
+      zone: zone.id,
+      start: zone.position,
+      nodes: new Map(store.arch.nodes.filter((n) => inside(n.position, NODE_W, NODE_H)).map((n) => [n.id, n.position])),
+      notes: new Map((store.arch.annotations ?? []).filter((a) => a.kind === 'text' && inside(a.position, a.width, a.height)).map((a) => [a.id, a.position])),
+    };
+  }, []);
+
+  const nodes: FlowNode[] = [...annotationNodes, ...arch.nodes.map((n): ArchFlowNode => ({
     id: n.id,
     type: 'arch',
     position: n.position,
@@ -107,7 +149,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
     measured: measured.current.get(n.id),
     data: { label: nodeLabel(n), type: n.type, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0 },
     ariaLabel: `${nodeLabel(n)} component`,
-  }));
+  }))];
 
   const positions = new Map(arch.nodes.map((n) => [n.id, n.position]));
   const edges: Edge[] = evaluation.graph.edges.map((e) => {
@@ -141,16 +183,34 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
     };
   });
 
-  const onNodesChange = useCallback((changes: NodeChangeset<ArchFlowNode>) => {
+  const onNodesChange = useCallback((changes: NodeChangeset<FlowNode>) => {
     const store = useArchitectureStore.getState();
-    for (const d of changes.getByType('dimensions')) if (d.dimensions) measured.current.set(d.id, d.dimensions);
-    for (const s of changes.getByType('select')) if (s.selected) store.select(s.id);
-    const moves = changes.getByType('position').filter((p) => p.position).map((p) => ({ id: p.id, position: p.position! }));
+    const isNote = (id: string) => annotationIds.has(id);
+    for (const d of changes.getByType('dimensions')) {
+      if (!d.dimensions) continue;
+      if (isNote(d.id)) {
+        if (d.resizing || d.setAttributes) store.updateAnnotation(d.id, { width: Math.round(d.dimensions.width), height: Math.round(d.dimensions.height) }, false);
+      } else measured.current.set(d.id, d.dimensions);
+    }
+    for (const s of changes.getByType('select')) if (s.selected) { if (isNote(s.id)) store.selectAnnotation(s.id); else store.select(s.id); }
+    const all = changes.getByType('position').filter((p) => p.position).map((p) => ({ id: p.id, position: p.position! }));
     // Undo snapshot is taken once at drag start (onNodeDragStart), not per pixel.
-    if (moves.length) store.moveNodes(moves, false);
+    const noteMoves = all.filter((m) => isNote(m.id));
+    const nodeMoves = all.filter((m) => !isNote(m.id));
+    const c = carried.current;
+    const zoneMove = c && noteMoves.find((m) => m.id === c.zone);
+    if (c && zoneMove) {
+      const dx = zoneMove.position.x - c.start.x;
+      const dy = zoneMove.position.y - c.start.y;
+      for (const [id, p] of c.nodes) if (!nodeMoves.some((m) => m.id === id)) nodeMoves.push({ id, position: { x: p.x + dx, y: p.y + dy } });
+      for (const [id, p] of c.notes) if (!noteMoves.some((m) => m.id === id)) noteMoves.push({ id, position: { x: p.x + dx, y: p.y + dy } });
+    }
+    if (noteMoves.length) store.moveAnnotations(noteMoves);
+    if (nodeMoves.length) store.moveNodes(nodeMoves, false);
     const removed = changes.getByType('remove').map((r) => r.id);
-    if (removed.length) store.removeNodes(removed);
-  }, []);
+    if (removed.some(isNote)) store.removeAnnotations(removed.filter(isNote));
+    if (removed.some((id) => !isNote(id))) store.removeNodes(removed.filter((id) => !isNote(id)));
+  }, [annotationIds]);
 
   const onEdgesChange = useCallback((changes: EdgeChangeset) => {
     const store = useArchitectureStore.getState();
@@ -170,15 +230,17 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
   }, [screenToFlowPosition]);
 
   return (
-    <div className="relative h-full w-full" onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={onDrop}>
-      <ReactFlow<ArchFlowNode, Edge>
+    <div ref={wrapper} className="relative h-full w-full" onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={onDrop}>
+      <ReactFlow<FlowNode, Edge>
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        onNodeDragStart={() => useArchitectureStore.getState().apply((a) => a, true)}
+        onNodeDragStart={onNodeDragStart}
+        onNodeDragStop={() => { carried.current = null; }}
+        elevateNodesOnSelect={false}
         snapToGrid
         snapGrid={[GRID, GRID]}
         onPaneClick={() => useArchitectureStore.getState().select(null)}
@@ -193,14 +255,22 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-left" />
-        {arch.nodes.length > 1 && (
-          <Panel position="top-right" className="!m-3">
+        <Panel position="top-right" className="!m-3 flex gap-1.5">
+          <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
+            className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+            <SquareDashed size={14} /> Zone
+          </button>
+          <button onClick={() => addAnnotation('text')} title="Add a text label"
+            className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+            <Type size={14} /> Text
+          </button>
+          {arch.nodes.length > 1 && (
             <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
               className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
               <LayoutGrid size={14} /> Align
             </button>
-          </Panel>
-        )}
+          )}
+        </Panel>
         {arch.edges.length > 0 && (
           <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
             {edgeLegend(palette).map(([label, color, dashed]) => (
@@ -212,9 +282,9 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
           </Panel>
         )}
-        {arch.nodes.length > 0 && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? palette.databricks : palette.azure)} />}
+        {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const v = getComponent((n.data as ArchNodeData).type)?.vendor; return v === 'databricks' ? palette.databricks : v === 'external' ? palette.soft : palette.azure; }} />}
       </ReactFlow>
-      {!arch.nodes.length && (
+      {!arch.nodes.length && !annotations.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
           <div className="max-w-sm text-sm text-muted">
             <p className="font-semibold tracking-tight text-xl text-soft">An empty canvas.</p>

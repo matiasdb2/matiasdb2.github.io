@@ -13,10 +13,14 @@ import { PALETTE, getTheme } from '../../theme';
 async function exportPng(name: string) {
   const arch = useArchitectureStore.getState().arch;
   const viewport = document.querySelector<HTMLElement>('.react-flow__viewport');
-  if (!viewport || !arch.nodes.length) return;
-  const xs = arch.nodes.map((n) => n.position.x);
-  const ys = arch.nodes.map((n) => n.position.y);
-  const bounds = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs) + NODE_W, height: Math.max(...ys) - Math.min(...ys) + NODE_H };
+  const boxes = [
+    ...arch.nodes.map((n) => ({ ...n.position, w: NODE_W, h: NODE_H })),
+    ...(arch.annotations ?? []).map((a) => ({ ...a.position, w: a.width, h: a.height })),
+  ];
+  if (!viewport || !boxes.length) return;
+  const x0 = Math.min(...boxes.map((b) => b.x));
+  const y0 = Math.min(...boxes.map((b) => b.y));
+  const bounds = { x: x0, y: y0, width: Math.max(...boxes.map((b) => b.x + b.w)) - x0, height: Math.max(...boxes.map((b) => b.y + b.h)) - y0 };
   const width = Math.min(3000, Math.max(1200, bounds.width + 200));
   const height = Math.min(2000, Math.max(700, bounds.height + 200));
   const vp = getViewportForBounds(bounds, width, height, 0.2, 2, 0.1);

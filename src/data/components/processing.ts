@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from '../../types';
+import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
 
 export const processingComponents: ComponentDefinition[] = [
   {
@@ -80,13 +81,7 @@ export const processingComponents: ComponentDefinition[] = [
         { value: 'jobs', label: 'Jobs compute', hint: 'Ephemeral, cheapest classic DBU rate' },
         { value: 'all-purpose', label: 'All-purpose compute', hint: 'Interactive; ~1.8× DBU rate' },
       ] },
-      { key: 'federationSource', label: 'Lakehouse Federation source', type: 'select', default: 'none', affects: ['validation'], options: [
-        { value: 'none', label: 'None' },
-        { value: 'sqlserver', label: 'SQL Server' },
-        { value: 'postgresql', label: 'PostgreSQL' },
-        { value: 'mysql', label: 'MySQL' },
-        { value: 'oracle', label: 'Oracle' },
-      ], help: 'Queries an external database in place through a Unity Catalog connection and foreign catalog. On-premises sources need classic compute in a VNet-injected workspace with ExpressRoute or site-to-site VPN.' },
+      { key: 'federationSource', label: 'Lakehouse Federation source', type: 'select', default: 'none', affects: ['validation'], options: FEDERATION_SOURCE_OPTIONS, help: 'Queries an external database in place through a Unity Catalog connection and foreign catalog. On-premises sources need classic compute in a VNet-injected workspace with ExpressRoute or site-to-site VPN.' },
       { key: 'nodeType', label: 'Worker VM size', type: 'select', default: 'D8ds_v5', affects: ['cost'], options: [
         { value: 'D4ds_v5', label: 'Standard_D4ds_v5 — 4 vCPU / 16 GiB' },
         { value: 'D8ds_v5', label: 'Standard_D8ds_v5 — 8 vCPU / 32 GiB' },

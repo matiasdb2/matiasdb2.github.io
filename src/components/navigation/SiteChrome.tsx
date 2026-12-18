@@ -57,11 +57,14 @@ export function SiteNav() {
   );
 }
 
+export const COPYRIGHT_YEAR = new Date().getFullYear();
+export const COPYRIGHT = `© ${COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All rights reserved.`;
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 font-sans tabular-nums text-xs text-muted">
-        <span>© 2026 Matias Daniel Bertuzzi · Buenos Aires · Prices shown are illustrative estimates.</span>
+        <span>© {COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All rights reserved. · Buenos Aires · Prices shown are illustrative estimates.</span>
         <span className="flex gap-4">
           <a href={LINKEDIN_URL} target="_blank" rel="noopener" className="hover:text-fg">LinkedIn ↗</a>
           <a href="https://github.com/matiasdb2" target="_blank" rel="noopener" className="hover:text-fg">GitHub ↗</a>

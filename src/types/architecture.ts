@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type ComponentCategory =
+  | 'sources'
   | 'ingestion'
   | 'storage'
   | 'processing'
@@ -20,7 +21,8 @@ export type ComponentCategory =
   | 'analytics'
   | 'ai';
 
-export type Vendor = 'azure' | 'databricks' | 'partner';
+/** `external`: a source system outside the platform (SAP, Snowflake, SharePoint…). */
+export type Vendor = 'azure' | 'databricks' | 'partner' | 'external';
 
 /**
  * Capabilities are the vocabulary the engine reasons with. Rules and scenario
@@ -35,6 +37,7 @@ export type Capability =
   | 'file-ingestion'
   | 'cdc-ingestion'
   | 'saas-ingestion'
+  | 'data-source'
   | 'onprem-connectivity'
   | 'lakehouse-federation'
   | 'lake-storage'
@@ -73,6 +76,12 @@ export type Capability =
 export type PropertyValue = number | string | boolean;
 export type PropertyValues = Record<string, PropertyValue>;
 
+export interface SelectOption {
+  value: string;
+  label: string;
+  hint?: string;
+}
+
 /** A declarative predicate over a node's property values. Serializable on purpose. */
 export type PropertyCondition =
   | { prop: string; eq: PropertyValue }
@@ -110,7 +119,7 @@ export interface NumberProperty extends PropertyBase {
 export interface SelectProperty extends PropertyBase {
   type: 'select';
   default: string;
-  options: { value: string; label: string; hint?: string }[];
+  options: SelectOption[];
 }
 
 export interface BooleanProperty extends PropertyBase {
@@ -266,6 +275,25 @@ export interface WorkloadProfile {
 
 export type ArchitectureMode = 'guided' | 'free';
 
+/** Colours offered for canvas annotations (resolved per theme in theme.ts). */
+export type AnnotationColor = 'slate' | 'blue' | 'orange' | 'green' | 'purple' | 'yellow' | 'pink';
+
+/**
+ * Visual-only canvas annotations: a rounded zone drawn behind components to group them
+ * (e.g. "Ingestion"), or a free text label. The engine ignores them.
+ */
+export interface Annotation {
+  id: string;
+  kind: 'zone' | 'text';
+  position: { x: number; y: number };
+  width: number;
+  height: number;
+  color: AnnotationColor;
+  text: string;
+  /** Text size for `text` annotations. */
+  size?: 'sm' | 'md' | 'lg';
+}
+
 export interface Architecture {
   schemaVersion: 1;
   id: string;
@@ -274,6 +302,8 @@ export interface Architecture {
   scenarioId: string | null;
   nodes: ArchitectureNode[];
   edges: ArchitectureEdge[];
+  /** Zones and text labels; absent in exports made before annotations existed. */
+  annotations?: Annotation[];
   settings: EnvironmentSettings;
   assumptions: CostAssumptions;
   /** Free-mode workload context (ignored when a scenario is active). */
