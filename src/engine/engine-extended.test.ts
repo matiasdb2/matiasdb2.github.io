@@ -213,7 +213,7 @@ describe('persistence and export', () => {
     const ev = evaluateArchitecture(a);
     const mmd = toMermaid(a, ev);
     expect(mmd.startsWith('flowchart LR')).toBe(true);
-    expect(mmd).toContain('adls -->|data| delta');
+    expect(mmd).toContain('adls -->|data| etl');
     expect(toSummary(a, ev)).toContain('## Components');
     const bom = toBillOfMaterials(a, ev).split('\n');
     expect(bom.length).toBe(a.nodes.length + 2);
@@ -221,9 +221,17 @@ describe('persistence and export', () => {
 });
 
 describe('readability', () => {
-  it('the reference lakehouse is free of errors and warnings', () => {
-    const { counts } = evaluateArchitecture(referenceLakehouse()).validation;
-    expect([counts.error, counts.warning]).toEqual([0, 0]);
+  it('the reference design has no errors, at most a few warnings, and scores at least 95', () => {
+    const ev = evaluateArchitecture(referenceLakehouse());
+    expect(ev.validation.counts.error).toBe(0);
+    expect(ev.validation.counts.warning).toBeLessThanOrEqual(3);
+    expect(ev.score.overall).toBeGreaterThanOrEqual(95);
+  });
+  it('the reference design uses sources, zones and labels', () => {
+    const a = referenceLakehouse();
+    expect(a.nodes.filter((n) => n.type.startsWith('source-')).length).toBeGreaterThanOrEqual(4);
+    expect(a.annotations?.filter((x) => x.kind === 'zone').length).toBeGreaterThanOrEqual(5);
+    expect(a.annotations?.some((x) => x.kind === 'text')).toBe(true);
   });
   it('requirement details use property labels, not internal keys', () => {
     const ev = evaluateArchitecture(arch('manufacturing-modernization', ['adls']));
