@@ -68,7 +68,7 @@ export function SnakeDialog() {
   return (
     <dialog className="snake w-[min(880px,calc(100vw-24px))] rounded-xl border border-line bg-panel p-0 text-fg" id="snake-dialog" aria-labelledby="snake-title">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h2 id="snake-title" className="font-serif text-2xl">Snake.</h2>
+        <h2 id="snake-title" className="font-semibold tracking-tight text-xl">Snake.</h2>
         <form method="dialog"><button className="rounded border border-line px-2 py-1 font-mono text-xs" aria-label="Close game">esc ✕</button></form>
       </div>
       <div className="grid gap-5 p-4 md:grid-cols-[1fr_240px]">

@@ -84,7 +84,7 @@ function Section({ n, title, children }: { n: string; title: string; children: R
       <div className="grid gap-6 md:grid-cols-[180px_1fr]">
         <div className="font-mono text-xs text-muted">{n}</div>
         <div>
-          <h2 className="mb-8 font-serif text-4xl">{title}</h2>
+          <h2 className="mb-8 font-semibold tracking-[-0.03em] text-4xl">{title}</h2>
           {children}
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function AboutPage() {
     <main id="main" className="mx-auto max-w-5xl px-5">
       <section className="py-16">
         <p className="font-mono text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> — Data Engineer at SunnyData · Buenos Aires, Argentina</p>
-        <h1 className="mt-5 max-w-3xl font-serif text-5xl leading-[1.02] sm:text-6xl">Data platforms that <em className="text-accent">hold up</em> in production.</h1>
+        <h1 className="mt-5 max-w-3xl font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">Data platforms that <span className="text-accent">hold up</span> in production.</h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4 text-lg text-soft">
             <p className="text-fg">I’m a Data Engineer at SunnyData with 4+ years building cloud data platforms for enterprise clients, mostly in oil &amp; gas and energy.</p>

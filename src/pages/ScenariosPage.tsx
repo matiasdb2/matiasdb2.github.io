@@ -27,7 +27,7 @@ function Detail({ s }: { s: Scenario }) {
       <div className="mt-6 flex flex-wrap items-start justify-between gap-6">
         <div>
           <p className="font-mono text-xs uppercase text-muted">{s.industry} · {s.difficulty}</p>
-          <h1 className="mt-2 font-serif text-5xl leading-tight">{s.title}</h1>
+          <h1 className="mt-2 font-semibold tracking-[-0.03em] text-5xl leading-tight">{s.title}</h1>
           <p className="mt-3 max-w-2xl text-lg text-soft">{s.context}</p>
         </div>
         <div className="rounded-lg border border-line bg-panel p-4 text-sm">
@@ -55,7 +55,7 @@ function Detail({ s }: { s: Scenario }) {
         <List title="Security & governance" items={s.securityGovernance} />
         <List title="Success criteria" items={s.successCriteria} />
       </div>
-      <h2 className="mt-12 font-serif text-3xl">Assessed requirements</h2>
+      <h2 className="mt-12 font-semibold tracking-[-0.03em] text-3xl">Assessed requirements</h2>
       <p className="mt-1 text-sm text-muted">The validator checks each of these against your design.</p>
       <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
         {s.requirements.map((r) => (
@@ -76,7 +76,7 @@ export default function ScenariosPage() {
   if (selected) return <Detail s={selected} />;
   return (
     <main id="main" className="mx-auto max-w-6xl px-5 py-12">
-      <h1 className="font-serif text-5xl">Scenario library</h1>
+      <h1 className="font-semibold tracking-[-0.03em] text-5xl">Scenario library</h1>
       <p className="mt-3 max-w-2xl text-soft">Each scenario is a realistic brief with requirements, constraints and a budget. Read it, then design an architecture that satisfies it.</p>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {SCENARIOS.map((s) => (
