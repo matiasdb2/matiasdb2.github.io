@@ -121,3 +121,6 @@ dialog.snake .pad {
     display: grid;
   }
 }
+
+/* Top/bottom handles exist so edges can attach on the facing side; show them only on hover/selection. */
+.react-flow__node:not(:hover):not(.selected) .handle-aux { opacity: 0; }

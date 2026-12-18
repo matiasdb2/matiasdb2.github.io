@@ -1,6 +1,6 @@
-import { memo, useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import {
-  Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow,
+  Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow,
   ReactFlowProvider, useReactFlow, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
 } from '@xyflow/react';
 import type { Severity } from '../../types';
@@ -27,19 +27,36 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
       className={`relative flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 shadow-lg shadow-black/30 transition-colors ${selected ? 'border-accent' : 'border-line hover:border-soft/60'}`}
       style={{ width: NODE_W, height: NODE_H, borderLeft: `3px solid ${def.vendor === 'databricks' ? 'var(--color-databricks)' : def.vendor === 'azure' ? 'var(--color-azure)' : 'var(--color-soft)'}` }}
     >
-      <Handle type="target" position={Position.Left} />
+      {SIDES.map((side) => (
+        <Fragment key={side}>
+          <Handle id={`t-${side}`} type="target" position={side} className={side === Position.Left || side === Position.Right ? undefined : 'handle-aux'} />
+          <Handle id={`s-${side}`} type="source" position={side} className={side === Position.Left || side === Position.Right ? undefined : 'handle-aux'} />
+        </Fragment>
+      ))}
       <ComponentIcon def={def} size={18} />
       <div className="min-w-0">
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
         <div className="truncate font-mono text-[10px] text-muted">{def.category}</div>
       </div>
       {sev && <span title={`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
-      <Handle type="source" position={Position.Right} />
     </div>
   );
 });
 
+const SIDES = [Position.Left, Position.Right, Position.Top, Position.Bottom] as const;
 const nodeTypes = { arch: ArchNode };
+
+/** Pick the facing sides of two nodes so edges take the short way instead of looping around. */
+function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): [string, string] {
+  const dx = t.x - s.x;
+  const dy = t.y - s.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
+  return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
+}
+
+export const EDGE_LEGEND: [string, string, boolean][] = [
+  ['Data flow', '#c5f04a', false], ['Orchestration', '#82a8ff', true], ['Deploy / source', '#b48cff', true], ['Security, governance, telemetry', '#5d6a7e', true], ['Invalid', '#f26d78', false],
+];
 const EDGE_COLORS: Record<string, string> = { data: '#c5f04a', control: '#82a8ff', deploy: '#b48cff', source: '#b48cff' };
 
 function Canvas({ evaluation }: { evaluation: Evaluation }) {
@@ -51,7 +68,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
   const prevCount = useRef(nodeCount);
   // Keep newly added (or loaded) nodes in view; deletions don't move the camera.
   useEffect(() => {
-    if (nodeCount > prevCount.current) requestAnimationFrame(() => fitView({ padding: 0.25, maxZoom: 1.1, duration: 250 }));
+    if (nodeCount > prevCount.current) setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: 250 }), 60);
     prevCount.current = nodeCount;
   }, [nodeCount, fitView]);
   const measured = useRef(new Map<string, { width: number; height: number }>());
@@ -80,20 +97,35 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
     ariaLabel: `${nodeLabel(n)} component`,
   }));
 
+  const positions = new Map(arch.nodes.map((n) => [n.id, n.position]));
   const edges: Edge[] = evaluation.graph.edges.map((e) => {
     const color = !e.valid ? '#f26d78' : EDGE_COLORS[e.kind] ?? '#5d6a7e';
+    const selected = e.edge.id === selectedEdgeId;
+    const related = selected || (selectedNodeId !== null && (e.edge.source === selectedNodeId || e.edge.target === selectedNodeId));
+    const focus = selectedNodeId !== null || selectedEdgeId !== null;
+    const primary = e.kind === 'data' || !e.valid;
+    // Non-data links are secondary: dimmed, and labelled only when you focus on them.
+    const opacity = related ? 1 : focus ? 0.18 : primary ? 0.95 : 0.45;
+    const [sourceSide, targetSide] = facingSides(positions.get(e.edge.source)!, positions.get(e.edge.target)!);
     return {
       id: e.edge.id,
       source: e.edge.source,
       target: e.edge.target,
-      label: e.label,
-      selected: e.edge.id === selectedEdgeId,
+      sourceHandle: `s-${sourceSide}`,
+      targetHandle: `t-${targetSide}`,
+      type: 'smoothstep',
+      pathOptions: { borderRadius: 12, offset: 16 },
+      label: related ? e.label : undefined,
+      selected,
+      zIndex: related ? 10 : primary ? 1 : 0,
       animated: e.kind === 'data' && e.valid,
       className: e.kind === 'data' ? undefined : 'flow-dash',
-      markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
-      style: { stroke: color, strokeWidth: e.edge.id === selectedEdgeId ? 2.5 : 1.5 },
-      labelStyle: { fill: '#b6bdc9', fontSize: 10, fontFamily: 'var(--font-mono)' },
-      labelBgPadding: [4, 2] as [number, number],
+      markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
+      style: { stroke: color, strokeWidth: related ? 2.25 : primary ? 1.6 : 1.2, opacity },
+      labelStyle: { fill: '#e6e9ef', fontSize: 10, fontFamily: 'var(--font-mono)' },
+      labelBgStyle: { fill: '#11151c' },
+      labelBgPadding: [5, 3] as [number, number],
+      labelBgBorderRadius: 4,
     };
   });
 
@@ -140,13 +172,24 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
         deleteKeyCode={['Backspace', 'Delete']}
         forceColorMode="dark"
         fitView
-        fitViewOptions={{ padding: 0.25, maxZoom: 1.1 }}
+        fitViewOptions={{ padding: '48px', maxZoom: 1.1 }}
         minZoom={0.2}
         proOptions={{ hideAttribution: true }}
         aria-label="Architecture canvas"
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-left" />
+        {arch.edges.length > 0 && (
+          <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-mono text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
+            {EDGE_LEGEND.map(([label, color, dashed]) => (
+              <div key={label} className="flex items-center gap-2 leading-5">
+                <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
+                {label}
+              </div>
+            ))}
+            <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
+          </Panel>
+        )}
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? '#ff5f46' : '#4aa3ff')} />
       </ReactFlow>
       {!arch.nodes.length && (
