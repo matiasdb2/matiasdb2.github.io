@@ -2,12 +2,12 @@ import type { Evaluation } from '../../engine/evaluate';
 import { ScoreRing, SectionLabel } from '../ui';
 
 function Bar({ value }: { value: number | null }) {
-  if (value === null) return <span className="font-mono text-[11px] text-muted">n/a</span>;
+  if (value === null) return <span className="font-sans tabular-nums text-[11px] text-muted">n/a</span>;
   const color = value >= 90 ? 'bg-ok' : value >= 75 ? 'bg-accent' : value >= 60 ? 'bg-warn' : 'bg-err';
   return (
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-24 overflow-hidden rounded bg-line"><div className={`h-full ${color}`} style={{ width: `${value}%` }} /></div>
-      <span className="w-7 text-right font-mono text-[12px]">{Math.round(value)}</span>
+      <span className="w-7 text-right font-sans tabular-nums text-[12px]">{Math.round(value)}</span>
     </div>
   );
 }
@@ -35,7 +35,7 @@ export function Scorecard({ evaluation }: { evaluation: Evaluation }) {
         <ul className="space-y-2">
           {s.dimensions.map((d) => (
             <li key={d.dimension}>
-              <div className="flex items-center justify-between gap-2 text-[13px]"><span>{d.label} <span className="font-mono text-[10.5px] text-muted">{Math.round(d.weight * 100)}%</span></span><Bar value={d.score} /></div>
+              <div className="flex items-center justify-between gap-2 text-[13px]"><span>{d.label} <span className="font-sans tabular-nums text-[10.5px] text-muted">{Math.round(d.weight * 100)}%</span></span><Bar value={d.score} /></div>
               <p className="text-[11.5px] text-muted">{d.explanation}</p>
             </li>
           ))}

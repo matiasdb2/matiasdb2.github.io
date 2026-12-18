@@ -1,4 +1,4 @@
-/* Typography follows SunnyData material: Inter for text, Menlo for code. */
+/* Typography follows SunnyData material: Inter everywhere; Menlo is reserved for code. */
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
@@ -7,7 +7,7 @@
   --font-mono: Menlo, ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
   --color-ink: #0a0d13;
-  --color-base: #0d1117;
+  --color-page: #0d1117;
   --color-panel: #121822;
   --color-raised: #18202c;
   --color-line: #232c3a;
@@ -35,7 +35,7 @@ body,
 }
 body {
   margin: 0;
-  background: var(--color-base);
+  background: var(--color-page);
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

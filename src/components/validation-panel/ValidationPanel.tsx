@@ -13,7 +13,7 @@ function FindingItem({ f }: { f: Finding }) {
       <summary className="flex cursor-pointer list-none items-start gap-2 px-3 py-2 text-[13px]">
         <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${s.dot}`} aria-hidden />
         <span className="flex-1">{f.title}</span>
-        <span className={`font-mono text-[10px] uppercase ${s.text}`}>{s.label}</span>
+        <span className={`font-sans tabular-nums text-[10px] uppercase ${s.text}`}>{s.label}</span>
       </summary>
       <div className="space-y-2 border-t border-line px-3 py-2.5 text-[13px] leading-relaxed">
         <p><b className="font-medium text-fg">What: </b><span className="text-soft">{f.what}</span></p>
@@ -29,11 +29,13 @@ function FindingItem({ f }: { f: Finding }) {
           </div>
         ) : null}
         {f.nodeIds?.length ? <button className="text-[12px] text-muted underline underline-offset-2 hover:text-fg" onClick={() => useArchitectureStore.getState().select(f.nodeIds![0])}>Select on canvas</button> : null}
-        <p className="font-mono text-[10.5px] text-muted">rule: {f.ruleId} · dimension: {f.dimension}</p>
+        <p className="font-sans tabular-nums text-[10.5px] text-muted">rule: {f.ruleId} · dimension: {f.dimension}</p>
       </div>
     </details>
   );
 }
+
+const GROUP_LABEL = { error: 'Errors', warning: 'Warnings', recommendation: 'Recommendations', passed: 'Passed' } as const;
 
 export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
   const { findings, counts, requirements } = evaluation.validation;
@@ -49,7 +51,7 @@ export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
               <li key={r.id} className="flex items-start gap-2 text-[13px]" title={r.detail} data-testid="requirement">
                 {r.met ? <CircleCheck size={15} className="mt-0.5 shrink-0 text-ok" aria-label="met" /> : <CircleX size={15} className="mt-0.5 shrink-0 text-err" aria-label="not met" />}
                 <span className="flex-1">
-                  {r.title} <span className={`font-mono text-[10px] uppercase ${r.priority === 'must' ? 'text-err' : 'text-muted'}`}>{r.priority}</span>
+                  {r.title} <span className={`font-sans tabular-nums text-[10px] uppercase ${r.priority === 'must' ? 'text-err' : 'text-muted'}`}>{r.priority}</span>
                   <span className="block text-[11.5px] text-muted">{r.detail}</span>
                 </span>
               </li>
@@ -71,7 +73,7 @@ export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
           if (!items.length) return null;
           return (
             <div key={g} className="mt-3">
-              <div className={`mb-1.5 font-mono text-[11px] uppercase ${SEVERITY_STYLE[g].text}`}>{SEVERITY_STYLE[g].label}s · {items.length}</div>
+              <div className={`mb-1.5 font-sans tabular-nums text-[11px] uppercase ${SEVERITY_STYLE[g].text}`}>{GROUP_LABEL[g]} · {items.length}</div>
               <div className="space-y-1.5">{items.map((f) => <FindingItem key={f.id} f={f} />)}</div>
             </div>
           );

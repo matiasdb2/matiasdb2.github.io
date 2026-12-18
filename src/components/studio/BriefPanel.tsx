@@ -53,7 +53,7 @@ function FreeProfile() {
   const set = useArchitectureStore.getState().setProfile;
   const num = (key: keyof WorkloadProfile, label: string, min: number, max: number) => (
     <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">{label}
-      <input type="number" min={min} max={max} value={p[key] as number} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) set({ [key]: n }); }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-mono text-[12px]" />
+      <input type="number" min={min} max={max} value={p[key] as number} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) set({ [key]: n }); }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
     </label>
   );
   return (
@@ -92,7 +92,7 @@ function NextDecision({ evaluation }: { evaluation: Evaluation }) {
   return (
     <div className="rounded-md border border-accent/40 bg-accent/5 p-3" data-testid="next-decision">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-accent"><Lightbulb size={13} /> Next decision · {req.priority}</span>
+        <span className="flex items-center gap-1.5 font-sans tabular-nums text-[11px] uppercase text-accent"><Lightbulb size={13} /> Next decision · {req.priority}</span>
         {unmet.length > 1 && <button className="text-[12px] text-muted hover:text-fg" onClick={() => { setIndex((index + 1) % unmet.length); setLevel(0); }}>Skip ({unmet.length - 1} more)</button>}
       </div>
       <p className="mt-1.5 text-sm font-medium">{req.title}</p>
@@ -121,7 +121,7 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
             <SectionLabel>Guided scenario</SectionLabel>
             <h2 className="text-base font-semibold">{scenario.title}</h2>
             <p className="mt-1 text-[13px] text-soft">{scenario.summary}</p>
-            <div className="mt-2 flex flex-wrap gap-x-4 font-mono text-[11.5px] text-muted">
+            <div className="mt-2 flex flex-wrap gap-x-4 font-sans tabular-nums text-[11.5px] text-muted">
               <span>budget {formatUSD(scenario.budget.monthlyUSD)}/mo</span>
               <span>{scenario.profile.requiredEnvironments} environments</span>
               <span>{scenario.requirements.length} requirements</span>
@@ -131,7 +131,7 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
           <NextDecision key={scenario.id} evaluation={evaluation} />
           <section>
             <SectionLabel>Key volumes</SectionLabel>
-            <dl className="text-[12.5px]">{scenario.dataVolumes.map((d) => <div key={d.label} className="flex justify-between border-t border-line/60 py-1"><dt className="text-muted">{d.label}</dt><dd className="font-mono">{d.value}</dd></div>)}</dl>
+            <dl className="text-[12.5px]">{scenario.dataVolumes.map((d) => <div key={d.label} className="flex justify-between border-t border-line/60 py-1"><dt className="text-muted">{d.label}</dt><dd className="font-sans tabular-nums">{d.value}</dd></div>)}</dl>
           </section>
           <Environments />
         </>
