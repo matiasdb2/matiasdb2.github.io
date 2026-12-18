@@ -3,7 +3,7 @@ import { ScoreRing, SectionLabel } from '../ui';
 
 function Bar({ value }: { value: number | null }) {
   if (value === null) return <span className="font-sans tabular-nums text-[11px] text-muted">n/a</span>;
-  const color = value >= 90 ? 'bg-ok' : value >= 75 ? 'bg-accent' : value >= 60 ? 'bg-warn' : 'bg-err';
+  const color = value >= 90 ? 'bg-ok' : value >= 75 ? 'bg-primary' : value >= 60 ? 'bg-warn' : 'bg-err';
   return (
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-24 overflow-hidden rounded bg-line"><div className={`h-full ${color}`} style={{ width: `${value}%` }} /></div>
@@ -26,7 +26,7 @@ export function Scorecard({ evaluation }: { evaluation: Evaluation }) {
         </div>
       </div>
       {s.caps.length > 0 && (
-        <div className="rounded-md border border-err/30 bg-err/5 p-3 text-[12.5px]">
+        <div className="rounded-control border border-err/30 bg-err/5 p-3 text-[12.5px]">
           {s.caps.map((c) => <p key={c.reason} className="text-soft"><b className="text-err">Capped at {c.limit}:</b> {c.reason}</p>)}
         </div>
       )}
@@ -45,7 +45,7 @@ export function Scorecard({ evaluation }: { evaluation: Evaluation }) {
       <section><SectionLabel>Risks</SectionLabel>{list(s.risks, 'No errors or warnings.')}</section>
       <section><SectionLabel>Strengths</SectionLabel>{list(s.strengths, 'Nothing verified yet.')}</section>
       <section><SectionLabel>Suggested improvements</SectionLabel>{list(s.improvements, 'No open improvements.')}</section>
-      <details className="rounded-md border border-line p-3">
+      <details className="rounded-control border border-line p-3">
         <summary className="cursor-pointer text-[13px]">How the score is calculated</summary>
         <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] text-muted">{s.method.map((m) => <li key={m}>{m}</li>)}</ul>
       </details>

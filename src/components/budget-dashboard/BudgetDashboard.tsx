@@ -27,7 +27,7 @@ function Assumptions() {
       {num('Non-prod size (% of prod)', Math.round(a.nonProdFactor * 100), (n) => set({ nonProdFactor: n / 100 }), 5, 0, 100)}
       {num('Region price factor', a.regionFactor, (n) => set({ regionFactor: n }), 0.05, 0.5, 2)}
       {num('Hours per month', a.hoursPerMonth, (n) => set({ hoursPerMonth: n }), 1, 600, 744)}
-      <button className="mt-2 text-[12.5px] text-accent" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button className="mt-2 text-[12.5px] text-primary" onClick={() => setOpen(!open)} aria-expanded={open}>
         {open ? 'Hide' : 'Edit'} unit prices{overrides ? ` (${overrides} overridden)` : ''}
       </button>
       {open && (
@@ -39,7 +39,7 @@ function Assumptions() {
                 const v = a.priceOverrides[key];
                 return (
                   <label key={key} className="flex items-center justify-between gap-2 border-t border-line/50 px-2 py-1 text-[12px]">
-                    <span className={v !== undefined ? 'text-accent' : 'text-soft'} title={p.unit}>{p.label}<span className="block text-[10.5px] text-muted">{p.unit}</span></span>
+                    <span className={v !== undefined ? 'text-primary' : 'text-soft'} title={p.unit}>{p.label}<span className="block text-[10.5px] text-muted">{p.unit}</span></span>
                     <input type="number" min={0} step="any" value={v ?? p.value} aria-label={p.label}
                       onChange={(e) => { const n = Number(e.target.value); if (!Number.isFinite(n) || n < 0) return; const next = { ...a.priceOverrides }; if (n === p.value) delete next[key]; else next[key] = n; set({ priceOverrides: next }); }}
                       className="w-20 rounded border border-line bg-ink px-1.5 py-0.5 text-right font-sans tabular-nums" />
@@ -65,17 +65,17 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
     <div className="space-y-5 p-4" aria-label="Cost estimate">
       <p className="rounded border border-warn/30 bg-warn/5 p-2 text-[11.5px] text-warn">{PRICING_DISCLAIMER}</p>
       <section className="grid grid-cols-2 gap-2">
-        <div className="col-span-2 rounded-md border border-line bg-ink p-3">
+        <div className="col-span-2 rounded-control border border-line bg-ink p-3">
           <div className="font-sans tabular-nums text-[11px] uppercase text-muted">Estimated monthly total</div>
           <div className="font-sans tabular-nums text-2xl" data-testid="cost-total">{formatUSD(cost.total)}</div>
           <div className="text-[12px] text-muted">production {formatUSD(cost.production)} · non-production {formatUSD(cost.nonProduction)}</div>
         </div>
         {cost.budget !== null && util !== null && (
           <>
-            <div className="rounded-md border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">Budget used</div><div className={`font-sans tabular-nums text-lg ${util > 1 ? 'text-err' : util > 0.9 ? 'text-warn' : 'text-ok'}`}>{Math.round(util * 100)}%</div></div>
-            <div className="rounded-md border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">{cost.remaining! >= 0 ? 'Remaining' : 'Over budget'}</div><div className="font-sans tabular-nums text-lg">{formatUSD(Math.abs(cost.remaining!))}</div></div>
+            <div className="rounded-control border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">Budget used</div><div className={`font-sans tabular-nums text-lg ${util > 1 ? 'text-err' : util > 0.9 ? 'text-warn' : 'text-ok'}`}>{Math.round(util * 100)}%</div></div>
+            <div className="rounded-control border border-line bg-ink p-3"><div className="font-sans tabular-nums text-[11px] uppercase text-muted">{cost.remaining! >= 0 ? 'Remaining' : 'Over budget'}</div><div className="font-sans tabular-nums text-lg">{formatUSD(Math.abs(cost.remaining!))}</div></div>
             <div className="col-span-2 h-2 overflow-hidden rounded bg-line" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(util * 100)} aria-label="Budget utilisation">
-              <div className={`h-full ${util > 1 ? 'bg-err' : util > 0.9 ? 'bg-warn' : 'bg-accent'}`} style={{ width: `${Math.min(100, util * 100)}%` }} />
+              <div className={`h-full ${util > 1 ? 'bg-err' : util > 0.9 ? 'bg-warn' : 'bg-primary'}`} style={{ width: `${Math.min(100, util * 100)}%` }} />
             </div>
           </>
         )}
@@ -107,7 +107,7 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
           <tbody>
             {components.map((c) => (
               <tr key={c.nodeId} className="border-t border-line/60">
-                <td className="py-1.5"><button className="text-left hover:text-accent" onClick={() => useArchitectureStore.getState().select(c.nodeId)}>{c.name}</button></td>
+                <td className="py-1.5"><button className="text-left hover:text-primary" onClick={() => useArchitectureStore.getState().select(c.nodeId)}>{c.name}</button></td>
                 <td className="py-1.5 text-right font-sans tabular-nums text-muted">{c.includedElsewhere ? 'incl.' : formatUSD(c.total)}</td>
               </tr>
             ))}

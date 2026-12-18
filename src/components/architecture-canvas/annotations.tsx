@@ -9,14 +9,19 @@ import type { Annotation, AnnotationColor } from '../../types';
 import { ANNOTATION_COLORS } from '../../engine/architecture';
 import { useArchitectureStore } from '../../store/architecture-store';
 
+/**
+ * Zone colours. The stored names stay the same (saved designs keep working); the swatches are
+ * muted to sit with the Paper + Forest palette and read on both themes, since zones are drawn as
+ * light tints and dashed outlines rather than solid fills.
+ */
 export const ANNOTATION_HEX: Record<AnnotationColor, string> = {
-  blue: '#3b82f6',
-  orange: '#f97316',
-  green: '#22c55e',
-  purple: '#a855f7',
-  yellow: '#eab308',
-  pink: '#ec4899',
-  slate: '#94a3b8',
+  blue: '#547fa5',
+  orange: '#b47760',
+  green: '#4f8a70',
+  purple: '#8271a6',
+  yellow: '#c58a3a',
+  pink: '#b0697e',
+  slate: '#7c857d',
 };
 
 export type AnnotationNodeData = { annotation: Annotation };
@@ -50,7 +55,7 @@ function EditableText({ value, onCommit, className, style, multiline = false }: 
         if (e.key === 'Escape') setEditing(false);
       }}
       aria-label="Annotation text"
-      className={`nodrag nowheel w-full resize-none rounded bg-panel/90 px-1 outline-none ring-1 ring-accent ${className ?? ''}`}
+      className={`nodrag nowheel w-full resize-none rounded bg-panel px-1 outline-none ring-1 ring-primary ${className ?? ''}`}
       style={style}
     />
   );
@@ -60,7 +65,7 @@ function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boo
   const store = useArchitectureStore.getState;
   return (
     <NodeToolbar isVisible={visible} position={Position.Top} align="start" offset={8}>
-      <div className="flex items-center gap-1 rounded-md border border-line bg-panel px-1.5 py-1 shadow-lg" role="toolbar" aria-label={annotation.kind === 'zone' ? 'Zone options' : 'Label options'}>
+      <div className="flex items-center gap-1 rounded-control border border-line bg-panel px-1.5 py-1 shadow-card" role="toolbar" aria-label={annotation.kind === 'zone' ? 'Zone options' : 'Label options'}>
         {ANNOTATION_COLORS.map((c) => (
           <button
             key={c}

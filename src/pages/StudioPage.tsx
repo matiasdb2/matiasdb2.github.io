@@ -90,7 +90,7 @@ export default function StudioPage() {
   };
 
   const statusBar = (
-    <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1.5 rounded-lg border border-line bg-panel/95 p-1 font-sans tabular-nums text-[10.5px] whitespace-nowrap sm:text-[11.5px] shadow-lg backdrop-blur" aria-label="Design status">
+    <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1.5 rounded-lg border border-line bg-panel p-1 font-sans tabular-nums text-[10.5px] whitespace-nowrap sm:text-[11.5px] shadow-card" aria-label="Design status">
       <button onClick={() => open('validate')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2"><span className="text-err">{plural(counts.error, 'error')}</span> · <span className="text-warn">{plural(counts.warning, 'warning')}</span></button>
       <button onClick={() => open('cost')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-cost">{formatUSD(evaluation.cost.total)}/mo{evaluation.cost.utilization !== null ? ` · ${Math.round(evaluation.cost.utilization * 100)}%` : ''}</button>
       <button onClick={() => open('score')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-score">score {evaluation.score.overall}</button>
@@ -115,7 +115,7 @@ export default function StudioPage() {
             <div className="flex h-full w-[400px] flex-col" inert={panelCollapsed}>
               <div className="flex border-b border-line" role="tablist" aria-label="Studio panels">
                 {tabs.map(({ id, label, badge }) => (
-                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-primary text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
                     {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
                   </button>
                 ))}
@@ -129,7 +129,7 @@ export default function StudioPage() {
       {!desktop && (
         <>
           {sheet && (
-            <div className="fixed inset-x-0 bottom-14 z-40 flex max-h-[72dvh] flex-col rounded-t-xl border-t border-line bg-panel shadow-2xl" role="dialog" aria-label={sheet}>
+            <div className="fixed inset-x-0 bottom-14 z-40 flex max-h-[72dvh] flex-col rounded-t-xl border-t border-line bg-panel shadow-float" role="dialog" aria-label={sheet}>
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
                 <span className="text-sm font-medium capitalize">{sheet === 'validate' ? 'Validation' : sheet}</span>
                 <button aria-label="Close panel" onClick={() => setSheet(null)}><X size={18} /></button>
@@ -139,7 +139,7 @@ export default function StudioPage() {
           )}
           <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label="Studio panels">
             {[{ id: 'library' as const, label: 'Library', icon: Layers }, ...tabs].map(({ id, label, icon: Icon }) => (
-              <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-accent' : 'text-muted'}`}>
+              <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-primary' : 'text-muted'}`}>
                 <Icon size={17} />{label}
               </button>
             ))}
@@ -147,7 +147,7 @@ export default function StudioPage() {
           <div className="h-14 shrink-0" />
         </>
       )}
-      {toast && <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-md border border-line bg-raised px-4 py-2 text-sm shadow-xl">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-control border border-line bg-raised px-4 py-2 text-sm shadow-float">{toast}</div>}
     </main>
   );
 }

@@ -6,7 +6,8 @@ import {
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
   type LucideIcon,
 } from 'lucide-react';
-import type { ComponentDefinition, Severity } from '../../types';
+import type { ComponentCategory, ComponentDefinition, Severity } from '../../types';
+import { categoryColor } from '../../theme';
 
 const ICONS: Record<string, LucideIcon> = {
   Activity, Bot, Boxes, Cable, ChartColumn, ChartPie, CloudLightning, Cpu, Database, Factory, FileCode,
@@ -15,21 +16,28 @@ const ICONS: Record<string, LucideIcon> = {
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
 };
 
-export function ComponentIcon({ def, size = 16 }: { def: Pick<ComponentDefinition, 'icon' | 'vendor'>; size?: number }) {
+/** Component icon, coloured by what the component does (its category), not by vendor. */
+export function ComponentIcon({ def, size = 16 }: { def: Pick<ComponentDefinition, 'icon' | 'category'>; size?: number }) {
   const Icon = ICONS[def.icon] ?? Box;
-  const color = def.vendor === 'databricks' ? 'var(--color-databricks)' : def.vendor === 'azure' ? 'var(--color-azure)' : 'var(--color-soft)';
-  return <Icon size={size} color={color} aria-hidden strokeWidth={1.75} />;
+  return <Icon size={size} color={categoryColor(def.category)} aria-hidden strokeWidth={1.75} />;
 }
 
+/** Vendor label. Neutral on purpose: colour is reserved for component categories. */
 export function VendorBadge({ vendor }: { vendor: ComponentDefinition['vendor'] }) {
-  const map = {
-    azure: ['Azure', 'text-azure border-azure/40'],
-    databricks: ['Databricks', 'text-databricks border-databricks/40'],
-    partner: ['IaC tool', 'text-soft border-line'],
-    external: ['Source system', 'text-soft border-line'],
-  } as const;
-  const [label, cls] = map[vendor];
-  return <span className={`rounded border px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide ${cls}`}>{label}</span>;
+  const label = { azure: 'Azure', databricks: 'Databricks', partner: 'IaC tool', external: 'Source system' }[vendor];
+  return <span className="rounded border border-line px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide text-soft">{label}</span>;
+}
+
+/** Category indicator: a small dot and a lightly tinted outline in the category colour. */
+export function CategoryBadge({ category, label }: { category: ComponentCategory; label?: string }) {
+  const c = categoryColor(category);
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded border px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide text-soft"
+      style={{ borderColor: `color-mix(in srgb, ${c} 45%, transparent)`, background: `color-mix(in srgb, ${c} 8%, transparent)` }}>
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} aria-hidden />
+      {label ?? category}
+    </span>
+  );
 }
 
 export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot: string }> = {
@@ -42,28 +50,28 @@ export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot
 type BtnVariant = 'primary' | 'ghost' | 'subtle' | 'danger';
 export function Button({ variant = 'ghost', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant }) {
   const v = {
-    primary: 'bg-accent text-accent-ink hover:brightness-110 border-accent',
-    ghost: 'border-line text-fg hover:border-soft hover:bg-raised',
-    subtle: 'border-transparent text-soft hover:text-fg hover:bg-raised',
+    primary: 'border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover',
+    ghost: 'border-line bg-panel text-fg hover:border-line-strong hover:bg-raised active:bg-elevated aria-pressed:border-primary aria-pressed:text-primary',
+    subtle: 'border-transparent text-soft hover:bg-raised hover:text-fg active:bg-elevated aria-pressed:bg-raised aria-pressed:text-fg',
     danger: 'border-err/40 text-err hover:bg-err/10',
   }[variant];
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${v} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-control border px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${v} ${className}`}
       {...rest}
     />
   );
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return <div className="mb-2 font-sans tabular-nums text-[11px] uppercase tracking-wider text-muted">{children}</div>;
+  return <div className="mb-2 font-sans tabular-nums text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{children}</div>;
 }
 
 export function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
   const r = size / 2 - 5;
   const c = 2 * Math.PI * r;
-  const color = score >= 90 ? 'var(--color-ok)' : score >= 75 ? 'var(--color-accent)' : score >= 60 ? 'var(--color-warn)' : 'var(--color-err)';
+  const color = score >= 90 ? 'var(--color-ok)' : score >= 75 ? 'var(--color-primary)' : score >= 60 ? 'var(--color-warn)' : 'var(--color-err)';
   return (
     <svg width={size} height={size} role="img" aria-label={`Score ${score} of 100`}>
       <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-line)" strokeWidth={5} fill="none" />

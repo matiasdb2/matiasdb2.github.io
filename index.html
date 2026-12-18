@@ -27,8 +27,13 @@
 <body>
   <div id="root"></div>
   <script>
-    // Apply the saved theme before first paint (see src/theme.ts).
-    try { if (localStorage.getItem('as.theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    // Apply the theme before first paint (see src/theme.ts): the saved choice, else the system preference.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('as.theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
   </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>

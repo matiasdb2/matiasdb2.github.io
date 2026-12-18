@@ -35,8 +35,8 @@ function Environments() {
           const role = environmentRole(e);
           const hint = role === null ? 'role not recognised' : e === ROLE_SHORT[role] ? null : ROLE_SHORT[role];
           return (
-            <label key={e} className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] ${on ? 'border-accent/60 text-fg' : 'border-line text-muted'}`}>
-              <input type="checkbox" className="accent-[var(--color-accent)]" checked={on} onChange={(ev) => set(ev.target.checked ? [...envs, e] : envs.filter((x) => x !== e))} />
+            <label key={e} className={`flex cursor-pointer items-center gap-1.5 rounded-control border px-2.5 py-1 text-[13px] ${on ? 'border-primary/60 text-fg' : 'border-line text-muted'}`}>
+              <input type="checkbox" className="accent-[var(--color-primary)]" checked={on} onChange={(ev) => set(ev.target.checked ? [...envs, e] : envs.filter((x) => x !== e))} />
               {e}
               {hint && <span className={`text-[11px] ${role === null ? 'text-warn' : 'text-muted'}`}>· {hint}</span>}
             </label>
@@ -45,7 +45,7 @@ function Environments() {
       </div>
       <form className="mt-2 flex gap-2" onSubmit={(ev) => { ev.preventDefault(); add(); }}>
         <input value={draft} onChange={(ev) => setDraft(ev.target.value)} placeholder="Add environment (e.g. uat, qa)" aria-label="Add environment"
-          className="min-w-0 flex-1 rounded-md border border-line bg-ink px-2 py-1 text-[13px]" />
+          className="min-w-0 flex-1 rounded-control border border-line bg-ink px-2 py-1 text-[13px]" />
         <Button type="submit" variant="subtle" disabled={!draftName || envs.includes(draftName)}>Add</Button>
       </form>
       <p className="mt-1.5 text-[11.5px] text-muted">Every environment except production adds cost at the non-production sizing factor set in the Cost tab.</p>
@@ -83,7 +83,7 @@ function FreeProfile() {
       <div className="grid grid-cols-1 gap-x-3">
         {PROFILE_FLAGS.map(([key, label]) => (
           <label key={key} className="flex items-center justify-between py-1 text-[13px] text-soft">{label}
-            <input type="checkbox" className="accent-[var(--color-accent)]" checked={p[key] === true} onChange={(e) => set({ [key]: e.target.checked })} />
+            <input type="checkbox" className="accent-[var(--color-primary)]" checked={p[key] === true} onChange={(e) => set({ [key]: e.target.checked })} />
           </label>
         ))}
         {num('requiredEnvironments', 'Environments expected', 1, 3)}
@@ -107,12 +107,12 @@ function NextDecision({ evaluation }: { evaluation: Evaluation }) {
   const [index, setIndex] = useState(0);
   const req = unmet[Math.min(index, unmet.length - 1)];
   if (!req) {
-    return <div className="rounded-md border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and the cost estimate to refine the design.</div>;
+    return <div className="rounded-control border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and the cost estimate to refine the design.</div>;
   }
   return (
-    <div className="rounded-md border border-accent/40 bg-accent/5 p-3" data-testid="next-decision">
+    <div className="rounded-control border border-accent/50 bg-accent/10 p-3" data-testid="next-decision">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 font-sans tabular-nums text-[11px] uppercase text-accent"><Lightbulb size={13} /> Next decision · {req.priority}</span>
+        <span className="flex items-center gap-1.5 font-sans tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-accent-fg"><Lightbulb size={13} /> Next decision · {req.priority}</span>
         {unmet.length > 1 && <button className="text-[12px] text-muted hover:text-fg" onClick={() => { setIndex((index + 1) % unmet.length); setLevel(0); }}>Skip ({unmet.length - 1} more)</button>}
       </div>
       <p className="mt-1.5 text-sm font-medium">{req.title}</p>
@@ -146,7 +146,7 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
               <span>{scenario.profile.requiredEnvironments} environments</span>
               <span>{scenario.requirements.length} requirements</span>
             </div>
-            <Link to={`/scenarios?id=${scenario.id}`} className="mt-2 inline-block text-[12.5px] text-accent">Read the full brief →</Link>
+            <Link to={`/scenarios?id=${scenario.id}`} className="mt-2 inline-block text-[12.5px] text-primary">Read the full brief →</Link>
           </section>
           <NextDecision key={scenario.id} evaluation={evaluation} />
           <section>
@@ -165,7 +165,7 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
           <FreeProfile />
         </>
       )}
-      <section className="rounded-md border border-dashed border-line p-3 text-[12px] text-muted">
+      <section className="rounded-control border border-dashed border-line p-3 text-[12px] text-muted">
         <b className="text-soft">AI assistant (planned).</b> {assistant.available ? '' : 'Not available in this release. All feedback here comes from the deterministic rules engine.'}
       </section>
     </div>

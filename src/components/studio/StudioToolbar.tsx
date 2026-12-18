@@ -56,7 +56,7 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
       <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
-      <select aria-label="Scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-md border border-line bg-ink px-2 py-1.5 text-[13px]"
+      <select aria-label="Scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
         onChange={(e) => {
           const id = e.target.value || null;
           if (arch.nodes.length && !confirm('Switch scenario? Your current design stays on the canvas and will be evaluated against the new brief.')) return;
@@ -75,7 +75,7 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
         <div className="relative">
           <Button onClick={() => setSavesOpen(!savesOpen)} aria-expanded={savesOpen}><FolderOpen size={15} /> Open</Button>
           {savesOpen && (
-            <div className="absolute right-0 z-50 mt-1 w-72 rounded-md border border-line bg-raised p-1 shadow-xl" role="menu">
+            <div className="absolute right-0 z-50 mt-1 w-72 rounded-control border border-line bg-raised p-1 shadow-float" role="menu">
               {persistence.listSaves().length === 0 && <p className="p-2 text-[12.5px] text-muted">No saved architectures in this browser yet.</p>}
               {persistence.listSaves().map((s) => (
                 <div key={s.id} className="flex items-center gap-1 rounded hover:bg-line">
@@ -91,8 +91,8 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
           )}
         </div>
         <details className="relative">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[13px] font-medium hover:border-soft"><Download size={15} /> Export</summary>
-          <div className="absolute right-0 z-50 mt-1 w-64 rounded-md border border-line bg-raised p-1 shadow-xl" role="menu">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-[13px] font-medium hover:border-line-strong"><Download size={15} /> Export</summary>
+          <div className="absolute right-0 z-50 mt-1 w-64 rounded-control border border-line bg-raised p-1 shadow-float" role="menu">
             {exports.map(([label, fn]) => (
               <button key={label} role="menuitem" className="block w-full rounded px-2 py-1.5 text-left text-[13px] hover:bg-line"
                 onClick={async (e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; await fn(); }}>{label}</button>
