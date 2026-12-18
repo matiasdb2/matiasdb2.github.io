@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  background: #0b0e14;
+  color: #e6e9ef;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body {
+  margin: 0;
+}
+.react-flow__node-default {
+  background: #161b24;
+  color: #e6e9ef;
+  border: 1px solid #2a3240;
+  border-radius: 6px;
+  font-size: 12px;
+  width: 170px;
+}
+.react-flow__node-default.selected {
+  border-color: #c5f04a;
+}
