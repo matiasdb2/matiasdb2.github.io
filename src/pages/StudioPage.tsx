@@ -14,6 +14,7 @@ import { BudgetDashboard } from '../components/budget-dashboard/BudgetDashboard'
 import { Scorecard } from '../components/scorecard/Scorecard';
 import { BriefPanel } from '../components/studio/BriefPanel';
 import { StudioToolbar } from '../components/studio/StudioToolbar';
+import { useSessionFlag } from '../utils/use-session-flag';
 
 type Tab = 'brief' | 'inspect' | 'validate' | 'cost' | 'score';
 type MobileSheet = Tab | 'library' | null;
@@ -51,6 +52,7 @@ export default function StudioPage() {
   const [tab, setTab] = useState<Tab>('brief');
   const [sheet, setSheet] = useState<MobileSheet>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [panelCollapsed, setPanelCollapsed] = useSessionFlag('as.studio.panelCollapsed', false);
 
   useEffect(() => {
     if (selectedNodeId || selectedEdgeId) { setTab('inspect'); if (!desktop) setSheet('inspect'); }
@@ -81,7 +83,11 @@ export default function StudioPage() {
     cost: <BudgetDashboard evaluation={evaluation} />,
     score: <Scorecard evaluation={evaluation} />,
   })[t];
-  const open = (t: Tab) => (desktop ? setTab(t) : setSheet(t));
+  const open = (t: Tab) => {
+    if (!desktop) return setSheet(t);
+    setTab(t);
+    setPanelCollapsed(false);
+  };
 
   const statusBar = (
     <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1.5 rounded-lg border border-line bg-panel/95 p-1 font-sans tabular-nums text-[10.5px] whitespace-nowrap sm:text-[11.5px] shadow-lg backdrop-blur" aria-label="Design status">
@@ -93,7 +99,8 @@ export default function StudioPage() {
 
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] flex-col">
-      <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} flash={setToast} />
+      <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} flash={setToast}
+        panel={desktop ? { collapsed: panelCollapsed, toggle: () => setPanelCollapsed(!panelCollapsed) } : undefined} />
       <div className="relative flex min-h-0 flex-1">
         {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel"><ComponentLibrary /></aside>}
         <section className="relative min-w-0 flex-1" aria-label="Canvas">
@@ -101,15 +108,20 @@ export default function StudioPage() {
           <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2">{statusBar}</div>
         </section>
         {desktop && (
-          <aside className="flex w-[400px] shrink-0 flex-col border-l border-line bg-panel">
-            <div className="flex border-b border-line" role="tablist" aria-label="Studio panels">
-              {tabs.map(({ id, label, badge }) => (
-                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
-                  {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
-                </button>
-              ))}
+          // Collapsing only animates the width: the panel stays mounted, so the active tab and
+          // each tab's own state survive. React Flow's ResizeObserver picks up the new canvas size.
+          <aside id="studio-side-panel" aria-label="Side panel"
+            className={`shrink-0 overflow-hidden bg-panel transition-[width] duration-200 ease-out border-l border-line ${panelCollapsed ? 'w-0' : 'w-[400px]'}`}>
+            <div className="flex h-full w-[400px] flex-col" inert={panelCollapsed}>
+              <div className="flex border-b border-line" role="tablist" aria-label="Studio panels">
+                {tabs.map(({ id, label, badge }) => (
+                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+                    {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
+                  </button>
+                ))}
+              </div>
+              <div className="flex-1 overflow-y-auto" role="tabpanel">{panel(tab)}</div>
             </div>
-            <div className="flex-1 overflow-y-auto" role="tabpanel">{panel(tab)}</div>
           </aside>
         )}
       </div>

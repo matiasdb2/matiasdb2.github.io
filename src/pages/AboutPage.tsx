@@ -96,13 +96,13 @@ export default function AboutPage() {
   return (
     <main id="main" className="mx-auto max-w-5xl px-5">
       <section className="py-16">
-        <p className="font-sans tabular-nums text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> — Data Engineer at SunnyData · Buenos Aires, Argentina</p>
-        <h1 className="mt-5 max-w-3xl font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">Data platforms that <span className="text-accent">hold up</span> in production.</h1>
+        <p className="font-sans tabular-nums text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> · SunnyData · Buenos Aires, Argentina</p>
+        <h1 className="mt-5 max-w-3xl font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">Data Engineer working with Azure and Databricks</h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4 text-lg text-soft">
             <p className="text-fg">I’m a Data Engineer at SunnyData with 4+ years building cloud data platforms for enterprise clients, mostly in oil &amp; gas and energy.</p>
             <p>Right now I split my time between an agentic customer-support workflow built natively on Databricks, and the architecture and development of a Synapse-to-Databricks migration covering 400 tables and 100 views of Dynamics 365 F&amp;O data.</p>
-            <p>Before that I led an automated documentation platform at Raízen, tying ADF, Databricks and AI-generated docs into the DevOps Wiki. I also do pre-sales architecture: turning a messy data problem into something both engineers and the business can sign off on.</p>
+            <p>Before that I led an automated documentation platform at Raízen, tying ADF, Databricks and AI-generated docs into the DevOps Wiki. I also work on pre-sales architecture, where the job is to turn a loosely defined data problem into a design that both the engineering team and the business can approve.</p>
           </div>
           <ul className="self-start divide-y divide-line border-y border-line text-sm">
             <li className="flex justify-between py-2.5"><span>Data engineering since 2022</span><span className="font-sans tabular-nums text-muted">4+ yrs</span></li>
@@ -112,7 +112,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Section n="01 / Work" title="Where I’ve been, what I shipped.">
+      <Section n="01" title="Experience">
         <div className="space-y-10">
           {JOBS.map((j) => (
             <article key={j.when} className="grid gap-2 md:grid-cols-[170px_1fr]">
@@ -132,7 +132,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section n="02 / Certifications" title="Paper trail.">
+      <Section n="02" title="Certifications">
         <table className="w-full text-sm">
           <tbody>
             {CERTS.map(([code, name, who], i) => (
@@ -146,7 +146,7 @@ export default function AboutPage() {
         </table>
       </Section>
 
-      <Section n="03 / Stack" title="Tools I reach for.">
+      <Section n="03" title="Technologies">
         <dl className="text-sm">
           {STACK.map(([k, v]) => (
             <div key={k} className="grid gap-1 border-t border-line py-3 last:border-b sm:grid-cols-[180px_1fr]">
@@ -156,8 +156,8 @@ export default function AboutPage() {
         </dl>
       </Section>
 
-      <Section n="04 / Contact" title="Let’s talk.">
-        <p className="mb-4 font-sans tabular-nums text-xs text-muted">Open to interesting data architecture problems and pre-sales collaborations.</p>
+      <Section n="04" title="Contact">
+        <p className="mb-4 font-sans tabular-nums text-xs text-muted">Available for data architecture work and pre-sales collaboration.</p>
         <ul>
           {CONTACT.map(([href, label, kind]) => (
             <li key={href} className="border-t border-line last:border-b">

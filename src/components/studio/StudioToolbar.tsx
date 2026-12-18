@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, FolderOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
+import { Download, FolderOpen, PanelRightClose, PanelRightOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { getViewportForBounds } from '@xyflow/react';
 import { SCENARIOS } from '../../data/scenarios';
@@ -33,7 +33,10 @@ async function exportPng(name: string) {
   downloadDataUrl(`${name}.png`, url);
 }
 
-export function StudioToolbar({ evaluation, onValidate, flash }: { evaluation: Evaluation; onValidate: () => void; flash: (msg: string) => void }) {
+/** Present on desktop only, where the side panel sits to the right of the canvas. */
+type SidePanelControl = { collapsed: boolean; toggle: () => void };
+
+export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evaluation: Evaluation; onValidate: () => void; flash: (msg: string) => void; panel?: SidePanelControl }) {
   const arch = useArchitectureStore((s) => s.arch);
   const canUndo = useArchitectureStore((s) => s.past.length > 0);
   const canRedo = useArchitectureStore((s) => s.future.length > 0);
@@ -96,6 +99,12 @@ export function StudioToolbar({ evaluation, onValidate, flash }: { evaluation: E
             ))}
           </div>
         </details>
+        {panel && (
+          <Button variant="subtle" className="ml-1" onClick={panel.toggle} aria-controls="studio-side-panel" aria-expanded={!panel.collapsed}
+            aria-label={panel.collapsed ? 'Show side panel' : 'Hide side panel'} title={panel.collapsed ? 'Show side panel (Brief, Inspect, Validation, Cost, Score)' : 'Hide side panel to give the canvas more room'}>
+            {panel.collapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}
+          </Button>
+        )}
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Import architecture JSON"
         onChange={async (e) => {

@@ -76,8 +76,8 @@ export default function ScenariosPage() {
   if (selected) return <Detail s={selected} />;
   return (
     <main id="main" className="mx-auto max-w-6xl px-5 py-12">
-      <h1 className="font-semibold tracking-[-0.03em] text-5xl">Scenario library</h1>
-      <p className="mt-3 max-w-2xl text-soft">Each scenario is a realistic brief with requirements, constraints and a budget. Read it, then design an architecture that satisfies it.</p>
+      <h1 className="font-semibold tracking-[-0.03em] text-5xl">Scenarios</h1>
+      <p className="mt-3 max-w-2xl text-soft">Each scenario is a business brief with requirements, constraints and a monthly budget. Read the brief, then design an architecture that meets it in the Studio.</p>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {SCENARIOS.map((s) => (
           <article key={s.id} className="flex flex-col rounded-lg border border-line bg-panel p-6">
@@ -98,9 +98,9 @@ export default function ScenariosPage() {
         <article className="flex flex-col rounded-lg border border-dashed border-line p-6">
           <p className="font-sans tabular-nums text-[11px] uppercase text-muted">Open-ended</p>
           <h2 className="mt-2 text-xl font-medium">Free architecture</h2>
-          <p className="mt-2 flex-1 text-sm text-soft">Blank canvas. Describe your own workload context (streaming, sensitive data, environments…) and the validator adapts.</p>
+          <p className="mt-2 flex-1 text-sm text-soft">Start from an empty canvas and describe the workload in the Brief tab (streaming, sensitive data, environments and so on). The validator adjusts its rules to that description.</p>
           <div className="mt-5">
-            <button onClick={() => { useArchitectureStore.getState().newArchitecture('free'); navigate('/studio?mode=free'); }} className="rounded-md border border-line px-3 py-1.5 text-sm hover:border-soft">Open blank canvas</button>
+            <button onClick={() => { useArchitectureStore.getState().newArchitecture('free'); navigate('/studio?mode=free'); }} className="rounded-md border border-line px-3 py-1.5 text-sm hover:border-soft">Open a blank canvas</button>
           </div>
         </article>
       </div>

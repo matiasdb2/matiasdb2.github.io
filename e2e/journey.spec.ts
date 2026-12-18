@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('guided design journey: scenario → build → validate → cost → score → export', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Design.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Architecture Studio');
 
   // Pick a scenario from the library and start the guided design.
   await page.getByRole('link', { name: 'Scenarios', exact: true }).first().click();

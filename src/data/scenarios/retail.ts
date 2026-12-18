@@ -6,7 +6,7 @@ export const retailScenario: Scenario = {
   industry: 'Retail',
   difficulty: 'Foundational',
   summary:
-    'Consolidate store, e-commerce and CRM data into one customer view that survives Black Friday.',
+    'Consolidate store, e-commerce and CRM data into one customer view that handles seasonal peaks such as Black Friday.',
   context:
     'Harbor & Pine sells through 120 stores and an online shop. Store sales arrive as nightly files, the web shop emits order and clickstream events, and customer data lives in a SaaS CRM. Marketing wants a single customer view and self-service dashboards; traffic spikes 5× during seasonal campaigns.',
   existingInfrastructure: [

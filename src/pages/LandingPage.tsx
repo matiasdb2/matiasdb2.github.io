@@ -53,16 +53,17 @@ export default function LandingPage() {
       <section className="grid-bg border-b border-line">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <p className="mb-5 font-sans tabular-nums text-xs uppercase tracking-wider text-muted">Azure · Azure Databricks · Solutions architecture simulator</p>
+            <p className="mb-5 font-sans tabular-nums text-xs uppercase tracking-wider text-muted">Azure · Azure Databricks · Data architecture</p>
             <h1 className="font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">
-              Design. Architect. <span className="text-accent">Optimize.</span>
+              Architecture Studio
             </h1>
             <p className="mt-6 max-w-xl text-lg text-soft">
-              An interactive environment to design Azure and Databricks data platforms, solve real-world architecture challenges, and understand the trade-offs behind every decision.
+              A browser-based tool for building and reviewing data architectures on Azure and Azure Databricks.
+              You place services on a canvas and connect them, and the Studio checks the design against a set of rules, estimates its monthly cost and scores it.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/scenarios" className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 font-medium text-accent-ink">Start a scenario <ArrowRight size={16} /></Link>
-              <Link to="/studio?mode=free" className="rounded-md border border-line px-4 py-2.5 hover:border-soft">Free architecture mode</Link>
+              <Link to="/studio?mode=free" className="rounded-md border border-line px-4 py-2.5 hover:border-soft">Open a blank canvas</Link>
             </div>
           </div>
           <div className="rounded-xl border border-line bg-panel/80 p-4 shadow-2xl shadow-black/40">
@@ -78,13 +79,15 @@ export default function LandingPage() {
 
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-semibold tracking-[-0.03em] text-4xl">Not a quiz. A design review that never gets tired.</h2>
+          <p className="font-sans tabular-nums text-xs text-muted">01</p>
+          <h2 className="mt-2 font-semibold tracking-[-0.03em] text-4xl">How it works</h2>
+          <p className="mt-3 max-w-2xl text-soft">You can work through a guided scenario or start from a blank canvas. In both cases the design is evaluated again after every change.</p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-4">
             {[
-              ['01 · Brief', 'Read a realistic business scenario: existing estate, volumes, constraints, budget, success criteria.'],
-              ['02 · Design', 'Drag Azure and Databricks services onto a canvas, connect data, control and governance flows, configure each one.'],
-              ['03 · Validate', 'A rules engine checks layers, dependencies, security, environments and CI/CD — and explains every finding.'],
-              ['04 · Optimize', 'Watch the illustrative monthly cost and the scorecard react to every change. Trade-offs become visible.'],
+              ['Brief', 'A scenario describes the existing estate, data volumes, constraints, monthly budget and success criteria. In free mode you describe the workload yourself.'],
+              ['Design', 'Drag Azure and Databricks services onto the canvas, connect data, orchestration and governance flows, and configure each service.'],
+              ['Validate', 'A rules engine checks layering, dependencies, security, environments and CI/CD, and explains each finding it raises.'],
+              ['Cost and score', 'An illustrative monthly cost and a scorecard update with each change, so you can compare one design option against another.'],
             ].map(([t, d]) => (
               <div key={t} className="bg-panel p-6">
                 <div className="font-sans tabular-nums text-xs text-accent">{t}</div>
@@ -98,12 +101,13 @@ export default function LandingPage() {
       <section className="border-b border-line bg-ink">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="font-semibold tracking-[-0.03em] text-4xl">Every finding teaches something.</h2>
-            <p className="mt-4 text-soft">Findings say what is wrong, why it matters, which requirement it affects and how to fix it. Components explain when to use them — and when they add complexity you do not need.</p>
+            <p className="font-sans tabular-nums text-xs text-muted">02</p>
+            <h2 className="mt-2 font-semibold tracking-[-0.03em] text-4xl">Validation findings</h2>
+            <p className="mt-4 text-soft">Each finding states what is wrong, why it matters, which requirement it affects and how to fix it. The inspector also documents every service: what it does, when to use it, when it adds complexity you don’t need, and the alternatives in Azure and Databricks.</p>
           </div>
           <div className="space-y-3 font-sans tabular-nums text-[13px]">
             <div className="rounded-lg border border-err/30 bg-err/5 p-4"><CircleX size={14} className="mr-2 inline text-err" />Production workloads without governance<p className="mt-1 font-sans text-sm text-soft">Databricks processes data but nothing controls who can access which tables. Add Unity Catalog and grant to Entra ID groups.</p></div>
-            <div className="rounded-lg border border-rec/30 bg-rec/5 p-4"><Lightbulb size={14} className="mr-2 inline text-rec" />Long retention in the Hot tier<p className="mt-1 font-sans text-sm text-soft">Seven years of history sit in the Hot tier. The studio quantifies what lifecycle tiering would save with the illustrative price table.</p></div>
+            <div className="rounded-lg border border-rec/30 bg-rec/5 p-4"><Lightbulb size={14} className="mr-2 inline text-rec" />Long retention in the Hot tier<p className="mt-1 font-sans text-sm text-soft">Seven years of history sit in the Hot tier. The finding estimates what lifecycle tiering would save, using the illustrative price table.</p></div>
             <div className="rounded-lg border border-ok/30 bg-ok/5 p-4"><CircleCheck size={14} className="mr-2 inline text-ok" />Data path: Event Hubs → Structured Streaming → ADLS Gen2</div>
           </div>
         </div>
@@ -111,10 +115,12 @@ export default function LandingPage() {
 
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <p className="font-sans tabular-nums text-xs text-muted">03</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-semibold tracking-[-0.03em] text-4xl">Scenarios</h2>
             <Link to="/scenarios" className="text-sm text-accent">All scenarios →</Link>
           </div>
+          <p className="mt-3 max-w-2xl text-soft">Each scenario is a business brief with requirements, constraints and a budget. The validator checks your design against its requirements.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {SCENARIOS.map((s) => (
               <Link key={s.id} to={`/scenarios?id=${s.id}`} className="group rounded-lg border border-line bg-panel p-5 hover:border-soft">
@@ -130,9 +136,11 @@ export default function LandingPage() {
 
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-semibold tracking-[-0.03em] text-4xl">The ecosystem: Azure and Azure Databricks only.</h2>
+          <p className="font-sans tabular-nums text-xs text-muted">04</p>
+          <h2 className="mt-2 font-semibold tracking-[-0.03em] text-4xl">Supported services</h2>
           <p className="mt-3 max-w-2xl text-soft">
-            <span className="text-azure">■ Azure</span> and <span className="text-databricks">■ Databricks</span> services, with current names and their former ones. No other clouds, no third-party CI — Azure DevOps handles delivery.
+            The component library contains <span className="text-azure">■ Azure</span> and <span className="text-databricks">■ Databricks</span> services, plus source systems and Terraform for infrastructure as code.
+            Services are listed under their current names, with the former name where it changed. Other clouds and third-party CI tools are out of scope, and delivery is modelled with Azure DevOps.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORY_ORDER.map((cat) => (
@@ -152,11 +160,11 @@ export default function LandingPage() {
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 py-16 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-accent">Version 1 · feedback wanted</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Tell me where it is wrong.</h2>
+            <p className="text-xs font-medium uppercase tracking-wider text-accent">Version 1</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Feedback</h2>
             <p className="mt-3 max-w-xl text-soft">
-              The rules encode how I review real Azure and Databricks platforms, but every team has scars I don’t.
-              Missing a service, a rule that’s too strict, a cost that looks off, a scenario you’d like to practise — I want to hear it.
+              The rules are based on how I review Azure and Databricks platforms, and other teams will have run into problems I haven’t.
+              If a service is missing, a rule is too strict, a cost looks wrong or you’d like another scenario, please open an issue or send me a message.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
@@ -169,13 +177,13 @@ export default function LandingPage() {
       <section>
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="font-sans tabular-nums text-xs uppercase text-muted">Built by</p>
+            <p className="font-sans tabular-nums text-xs text-muted">05 · About</p>
             <h2 className="mt-2 font-semibold tracking-[-0.03em] text-4xl">Matias Bertuzzi</h2>
             <p className="mt-1 text-soft">Data Engineer at SunnyData · Buenos Aires</p>
           </div>
           <div className="text-soft">
             <p>I build data platforms on Databricks and Azure: lakehouses, Synapse-to-Databricks migrations and AI workflows on governed data. Databricks Certified Data Engineer Professional; Azure Solutions Architect Expert and DevOps Engineer Expert.</p>
-            <p className="mt-3">This studio encodes the questions I ask in real architecture reviews.</p>
+            <p className="mt-3">The validation rules in the Studio are based on the questions I ask when I review a client’s architecture.</p>
             <Link to="/about" className="mt-5 inline-block text-accent">Experience, certifications &amp; contact →</Link>
           </div>
         </div>
