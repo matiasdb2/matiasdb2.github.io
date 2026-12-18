@@ -36,7 +36,7 @@ export function referenceLakehouse(): Architecture {
     n('dab', 'asset-bundles', 2 * COL, 0 * ROW),
   ];
   const links: [string, string][] = [
-    ['adf', 'adls'], ['adf', 'jobs'], ['jobs', 'batch'], ['eh', 'ss'], ['ss', 'adls'], ['stream', 'ss'],
+    ['adf', 'adls'], ['adf', 'jobs'], ['jobs', 'batch'], ['eh', 'ss'], ['ss', 'adls'], ['stream', 'ss'], ['stream', 'adls'],
     ['batch', 'adls'], ['adls', 'delta'], ['delta', 'dbsql'], ['dbsql', 'pbi'], ['ws', 'batch'], ['ws', 'stream'],
     ['uc', 'dbsql'], ['uc', 'adls'], ['entra', 'uc'], ['kv', 'stream'], ['kv', 'adf'], ['batch', 'mon'], ['adf', 'mon'],
     ['repos', 'pipes'], ['pipes', 'dab'], ['dab', 'ws'],

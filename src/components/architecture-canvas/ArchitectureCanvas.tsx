@@ -36,7 +36,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
       <ComponentIcon def={def} size={18} />
       <div className="min-w-0">
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
-        <div className="truncate font-mono text-[10px] text-muted">{def.category}</div>
+        <div className="truncate font-sans tabular-nums text-[10px] text-muted">{def.category}</div>
       </div>
       {sev && <span title={`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
     </div>
@@ -122,7 +122,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       className: e.kind === 'data' ? undefined : 'flow-dash',
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
       style: { stroke: color, strokeWidth: related ? 2.25 : primary ? 1.6 : 1.2, opacity },
-      labelStyle: { fill: '#e6e9ef', fontSize: 10, fontFamily: 'var(--font-mono)' },
+      labelStyle: { fill: '#e6e9ef', fontSize: 10, fontFamily: 'var(--font-sans)' },
       labelBgStyle: { fill: '#11151c' },
       labelBgPadding: [5, 3] as [number, number],
       labelBgBorderRadius: 4,
@@ -180,7 +180,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-left" />
         {arch.edges.length > 0 && (
-          <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-mono text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
+          <Panel position="top-left" className="!m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
             {EDGE_LEGEND.map(([label, color, dashed]) => (
               <div key={label} className="flex items-center gap-2 leading-5">
                 <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
@@ -190,7 +190,7 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
           </Panel>
         )}
-        <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? '#ff5f46' : '#4aa3ff')} />
+        {arch.nodes.length > 0 && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => (getComponent((n.data as ArchNodeData).type)?.vendor === 'databricks' ? '#ff5f46' : '#4aa3ff')} />}
       </ReactFlow>
       {!arch.nodes.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">

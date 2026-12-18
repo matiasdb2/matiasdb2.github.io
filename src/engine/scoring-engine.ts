@@ -1,3 +1,4 @@
+import { plural } from './requirements';
 /**
  * Scoring engine. Converts validation findings, requirement results and the cost
  * report into a scorecard. The score measures quality, not size: adding components
@@ -109,10 +110,10 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     if (dimension === 'cost' && cost.utilization !== null) {
       const b = budgetScore(cost.utilization);
       score = fromFindings === null ? b : 0.6 * b + 0.4 * fromFindings;
-      explanation = `Budget utilisation ${Math.round(cost.utilization * 100)}% (fit ${Math.round(b)}/100) combined with ${fs.length} cost check(s).`;
+      explanation = `Budget utilisation ${Math.round(cost.utilization * 100)}% (fit ${Math.round(b)}/100) combined with ${plural(fs.length, 'cost check')}.`;
     } else {
       score = fromFindings;
-      explanation = score === null ? 'No checks apply yet.' : `${passed} passed, ${issues} issue(s) across ${fs.length} check(s).`;
+      explanation = score === null ? 'No checks apply yet.' : `${passed} passed, ${plural(issues, 'issue')} across ${plural(fs.length, 'check')}.`;
     }
     return { dimension, label, weight, score, explanation, passed, issues };
   });

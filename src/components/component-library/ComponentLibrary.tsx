@@ -23,7 +23,7 @@ export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: stri
           if (!items.length) return null;
           return (
             <div key={cat} className="mb-3">
-              <div className="px-2 pb-1 font-mono text-[10.5px] uppercase tracking-wider text-muted">{CATEGORY_LABELS[cat]}</div>
+              <div className="px-2 pb-1 font-sans tabular-nums text-[10.5px] uppercase tracking-wider text-muted">{CATEGORY_LABELS[cat]}</div>
               {items.map((c) => (
                 <div
                   key={`${cat}-${c.type}`}

@@ -82,7 +82,7 @@ function Section({ n, title, children }: { n: string; title: string; children: R
   return (
     <section className="border-t border-line py-14">
       <div className="grid gap-6 md:grid-cols-[180px_1fr]">
-        <div className="font-mono text-xs text-muted">{n}</div>
+        <div className="font-sans tabular-nums text-xs text-muted">{n}</div>
         <div>
           <h2 className="mb-8 font-semibold tracking-[-0.03em] text-4xl">{title}</h2>
           {children}
@@ -96,7 +96,7 @@ export default function AboutPage() {
   return (
     <main id="main" className="mx-auto max-w-5xl px-5">
       <section className="py-16">
-        <p className="font-mono text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> — Data Engineer at SunnyData · Buenos Aires, Argentina</p>
+        <p className="font-sans tabular-nums text-xs text-muted"><span className="text-fg">Matias Bertuzzi</span> — Data Engineer at SunnyData · Buenos Aires, Argentina</p>
         <h1 className="mt-5 max-w-3xl font-semibold tracking-[-0.03em] text-5xl leading-[1.05] sm:text-6xl">Data platforms that <span className="text-accent">hold up</span> in production.</h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4 text-lg text-soft">
@@ -105,9 +105,9 @@ export default function AboutPage() {
             <p>Before that I led an automated documentation platform at Raízen, tying ADF, Databricks and AI-generated docs into the DevOps Wiki. I also do pre-sales architecture: turning a messy data problem into something both engineers and the business can sign off on.</p>
           </div>
           <ul className="self-start divide-y divide-line border-y border-line text-sm">
-            <li className="flex justify-between py-2.5"><span>Data engineering since 2022</span><span className="font-mono text-muted">4+ yrs</span></li>
-            <li className="flex justify-between py-2.5"><span>Microsoft certifications</span><span className="font-mono text-muted">8</span></li>
-            <li className="flex justify-between py-2.5"><span>Databricks Data Engineer</span><span className="font-mono text-muted">Professional</span></li>
+            <li className="flex justify-between py-2.5"><span>Data engineering since 2022</span><span className="font-sans tabular-nums text-muted">4+ yrs</span></li>
+            <li className="flex justify-between py-2.5"><span>Microsoft certifications</span><span className="font-sans tabular-nums text-muted">8</span></li>
+            <li className="flex justify-between py-2.5"><span>Databricks Data Engineer</span><span className="font-sans tabular-nums text-muted">Professional</span></li>
           </ul>
         </div>
       </section>
@@ -116,10 +116,10 @@ export default function AboutPage() {
         <div className="space-y-10">
           {JOBS.map((j) => (
             <article key={j.when} className="grid gap-2 md:grid-cols-[170px_1fr]">
-              <div className="font-mono text-xs text-muted">{j.when}</div>
+              <div className="font-sans tabular-nums text-xs text-muted">{j.when}</div>
               <div>
                 <h3 className="text-lg font-medium">{j.title} <span className="font-normal text-muted">· {j.org}</span></h3>
-                {j.client && <p className="font-mono text-xs text-muted">Client: {j.client}</p>}
+                {j.client && <p className="font-sans tabular-nums text-xs text-muted">Client: {j.client}</p>}
                 {j.groups.map((g, i) => (
                   <div key={i} className="mt-3">
                     {g.h && <h4 className="mb-1.5 text-sm font-medium text-fg">{g.h}</h4>}
@@ -137,9 +137,9 @@ export default function AboutPage() {
           <tbody>
             {CERTS.map(([code, name, who], i) => (
               <tr key={code} className="border-t border-line last:border-b">
-                <td className={`w-24 py-2.5 font-mono text-xs ${i === 0 ? 'text-accent' : 'text-muted'}`}>{code}</td>
+                <td className={`w-24 py-2.5 font-sans tabular-nums text-xs ${i === 0 ? 'text-accent' : 'text-muted'}`}>{code}</td>
                 <td className={i === 0 ? 'font-medium' : ''}>{name}</td>
-                <td className="hidden text-right font-mono text-xs text-muted sm:table-cell">{who}</td>
+                <td className="hidden text-right font-sans tabular-nums text-xs text-muted sm:table-cell">{who}</td>
               </tr>
             ))}
           </tbody>
@@ -150,19 +150,19 @@ export default function AboutPage() {
         <dl className="text-sm">
           {STACK.map(([k, v]) => (
             <div key={k} className="grid gap-1 border-t border-line py-3 last:border-b sm:grid-cols-[180px_1fr]">
-              <dt className="font-mono text-xs text-muted">{k}</dt><dd className="text-soft">{v}</dd>
+              <dt className="font-sans tabular-nums text-xs text-muted">{k}</dt><dd className="text-soft">{v}</dd>
             </div>
           ))}
         </dl>
       </Section>
 
       <Section n="04 / Contact" title="Let’s talk.">
-        <p className="mb-4 font-mono text-xs text-muted">Open to interesting data architecture problems and pre-sales collaborations.</p>
+        <p className="mb-4 font-sans tabular-nums text-xs text-muted">Open to interesting data architecture problems and pre-sales collaborations.</p>
         <ul>
           {CONTACT.map(([href, label, kind]) => (
             <li key={href} className="border-t border-line last:border-b">
               <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} className="flex justify-between gap-4 py-4 text-xl hover:text-accent">
-                <span className="break-all">{label}</span><span className="shrink-0 self-center font-mono text-xs text-muted">{kind} ↗</span>
+                <span className="break-all">{label}</span><span className="shrink-0 self-center font-sans tabular-nums text-xs text-muted">{kind} ↗</span>
               </a>
             </li>
           ))}
