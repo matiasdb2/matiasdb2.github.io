@@ -1,0 +1,37 @@
+import type { Scenario, WorkloadProfile } from '../../types';
+import { manufacturingScenario } from './manufacturing';
+import { financialScenario } from './financial';
+import { retailScenario } from './retail';
+
+/**
+ * Scenario library. To add a scenario, create a Scenario object (see manufacturing.ts
+ * for a complete example) and append it here. No engine or UI changes are needed:
+ * requirement checks are declarative and generic rules read the scenario profile.
+ */
+export const SCENARIOS: Scenario[] = [manufacturingScenario, financialScenario, retailScenario];
+
+export function getScenario(id: string | null | undefined): Scenario | undefined {
+  if (!id) return undefined;
+  return SCENARIOS.find((s) => s.id === id);
+}
+
+/** Default workload context for free architecture mode (editable in the Studio). */
+export const DEFAULT_FREE_PROFILE: WorkloadProfile = {
+  production: true,
+  streaming: false,
+  onPremSources: false,
+  sensitiveData: false,
+  regulated: false,
+  selfServiceBI: true,
+  dataQuality: false,
+  lineage: false,
+  auditability: false,
+  separationOfDuties: false,
+  aiWorkloads: false,
+  seasonalPeaks: false,
+  requiredEnvironments: 2,
+  retentionYears: 0,
+  peakIngressMBps: 0,
+  dailyBatchTB: 0,
+  streamingLatencySeconds: 0,
+};

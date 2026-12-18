@@ -1,0 +1,379 @@
+/**
+ * Cost calculator: estimates an ILLUSTRATIVE monthly run-rate for an architecture.
+ *
+ * Unit prices come exclusively from src/data/pricing (optionally overridden per
+ * architecture). This module only contains the formulas that turn component
+ * properties into quantities.
+ */
+import type {
+  Architecture,
+  ComponentCategory,
+  ComponentCost,
+  CostAssumptions,
+  CostLine,
+  CostReport,
+  PropertyValues,
+} from '../types';
+import { ILLUSTRATIVE_PRICES, type PriceKey } from '../data/pricing/illustrative-prices';
+import { CATEGORY_ORDER } from '../data/components';
+import { getScenario } from '../data/scenarios';
+import { ArchitectureGraph, type GraphNode } from './dependency-engine';
+
+export type PriceFn = (key: PriceKey) => number;
+
+export function makePriceFn(assumptions: Pick<CostAssumptions, 'priceOverrides'>): PriceFn {
+  return (key) => {
+    const override = assumptions.priceOverrides?.[key];
+    return typeof override === 'number' && Number.isFinite(override) && override >= 0 ? override : ILLUSTRATIVE_PRICES[key].value;
+  };
+}
+
+interface ModelResult {
+  lines: CostLine[];
+  notes?: string[];
+  includedElsewhere?: boolean;
+}
+
+type CostModel = (p: PropertyValues, price: PriceFn, hpm: number) => ModelResult;
+
+const num = (p: PropertyValues, key: string, fallback = 0): number => (typeof p[key] === 'number' ? (p[key] as number) : fallback);
+const str = (p: PropertyValues, key: string, fallback = ''): string => (typeof p[key] === 'string' ? (p[key] as string) : fallback);
+const bool = (p: PropertyValues, key: string): boolean => p[key] === true;
+
+function line(label: string, quantity: number, unit: string, unitPrice: number): CostLine {
+  return { label, quantity, unit, unitPrice, monthly: quantity * unitPrice };
+}
+
+const VM_KEYS: Record<string, { vm: PriceKey; dbu: PriceKey }> = {
+  D4ds_v5: { vm: 'vm.D4ds_v5', dbu: 'dbuPerHour.D4ds_v5' },
+  D8ds_v5: { vm: 'vm.D8ds_v5', dbu: 'dbuPerHour.D8ds_v5' },
+  D16ds_v5: { vm: 'vm.D16ds_v5', dbu: 'dbuPerHour.D16ds_v5' },
+  E8ds_v5: { vm: 'vm.E8ds_v5', dbu: 'dbuPerHour.E8ds_v5' },
+};
+
+const SQL_WAREHOUSE_DBU: Record<string, number> = { '2XS': 4, XS: 6, S: 12, M: 24, L: 40 };
+const FABRIC_CU: Record<string, number> = { F8: 8, F16: 16, F32: 32, F64: 64, F128: 128 };
+
+/** Monthly ADLS cost for a property set — exported so rules can quantify savings. */
+export function adlsMonthly(p: PropertyValues, price: PriceFn): ModelResult {
+  const gb = num(p, 'capacityTB') * 1024;
+  const redundancy = str(p, 'redundancy', 'LRS');
+  const mult = redundancy === 'LRS' ? 1 : price(`adls.redundancy.${redundancy}` as PriceKey);
+  const lines: CostLine[] = [];
+  const notes: string[] = [];
+  if (bool(p, 'lifecyclePolicy')) {
+    const hot = price('adls.lifecycle.hotShare');
+    const cool = price('adls.lifecycle.coolShare');
+    const cold = Math.max(0, 1 - hot - cool);
+    lines.push(line(`Hot tier (${Math.round(hot * 100)}%, ${redundancy})`, gb * hot, 'GB-month', price('adls.hot') * mult));
+    lines.push(line(`Cool tier (${Math.round(cool * 100)}%, ${redundancy})`, gb * cool, 'GB-month', price('adls.cool') * mult));
+    lines.push(line(`Cold tier (${Math.round(cold * 100)}%, ${redundancy})`, gb * cold, 'GB-month', price('adls.cold') * mult));
+    notes.push('Lifecycle rules assumed to tier aging data automatically.');
+  } else {
+    lines.push(line(`Hot tier (${redundancy})`, gb, 'GB-month', price('adls.hot') * mult));
+  }
+  lines.push(line('Read/write operations', num(p, 'transactionsMillions'), 'million ops', price('adls.txPerMillion')));
+  return { lines, notes };
+}
+
+export const COST_MODELS: Record<string, CostModel> = {
+  included: () => ({ lines: [], includedElsewhere: true, notes: ['No separate charge — billed through the compute or service that runs it.'] }),
+
+  'entra-id': () => ({ lines: [], includedElsewhere: true, notes: ['Assumed already licensed organisation-wide (excluded).'] }),
+
+  adf: (p, price) => {
+    const runs = num(p, 'pipelines') * num(p, 'runsPerDay') * num(p, 'activitiesPerRun') * 30;
+    const shir = bool(p, 'selfHostedIR');
+    const movementHours = (num(p, 'dataMovementGBPerDay') * 30) / Math.max(1, price('adf.gbPerDiuHour'));
+    const lines = [line(`Activity runs (${shir ? 'self-hosted IR' : 'Azure IR'})`, runs / 1000, '1,000 runs', price(shir ? 'adf.activityRunsShir' : 'adf.activityRuns'))];
+    if (shir) {
+      lines.push(line('Data movement on self-hosted IR', movementHours, 'hours', price('adf.shirHour')));
+      lines.push(line('Self-hosted IR VMs', num(p, 'shirNodes', 1), 'nodes', price('shir.vmMonthly')));
+    } else {
+      lines.push(line('Data movement (Azure IR)', movementHours, 'DIU-hours', price('adf.diuHour')));
+    }
+    return { lines };
+  },
+
+  'event-hubs': (p, price, hpm) => {
+    const tier = str(p, 'tier', 'standard');
+    const units = num(p, 'throughputUnits', 1);
+    if (tier === 'premium') return { lines: [line('Processing units', units * hpm, 'PU-hours', price('eventhubs.premium.puHour'))], notes: ['Premium includes ingress and capture.'] };
+    if (tier === 'dedicated') return { lines: [line('Capacity units', units * hpm, 'CU-hours', price('eventhubs.dedicated.cuHour'))] };
+    const eventsMillions = (num(p, 'eventsPerSecond') * 86400 * 30) / 1e6;
+    const lines = [
+      line('Throughput units', units * hpm, 'TU-hours', price('eventhubs.standard.tuHour')),
+      line('Ingress events', eventsMillions, 'million events', price('eventhubs.ingressPerMillion')),
+    ];
+    if (bool(p, 'captureEnabled')) lines.push(line('Capture', units * hpm, 'TU-hours', price('eventhubs.captureTuHour')));
+    return { lines };
+  },
+
+  'iot-hub': (p, price) => {
+    const tier = str(p, 'tier', 'S1');
+    return { lines: [line(`IoT Hub ${tier} units`, num(p, 'units', 1), 'units', price(`iothub.${tier}` as PriceKey))] };
+  },
+
+  'azure-functions': (p, price) => {
+    if (str(p, 'plan') === 'premium') {
+      return { lines: [line('Premium EP1 instances', num(p, 'premiumInstances', 1), 'instances', price('functions.premiumInstance'))] };
+    }
+    const executions = num(p, 'executionsMillions') * 1e6;
+    const gbSeconds = executions * (num(p, 'avgDurationMs') / 1000) * (num(p, 'memoryMB') / 1024);
+    return {
+      lines: [
+        line('Executions beyond free grant', Math.max(0, executions - 1e6) / 1e6, 'million', price('functions.perMillion')),
+        line('Execution time beyond free grant', Math.max(0, gbSeconds - 400_000), 'GB-s', price('functions.gbSecond')),
+      ],
+      notes: ['Consumption plan includes 1M executions and 400,000 GB-s per month.'],
+    };
+  },
+
+  'lakeflow-connect': (p, price) => {
+    const dbu = num(p, 'pipelineDbuPerHour') * num(p, 'hoursPerDay') * 30;
+    const lines = [line('Serverless ingestion pipelines', dbu, 'DBU', price('dbu.pipelines.serverless'))];
+    if (str(p, 'connector') === 'sqlserver') lines.push(line('Ingestion gateway (always on)', 1, 'gateway', price('lakeflowConnect.gatewayMonthly')));
+    return { lines };
+  },
+
+  adls: (p, price) => adlsMonthly(p, price),
+
+  'azure-sql': (p, price) => {
+    const tier = str(p, 'tier', 'gp');
+    const vc = num(p, 'vCores', 2);
+    const lines: CostLine[] = [];
+    if (tier === 'serverless') lines.push(line('Serverless vCore-hours', vc * num(p, 'activeHoursPerDay', 10) * 30, 'vCore-hours', price('sqldb.serverless.vcoreHour')));
+    else lines.push(line(`${tier.toUpperCase()} vCores`, vc, 'vCore-months', price(`sqldb.${tier}.vcore` as PriceKey)));
+    lines.push(line('Storage', num(p, 'storageGB'), 'GB-month', price('sqldb.storageGB')));
+    return { lines };
+  },
+
+  'sql-mi': (p, price) => {
+    const tier = str(p, 'tier', 'gp');
+    return {
+      lines: [
+        line(`${tier.toUpperCase()} vCores`, num(p, 'vCores', 8), 'vCore-months', price(`sqlmi.${tier}.vcore` as PriceKey)),
+        line('Storage beyond 32 GB', Math.max(0, num(p, 'storageGB') - 32), 'GB-month', price('sqldb.storageGB')),
+      ],
+    };
+  },
+
+  'cosmos-db': (p, price) => {
+    const mode = str(p, 'capacityMode', 'autoscale');
+    const regions = num(p, 'regions', 1);
+    const lines: CostLine[] = [];
+    const notes: string[] = [];
+    if (mode === 'serverless') {
+      lines.push(line('Request units consumed', num(p, 'millionRUPerMonth') * regions, 'million RU', price('cosmos.serverlessPerMillionRU')));
+    } else if (mode === 'autoscale') {
+      lines.push(line('Autoscale throughput (avg. 50% of max)', (num(p, 'requestUnits') / 100) * 0.5 * regions, '100 RU/s-months', price('cosmos.per100RU') * price('cosmos.autoscaleFactor')));
+      notes.push('Autoscale bills the highest RU/s reached each hour; average assumed at 50% of max.');
+    } else {
+      lines.push(line('Provisioned throughput', (num(p, 'requestUnits') / 100) * regions, '100 RU/s-months', price('cosmos.per100RU')));
+    }
+    lines.push(line('Storage (all regions)', num(p, 'storageGB') * regions, 'GB-month', price('cosmos.storageGB')));
+    return { lines, notes };
+  },
+
+  'databricks-compute': (p, price) => {
+    const vmKeys = VM_KEYS[str(p, 'nodeType', 'D8ds_v5')] ?? VM_KEYS.D8ds_v5;
+    const maxWorkers = num(p, 'workers', 1);
+    const avgWorkers = bool(p, 'autoscaling')
+      ? Math.max(Math.min(num(p, 'minWorkers', 1), maxWorkers), (maxWorkers * num(p, 'avgUtilization', 60)) / 100)
+      : maxWorkers;
+    const hours = num(p, 'hoursPerDay') * num(p, 'daysPerMonth', 30);
+    const spot = bool(p, 'spotWorkers') ? 1 - price('spot.discount') : 1;
+    const dbuRate = str(p, 'computeType') === 'all-purpose' ? price('dbu.allPurpose') : price('dbu.jobs');
+    const photon = bool(p, 'photon') ? price('photon.dbuMultiplier') : 1;
+    const nodes = avgWorkers + 1;
+    const notes = [`${round1(avgWorkers)} average workers + 1 driver, ${round1(hours)} hours/month.`];
+    if (bool(p, 'spotWorkers')) notes.push('Workers on spot VMs (driver on-demand).');
+    return {
+      lines: [
+        line(`DBUs (${str(p, 'computeType') === 'all-purpose' ? 'all-purpose' : 'jobs'}${photon > 1 ? ', Photon' : ''})`, nodes * price(vmKeys.dbu) * photon * hours, 'DBU', dbuRate),
+        line('Worker VMs', avgWorkers * hours, 'node-hours', price(vmKeys.vm) * spot),
+        line('Driver VM', hours, 'node-hours', price(vmKeys.vm)),
+      ],
+      notes,
+    };
+  },
+
+  'serverless-compute': (p, price) => {
+    const factor = str(p, 'performanceMode') === 'standard' ? price('serverless.standardModeFactor') : 1;
+    const dbu = num(p, 'dbuPerHour') * factor * num(p, 'hoursPerDay') * num(p, 'daysPerMonth', 30);
+    return { lines: [line(`Serverless DBUs (${str(p, 'performanceMode')} mode)`, dbu, 'DBU', price('dbu.serverlessJobs'))], notes: ['VM cost is included in the serverless DBU price.'] };
+  },
+
+  'lakeflow-pipelines': (p, price) => {
+    const hoursPerDay = str(p, 'mode') === 'continuous' ? 24 : num(p, 'hoursPerDay');
+    const hours = hoursPerDay * 30;
+    if (bool(p, 'serverless')) {
+      return { lines: [line('Serverless pipeline DBUs', num(p, 'dbuPerHour') * hours, 'DBU', price('dbu.pipelines.serverless'))] };
+    }
+    const edition = str(p, 'edition', 'advanced');
+    const nodes = num(p, 'workers', 2) + 1;
+    return {
+      lines: [
+        line(`Pipeline DBUs (${edition})`, nodes * price('dbuPerHour.D8ds_v5') * hours, 'DBU', price(`dbu.pipelines.${edition}` as PriceKey)),
+        line('Pipeline VMs (D8ds_v5)', nodes * hours, 'node-hours', price('vm.D8ds_v5')),
+      ],
+      notes: ['Classic pipelines assumed on Standard_D8ds_v5 nodes.'],
+    };
+  },
+
+  'dbsql-warehouse': (p, price) => {
+    const type = str(p, 'warehouseType', 'serverless');
+    const dbuPerHour = SQL_WAREHOUSE_DBU[str(p, 'size', 'S')] ?? 12;
+    const minC = num(p, 'minClusters', 1);
+    const maxC = Math.max(minC, num(p, 'maxClusters', 1));
+    const avgClusters = minC + (maxC - minC) * 0.25;
+    const hours = num(p, 'hoursPerDay') * num(p, 'daysPerMonth', 22);
+    const dbu = dbuPerHour * avgClusters * hours;
+    const lines = [line(`${type[0].toUpperCase()}${type.slice(1)} warehouse DBUs`, dbu, 'DBU', price(`dbu.sql.${type}` as PriceKey))];
+    if (type !== 'serverless') lines.push(line('Warehouse VMs (approx.)', dbu, 'DBU-hours', price('sql.vmPerDbu')));
+    return { lines, notes: [`Average ${round1(avgClusters)} active clusters (scale-out assumed 25% of the time).`] };
+  },
+
+  'model-serving': (p, price) => {
+    const share = bool(p, 'scaleToZero') ? num(p, 'activeShare', 100) / 100 : 1;
+    const hours = num(p, 'hoursPerDay') * 30 * share;
+    return { lines: [line('Endpoint hours', hours, 'endpoint-hours', price(`serving.${str(p, 'size', 'cpu.small')}` as PriceKey))] };
+  },
+
+  'vector-search': (p, price, hpm) => ({ lines: [line('Endpoint units', num(p, 'endpointUnits', 1) * hpm, 'unit-hours', price('vectorSearch.unit'))] }),
+
+  'azure-openai': (p, price) => {
+    const cls = str(p, 'modelClass', 'mini');
+    if (cls === 'embedding') return { lines: [line('Embedding tokens', num(p, 'inputTokensMillions'), 'million tokens', price('aoai.embedding.input'))] };
+    return {
+      lines: [
+        line('Input tokens', num(p, 'inputTokensMillions'), 'million tokens', price(`aoai.${cls}.input` as PriceKey)),
+        line('Output tokens', num(p, 'outputTokensMillions'), 'million tokens', price(`aoai.${cls}.output` as PriceKey)),
+      ],
+    };
+  },
+
+  'key-vault': (p, price) => {
+    const lines = [line('Operations', num(p, 'operationsPer10k'), '10k operations', price('keyvault.per10kOps'))];
+    if (str(p, 'tier') === 'premium') lines.push(line('HSM-protected keys', num(p, 'hsmKeys'), 'keys', price('keyvault.hsmKey')));
+    return { lines };
+  },
+
+  'private-link': (p, price, hpm) => ({
+    lines: [
+      line('Private endpoints', num(p, 'endpoints') * hpm, 'endpoint-hours', price('privatelink.endpointHour')),
+      line('Data processed', num(p, 'dataProcessedTB') * 1024, 'GB', price('privatelink.perGB')),
+    ],
+  }),
+
+  'azure-monitor': (p, price) => {
+    const perDay = num(p, 'ingestGBPerDay');
+    const extraDays = Math.max(0, num(p, 'retentionDays', 31) - 31);
+    return {
+      lines: [
+        line('Log ingestion', perDay * 30, 'GB', price('monitor.ingestGB')),
+        line('Extended retention (steady state)', perDay * extraDays, 'GB-month', price('monitor.retentionGB')),
+        line('Log alert rules', num(p, 'alertRules'), 'rules', price('monitor.alertRule')),
+      ],
+    };
+  },
+
+  purview: (p, price, hpm) => ({
+    lines: [
+      line('Data Map capacity', num(p, 'capacityUnits', 1) * hpm, 'CU-hours', price('purview.capacityUnitHour')),
+      line('Scanning', num(p, 'scanVcoreHours'), 'vCore-hours', price('purview.scanVcoreHour')),
+    ],
+  }),
+
+  'devops-repos': (p, price) => ({ lines: [line('Basic users beyond 5 free', Math.max(0, num(p, 'users') - 5), 'users', price('devops.basicUser'))] }),
+
+  'devops-pipelines': (p, price) => ({
+    lines: [
+      line('Microsoft-hosted parallel jobs beyond 1 free', Math.max(0, num(p, 'hostedParallelJobs') - 1), 'jobs', price('devops.hostedParallelJob')),
+      line('Self-hosted parallel jobs beyond 1 free', Math.max(0, num(p, 'selfHostedParallelJobs') - 1), 'jobs', price('devops.selfHostedParallelJob')),
+    ],
+  }),
+
+  'power-bi': (p, price, hpm) => {
+    const licensing = str(p, 'licensing', 'pro');
+    const creators = num(p, 'creators');
+    const viewers = num(p, 'viewers');
+    if (licensing === 'ppu') return { lines: [line('Premium Per User licences', creators + viewers, 'users', price('powerbi.ppu'))] };
+    if (licensing === 'capacity') {
+      const sku = str(p, 'capacitySku', 'F64');
+      const cu = FABRIC_CU[sku] ?? 64;
+      const lines = [
+        line(`Fabric ${sku} capacity`, cu * hpm, 'CU-hours', price('fabric.cuHour')),
+        line('Pro licences for creators', creators, 'users', price('powerbi.pro')),
+      ];
+      if (cu < 64) lines.push(line(`Pro licences for viewers (required below F64)`, viewers, 'users', price('powerbi.pro')));
+      return { lines, notes: ['Pay-as-you-go capacity; reserved capacity is roughly 40% cheaper.'] };
+    }
+    return { lines: [line('Pro licences', creators + viewers, 'users', price('powerbi.pro'))] };
+  },
+};
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+export function environmentBreakdown(arch: Pick<Architecture, 'settings'>): { total: number; nonProd: number } {
+  const envs = Array.from(new Set(arch.settings.environments));
+  const total = Math.max(1, envs.length);
+  return { total, nonProd: envs.includes('prod') ? total - 1 : Math.max(0, total - 1) };
+}
+
+export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProdCount: number): ComponentCost {
+  const price = makePriceFn(assumptions);
+  const model = COST_MODELS[gn.def.pricingKey] ?? COST_MODELS.included;
+  const result = model(gn.props, price, assumptions.hoursPerMonth);
+  const region = assumptions.regionFactor;
+  const lines = result.lines.map((l) => ({ ...l, unitPrice: l.unitPrice * region, monthly: l.monthly * region }));
+  const production = lines.reduce((s, l) => s + l.monthly, 0);
+  const nonProduction = gn.def.environmentScoped ? production * assumptions.nonProdFactor * nonProdCount : 0;
+  return {
+    nodeId: gn.node.id,
+    type: gn.def.type,
+    name: gn.label,
+    category: gn.def.category,
+    production,
+    nonProduction,
+    total: production + nonProduction,
+    lines,
+    notes: result.notes ?? [],
+    includedElsewhere: !!result.includedElsewhere,
+  };
+}
+
+export function calculateCost(arch: Architecture, graph: ArchitectureGraph = new ArchitectureGraph(arch)): CostReport {
+  const { total: envCount, nonProd } = environmentBreakdown(arch);
+  const a = arch.assumptions;
+  const components = graph.nodes.map((gn) => costForNode(gn, a, nonProd));
+  const total = components.reduce((s, c) => s + c.total, 0);
+  const production = components.reduce((s, c) => s + c.production, 0);
+  const byCategoryMap = new Map<ComponentCategory, number>();
+  for (const c of components) byCategoryMap.set(c.category, (byCategoryMap.get(c.category) ?? 0) + c.total);
+  const byCategory = CATEGORY_ORDER.filter((c) => byCategoryMap.has(c)).map((category) => ({ category, total: byCategoryMap.get(category)! }));
+  const scenario = getScenario(arch.scenarioId);
+  const budget = scenario ? scenario.budget.monthlyUSD : null;
+  const topDrivers = [...components].filter((c) => c.total > 0).sort((x, y) => y.total - x.total).slice(0, 3);
+  return {
+    currency: 'USD',
+    total,
+    production,
+    nonProduction: total - production,
+    components,
+    byCategory,
+    budget,
+    remaining: budget === null ? null : budget - total,
+    utilization: budget === null || budget === 0 ? null : total / budget,
+    topDrivers,
+    assumptions: [
+      `${envCount} environment${envCount === 1 ? '' : 's'} (${arch.settings.environments.join(', ')}); each non-production environment sized at ${Math.round(a.nonProdFactor * 100)}% of production for environment-scoped services.`,
+      `Region price factor ×${a.regionFactor}; ${a.hoursPerMonth} hours per month.`,
+      'Pay-as-you-go list prices, rounded; no reservations, savings plans or negotiated discounts.',
+      'Existing organisation-wide licences (Entra ID) are excluded; Power BI licences are included as configured.',
+      'Network egress, support plans and taxes are not modelled.',
+    ],
+  };
+}
