@@ -10,22 +10,24 @@ import { FEEDBACK_ISSUE_URL, LINKEDIN_URL } from '../data/feedback';
 
 const reference = evaluateArchitecture(referenceLakehouse());
 
-/** Static, hand-laid preview of a reference lakehouse (decorative but accurate). */
+/** Static, hand-laid preview of the reference design (decorative but accurate). */
 function PreviewDiagram() {
+  const W = 150, H = 44;
   const nodes = [
-    { x: 20, y: 40, label: 'SQL Server', sub: 'on-prem', c: 'var(--color-muted)' },
-    { x: 20, y: 150, label: 'Event Hubs', sub: 'IoT telemetry', c: 'var(--color-azure)' },
-    { x: 200, y: 40, label: 'Data Factory', sub: 'self-hosted IR', c: 'var(--color-azure)' },
-    { x: 200, y: 150, label: 'Structured Streaming', sub: 'Databricks', c: 'var(--color-databricks)' },
-    { x: 380, y: 95, label: 'ADLS Gen2 · Delta', sub: 'bronze → gold', c: 'var(--color-azure)' },
-    { x: 560, y: 40, label: 'SQL Warehouse', sub: 'serverless', c: 'var(--color-databricks)' },
-    { x: 560, y: 150, label: 'Power BI', sub: 'self-service', c: 'var(--color-azure)' },
+    { x: 20, y: 8, label: 'SharePoint', sub: 'planning Excel', c: 'var(--color-muted)' },
+    { x: 20, y: 62, label: 'SQL Server', sub: 'on-prem ERP', c: 'var(--color-muted)' },
+    { x: 20, y: 116, label: 'Salesforce', sub: 'CRM', c: 'var(--color-muted)' },
+    { x: 20, y: 170, label: 'SAP S/4HANA', sub: 'BDC zero-copy share', c: 'var(--color-muted)' },
+    { x: 200, y: 8, label: 'Data Factory', sub: 'daily copy', c: 'var(--color-azure)' },
+    { x: 200, y: 89, label: 'Lakeflow Connect', sub: 'CDC over ExpressRoute', c: 'var(--color-databricks)' },
+    { x: 380, y: 89, label: 'ADLS Gen2 · Delta', sub: 'bronze → gold', c: 'var(--color-azure)' },
+    { x: 560, y: 35, label: 'SQL → Power BI', sub: 'gold star schema', c: 'var(--color-databricks)' },
+    { x: 560, y: 143, label: 'Forecast API', sub: 'MLflow · Model Serving', c: 'var(--color-databricks)' },
   ];
-  const links = [[0, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6]];
-  const W = 150, H = 50;
+  const links = [[0, 4], [1, 5], [2, 5], [4, 6], [5, 6], [3, 6], [6, 7], [6, 8]];
   const mid = (i: number, side: 'l' | 'r') => ({ x: nodes[i].x + (side === 'r' ? W : 0), y: nodes[i].y + H / 2 });
   return (
-    <svg viewBox="0 0 730 270" className="w-full" role="img" aria-label="Example architecture: on-prem SQL Server and IoT telemetry flowing through Data Factory and Structured Streaming into ADLS Gen2 with Delta Lake, served by a SQL Warehouse to Power BI, governed by Unity Catalog.">
+    <svg viewBox="0 0 730 270" className="w-full" role="img" aria-label="Example architecture: SharePoint, an on-prem SQL Server, Salesforce and SAP flowing through Data Factory, Lakeflow Connect and SAP data sharing into ADLS Gen2 with Delta Lake, served to Power BI through a SQL warehouse and to a forecast API, governed by Unity Catalog.">
       {links.map(([a, b]) => {
         const s = mid(a, 'r'), t = mid(b, 'l');
         const mx = (s.x + t.x) / 2;
@@ -35,12 +37,12 @@ function PreviewDiagram() {
         <g key={n.label}>
           <rect x={n.x} y={n.y} width={W} height={H} rx={7} style={{ fill: 'var(--color-panel)', stroke: 'var(--color-line)' }} />
           <rect x={n.x} y={n.y} width={3} height={H} rx={1.5} style={{ fill: n.c }} />
-          <text x={n.x + 14} y={n.y + 21} style={{ fill: 'var(--color-fg)' }} fontSize={12.5} fontFamily="var(--font-sans)">{n.label}</text>
-          <text x={n.x + 14} y={n.y + 37} style={{ fill: 'var(--color-muted)' }} fontSize={10.5} fontFamily="var(--font-sans)">{n.sub}</text>
+          <text x={n.x + 14} y={n.y + 19} style={{ fill: 'var(--color-fg)' }} fontSize={12.5} fontFamily="var(--font-sans)">{n.label}</text>
+          <text x={n.x + 14} y={n.y + 34} style={{ fill: 'var(--color-muted)' }} fontSize={10.5} fontFamily="var(--font-sans)">{n.sub}</text>
         </g>
       ))}
-      <rect x={200} y={228} width={510} height={30} rx={7} fill="none" style={{ stroke: 'var(--color-databricks)' }} strokeOpacity={0.5} strokeDasharray="4 4" />
-      <text x={214} y={247} style={{ fill: 'var(--color-soft)' }} fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · Private Link</text>
+      <rect x={20} y={228} width={690} height={30} rx={7} fill="none" style={{ stroke: 'var(--color-databricks)' }} strokeOpacity={0.5} strokeDasharray="4 4" />
+      <text x={34} y={247} style={{ fill: 'var(--color-soft)' }} fontSize={11} fontFamily="var(--font-sans)">Unity Catalog · Entra ID · Key Vault · Private Link · Azure Monitor · DevOps · Terraform</text>
     </svg>
   );
 }
@@ -65,7 +67,7 @@ export default function LandingPage() {
           </div>
           <div className="rounded-xl border border-line bg-panel/80 p-4 shadow-2xl shadow-black/40">
             <div className="mb-3 flex items-center justify-between gap-3 whitespace-nowrap font-sans tabular-nums text-[11px] text-muted">
-              <span>reference lakehouse · live</span>
+              <span>reference design · live</span>
               <span>{reference.validation.counts.error} errors · {reference.score.overall}/100 · {formatUSD(reference.cost.total)}/mo est.</span>
             </div>
             <PreviewDiagram />
