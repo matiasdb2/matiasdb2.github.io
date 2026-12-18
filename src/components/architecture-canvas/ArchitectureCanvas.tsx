@@ -9,7 +9,7 @@ import { nodeLabel } from '../../engine/architecture';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
-import { PALETTE, useTheme, type Palette } from '../../theme';
+import { CATEGORY_GROUP, PALETTE, categoryColor, useTheme, type Palette } from '../../theme';
 import { ChevronDown, ChevronUp, LayoutGrid, SquareDashed, Type } from 'lucide-react';
 import { ANNOTATION_HEX, TextNode, ZoneNode, type TextFlowNode, type ZoneFlowNode } from './annotations';
 import { GRID, alignLayout } from '../../utils/align';
@@ -29,8 +29,8 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
   return (
     <div
       data-testid="canvas-node"
-      className={`relative flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 shadow-lg shadow-black/30 transition-colors ${selected ? 'border-accent' : 'border-line hover:border-soft/60'}`}
-      style={{ width: NODE_W, height: NODE_H, borderLeft: `3px solid ${def.vendor === 'databricks' ? 'var(--color-databricks)' : def.vendor === 'azure' ? 'var(--color-azure)' : 'var(--color-soft)'}` }}
+      className={`relative flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 shadow-card transition-[border-color,box-shadow] duration-200 ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line hover:border-line-strong'}`}
+      style={{ width: NODE_W, height: NODE_H, borderLeft: `3px solid ${categoryColor(def.category)}` }}
     >
       {SIDES.map((side) => (
         <Fragment key={side}>
@@ -41,7 +41,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
       <ComponentIcon def={def} size={18} />
       <div className="min-w-0">
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
-        <div className="truncate font-sans tabular-nums text-[10px] text-muted">{def.category}</div>
+        <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{def.category}</div>
       </div>
       {sev && <span title={`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
     </div>
@@ -71,14 +71,14 @@ function EdgeLegend({ palette }: { palette: Palette }) {
     return (
       <Panel position="top-left" className="!m-3 hidden md:block">
         <button type="button" onClick={() => setCollapsed(false)} aria-expanded={false} aria-controls="edge-legend" title="Show the edge legend"
-          className="animate-fade-in flex items-center gap-1 rounded-md border border-line bg-panel/90 px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted backdrop-blur hover:border-soft hover:text-fg">
+          className="animate-fade-in flex items-center gap-1 rounded-control border border-line bg-panel px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted hover:border-line-strong hover:text-fg">
           Legend <ChevronDown size={12} aria-hidden />
         </button>
       </Panel>
     );
   }
   return (
-    <Panel position="top-left" id="edge-legend" className="animate-fade-in !m-3 hidden rounded-md border border-line bg-panel/90 px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted backdrop-blur md:block" aria-label="Edge legend">
+    <Panel position="top-left" id="edge-legend" className="animate-fade-in !m-3 hidden rounded-control border border-line bg-panel px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted md:block" aria-label="Edge legend">
       <button type="button" onClick={() => setCollapsed(true)} aria-expanded aria-controls="edge-legend" aria-label="Hide legend" title="Hide legend"
         className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded text-muted hover:bg-raised hover:text-fg">
         <ChevronUp size={12} aria-hidden />
@@ -288,22 +288,22 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
         <Controls showInteractive={false} position="bottom-left" />
         <Panel position="top-right" className="!m-3 flex gap-1.5">
           <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
-            className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+            className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
             <SquareDashed size={14} /> Zone
           </button>
           <button onClick={() => addAnnotation('text')} title="Add a text label"
-            className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+            className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
             <Type size={14} /> Text
           </button>
           {arch.nodes.length > 1 && (
             <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
-              className="flex items-center gap-1.5 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 text-[12.5px] text-soft shadow-sm backdrop-blur hover:border-soft hover:text-fg">
+              className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
               <LayoutGrid size={14} /> Align
             </button>
           )}
         </Panel>
         {arch.edges.length > 0 && <EdgeLegend palette={palette} />}
-        {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const v = getComponent((n.data as ArchNodeData).type)?.vendor; return v === 'databricks' ? palette.databricks : v === 'external' ? palette.soft : palette.azure; }} />}
+        {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const c = getComponent((n.data as ArchNodeData).type)?.category; return c ? palette.cat[CATEGORY_GROUP[c]] : palette.muted; }} />}
       </ReactFlow>
       {!arch.nodes.length && !annotations.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">

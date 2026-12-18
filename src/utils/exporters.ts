@@ -11,6 +11,7 @@ import { resolveProps } from '../engine/conditions';
 import { normalizeEnvironmentName, normalizeEnvironments } from '../engine/environments';
 import type { Evaluation } from '../engine/evaluate';
 import { formatUSD } from '../engine/requirements';
+import { CATEGORY_GROUP, PALETTE } from '../theme';
 
 export const EXPORT_FORMAT = 'architecture-studio';
 
@@ -121,15 +122,14 @@ export function toMermaid(arch: Architecture, evaluation: Evaluation): string {
     const arrow = EDGE_ARROWS[e.kind] ?? '-.->';
     lines.push(`  ${id(from.node.id)} ${arrow}|${esc(e.label)}| ${id(to.node.id)}`);
   }
-  lines.push('  classDef azure fill:#0f2740,stroke:#4aa3ff,color:#e6e9ef');
-  lines.push('  classDef databricks fill:#3a1712,stroke:#ff5f46,color:#e6e9ef');
-  lines.push('  classDef source fill:#22252b,stroke:#9aa3ae,color:#e6e9ef');
-  const src = evaluation.graph.nodes.filter((n) => n.def.vendor === 'external').map((n) => id(n.node.id));
-  const az = evaluation.graph.nodes.filter((n) => n.def.vendor !== 'databricks' && n.def.vendor !== 'external').map((n) => id(n.node.id));
-  const db = evaluation.graph.nodes.filter((n) => n.def.vendor === 'databricks').map((n) => id(n.node.id));
-  if (az.length) lines.push(`  class ${az.join(',')} azure`);
-  if (db.length) lines.push(`  class ${db.join(',')} databricks`);
-  if (src.length) lines.push(`  class ${src.join(',')} source`);
+  // Colour by category (Paper + Forest light palette), matching the canvas.
+  for (const [group, c] of Object.entries(PALETTE.light.cat)) lines.push(`  classDef cat_${group} fill:#ffffff,stroke:${c},stroke-width:2px,color:#242b27`);
+  const byGroup = new Map<string, string[]>();
+  for (const n of evaluation.graph.nodes) {
+    const g = CATEGORY_GROUP[n.def.category];
+    byGroup.set(g, [...(byGroup.get(g) ?? []), id(n.node.id)]);
+  }
+  for (const [g, ids] of byGroup) lines.push(`  class ${ids.join(',')} cat_${g}`);
   void arch;
   return lines.join('\n');
 }

@@ -9,7 +9,7 @@ import { SEVERITY_STYLE, SectionLabel } from '../ui';
 function FindingItem({ f }: { f: Finding }) {
   const s = SEVERITY_STYLE[f.severity];
   return (
-    <details className="group rounded-md border border-line bg-panel open:bg-raised" data-testid={`finding-${f.severity}`}>
+    <details className="group rounded-control border border-line bg-panel open:bg-raised" data-testid={`finding-${f.severity}`}>
       <summary className="flex cursor-pointer list-none items-start gap-2 px-3 py-2 text-[13px]">
         <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${s.dot}`} aria-hidden />
         <span className="flex-1">{f.title}</span>
@@ -24,7 +24,7 @@ function FindingItem({ f }: { f: Finding }) {
           <div className="flex flex-wrap gap-1.5 pt-1">
             {f.suggestedComponents.map((t) => {
               const d = getComponent(t);
-              return d ? <button key={t} onClick={() => useArchitectureStore.getState().addNode(t)} className="rounded border border-line px-2 py-0.5 text-[12px] hover:border-accent hover:text-accent">+ {d.shortName}</button> : null;
+              return d ? <button key={t} onClick={() => useArchitectureStore.getState().addNode(t)} className="rounded border border-line px-2 py-0.5 text-[12px] hover:border-primary hover:text-primary">+ {d.shortName}</button> : null;
             })}
           </div>
         ) : null}
@@ -62,7 +62,7 @@ export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
       <section>
         <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Filter findings">
           {(['all', ...groups] as const).map((g) => (
-            <button key={g} onClick={() => setShow(g)} aria-pressed={show === g} className={`rounded-full border px-2.5 py-0.5 text-[12px] ${show === g ? 'border-soft bg-raised' : 'border-line text-muted'}`}>
+            <button key={g} onClick={() => setShow(g)} aria-pressed={show === g} className={`rounded-full border px-2.5 py-0.5 text-[12px] ${show === g ? 'border-primary bg-primary/10 text-primary' : 'border-line text-muted hover:text-fg'}`}>
               {g === 'all' ? `All ${findings.length}` : `${SEVERITY_STYLE[g].label} ${counts[g]}`}
             </button>
           ))}

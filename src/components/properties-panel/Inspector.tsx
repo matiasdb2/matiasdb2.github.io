@@ -7,7 +7,7 @@ import { nodeLabel } from '../../engine/architecture';
 import { formatUSD } from '../../engine/requirements';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
-import { Button, ComponentIcon, SEVERITY_STYLE, SectionLabel, VendorBadge } from '../ui';
+import { Button, CategoryBadge, ComponentIcon, SEVERITY_STYLE, SectionLabel, VendorBadge } from '../ui';
 
 const EFFECT_LABEL = { cost: '$', validation: '✓', score: '★' } as const;
 
@@ -25,7 +25,7 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
       <div className="py-2">
         <div className="flex items-center justify-between gap-3">
           {label}
-          <input id={id} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
+          <input id={id} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[var(--color-primary)]" />
         </div>
         {help}
       </div>
@@ -35,7 +35,7 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
     return (
       <div className="py-2">
         {label}
-        <select id={id} value={String(value)} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full rounded-md border border-line bg-ink px-2 py-1.5 text-[13px]">
+        <select id={id} value={String(value)} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]">
           {def.options.map((o) => <option key={o.value} value={o.value}>{o.label}{o.hint ? ` — ${o.hint}` : ''}</option>)}
         </select>
         {help}
@@ -57,7 +57,7 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
             const n = Number(e.target.value);
             if (Number.isFinite(n)) onChange(Math.min(def.max ?? Infinity, Math.max(def.min ?? -Infinity, n)));
           }}
-          className="w-full rounded-md border border-line bg-ink px-2 py-1.5 font-sans tabular-nums text-[13px]"
+          className="w-full rounded-control border border-line bg-ink px-2 py-1.5 font-sans tabular-nums text-[13px]"
         />
         {def.unit && <span className="shrink-0 font-sans tabular-nums text-[11px] text-muted">{def.unit}</span>}
       </div>
@@ -72,8 +72,9 @@ function LearnSection({ def }: { def: ComponentDefinition }) {
     <div className="mb-3"><h4 className="mb-1 text-[12px] font-semibold text-fg">{title}</h4><div className="text-[13px] leading-relaxed text-soft">{body}</div></div>
   );
   const list = (items: string[]) => <ul className="list-disc space-y-0.5 pl-4 marker:text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
+  // Learning notes carry the amber accent (used sparingly, for learning content only).
   return (
-    <div>
+    <div className="border-l-2 border-accent/70 pl-3">
       {block('What it does', l.what)}
       {block('Why it is in a data platform', l.why)}
       {block('Use it when', list(l.whenToUse))}
@@ -141,14 +142,14 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold leading-tight">{def.name}</h2>
           {def.formerly && <p className="text-[12px] text-muted">formerly {def.formerly}</p>}
-          <div className="mt-1.5 flex flex-wrap gap-1.5"><VendorBadge vendor={def.vendor} /><span className="rounded border border-line px-1.5 py-px font-sans tabular-nums text-[10px] uppercase text-muted">{def.category}</span></div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5"><VendorBadge vendor={def.vendor} /><CategoryBadge category={def.category} /></div>
         </div>
       </div>
       <p className="mt-3 text-[13px] leading-relaxed text-soft">{def.description}</p>
 
       <div className="mt-4 flex gap-1 border-b border-line" role="tablist">
         {(['configure', 'learn'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-1.5 text-[13px] capitalize ${tab === t ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{t}</button>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-1.5 text-[13px] capitalize transition-colors duration-200 ${tab === t ? (t === 'learn' ? 'border-accent text-fg' : 'border-primary text-fg') : 'border-transparent text-muted hover:text-fg'}`}>{t}</button>
         ))}
       </div>
 
@@ -157,14 +158,14 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
       ) : (
         <div className="pt-3">
           <label className="block py-2 text-[13px] text-soft" htmlFor="node-label">Display name
-            <input id="node-label" value={node.label ?? ''} placeholder={nodeLabel({ ...node, label: undefined })} onChange={(e) => store().setNodeLabel(node.id, e.target.value)} className="mt-1 w-full rounded-md border border-line bg-ink px-2 py-1.5 text-[13px]" />
+            <input id="node-label" value={node.label ?? ''} placeholder={nodeLabel({ ...node, label: undefined })} onChange={(e) => store().setNodeLabel(node.id, e.target.value)} className="mt-1 w-full rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]" />
           </label>
           <div className="divide-y divide-line/60">
             {visible.map((p) => <PropertyField key={p.key} def={p} value={props[p.key]} onChange={(v) => store().setNodeProp(node.id, p.key, v)} />)}
           </div>
           {!visible.length && <p className="py-2 text-[13px] text-muted">No configurable properties.</p>}
 
-          <div className="mt-4 rounded-md border border-line bg-ink p-3">
+          <div className="mt-4 rounded-control border border-line bg-ink p-3">
             <div className="flex items-baseline justify-between"><SectionLabel>Estimated cost</SectionLabel><span className="font-sans tabular-nums text-sm">{cost && !cost.includedElsewhere ? `${formatUSD(cost.total)}/mo` : 'billed elsewhere'}</span></div>
             {cost?.lines.filter((l) => l.monthly > 0.005).map((l) => (
               <div key={l.label} className="flex justify-between gap-2 text-[12px] text-muted"><span>{l.label}</span><span className="font-sans tabular-nums">{formatUSD(l.monthly)}</span></div>

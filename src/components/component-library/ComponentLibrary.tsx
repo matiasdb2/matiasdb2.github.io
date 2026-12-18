@@ -12,7 +12,7 @@ export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: stri
   return (
     <div className="flex h-full flex-col" aria-label="Component library">
       <div className="border-b border-line p-3">
-        <label className="flex items-center gap-2 rounded-md border border-line bg-ink px-2 py-1.5 focus-within:border-soft">
+        <label className="flex items-center gap-2 rounded-control border border-line bg-ink px-2 py-1.5 focus-within:border-primary">
           <Search size={14} className="text-muted" aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search components" aria-label="Search components" className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
         </label>
@@ -30,7 +30,7 @@ export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: stri
                   key={`${cat}-${c.type}`}
                   draggable
                   onDragStart={(e) => { e.dataTransfer.setData(DRAG_MIME, c.type); e.dataTransfer.effectAllowed = 'copy'; }}
-                  className={`group flex cursor-grab items-center gap-2 rounded-md px-2 py-1.5 hover:bg-raised ${highlight.includes(c.type) ? 'ring-1 ring-accent/50' : ''}`}
+                  className={`group flex cursor-grab items-center gap-2 rounded-control px-2 py-1.5 hover:bg-raised ${highlight.includes(c.type) ? 'ring-1 ring-primary/50' : ''}`}
                   title={c.tagline}
                 >
                   <ComponentIcon def={c} size={15} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from '../../router';
 import { FEEDBACK_ISSUE_URL, LINKEDIN_URL } from '../../data/feedback';
 import { setTheme, useTheme } from '../../theme';
@@ -15,7 +15,7 @@ function ThemeToggle() {
   const next = theme === 'dark' ? 'light' : 'dark';
   return (
     <button onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}
-      className="ml-2 grid h-8 w-8 place-items-center rounded-md border border-line text-soft hover:border-soft hover:text-fg">
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-soft transition-colors duration-300 hover:border-line-strong hover:text-fg">
       {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   );
@@ -26,31 +26,33 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-page/85 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
-        <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid h-6 w-6 place-items-center rounded bg-accent font-sans tabular-nums text-[11px] text-accent-ink">AS</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-panel">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-6 px-6">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-heading">
+          <span className="grid h-7 w-7 place-items-center rounded-[7px] bg-primary font-sans tabular-nums text-[11px] text-on-primary">AS</span>
           Architecture Studio
         </Link>
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 sm:flex">
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-7 md:flex">
           {LINKS.map((l) => (
             <Link key={l.to} to={l.to} aria-current={pathname === l.to ? 'page' : undefined}
-              className={`rounded-md px-3 py-1.5 text-sm ${pathname === l.to ? 'bg-raised text-fg' : 'text-soft hover:text-fg'}`}>
+              className={`text-[15px] transition-colors duration-300 ${pathname === l.to ? 'font-medium text-primary' : 'text-fg hover:text-primary'}`}>
               {l.label}
             </Link>
           ))}
-          <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="rounded-md px-3 py-1.5 text-sm text-soft hover:text-fg">Feedback ↗</a>
-          <Link to="/studio" className="ml-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink">Open the Studio</Link>
+          <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="text-[15px] text-fg transition-colors duration-300 hover:text-primary">Feedback ↗</a>
         </nav>
-        <button className="ml-auto sm:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-        <ThemeToggle />
+        <div className="ml-auto flex items-center gap-3 md:ml-0">
+          <Link to="/studio" className="btn-pill btn-pill-primary hidden !px-5 !py-2.5 !text-sm sm:inline-flex">Open the Studio <ArrowRight size={15} aria-hidden /></Link>
+          <ThemeToggle />
+          <button className="md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="border-t border-line px-5 py-2 sm:hidden">
-          {LINKS.map((l) => <Link key={l.to} to={l.to} className="block py-2 text-soft">{l.label}</Link>)}
-          <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="block py-2 text-soft">Feedback ↗</a>
+        <nav aria-label="Mobile" className="border-t border-line px-6 py-2 md:hidden">
+          {LINKS.map((l) => <Link key={l.to} to={l.to} className="block py-2.5 text-fg">{l.label}</Link>)}
+          <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="block py-2.5 text-fg">Feedback ↗</a>
         </nav>
       )}
     </header>
@@ -62,13 +64,13 @@ export const COPYRIGHT = `© ${COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All right
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 font-sans tabular-nums text-xs text-muted">
+    <footer className="border-t border-line bg-panel">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-[13px] text-muted">
         <span>© {COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All rights reserved. · Buenos Aires · Prices shown are illustrative estimates.</span>
-        <span className="flex gap-4">
-          <a href={LINKEDIN_URL} target="_blank" rel="noopener" className="hover:text-fg">LinkedIn ↗</a>
-          <a href="https://github.com/matiasdb2" target="_blank" rel="noopener" className="hover:text-fg">GitHub ↗</a>
-          <button type="button" data-snake-open className="underline underline-offset-2 hover:text-accent">Bored? Play snake.</button>
+        <span className="flex gap-5">
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener" className="transition-colors duration-300 hover:text-primary">LinkedIn ↗</a>
+          <a href="https://github.com/matiasdb2" target="_blank" rel="noopener" className="transition-colors duration-300 hover:text-primary">GitHub ↗</a>
+          <button type="button" data-snake-open className="underline underline-offset-2 transition-colors duration-300 hover:text-primary">Bored? Play snake.</button>
         </span>
       </div>
     </footer>

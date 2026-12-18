@@ -1,37 +1,70 @@
 /**
- * Light / dark theme. The CSS palette lives in styles/index.css (`[data-theme='light']`
- * overrides the @theme tokens); `PALETTE` mirrors it for code that needs concrete colour
- * values (React Flow markers, Recharts, PNG export). index.html applies the saved theme
- * before first paint to avoid a flash.
+ * Light / dark theme ("Paper + Forest" / "Dark Forest"). The CSS palette lives in
+ * styles/index.css (light in @theme, `[data-theme='dark']` overrides it); `PALETTE` mirrors it
+ * for code that needs concrete colour values (React Flow markers, Recharts, PNG export).
+ *
+ * index.html applies the theme before first paint: the saved choice if there is one, otherwise
+ * the system preference (`prefers-color-scheme`). Without a saved choice the page keeps following
+ * the system setting; choosing a theme in the UI saves it.
  */
 import { useSyncExternalStore } from 'react';
+import type { ComponentCategory } from './types';
 
 export type Theme = 'dark' | 'light';
 export const THEME_STORAGE_KEY = 'as.theme';
 
+/** Component categories share six colours, by function rather than importance. */
+export type CategoryGroup = 'source' | 'processing' | 'storage' | 'governance' | 'orchestration' | 'analytics';
+export const CATEGORY_GROUP: Record<ComponentCategory, CategoryGroup> = {
+  sources: 'source',
+  ingestion: 'source',
+  processing: 'processing',
+  storage: 'storage',
+  governance: 'governance',
+  security: 'governance',
+  orchestration: 'orchestration',
+  devops: 'orchestration',
+  analytics: 'analytics',
+  ai: 'analytics',
+};
+/** CSS variable for a category's colour (follows the active theme). */
+export const categoryColor = (category: ComponentCategory) => `var(--color-cat-${CATEGORY_GROUP[category]})`;
+
 export const PALETTE = {
-  dark: {
-    ink: '#0a0d13', panel: '#121822', raised: '#18202c', line: '#232c3a', fg: '#e7eaf0', soft: '#b6bdc9', muted: '#7d8696',
-    accent: '#c5f04a', azure: '#4aa3ff', databricks: '#ff5f46', err: '#f26d78', warn: '#f3b54a', rec: '#82a8ff', ok: '#3fd5b0',
-    edge: { data: '#c5f04a', control: '#82a8ff', deploy: '#b48cff', other: '#5d6a7e', invalid: '#f26d78' },
-    edgeLabel: { text: '#e6e9ef', bg: '#11151c' },
-    chart: ['#c5f04a', '#4aa3ff', '#ff5f46', '#82a8ff', '#3fd5b0', '#f3b54a', '#b48cff', '#7d8696', '#e7eaf0'],
-  },
   light: {
-    ink: '#f3f1ec', panel: '#ffffff', raised: '#f1eee8', line: '#e2ddd4', fg: '#161b22', soft: '#3f4752', muted: '#6b7380',
-    accent: '#4d7c0f', azure: '#1f6fd1', databricks: '#dc4a2f', err: '#cf3a48', warn: '#b26b00', rec: '#3b62d6', ok: '#13866a',
-    edge: { data: '#5b8c12', control: '#3b62d6', deploy: '#7c4ddb', other: '#8a929e', invalid: '#cf3a48' },
-    edgeLabel: { text: '#161b22', bg: '#ffffff' },
-    chart: ['#5b8c12', '#1f6fd1', '#dc4a2f', '#3b62d6', '#13866a', '#b26b00', '#7c4ddb', '#6b7380', '#161b22'],
+    ink: '#f0efe8', page: '#f8f7f2', panel: '#ffffff', raised: '#f0efe8', line: '#e2e1d9', fg: '#242b27', soft: '#626d65', muted: '#6a7268',
+    primary: '#183c35', accent: '#d99b54', err: '#be4a3f', warn: '#94672b', rec: '#4c7396', ok: '#357c61',
+    cat: { source: '#547fa5', processing: '#8271a6', storage: '#c58a3a', governance: '#398568', orchestration: '#b47760', analytics: '#4f8a70' },
+    edge: { data: '#4f8a70', control: '#b47760', deploy: '#8271a6', other: '#a3a89f', invalid: '#c65d53' },
+    edgeLabel: { text: '#242b27', bg: '#ffffff' },
+    chart: ['#4f8a70', '#547fa5', '#c58a3a', '#8271a6', '#b47760', '#398568', '#d99b54', '#929990', '#183c35'],
+  },
+  dark: {
+    ink: '#151c19', page: '#151c19', panel: '#1d2923', raised: '#26352d', line: '#35443a', fg: '#f0f2ec', soft: '#b4beb5', muted: '#829087',
+    primary: '#8fbba2', accent: '#e4b477', err: '#e18a7f', warn: '#e4b477', rec: '#83acd0', ok: '#76b99a',
+    cat: { source: '#83acd0', processing: '#b3a0d8', storage: '#e4b477', governance: '#76b99a', orchestration: '#d79c83', analytics: '#8fbba2' },
+    edge: { data: '#8fbba2', control: '#d79c83', deploy: '#b3a0d8', other: '#5f6e64', invalid: '#e18a7f' },
+    edgeLabel: { text: '#f0f2ec', bg: '#1d2923' },
+    chart: ['#8fbba2', '#83acd0', '#e4b477', '#b3a0d8', '#d79c83', '#76b99a', '#6fad8b', '#829087', '#f0f2ec'],
   },
 } as const;
 
 export type Palette = (typeof PALETTE)[Theme];
 
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
 
 export function getTheme(): Theme {
-  return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+function savedTheme(): Theme | null {
+  try {
+    const v = localStorage.getItem(THEME_STORAGE_KEY);
+    return v === 'dark' || v === 'light' ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 export function setTheme(theme: Theme) {
@@ -41,7 +74,16 @@ export function setTheme(theme: Theme) {
   } catch {
     /* storage unavailable: the choice lasts for this page only */
   }
-  listeners.forEach((l) => l());
+  notify();
+}
+
+// Until the user picks a theme, follow changes to the system setting.
+if (typeof window !== 'undefined' && window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (savedTheme()) return;
+    document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+    notify();
+  });
 }
 
 export function useTheme(): Theme {
@@ -51,7 +93,7 @@ export function useTheme(): Theme {
       return () => listeners.delete(cb);
     },
     getTheme,
-    () => 'dark',
+    () => 'light',
   );
 }
 

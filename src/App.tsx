@@ -19,7 +19,7 @@ function NotFound() {
   return (
     <main id="main" className="mx-auto max-w-3xl px-5 py-24">
       <h1 className="font-semibold tracking-[-0.03em] text-5xl">Page not found.</h1>
-      <p className="mt-3 text-soft">That route does not exist. <Link to="/" className="text-accent">Go to the start page</Link>.</p>
+      <p className="mt-3 text-soft">That route does not exist. <Link to="/" className="text-primary">Go to the start page</Link>.</p>
     </main>
   );
 }
