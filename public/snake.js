@@ -303,7 +303,7 @@
   // ── drawing ──────────────────────────────────────────────
   var colors = {};
   function readColors() {
-    var cs = getComputedStyle(document.documentElement);
+    var cs = getComputedStyle(dialog);
     ['--bg-alt', '--fg', '--muted', '--line', '--accent', '--bg'].forEach(function (k) {
       colors[k] = cs.getPropertyValue(k).trim();
     });
@@ -416,16 +416,18 @@
   });
 
   // ── open / close ─────────────────────────────────────────
-  document.querySelectorAll('[data-snake-open]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      readColors();
-      if (!snake) reset();
-      refreshBoard();
-      dialog.showModal();
-      canvas.focus();
-      last = null;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
+  // Event delegation: works for buttons rendered later by the single-page app.
+  function openSnake() {
+    readColors();
+    if (!snake) reset();
+    refreshBoard();
+    dialog.showModal();
+    canvas.focus();
+    last = null;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-snake-open]')) openSnake();
   });
 
   dialog.addEventListener('close', function () {
