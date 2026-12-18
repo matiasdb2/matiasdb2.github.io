@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import { ILLUSTRATIVE_PRICES, type PriceKey } from '../data/pricing/illustrative-prices';
 import { CATEGORY_ORDER } from '../data/components';
+import { GATEWAY_CONNECTORS } from '../data/source-catalog';
 import { getScenario } from '../data/scenarios';
 import { ArchitectureGraph, type GraphNode } from './dependency-engine';
 import { summarizeEnvironments } from './environments';
@@ -80,6 +81,7 @@ export function adlsMonthly(p: PropertyValues, price: PriceFn): ModelResult {
 export const COST_MODELS: Record<string, CostModel> = {
   included: () => ({ lines: [], includedElsewhere: true, notes: ['No separate charge — billed through the compute or service that runs it.'] }),
 
+  'external-source': () => ({ lines: [], includedElsewhere: true, notes: ['Source system outside the platform.'] }),
   'entra-id': () => ({ lines: [], includedElsewhere: true, notes: ['Assumed already licensed organisation-wide (excluded).'] }),
 
   adf: (p, price) => {
@@ -133,7 +135,7 @@ export const COST_MODELS: Record<string, CostModel> = {
   'lakeflow-connect': (p, price) => {
     const dbu = num(p, 'pipelineDbuPerHour') * num(p, 'hoursPerDay') * 30;
     const lines = [line('Serverless ingestion pipelines', dbu, 'DBU', price('dbu.pipelines.serverless'))];
-    if (str(p, 'connector') === 'sqlserver') lines.push(line('Ingestion gateway (always on)', 1, 'gateway', price('lakeflowConnect.gatewayMonthly')));
+    if (GATEWAY_CONNECTORS.includes(str(p, 'connector'))) lines.push(line('Ingestion gateway (always on)', 1, 'gateway', price('lakeflowConnect.gatewayMonthly')));
     return { lines };
   },
 

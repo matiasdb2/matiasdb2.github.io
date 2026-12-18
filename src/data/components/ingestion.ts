@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from '../../types';
+import { DATABASE_CONNECTORS, LAKEFLOW_CONNECTOR_OPTIONS } from '../source-catalog';
 
 export const ingestionComponents: ComponentDefinition[] = [
   {
@@ -251,21 +252,16 @@ export const ingestionComponents: ComponentDefinition[] = [
     icon: 'Cable',
     tagline: 'Managed connectors for databases and SaaS into Unity Catalog',
     description:
-      'Databricks-managed ingestion connectors (SQL Server, Salesforce, Workday, ServiceNow, Dynamics 365 and more) that land data incrementally into Unity Catalog tables using serverless pipelines. Database sources use an ingestion gateway that runs close to the source.',
+      'Databricks-managed ingestion connectors (SQL Server, Oracle, PostgreSQL, MySQL, Salesforce, Workday, ServiceNow, Dynamics 365, SharePoint, Google Drive and more) that land data incrementally into Unity Catalog tables using serverless pipelines. Database sources use an ingestion gateway that runs close to the source.',
     capabilities: [
       'batch-ingestion',
       'saas-ingestion',
       'cdc-ingestion',
-      { capability: 'onprem-connectivity', when: { all: [{ prop: 'connector', eq: 'sqlserver' }, { prop: 'hybridNetwork', eq: true }] } },
+      { capability: 'onprem-connectivity', when: { all: [{ prop: 'connector', in: DATABASE_CONNECTORS }, { prop: 'hybridNetwork', eq: true }] } },
     ],
     properties: [
-      { key: 'connector', label: 'Source connector', type: 'select', default: 'sqlserver', affects: ['cost', 'validation'], options: [
-        { value: 'sqlserver', label: 'SQL Server (CDC / change tracking)' },
-        { value: 'salesforce', label: 'Salesforce' },
-        { value: 'dynamics365', label: 'Dynamics 365' },
-        { value: 'workday', label: 'Workday reports' },
-      ] },
-      { key: 'hybridNetwork', label: 'Private connectivity to source network', type: 'boolean', default: false, affects: ['validation'], visibleWhen: { prop: 'connector', eq: 'sqlserver' }, help: 'ExpressRoute or VPN from the workspace VNet to the on-prem network, so the gateway can reach the database.' },
+      { key: 'connector', label: 'Source connector', type: 'select', default: 'sqlserver', affects: ['cost', 'validation'], options: LAKEFLOW_CONNECTOR_OPTIONS, help: 'Labels show the release status where the Azure Databricks docs mark one (checked Dec 2026); availability changes often.' },
+      { key: 'hybridNetwork', label: 'Private connectivity to source network', type: 'boolean', default: false, affects: ['validation'], visibleWhen: { prop: 'connector', in: DATABASE_CONNECTORS }, help: 'ExpressRoute or VPN from the workspace VNet to the on-prem network, so the gateway can reach the database.' },
       { key: 'tables', label: 'Tables ingested', type: 'number', default: 50, min: 1, max: 5000, step: 1, affects: ['cost'] },
       { key: 'pipelineDbuPerHour', label: 'Serverless DBU per pipeline hour', type: 'number', default: 4, min: 1, max: 200, step: 1, affects: ['cost'] },
       { key: 'hoursPerDay', label: 'Pipeline hours per day', type: 'number', default: 2, min: 0.5, max: 24, step: 0.5, affects: ['cost'] },

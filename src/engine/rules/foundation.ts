@@ -6,6 +6,18 @@ import type { Finding } from '../../types';
 import { makeFinding, type ValidationRule } from './types';
 import { assessFederation, onPremLinkLabel } from '../connectivity';
 import type { ArchitectureGraph, GraphNode } from '../dependency-engine';
+import { INGESTION_METHODS, SOURCE_SPECS, type IngestionMethod } from '../../data/source-catalog';
+import { onPremSourceNodes } from './sources';
+
+/** Sources wired to a component that implements their ingestion method. */
+function ingestedSources(graph: ArchitectureGraph): GraphNode[] {
+  return graph.nodes.filter((s) => {
+    const spec = SOURCE_SPECS[s.def.type];
+    if (!spec) return false;
+    const method = (spec.methods.includes(s.props.method as IngestionMethod) ? s.props.method : spec.methods[0]) as IngestionMethod;
+    return graph.dataSuccessors(s.node.id).some((n) => INGESTION_METHODS[method].targets.includes(n.def.type));
+  });
+}
 
 export const storageFoundationRule: ValidationRule = {
   id: 'storage-foundation',
@@ -89,7 +101,7 @@ export const ingestionPathsRule: ValidationRule = {
     const landedFiles = landedFileIngestion(graph);
     const federation = assessFederation(graph.nodes, arch.edges);
     const reachableFederation = federation.filter((f) => f.reachable);
-    if (!ingestion.length && !graph.has('cdc-ingestion') && !landedFiles.length && !reachableFederation.length) {
+    if (!ingestion.length && !graph.has('cdc-ingestion') && !landedFiles.length && !reachableFederation.length && !ingestedSources(graph).length) {
       out.push(makeFinding('ingestion-paths', 'none', 'warning', 'maintainability', {
         title: 'No ingestion path',
         what: 'Nothing in the design brings data into the platform.',
@@ -132,7 +144,8 @@ export const ingestionPathsRule: ValidationRule = {
       }));
     }
 
-    if (profile.onPremSources) {
+    // On-prem sources drawn on the canvas are checked one by one by the sources rule.
+    if (profile.onPremSources && !onPremSourceNodes(graph).length) {
       if (graph.has('onprem-connectivity')) {
         const how = (n: { node: { id: string }; label: string }) => {
           const fed = reachableFederation.find((f) => f.node.node.id === n.node.id);
@@ -552,7 +565,7 @@ export const graphHygieneRule: ValidationRule = {
   run({ graph, profile }) {
     const out: Finding[] = [];
     if (graph.nodes.length > 1) {
-      for (const o of graph.orphans()) {
+      for (const o of graph.orphans().filter((n) => n.def.category !== 'sources')) {
         // Shared platform services are often implicit; flag them gently.
         const implicit = ['governance', 'security', 'devops'].includes(o.def.category) || o.def.type === 'databricks-workspace';
         out.push(makeFinding('graph-hygiene', `orphan:${o.node.id}`, implicit ? 'recommendation' : 'warning', 'operations', {

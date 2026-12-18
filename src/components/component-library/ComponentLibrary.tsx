@@ -4,6 +4,7 @@ import { CATEGORY_LABELS, CATEGORY_ORDER, componentsInCategory } from '../../dat
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon } from '../ui';
 import { DRAG_MIME } from '../architecture-canvas/ArchitectureCanvas';
+import { COPYRIGHT } from '../navigation/SiteChrome';
 
 export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: string[]; onAdded?: () => void }) {
   const [q, setQ] = useState('');
@@ -15,7 +16,7 @@ export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: stri
           <Search size={14} className="text-muted" aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search components" aria-label="Search components" className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
         </label>
-        <p className="mt-2 text-[11px] text-muted">Drag onto the canvas, or click <Plus size={10} className="inline" /> to add.</p>
+        <p className="mt-2 text-[11px] text-muted">Start with your sources, then drag ingestion, storage and serving onto the canvas (or click <Plus size={10} className="inline" />).</p>
       </div>
       <div className="flex-1 overflow-y-auto p-2">
         {CATEGORY_ORDER.map((cat) => {
@@ -51,6 +52,7 @@ export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: stri
           );
         })}
       </div>
+      <p className="border-t border-line px-3 py-2 text-[10.5px] text-muted">{COPYRIGHT}</p>
     </div>
   );
 }

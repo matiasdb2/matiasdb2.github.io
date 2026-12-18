@@ -42,23 +42,27 @@ function workspaceReasons(ws: GraphNode): string[] {
   return reasons;
 }
 
-export function assessFederation(nodes: readonly GraphNode[], edges: readonly ArchitectureEdge[]): FederationAssessment[] {
+/**
+ * Can this compute node open connections into the datacentre? Only from the classic plane,
+ * inside a VNet-injected workspace with ExpressRoute or site-to-site VPN.
+ */
+export function assessPrivateReach(node: GraphNode, nodes: readonly GraphNode[], edges: readonly ArchitectureEdge[]): Omit<FederationAssessment, 'node'> {
   const workspaces = nodes.filter((n) => n.def.type === 'databricks-workspace');
-  return nodes
-    .filter((n) => n.caps.has('lakehouse-federation'))
-    .map((node) => {
-      // Prefer workspaces drawn as hosting this node; warehouses are often not connected, so fall back to all.
-      const linked = new Set(edges.filter((e) => e.source === node.node.id || e.target === node.node.id).flatMap((e) => [e.source, e.target]));
-      const candidates = workspaces.some((w) => linked.has(w.node.id)) ? workspaces.filter((w) => linked.has(w.node.id)) : workspaces;
-      const ranked = candidates.map((w) => ({ w, reasons: workspaceReasons(w) })).sort((a, b) => a.reasons.length - b.reasons.length);
-      const best = ranked[0] ?? null;
+  // Prefer workspaces drawn as hosting this node; warehouses are often not connected, so fall back to all.
+  const linked = new Set(edges.filter((e) => e.source === node.node.id || e.target === node.node.id).flatMap((e) => [e.source, e.target]));
+  const candidates = workspaces.some((w) => linked.has(w.node.id)) ? workspaces.filter((w) => linked.has(w.node.id)) : workspaces;
+  const ranked = candidates.map((w) => ({ w, reasons: workspaceReasons(w) })).sort((a, b) => a.reasons.length - b.reasons.length);
+  const best = ranked[0] ?? null;
 
-      const reasons: string[] = [];
-      if (computePlane(node) === 'serverless') {
-        reasons.push(`${node.label} runs on serverless compute, which cannot reach on-premises networks by default. Run federation queries on a Pro or Classic SQL warehouse or on classic compute.`);
-      }
-      if (!best) reasons.push('There is no Azure Databricks workspace in the design.');
-      else reasons.push(...best.reasons);
-      return { node, reachable: reasons.length === 0, reasons, workspace: best?.w ?? null };
-    });
+  const reasons: string[] = [];
+  if (computePlane(node) === 'serverless') {
+    reasons.push(`${node.label} runs on serverless compute, which cannot reach on-premises networks by default. Use a Pro or Classic SQL warehouse or classic compute.`);
+  }
+  if (!best) reasons.push('There is no Azure Databricks workspace in the design.');
+  else reasons.push(...best.reasons);
+  return { reachable: reasons.length === 0, reasons, workspace: best?.w ?? null };
+}
+
+export function assessFederation(nodes: readonly GraphNode[], edges: readonly ArchitectureEdge[]): FederationAssessment[] {
+  return nodes.filter((n) => n.caps.has('lakehouse-federation')).map((node) => ({ node, ...assessPrivateReach(node, nodes, edges) }));
 }

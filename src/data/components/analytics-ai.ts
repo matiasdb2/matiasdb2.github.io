@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from '../../types';
+import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
 
 export const analyticsComponents: ComponentDefinition[] = [
   {
@@ -19,13 +20,7 @@ export const analyticsComponents: ComponentDefinition[] = [
         { value: 'pro', label: 'Pro' },
         { value: 'classic', label: 'Classic' },
       ] },
-      { key: 'federationSource', label: 'Lakehouse Federation source', type: 'select', default: 'none', affects: ['validation'], options: [
-        { value: 'none', label: 'None' },
-        { value: 'sqlserver', label: 'SQL Server' },
-        { value: 'postgresql', label: 'PostgreSQL' },
-        { value: 'mysql', label: 'MySQL' },
-        { value: 'oracle', label: 'Oracle' },
-      ], help: 'Queries an external database in place through a Unity Catalog connection and foreign catalog. On-premises sources need classic compute in a VNet-injected workspace with ExpressRoute or site-to-site VPN.' },
+      { key: 'federationSource', label: 'Lakehouse Federation source', type: 'select', default: 'none', affects: ['validation'], options: FEDERATION_SOURCE_OPTIONS, help: 'Queries an external database in place through a Unity Catalog connection and foreign catalog. On-premises sources need classic compute in a VNet-injected workspace with ExpressRoute or site-to-site VPN.' },
       { key: 'size', label: 'Cluster size', type: 'select', default: 'S', affects: ['cost'], options: [
         { value: '2XS', label: '2X-Small' },
         { value: 'XS', label: 'X-Small' },

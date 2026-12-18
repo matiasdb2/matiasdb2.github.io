@@ -1,4 +1,5 @@
 import type { ComponentCategory, ComponentDefinition } from '../../types';
+import { sourceComponents } from './sources';
 import { ingestionComponents } from './ingestion';
 import { storageComponents } from './storage';
 import { processingComponents, orchestrationComponents } from './processing';
@@ -12,6 +13,7 @@ import { analyticsComponents, aiComponents } from './analytics-ai';
  * the cost calculator (via its pricingKey) and the exporters automatically.
  */
 export const COMPONENTS: ComponentDefinition[] = [
+  ...sourceComponents,
   ...ingestionComponents,
   ...storageComponents,
   ...processingComponents,
@@ -36,6 +38,7 @@ export function requireComponent(type: string): ComponentDefinition {
 }
 
 export const CATEGORY_ORDER: ComponentCategory[] = [
+  'sources',
   'ingestion',
   'storage',
   'processing',
@@ -48,6 +51,7 @@ export const CATEGORY_ORDER: ComponentCategory[] = [
 ];
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
+  sources: 'Sources',
   ingestion: 'Ingestion',
   storage: 'Storage',
   processing: 'Processing',

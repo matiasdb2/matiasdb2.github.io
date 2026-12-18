@@ -6,7 +6,7 @@ import type { Architecture, ArchitectureEdge, ArchitectureNode } from '../types'
 import { getComponent, CATEGORY_LABELS, CATEGORY_ORDER } from '../data/components';
 import { getScenario, DEFAULT_FREE_PROFILE } from '../data/scenarios';
 import { PRICING_DISCLAIMER } from '../data/pricing/illustrative-prices';
-import { DEFAULT_ASSUMPTIONS, nodeLabel } from '../engine/architecture';
+import { DEFAULT_ASSUMPTIONS, nodeLabel, parseAnnotations } from '../engine/architecture';
 import { resolveProps } from '../engine/conditions';
 import { normalizeEnvironmentName, normalizeEnvironments } from '../engine/environments';
 import type { Evaluation } from '../engine/evaluate';
@@ -88,6 +88,7 @@ export function parseArchitectureJSON(text: string): ParseResult {
       scenarioId,
       nodes,
       edges,
+      annotations: parseAnnotations((raw as { annotations?: unknown }).annotations),
       settings: { environments: envs.length ? envs : ['prod'] },
       assumptions: {
         ...DEFAULT_ASSUMPTIONS,
@@ -122,10 +123,13 @@ export function toMermaid(arch: Architecture, evaluation: Evaluation): string {
   }
   lines.push('  classDef azure fill:#0f2740,stroke:#4aa3ff,color:#e6e9ef');
   lines.push('  classDef databricks fill:#3a1712,stroke:#ff5f46,color:#e6e9ef');
-  const az = evaluation.graph.nodes.filter((n) => n.def.vendor !== 'databricks').map((n) => id(n.node.id));
+  lines.push('  classDef source fill:#22252b,stroke:#9aa3ae,color:#e6e9ef');
+  const src = evaluation.graph.nodes.filter((n) => n.def.vendor === 'external').map((n) => id(n.node.id));
+  const az = evaluation.graph.nodes.filter((n) => n.def.vendor !== 'databricks' && n.def.vendor !== 'external').map((n) => id(n.node.id));
   const db = evaluation.graph.nodes.filter((n) => n.def.vendor === 'databricks').map((n) => id(n.node.id));
   if (az.length) lines.push(`  class ${az.join(',')} azure`);
   if (db.length) lines.push(`  class ${db.join(',')} databricks`);
+  if (src.length) lines.push(`  class ${src.join(',')} source`);
   void arch;
   return lines.join('\n');
 }

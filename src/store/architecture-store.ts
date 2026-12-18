@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Architecture, ArchitectureMode, CostAssumptions, PropertyValue, WorkloadProfile } from '../types';
-import { createArchitecture, createEdge, createNode } from '../engine/architecture';
+import type { Annotation, Architecture, ArchitectureMode, CostAssumptions, PropertyValue, WorkloadProfile } from '../types';
+import { createAnnotation, createArchitecture, createEdge, createNode } from '../engine/architecture';
 import { createPersistence } from '../utils/persistence';
 import { normalizeEnvironments } from '../engine/environments';
 
@@ -11,6 +11,7 @@ interface State {
   arch: Architecture;
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
+  selectedAnnotationId: string | null;
   past: Architecture[];
   future: Architecture[];
   /** Apply a change; `record` = push the previous state to undo history. */
@@ -18,6 +19,11 @@ interface State {
   undo: () => void;
   redo: () => void;
   select: (node: string | null, edge?: string | null) => void;
+  selectAnnotation: (id: string | null) => void;
+  addAnnotation: (kind: Annotation['kind'], position: { x: number; y: number }) => string;
+  updateAnnotation: (id: string, patch: Partial<Omit<Annotation, 'id' | 'kind'>>, record?: boolean) => void;
+  moveAnnotations: (moves: { id: string; position: { x: number; y: number } }[]) => void;
+  removeAnnotations: (ids: string[]) => void;
   newArchitecture: (mode: ArchitectureMode, scenarioId?: string | null) => void;
   loadArchitecture: (arch: Architecture) => void;
   addNode: (type: string, position?: { x: number; y: number }) => string;
@@ -40,6 +46,7 @@ export const useArchitectureStore = create<State>((set, get) => ({
   arch: persistence.loadDraft() ?? createArchitecture({ mode: 'free' }),
   selectedNodeId: null,
   selectedEdgeId: null,
+  selectedAnnotationId: null,
   past: [],
   future: [],
 
@@ -51,23 +58,47 @@ export const useArchitectureStore = create<State>((set, get) => ({
   undo() {
     const { past, arch, future } = get();
     if (!past.length) return;
-    set({ arch: past[past.length - 1], past: past.slice(0, -1), future: [arch, ...future], selectedNodeId: null, selectedEdgeId: null });
+    set({ arch: past[past.length - 1], past: past.slice(0, -1), future: [arch, ...future], selectedNodeId: null, selectedEdgeId: null, selectedAnnotationId: null });
   },
   redo() {
     const { past, arch, future } = get();
     if (!future.length) return;
-    set({ arch: future[0], future: future.slice(1), past: [...past, arch], selectedNodeId: null, selectedEdgeId: null });
+    set({ arch: future[0], future: future.slice(1), past: [...past, arch], selectedNodeId: null, selectedEdgeId: null, selectedAnnotationId: null });
   },
   select(node, edge = null) {
-    set({ selectedNodeId: node, selectedEdgeId: edge });
+    set({ selectedNodeId: node, selectedEdgeId: edge, selectedAnnotationId: null });
+  },
+  selectAnnotation(id) {
+    set({ selectedAnnotationId: id, selectedNodeId: null, selectedEdgeId: null });
+  },
+  addAnnotation(kind, position) {
+    const existing = get().arch.annotations ?? [];
+    const palette = ['blue', 'orange', 'green', 'purple', 'yellow', 'pink'] as const;
+    const zones = existing.filter((a) => a.kind === 'zone').length;
+    const a = createAnnotation(kind, position, palette[zones % palette.length]);
+    get().apply((arch) => ({ ...arch, annotations: [...(arch.annotations ?? []), a] }));
+    set({ selectedAnnotationId: a.id, selectedNodeId: null, selectedEdgeId: null });
+    return a.id;
+  },
+  updateAnnotation(id, patch, record = true) {
+    get().apply((arch) => ({ ...arch, annotations: (arch.annotations ?? []).map((a) => (a.id === id ? { ...a, ...patch } : a)) }), record);
+  },
+  moveAnnotations(moves) {
+    const map = new Map(moves.map((m) => [m.id, m.position]));
+    get().apply((arch) => ({ ...arch, annotations: (arch.annotations ?? []).map((a) => (map.has(a.id) ? { ...a, position: map.get(a.id)! } : a)) }), false);
+  },
+  removeAnnotations(ids) {
+    const del = new Set(ids);
+    get().apply((arch) => ({ ...arch, annotations: (arch.annotations ?? []).filter((a) => !del.has(a.id)) }));
+    if (del.has(get().selectedAnnotationId ?? '')) set({ selectedAnnotationId: null });
   },
   newArchitecture(mode, scenarioId = null) {
     const prev = get().arch;
-    set((s) => ({ arch: createArchitecture({ mode, scenarioId }), past: [...s.past, prev].slice(-HISTORY_LIMIT), future: [], selectedNodeId: null, selectedEdgeId: null }));
+    set((s) => ({ arch: createArchitecture({ mode, scenarioId }), past: [...s.past, prev].slice(-HISTORY_LIMIT), future: [], selectedNodeId: null, selectedEdgeId: null, selectedAnnotationId: null }));
   },
   loadArchitecture(arch) {
     const prev = get().arch;
-    set((s) => ({ arch, past: [...s.past, prev].slice(-HISTORY_LIMIT), future: [], selectedNodeId: null, selectedEdgeId: null }));
+    set((s) => ({ arch, past: [...s.past, prev].slice(-HISTORY_LIMIT), future: [], selectedNodeId: null, selectedEdgeId: null, selectedAnnotationId: null }));
   },
   addNode(type, position) {
     const count = get().arch.nodes.length;

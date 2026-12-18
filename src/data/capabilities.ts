@@ -8,6 +8,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   'file-ingestion': 'file ingestion',
   'cdc-ingestion': 'change data capture',
   'saas-ingestion': 'SaaS / API ingestion',
+  'data-source': 'source system',
   'onprem-connectivity': 'on-premises connectivity',
   'lake-storage': 'lake storage',
   'table-format': 'transactional table format',

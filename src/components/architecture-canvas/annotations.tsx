@@ -1,0 +1,141 @@
+/**
+ * Canvas annotations: rounded zones drawn behind components, and free text labels.
+ * They are React Flow nodes without handles, so they cannot be connected.
+ */
+import { memo, useEffect, useRef, useState } from 'react';
+import { NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from '@xyflow/react';
+import { Trash2 } from 'lucide-react';
+import type { Annotation, AnnotationColor } from '../../types';
+import { ANNOTATION_COLORS } from '../../engine/architecture';
+import { useArchitectureStore } from '../../store/architecture-store';
+
+export const ANNOTATION_HEX: Record<AnnotationColor, string> = {
+  blue: '#3b82f6',
+  orange: '#f97316',
+  green: '#22c55e',
+  purple: '#a855f7',
+  yellow: '#eab308',
+  pink: '#ec4899',
+  slate: '#94a3b8',
+};
+
+export type AnnotationNodeData = { annotation: Annotation };
+export type ZoneFlowNode = Node<AnnotationNodeData, 'zone'>;
+export type TextFlowNode = Node<AnnotationNodeData, 'text'>;
+
+/** Text that turns into an input on double-click; commits on Enter or blur. */
+function EditableText({ value, onCommit, className, style, multiline = false }: { value: string; onCommit: (v: string) => void; className?: string; style?: React.CSSProperties; multiline?: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (editing) { ref.current?.focus(); ref.current?.select(); } }, [editing]);
+  if (!editing) {
+    return (
+      <div className={className} style={style} onDoubleClick={(e) => { e.stopPropagation(); setDraft(value); setEditing(true); }} title="Double-click to edit">
+        {value || <span className="opacity-50">Double-click to add text</span>}
+      </div>
+    );
+  }
+  const commit = () => { setEditing(false); if (draft !== value) onCommit(draft); };
+  return (
+    <textarea
+      ref={ref}
+      value={draft}
+      rows={multiline ? 3 : 1}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter' && !(multiline && e.shiftKey)) { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') setEditing(false);
+      }}
+      aria-label="Annotation text"
+      className={`nodrag nowheel w-full resize-none rounded bg-panel/90 px-1 outline-none ring-1 ring-accent ${className ?? ''}`}
+      style={style}
+    />
+  );
+}
+
+function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boolean }) {
+  const store = useArchitectureStore.getState;
+  return (
+    <NodeToolbar isVisible={visible} position={Position.Top} align="start" offset={8}>
+      <div className="flex items-center gap-1 rounded-md border border-line bg-panel px-1.5 py-1 shadow-lg" role="toolbar" aria-label={annotation.kind === 'zone' ? 'Zone options' : 'Label options'}>
+        {ANNOTATION_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Colour ${c}`}
+            aria-pressed={annotation.color === c}
+            onClick={() => store().updateAnnotation(annotation.id, { color: c })}
+            className={`h-4 w-4 rounded-full ring-offset-1 ring-offset-panel ${annotation.color === c ? 'ring-2 ring-fg' : 'hover:ring-1 hover:ring-soft'}`}
+            style={{ background: ANNOTATION_HEX[c] }}
+          />
+        ))}
+        {annotation.kind === 'text' && (
+          <div className="ml-1 flex border-l border-line pl-1">
+            {(['sm', 'md', 'lg'] as const).map((s) => (
+              <button key={s} type="button" onClick={() => store().updateAnnotation(annotation.id, { size: s })}
+                className={`rounded px-1.5 text-[11px] ${annotation.size === s ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`}>
+                {s.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" aria-label="Delete" onClick={() => store().removeAnnotations([annotation.id])} className="ml-1 rounded p-0.5 text-muted hover:text-err">
+          <Trash2 size={13} />
+        </button>
+      </div>
+    </NodeToolbar>
+  );
+}
+
+const startResize = () => useArchitectureStore.getState().apply((a) => a, true);
+
+export const ZoneNode = memo(function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
+  const a = data.annotation;
+  const hex = ANNOTATION_HEX[a.color];
+  return (
+    <>
+      <Toolbar annotation={a} visible={!!selected} />
+      <NodeResizer isVisible={!!selected} minWidth={120} minHeight={80} color={hex} onResizeStart={startResize} lineClassName="!border-transparent" handleClassName="!h-2.5 !w-2.5 !rounded-full" />
+      <div
+        data-testid="canvas-zone"
+        className="h-full w-full rounded-2xl"
+        style={{
+          background: `color-mix(in srgb, ${hex} 9%, transparent)`,
+          border: `1.5px ${selected ? 'solid' : 'dashed'} color-mix(in srgb, ${hex} ${selected ? 80 : 45}%, transparent)`,
+        }}
+      >
+        <EditableText
+          value={a.text}
+          onCommit={(text) => useArchitectureStore.getState().updateAnnotation(a.id, { text })}
+          className="px-3.5 pt-2.5 text-[12px] font-semibold uppercase tracking-wider"
+          style={{ color: `color-mix(in srgb, ${hex} 75%, var(--color-fg))` }}
+        />
+      </div>
+    </>
+  );
+});
+
+const TEXT_SIZE = { sm: 'text-[12px]', md: 'text-[15px] font-medium', lg: 'text-[22px] font-semibold tracking-tight' } as const;
+
+export const TextNode = memo(function TextNode({ data, selected }: NodeProps<TextFlowNode>) {
+  const a = data.annotation;
+  const color = a.color === 'slate' ? 'var(--color-fg)' : `color-mix(in srgb, ${ANNOTATION_HEX[a.color]} 80%, var(--color-fg))`;
+  return (
+    <>
+      <Toolbar annotation={a} visible={!!selected} />
+      <NodeResizer isVisible={!!selected} minWidth={60} minHeight={24} color="var(--color-soft)" onResizeStart={startResize} lineClassName="!border-transparent" handleClassName="!h-2 !w-2 !rounded-full" />
+      <div data-testid="canvas-text" className={`h-full w-full overflow-hidden rounded-lg px-1.5 py-1 ${selected ? 'ring-1 ring-soft/60' : ''}`}>
+        <EditableText
+          value={a.text}
+          multiline
+          onCommit={(text) => useArchitectureStore.getState().updateAnnotation(a.id, { text })}
+          className={`whitespace-pre-wrap leading-snug ${TEXT_SIZE[a.size ?? 'md']}`}
+          style={{ color }}
+        />
+      </div>
+    </>
+  );
+});
