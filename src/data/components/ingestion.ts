@@ -1,5 +1,6 @@
 import type { ComponentDefinition } from '../../types';
 import { DATABASE_CONNECTORS, LAKEFLOW_CONNECTOR_OPTIONS } from '../source-catalog';
+import { workloadIdentityProp } from './shared-props';
 
 export const ingestionComponents: ComponentDefinition[] = [
   {
@@ -27,6 +28,7 @@ export const ingestionComponents: ComponentDefinition[] = [
       { key: 'dataMovementGBPerDay', label: 'Data copied per day', type: 'number', default: 500, min: 0, max: 200000, step: 50, unit: 'GB', affects: ['cost'] },
       { key: 'selfHostedIR', label: 'Self-hosted integration runtime', type: 'boolean', default: false, affects: ['cost', 'validation'], help: 'Required to reach on-premises or privately networked sources such as an on-prem SQL Server.' },
       { key: 'shirNodes', label: 'SHIR nodes', type: 'number', default: 2, min: 1, max: 4, step: 1, affects: ['cost', 'validation'], visibleWhen: { prop: 'selfHostedIR', eq: true }, help: 'Two or more nodes give high availability for the runtime.' },
+      workloadIdentityProp('managed-identity'),
     ],
     dependencies: [],
     graph: { acceptsData: true, emitsData: true, controlTargets: ['processing'], emitLabel: 'triggers' },
@@ -168,6 +170,7 @@ export const ingestionComponents: ComponentDefinition[] = [
       { key: 'avgDurationMs', label: 'Average duration', type: 'number', default: 800, min: 10, max: 600000, step: 50, unit: 'ms', affects: ['cost'] },
       { key: 'memoryMB', label: 'Memory per execution', type: 'number', default: 512, min: 128, max: 4096, step: 128, unit: 'MB', affects: ['cost'] },
       { key: 'premiumInstances', label: 'Premium instances', type: 'number', default: 1, min: 1, max: 20, step: 1, affects: ['cost'], visibleWhen: { prop: 'plan', eq: 'premium' } },
+      workloadIdentityProp('unknown'),
     ],
     dependencies: [
       { capability: 'lake-storage', connected: true, severity: 'warning', reason: 'An ingestion function should write somewhere durable — typically the landing zone in ADLS.' },

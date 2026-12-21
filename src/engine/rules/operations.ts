@@ -244,6 +244,34 @@ export const monitoringRule: ValidationRule = {
       }));
     }
     for (const m of graph.ofType('azure-monitor')) {
+      // Telemetry path: resource → diagnostic setting → workspace → alert → owner.
+      const senders = graph.edges.filter((e) => e.target.node.id === m.node.id && e.source.def.category !== 'network').map((e) => e.source);
+      if (m.props.diagnosticSettings === false) {
+        out.push(makeFinding('monitoring', `diagnostics:${m.node.id}`, profile.production ? 'warning' : 'recommendation', 'operations', {
+          title: 'Logs are not routed to the workspace',
+          what: `${m.label} has no diagnostic settings, so resource and audit logs never reach Log Analytics.`,
+          why: 'A Log Analytics workspace only holds what diagnostic settings send it. Without them, there is nothing to query or alert on.',
+          fix: 'Create diagnostic settings on each resource (Databricks, ADLS, Data Factory, Key Vault…) sending to this workspace, ideally enforced by Azure Policy.',
+          nodeIds: [m.node.id], tags: ['monitoring'],
+        }));
+      } else if (!senders.length && profile.production) {
+        out.push(makeFinding('monitoring', `senders:${m.node.id}`, 'recommendation', 'operations', {
+          title: 'No resource sends telemetry here',
+          what: `Nothing in the design is connected to ${m.label}.`,
+          why: 'A monitoring node on its own does not prove that data is arriving. The path from each resource is what matters.',
+          fix: `Connect the resources whose logs and metrics go to ${m.label} (Databricks, Data Factory, storage, Key Vault).`,
+          nodeIds: [m.node.id], tags: ['monitoring'],
+        }));
+      }
+      if (Number(m.props.alertRules) > 0 && m.props.alertRoute === 'none') {
+        out.push(makeFinding('monitoring', `route:${m.node.id}`, 'warning', 'operations', {
+          title: 'Alerts notify nobody',
+          what: `${m.label} has ${String(m.props.alertRules)} alert rules but no action group.`,
+          why: 'Alerts that only appear in the portal are seen after the incident, not during it.',
+          fix: 'Add an action group that routes alerts to the team that owns the fix.',
+          nodeIds: [m.node.id], tags: ['monitoring'],
+        }));
+      }
       if (profile.auditability && Number(m.props.retentionDays) < 365) {
         out.push(makeFinding('monitoring', `retention:${m.node.id}`, 'recommendation', 'security', {
           title: 'Short log retention for an audited workload',

@@ -11,7 +11,7 @@ import { makePriceFn } from './cost-calculator';
 import { evaluateRequirements } from './requirements';
 import { RULES, type ValidationRule } from './rules';
 
-export const SEVERITY_ORDER: Severity[] = ['error', 'warning', 'recommendation', 'passed'];
+export const SEVERITY_ORDER: Severity[] = ['error', 'warning', 'recommendation', 'unknown', 'passed'];
 
 export function profileFor(arch: Architecture, scenario: Scenario | undefined = getScenario(arch.scenarioId)): WorkloadProfile {
   return scenario ? scenario.profile : arch.profile;
@@ -47,7 +47,7 @@ export function validateArchitecture(
     (a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity),
   );
 
-  const counts: Record<Severity, number> = { error: 0, warning: 0, recommendation: 0, passed: 0 };
+  const counts: Record<Severity, number> = { error: 0, warning: 0, recommendation: 0, unknown: 0, passed: 0 };
   for (const f of findings) counts[f.severity]++;
 
   return { findings, requirements: evaluateRequirements(scenario, { graph, arch, cost }), counts };

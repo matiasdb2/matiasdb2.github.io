@@ -1,4 +1,5 @@
 /** Cost, retention and compute-efficiency rules. */
+import { DOCS } from '../../data/docs';
 import type { Finding } from '../../types';
 import { adlsMonthly } from '../cost-calculator';
 import { formatUSD } from '../requirements';
@@ -132,38 +133,81 @@ export const retentionRule: ValidationRule = {
   run({ graph, profile, price }) {
     const out: Finding[] = [];
     const lakes = graph.withCapability('lake-storage');
-    if (profile.retentionYears > 0 && lakes.length) {
-      const ok = lakes.some((l) => Number(l.props.retentionYears) >= profile.retentionYears);
-      out.push(
-        ok
-          ? makeFinding('retention', 'period', 'passed', 'maintainability', {
-              title: `${profile.retentionYears}-year retention configured`,
-              what: 'Lake storage retention meets the requirement.',
-              why: 'Retention requirements typically come from audit and regulatory obligations.',
-              tags: ['retention'],
-            })
-          : makeFinding('retention', 'period', 'warning', 'maintainability', {
-              title: 'Retention shorter than required',
-              what: `Data must be retained ${profile.retentionYears} years; storage is configured for ${Math.max(...lakes.map((l) => Number(l.props.retentionYears)))}.`,
-              why: 'Deleting data before its retention period ends is a compliance breach.',
-              fix: `Set retention to at least ${profile.retentionYears} years on ADLS (and keep bronze or snapshot data that long).`,
-              nodeIds: lakes.map((l) => l.node.id),
-              tags: ['retention'],
-            }),
-      );
-      if (profile.regulated && !lakes.some((l) => l.props.immutability === true)) {
-        out.push(makeFinding('retention', 'immutability', 'warning', 'security', {
-          title: 'Regulated records can be altered',
-          what: 'No immutability (WORM) policy on lake storage.',
-          why: 'Regulators expect retained records to be tamper-proof, not merely kept.',
-          fix: 'Enable time-based immutability policies on the containers holding reported data.',
+    // Workload retention is the business/legal requirement; storage retention is how the
+    // design implements it. Unset is not the same as 0 ("no requirement").
+    const required = profile.retentionYears;
+    const setLakes = lakes.filter((l) => typeof l.props.retentionYears === 'number');
+    const years = (l: (typeof lakes)[number]) => Number(l.props.retentionYears);
+    if (lakes.length && required === null && (profile.regulated || profile.auditability)) {
+      out.push(makeFinding('retention', 'requirement-unset', 'unknown', 'maintainability', {
+        title: 'Retention requirement not stated',
+        what: 'The workload is audited or regulated, but no retention period is stated.',
+        why: 'Audit and regulatory obligations usually set how long records must be kept, and privacy law sets how soon they must go. Both decide the storage design.',
+        fix: 'Set "Retention (years)" in the workload context; use 0 if there is genuinely no requirement.',
+        tags: ['retention'],
+      }));
+    }
+    if (lakes.length && required !== null && required > 0) {
+      if (!setLakes.length) {
+        out.push(makeFinding('retention', 'storage-unset', 'unknown', 'maintainability', {
+          title: 'Storage retention not set',
+          what: `Data must be kept ${required} years, but no retention period is set on ${lakes.map((l) => l.label).join(', ')}.`,
+          why: 'Without a stated retention on storage, nobody can tell whether the requirement is met.',
+          fix: `Set the data retention on the storage node (at least ${required} years).`,
           nodeIds: lakes.map((l) => l.node.id),
-          tags: ['retention', 'compliance'],
+          tags: ['retention'],
+        }));
+      } else {
+        const ok = setLakes.some((l) => years(l) >= required);
+        out.push(
+          ok
+            ? makeFinding('retention', 'period', 'passed', 'maintainability', {
+                title: `${required}-year retention configured`,
+                what: 'Lake storage retention meets the requirement.',
+                why: 'Retention requirements typically come from audit and regulatory obligations. Soft delete, versioning and Delta time travel are recovery windows and do not count towards it.',
+                tags: ['retention'],
+              })
+            : makeFinding('retention', 'period', 'warning', 'maintainability', {
+                title: 'Retention shorter than required',
+                what: `Data must be retained ${required} years; storage keeps it for ${Math.max(...setLakes.map(years))}. Records would be deleted early.`,
+                why: 'Deleting data before its retention period ends is a compliance breach and cannot be undone.',
+                fix: `Set retention to at least ${required} years on the storage holding the records (and keep bronze or snapshot data that long).`,
+                nodeIds: setLakes.map((l) => l.node.id),
+                evidence: [`Workload retention: ${required} years`, ...setLakes.map((l) => `${l.label}: ${years(l)} years`)],
+                basis: 'requirement',
+                tags: ['retention'],
+                docs: [DOCS.blobDataProtection],
+              }),
+        );
+        if (profile.regulated && !lakes.some((l) => l.props.immutability === true)) {
+          out.push(makeFinding('retention', 'immutability', 'warning', 'security', {
+            title: 'Regulated records can be altered',
+            what: 'No immutability (WORM) policy on lake storage.',
+            why: 'Regulators expect retained records to be tamper-proof, not merely kept.',
+            fix: 'Enable time-based immutability policies on the containers holding reported data.',
+            nodeIds: lakes.map((l) => l.node.id),
+            tags: ['retention', 'compliance'],
+          }));
+        }
+      }
+    }
+    if (required !== null) {
+      for (const l of setLakes.filter((x) => years(x) > required)) {
+        out.push(makeFinding('retention', `longer:${l.node.id}`, 'recommendation', 'cost', {
+          title: 'Storage keeps data longer than required',
+          what: required === 0
+            ? `The workload states no retention requirement, but ${l.label} keeps data for ${years(l)} years.`
+            : `The workload needs ${required} years, but ${l.label} keeps data for ${years(l)}.`,
+          why: 'Keeping data longer than needed adds storage cost and privacy risk: personal data kept past its purpose can breach deletion obligations. Sometimes it is intentional; then record why.',
+          fix: 'Align the storage retention with the requirement, or update the requirement if the longer period is deliberate. Retention and deletion obligations can conflict and may need a policy or legal decision.',
+          nodeIds: [l.node.id],
+          evidence: [`Workload retention: ${required} years`, `${l.label}: ${years(l)} years`],
+          tags: ['retention', 'cost'],
         }));
       }
     }
-    for (const l of lakes) {
-      if (Number(l.props.retentionYears) >= 3 && l.props.lifecyclePolicy !== true) {
+    for (const l of setLakes) {
+      if (years(l) >= 3 && l.props.lifecyclePolicy !== true) {
         const now = adlsMonthly(l.props, price).lines.reduce((s, x) => s + x.monthly, 0);
         const tiered = adlsMonthly({ ...l.props, lifecyclePolicy: true }, price).lines.reduce((s, x) => s + x.monthly, 0);
         const saving = now - tiered;

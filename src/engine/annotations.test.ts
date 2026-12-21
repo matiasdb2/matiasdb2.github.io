@@ -15,14 +15,17 @@ describe('canvas annotations', () => {
 
   it('sanitises malformed input and accepts exports without annotations', () => {
     expect(parseAnnotations(undefined)).toEqual([]);
+    const warnings: string[] = [];
     const out = parseAnnotations([
-      { id: 'z', kind: 'zone', position: { x: 'a' }, width: 5, color: 'neon', text: 'x'.repeat(500) },
+      { id: 'z', kind: 'zone', position: { x: 'a' }, width: 5, color: 'neon', text: 'x'.repeat(5000) },
       { id: 'bad', kind: 'circle' },
       null,
-    ]);
+    ], warnings);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ position: { x: 0, y: 0 }, width: 40, height: 360, color: 'slate' });
-    expect(out[0].text).toHaveLength(200);
+    // Long notes are kept up to the limit, and shortening is reported rather than silent.
+    expect(out[0].text).toHaveLength(4000);
+    expect(warnings).toHaveLength(1);
     const legacy = parseArchitectureJSON(JSON.stringify({ architecture: { nodes: [], edges: [] } }));
     expect(legacy.ok && legacy.architecture.annotations).toEqual([]);
   });

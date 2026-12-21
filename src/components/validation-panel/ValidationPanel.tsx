@@ -19,7 +19,19 @@ function FindingItem({ f }: { f: Finding }) {
         <p><b className="font-medium text-fg">What: </b><span className="text-soft">{f.what}</span></p>
         <p><b className="font-medium text-fg">Why it matters: </b><span className="text-soft">{f.why}</span></p>
         {f.affectedRequirements?.length ? <p><b className="font-medium text-fg">Affects: </b><span className="text-soft">{f.affectedRequirements.map((r) => r.title).join('; ')}</span></p> : null}
-        {f.fix && <p><b className="font-medium text-fg">How to fix: </b><span className="text-soft">{f.fix}</span></p>}
+        {f.fix && <p><b className="font-medium text-fg">{f.severity === 'unknown' ? 'To decide: ' : 'How to fix: '}</b><span className="text-soft">{f.fix}</span></p>}
+        {f.assumption && <p><b className="font-medium text-fg">Assumed: </b><span className="text-soft">{f.assumption}</span></p>}
+        {f.evidence?.length ? (
+          <div>
+            <b className="font-medium text-fg">Based on:</b>
+            <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-soft">{f.evidence.map((e) => <li key={e}>{e}</li>)}</ul>
+          </div>
+        ) : null}
+        {f.docs?.length ? (
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            {f.docs.map((d) => <a key={d.url} href={d.url} target="_blank" rel="noreferrer" className="text-[12px] text-primary underline underline-offset-2 hover:text-primary-hover">{d.label} ↗</a>)}
+          </p>
+        ) : null}
         {f.suggestedComponents?.length ? (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {f.suggestedComponents.map((t) => {
@@ -29,18 +41,18 @@ function FindingItem({ f }: { f: Finding }) {
           </div>
         ) : null}
         {f.nodeIds?.length ? <button className="text-[12px] text-muted underline underline-offset-2 hover:text-fg" onClick={() => useArchitectureStore.getState().select(f.nodeIds![0])}>Select on canvas</button> : null}
-        <p className="font-sans tabular-nums text-[10.5px] text-muted">rule: {f.ruleId} · dimension: {f.dimension}</p>
+        <p className="font-sans tabular-nums text-[10.5px] text-muted">rule: {f.ruleId} · dimension: {f.dimension}{f.basis ? ` · ${f.basis === 'requirement' ? 'required by the workload' : 'best practice'}` : ''}</p>
       </div>
     </details>
   );
 }
 
-const GROUP_LABEL = { error: 'Errors', warning: 'Warnings', recommendation: 'Recommendations', passed: 'Passed' } as const;
+const GROUP_LABEL: Record<Severity, string> = { error: 'Errors', warning: 'Warnings', recommendation: 'Recommendations', unknown: 'Decisions needed', passed: 'Passed' };
 
 export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
   const { findings, counts, requirements } = evaluation.validation;
   const [show, setShow] = useState<Severity | 'all'>('all');
-  const groups: Severity[] = ['error', 'warning', 'recommendation', 'passed'];
+  const groups: Severity[] = ['error', 'warning', 'recommendation', 'unknown', 'passed'];
   return (
     <div className="space-y-5 p-4" aria-label="Validation results">
       {requirements.length > 0 && (

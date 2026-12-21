@@ -155,6 +155,13 @@ export const ILLUSTRATIVE_PRICES = {
   'aoai.mini.input': { value: 0.4, unit: 'per 1M input tokens', label: 'Azure OpenAI mini model — input', group: 'AI' },
   'aoai.mini.output': { value: 1.6, unit: 'per 1M output tokens', label: 'Azure OpenAI mini model — output', group: 'AI' },
   'aoai.embedding.input': { value: 0.02, unit: 'per 1M tokens', label: 'Azure OpenAI embeddings', group: 'AI' },
+  'fmapi.frontier.input': { value: 3, unit: 'per 1M input tokens', label: 'Foundation Model API, frontier model — input', group: 'AI' },
+  'fmapi.frontier.output': { value: 15, unit: 'per 1M output tokens', label: 'Foundation Model API, frontier model — output', group: 'AI' },
+  'fmapi.open-large.input': { value: 0.5, unit: 'per 1M input tokens', label: 'Foundation Model API, large open model — input', group: 'AI' },
+  'fmapi.open-large.output': { value: 1.5, unit: 'per 1M output tokens', label: 'Foundation Model API, large open model — output', group: 'AI' },
+  'fmapi.small.input': { value: 0.15, unit: 'per 1M input tokens', label: 'Foundation Model API, small model — input', group: 'AI' },
+  'fmapi.small.output': { value: 0.6, unit: 'per 1M output tokens', label: 'Foundation Model API, small model — output', group: 'AI' },
+  'fmapi.embedding.input': { value: 0.1, unit: 'per 1M tokens', label: 'Foundation Model API, embedding model', group: 'AI' },
 } as const satisfies Record<string, UnitPrice>;
 
 export type PriceKey = keyof typeof ILLUSTRATIVE_PRICES;

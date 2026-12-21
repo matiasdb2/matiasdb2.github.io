@@ -50,7 +50,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   'ml-lifecycle': 'ML lifecycle management',
   'model-serving': 'model serving',
   'vector-search': 'vector search',
-  llm: 'large language model',
+  llm: 'generative model (LLM)',
+  'embedding-inference': 'embedding model',
+  'pipeline-protection': 'sensitive-field protection in the pipeline',
 };
 
 export const EDGE_KIND_LABELS: Record<EdgeKind, string> = {

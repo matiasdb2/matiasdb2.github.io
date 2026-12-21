@@ -1,6 +1,17 @@
 import type { ComponentCategory } from './architecture';
 
-export type Severity = 'error' | 'warning' | 'recommendation' | 'passed';
+/**
+ * `unknown` means "decision needed": the design does not say enough for the check to pass
+ * or fail (e.g. no authentication method chosen). It never counts as a pass, is left out
+ * of the score and lowers the assessment coverage instead.
+ */
+export type Severity = 'error' | 'warning' | 'recommendation' | 'unknown' | 'passed';
+
+/** A link to authoritative documentation backing a finding. */
+export interface DocLink {
+  label: string;
+  url: string;
+}
 
 /** Scorecard dimensions. Every finding contributes to exactly one. */
 export type ScoreDimension =
@@ -35,6 +46,14 @@ export interface Finding {
   affectedRequirements?: { id: string; title: string }[];
   /** Relative importance inside its dimension (default 1). */
   weight?: number;
+  /** Facts from the design that produced the result (nodes, properties, workload settings). */
+  evidence?: string[];
+  /** What the engine had to assume because the design leaves it open. */
+  assumption?: string;
+  /** Hard requirement from the brief/workload, or a best-practice recommendation. */
+  basis?: 'requirement' | 'best-practice';
+  /** Authoritative documentation for the topic. */
+  docs?: DocLink[];
 }
 
 export interface RequirementResult {
@@ -79,6 +98,8 @@ export interface ComponentCost {
   notes: string[];
   /** True when the service is billed elsewhere (e.g. runs on Databricks compute). */
   includedElsewhere: boolean;
+  /** Set when an essential usage input is missing and the figure understates the cost. */
+  incomplete?: string;
 }
 
 export interface CostReport {
@@ -92,6 +113,8 @@ export interface CostReport {
   remaining: number | null;
   utilization: number | null;
   topDrivers: ComponentCost[];
+  /** Components whose estimate is missing an essential usage input. */
+  incomplete: string[];
   /** Plain-language assumptions that shaped the estimate. */
   assumptions: string[];
 }
@@ -116,6 +139,15 @@ export interface ScoreCap {
   reason: string;
 }
 
+/** How much of the assessment rests on decisions the design actually makes. */
+export interface AssessmentCoverage {
+  /** Checks with a definite result (pass, recommendation, warning or error). */
+  decided: number;
+  /** Checks waiting on a decision (`unknown`). */
+  unknown: number;
+  confidence: 'high' | 'medium' | 'low';
+}
+
 export interface Scorecard {
   overall: number;
   /** Score before caps were applied. */
@@ -128,4 +160,5 @@ export interface Scorecard {
   failedRequirements: string[];
   improvements: string[];
   method: string[];
+  coverage: AssessmentCoverage;
 }

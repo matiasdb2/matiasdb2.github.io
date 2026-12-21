@@ -46,6 +46,7 @@ export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot
   error: { label: 'Error', text: 'text-err', dot: 'bg-err' },
   warning: { label: 'Warning', text: 'text-warn', dot: 'bg-warn' },
   recommendation: { label: 'Recommendation', text: 'text-rec', dot: 'bg-rec' },
+  unknown: { label: 'Decision needed', text: 'text-accent-fg', dot: 'bg-accent' },
   passed: { label: 'Passed', text: 'text-ok', dot: 'bg-ok' },
 };
 

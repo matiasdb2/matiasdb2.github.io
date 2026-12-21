@@ -1,4 +1,4 @@
-import type { Annotation, AnnotationColor, Architecture, ArchitectureEdge, ArchitectureMode, ArchitectureNode, CostAssumptions } from '../types';
+import type { Annotation, AnnotationColor, Architecture, ArchitectureEdge, ArchitectureMode, ArchitectureNode, CostAssumptions, ZoneBoundary } from '../types';
 import { requireComponent } from '../data/components';
 import { DEFAULT_FREE_PROFILE, getScenario } from '../data/scenarios';
 import { defaultProps } from './conditions';
@@ -27,7 +27,7 @@ export function createArchitecture(options: {
   const scenario = getScenario(options.scenarioId ?? null);
   const now = (options.now ?? new Date()).toISOString();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: newId('arch'),
     name: options.name ?? (scenario ? `${scenario.title} — draft` : 'Untitled architecture'),
     mode: options.mode,
@@ -71,9 +71,28 @@ export function createAnnotation(kind: Annotation['kind'], position: { x: number
 }
 
 /** Sanitises annotations from an import or draft; drops anything malformed. */
-export function parseAnnotations(raw: unknown): Annotation[] {
+/** Boundaries a zone can be labelled with, and how they read on the canvas. */
+export const ZONE_BOUNDARY_LABEL: Record<ZoneBoundary, string> = {
+  'on-prem': 'On-premises',
+  'azure-customer': 'Azure (your network)',
+  'databricks-classic': 'Databricks classic compute (your VNet)',
+  'databricks-serverless': 'Databricks serverless (Databricks-managed)',
+  saas: 'External SaaS',
+  jurisdiction: 'Data-residency boundary',
+};
+export const ZONE_BOUNDARIES = Object.keys(ZONE_BOUNDARY_LABEL) as ZoneBoundary[];
+
+/** Longest note kept on import; longer text is cut and reported, never silently. */
+export const ANNOTATION_TEXT_LIMIT = 4000;
+
+export function parseAnnotations(raw: unknown, warnings?: string[]): Annotation[] {
   if (!Array.isArray(raw)) return [];
   const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  const clip = (text: string, id: string) => {
+    if (text.length <= ANNOTATION_TEXT_LIMIT) return text;
+    warnings?.push(`Note "${id}" was longer than ${ANNOTATION_TEXT_LIMIT} characters and was shortened.`);
+    return text.slice(0, ANNOTATION_TEXT_LIMIT);
+  };
   const out: Annotation[] = [];
   for (const a of raw as Partial<Annotation>[]) {
     if (!a || typeof a.id !== 'string' || (a.kind !== 'zone' && a.kind !== 'text')) continue;
@@ -84,8 +103,9 @@ export function parseAnnotations(raw: unknown): Annotation[] {
       width: Math.max(40, num(a.width, a.kind === 'zone' ? 280 : 200)),
       height: Math.max(24, num(a.height, a.kind === 'zone' ? 360 : 40)),
       color: ANNOTATION_COLORS.includes(a.color as AnnotationColor) ? (a.color as AnnotationColor) : 'slate',
-      text: typeof a.text === 'string' ? a.text.slice(0, 200) : '',
+      text: typeof a.text === 'string' ? clip(a.text, a.id) : '',
       ...(a.kind === 'text' ? { size: a.size === 'sm' || a.size === 'lg' ? a.size : 'md' } : {}),
+      ...(a.kind === 'zone' && ZONE_BOUNDARIES.includes(a.boundary as ZoneBoundary) ? { boundary: a.boundary } : {}),
     });
   }
   return out;

@@ -28,13 +28,22 @@ export const DIMENSIONS: { dimension: ScoreDimension; label: string; weight: num
 ];
 
 /** Credit each severity contributes to its dimension (passed = full credit). */
-export const SEVERITY_CREDIT: Record<Severity, number> = { passed: 1, recommendation: 0.85, warning: 0.45, error: 0 };
+export const SEVERITY_CREDIT: Record<Exclude<Severity, 'unknown'>, number> = { passed: 1, recommendation: 0.85, warning: 0.45, error: 0 };
+
+/** Confidence in the score from the share of checks still waiting on a decision. */
+export function coverageOf(findings: Finding[]): Scorecard['coverage'] {
+  const unknown = findings.filter((f) => f.severity === 'unknown').length;
+  const decided = findings.length - unknown;
+  const share = findings.length ? unknown / findings.length : 0;
+  return { decided, unknown, confidence: share === 0 ? 'high' : share <= 0.1 ? 'medium' : 'low' };
+}
 const PRIORITY_WEIGHT = { must: 3, should: 2, could: 1 } as const;
 
 function findingsScore(findings: Finding[]): number | null {
   let total = 0;
   let credit = 0;
   for (const f of findings) {
+    if (f.severity === 'unknown') continue;
     const w = f.weight ?? 1;
     total += w;
     credit += w * SEVERITY_CREDIT[f.severity];
@@ -74,6 +83,7 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     'Cost efficiency blends budget fit (60%) with cost-related checks (40%) when a budget exists.',
     `The overall score is the weighted average of the dimensions that apply (${DIMENSIONS.map((d) => `${d.label} ${Math.round(d.weight * 100)}%`).join(', ')}).`,
     'Caps then apply: unmet mandatory security requirement → max 55; security error → max 59; any other error → max 74; any unmet mandatory requirement → max 79.',
+    'Checks marked "decision needed" are left out of the score. They lower the coverage indicator instead, so a high score with many open decisions reads as less certain.',
   ];
 
   if (nodeCount === 0) {
@@ -88,6 +98,7 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
       failedRequirements: validation.requirements.filter((r) => !r.met).map((r) => r.title),
       improvements: ['Add components from the library to start designing.'],
       method,
+      coverage: coverageOf([]),
     };
   }
 
@@ -97,7 +108,7 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
   const dimensions: DimensionScore[] = DIMENSIONS.map(({ dimension, label, weight }) => {
     const fs = byDim.get(dimension) ?? [];
     const passed = fs.filter((f) => f.severity === 'passed').length;
-    const issues = fs.length - passed;
+    const issues = fs.filter((f) => f.severity !== 'passed' && f.severity !== 'unknown').length;
     let score: number | null;
     let explanation: string;
     if (dimension === 'requirements') {
@@ -113,7 +124,10 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
       explanation = `Budget utilisation ${Math.round(cost.utilization * 100)}% (fit ${Math.round(b)}/100) combined with ${plural(fs.length, 'cost check')}.`;
     } else {
       score = fromFindings;
-      explanation = score === null ? 'No checks apply yet.' : `${passed} passed, ${plural(issues, 'issue')} across ${plural(fs.length, 'check')}.`;
+      const open = fs.length - passed - issues;
+      explanation = score === null
+        ? open ? `${plural(open, 'decision')} needed before this can be assessed.` : 'No checks apply yet.'
+        : `${passed} passed, ${plural(issues, 'issue')} across ${plural(fs.length - open, 'check')}${open ? `; ${plural(open, 'decision')} needed` : ''}.`;
     }
     return { dimension, label, weight, score, explanation, passed, issues };
   });
@@ -141,7 +155,7 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     .slice(0, 6)
     .map((f) => f.title);
   const improvements = validation.findings
-    .filter((f) => f.severity !== 'passed' && f.fix)
+    .filter((f) => f.severity !== 'passed' && f.severity !== 'unknown' && f.fix)
     .slice(0, 6)
     .map((f) => `${f.title}: ${f.fix}`);
 
@@ -156,5 +170,6 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     failedRequirements: validation.requirements.filter((r) => !r.met).map((r) => `${r.title} (${r.priority})`),
     improvements,
     method,
+    coverage: coverageOf(validation.findings),
   };
 }

@@ -1,5 +1,6 @@
 import type { ComponentDefinition } from '../../types';
 import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
+import { EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP } from './shared-props';
 
 export const processingComponents: ComponentDefinition[] = [
   {
@@ -33,6 +34,13 @@ export const processingComponents: ComponentDefinition[] = [
         { value: 'vpn', label: 'Site-to-site VPN', hint: 'VPN gateway in the hub VNet' },
         { value: 'expressroute', label: 'ExpressRoute', hint: 'Private circuit to the datacentre' },
       ], help: 'Routes the injected VNet to the datacentre so classic compute (including Lakehouse Federation on a Pro/Classic SQL warehouse) can reach on-prem sources. Serverless compute does not use this route.' },
+      { key: 'drPattern', label: 'Disaster recovery', type: 'select', default: 'none', affects: ['validation'], options: [
+        { value: 'none', label: 'None: single region' },
+        { value: 'passive', label: 'Passive secondary region (customer-managed)', hint: 'A second workspace kept in sync by CI/CD, with data replicated and failover run by you.' },
+        { value: 'active', label: 'Active-active in two regions (customer-managed)' },
+        { value: 'managed', label: 'Managed Databricks DR (gated, account-enabled)', hint: 'Not available to every account. Check availability before relying on it.' },
+      ], help: 'A second workspace alone is not DR. Recovery also needs the Unity Catalog metastore and metadata, data, groups and identities, secrets, jobs and CI/CD, source connections and BI clients in the other region.' },
+      { key: 'failoverTested', label: 'Failover tested', type: 'boolean', default: false, affects: ['validation'], visibleWhen: { prop: 'drPattern', neq: 'none' }, help: 'A documented failover and failback, rehearsed on a schedule.' },
     ],
     dependencies: [],
     graph: { acceptsData: false, emitsData: false, emits: 'control', emitLabel: 'hosts' },
@@ -69,8 +77,11 @@ export const processingComponents: ComponentDefinition[] = [
       'batch-processing',
       { capability: 'stream-processing', when: { prop: 'workloadType', in: ['streaming', 'mixed'] } },
       { capability: 'lakehouse-federation', when: { prop: 'federationSource', neq: 'none' } },
+      PII_PROTECTION_GRANT,
     ],
     properties: [
+      PII_PROTECTION_PROP,
+      EXTERNAL_CREDENTIALS_PROP,
       { key: 'workloadType', label: 'Workload type', type: 'select', default: 'batch', affects: ['validation', 'score'], options: [
         { value: 'batch', label: 'Batch ETL' },
         { value: 'streaming', label: 'Streaming' },
@@ -145,8 +156,10 @@ export const processingComponents: ComponentDefinition[] = [
     tagline: 'Jobs and notebooks without cluster management',
     description:
       'Databricks-managed compute for notebooks, jobs and pipelines. Starts in seconds, scales automatically and bills DBUs that already include the VM cost. Requires Unity Catalog.',
-    capabilities: ['spark-compute', 'batch-processing', 'serverless-compute'],
+    capabilities: ['spark-compute', 'batch-processing', 'serverless-compute', PII_PROTECTION_GRANT],
     properties: [
+      PII_PROTECTION_PROP,
+      EXTERNAL_CREDENTIALS_PROP,
       { key: 'performanceMode', label: 'Performance mode', type: 'select', default: 'standard', affects: ['cost'], options: [
         { value: 'standard', label: 'Standard (cost-optimised)', hint: 'Lower cost, slightly longer start-up' },
         { value: 'performance', label: 'Performance optimised', hint: 'Fast start-up and execution' },
@@ -195,8 +208,10 @@ export const processingComponents: ComponentDefinition[] = [
       'batch-processing',
       { capability: 'stream-processing', when: { prop: 'streamingTables', eq: true } },
       { capability: 'data-quality', when: { prop: 'expectations', eq: true } },
+      PII_PROTECTION_GRANT,
     ],
     properties: [
+      PII_PROTECTION_PROP,
       { key: 'serverless', label: 'Serverless', type: 'boolean', default: true, affects: ['cost', 'validation'] },
       { key: 'edition', label: 'Edition (classic only)', type: 'select', default: 'advanced', affects: ['cost', 'validation'], visibleWhen: { prop: 'serverless', eq: false }, options: [
         { value: 'core', label: 'Core — streaming ingest & transforms' },

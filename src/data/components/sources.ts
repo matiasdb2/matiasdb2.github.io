@@ -4,7 +4,7 @@
  * checks that the design contains the component that method needs.
  */
 import type { ComponentDefinition, LearningContent, PropertyDefinition } from '../../types';
-import { INGESTION_METHODS, LOCATION_OPTIONS, SOURCE_SPECS } from '../source-catalog';
+import { INGESTION_METHODS, LOCATION_OPTIONS, SOURCE_AUTH_OPTIONS, SOURCE_SPECS } from '../source-catalog';
 
 interface SourceInput {
   type: string;
@@ -30,11 +30,28 @@ function source(input: SourceInput): ComponentDefinition {
       help: 'On-premises sources can only be reached through a self-hosted runtime, a gateway or classic compute with a private route to the datacentre, unless the source pushes files out.',
     });
   }
+  if (spec.locations.includes('onprem')) {
+    properties.push({
+      key: 'leavesAs', label: 'Data leaves the datacentre as', type: 'select', default: 'raw', affects: ['validation'],
+      visibleWhen: spec.locations[0] === 'onprem' ? undefined : { prop: 'location', eq: 'onprem' },
+      options: [
+        { value: 'raw', label: 'Raw records' },
+        { value: 'masked', label: 'Masked or tokenised before export', hint: 'Masking runs on-premises, before data crosses the boundary.' },
+        { value: 'aggregated', label: 'Aggregated only', hint: 'Only summaries leave; no row-level data.' },
+      ],
+      help: 'Checked against the residency requirement in the workload brief. The Studio cannot see the on-premises step; this records what your design commits to.',
+    });
+  }
   properties.push(...(input.extraProps ?? []));
   properties.push({
     key: 'method', label: 'Ingestion method', type: 'select', default: spec.methods[0], affects: ['validation'],
     options: spec.methods.map((m) => ({ value: m, label: INGESTION_METHODS[m].label, hint: INGESTION_METHODS[m].hint })),
     help: 'Connect the source to the component that implements this method. The first option is the usual recommendation.',
+  });
+  properties.push({
+    key: 'authentication', label: 'Authentication', type: 'select', default: spec.auth[0], affects: ['validation'],
+    options: [...spec.auth, 'unknown' as const].map((a) => SOURCE_AUTH_OPTIONS[a]),
+    help: 'How the platform signs in to the source. Passwords, keys and client secrets must be stored somewhere safe: a Unity Catalog connection (Lakeflow Connect, federation) or Key Vault. Entra ID with a managed identity leaves no secret to store, but the identity still needs permissions on the source.',
   });
   return {
     type: input.type,

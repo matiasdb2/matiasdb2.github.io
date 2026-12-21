@@ -30,7 +30,7 @@ export const DEFAULT_FREE_PROFILE: WorkloadProfile = {
   aiWorkloads: false,
   seasonalPeaks: false,
   requiredEnvironments: 2,
-  retentionYears: 0,
+  retentionYears: null,
   peakIngressMBps: 0,
   dailyBatchTB: 0,
   streamingLatencySeconds: 0,

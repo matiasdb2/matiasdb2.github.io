@@ -80,7 +80,12 @@ export type Capability =
   | 'ml-lifecycle'
   | 'model-serving'
   | 'vector-search'
-  | 'llm';
+  /** Text generation by a large language model (chat, completion, reasoning). */
+  | 'llm'
+  /** Turns text into vectors; needed to build and query a vector index. */
+  | 'embedding-inference'
+  /** A processing step masks, tokenises, hashes or anonymises sensitive fields. */
+  | 'pipeline-protection';
 
 export type PropertyValue = number | string | boolean;
 export type PropertyValues = Record<string, PropertyValue>;
@@ -118,7 +123,14 @@ interface PropertyBase {
 
 export interface NumberProperty extends PropertyBase {
   type: 'number';
+  /** Starting value. For an optional property, the value offered when the user chooses to set it. */
   default: number;
+  /**
+   * The value is a decision the workload must make (e.g. storage retention). It starts
+   * unset, the engine treats unset as "not decided" rather than as the default, and the
+   * user can clear it again.
+   */
+  optional?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -272,15 +284,48 @@ export interface WorkloadProfile {
   seasonalPeaks: boolean;
   /** Minimum environments the organisation expects (1–3). */
   requiredEnvironments: number;
-  /** Retention requirement in years (0 = no explicit requirement). */
-  retentionYears: number;
+  /**
+   * Business or legal retention requirement in years. `null` = not stated yet;
+   * 0 = stated: no retention requirement.
+   */
+  retentionYears: number | null;
   /** Expected sustained event ingestion, MB/s (0 = none). */
   peakIngressMBps: number;
   /** Daily batch volume in TB (0 = unspecified). */
   dailyBatchTB: number;
   /** Target end-to-end latency for streaming data, seconds (0 = none). */
   streamingLatencySeconds: number;
+  /** Where restricted on-premises data may go. Absent = not stated. */
+  residency?: ResidencyRule;
+  /** Whether workloads may open connections to the public internet. Absent = not stated. */
+  publicEgress?: 'allowed' | 'prohibited';
+  /** Whether data may be stored or processed outside the home jurisdiction. Absent = not stated. */
+  crossBorder?: 'allowed' | 'prohibited';
+  /** Free text: the Azure regions or jurisdictions data may live in. */
+  allowedRegions?: string;
+  /** Business criticality. Absent = not stated. */
+  criticality?: 'low' | 'medium' | 'high';
+  /** Recovery time objective in hours. Absent = not stated. */
+  rtoHours?: number;
+  /** Recovery point objective in hours (data loss tolerated). Absent = not stated. */
+  rpoHours?: number;
+  /** Whether the platform must keep running through a full regional outage. Absent = not stated. */
+  regionalOutage?: 'tolerate' | 'survive';
 }
+
+/**
+ * Residency requirement for restricted on-premises data. It is a requirement, not a control:
+ * rules check the data path (what is copied, federated or processed in the cloud).
+ */
+export type ResidencyRule =
+  | 'none'
+  | 'data-onprem'
+  | 'processing-onprem'
+  | 'masked-only'
+  | 'cloud-store-only';
+
+/** Diagram-only boundary a zone can stand for. It never enforces anything by itself. */
+export type ZoneBoundary = 'on-prem' | 'azure-customer' | 'databricks-classic' | 'databricks-serverless' | 'saas' | 'jurisdiction';
 
 export type ArchitectureMode = 'guided' | 'free';
 
@@ -301,10 +346,13 @@ export interface Annotation {
   text: string;
   /** Text size for `text` annotations. */
   size?: 'sm' | 'md' | 'lg';
+  /** Zones only: the boundary this zone stands for (diagrammatic, not enforced). */
+  boundary?: ZoneBoundary;
 }
 
 export interface Architecture {
-  schemaVersion: 1;
+  /** Bumped when the stored shape changes; see engine/migrations.ts. */
+  schemaVersion: 2;
   id: string;
   name: string;
   mode: ArchitectureMode;

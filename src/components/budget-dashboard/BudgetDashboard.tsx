@@ -67,8 +67,14 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
       <section className="grid grid-cols-2 gap-2">
         <div className="col-span-2 rounded-control border border-line bg-ink p-3">
           <div className="font-sans tabular-nums text-[11px] uppercase text-muted">Estimated monthly total</div>
-          <div className="font-sans tabular-nums text-2xl" data-testid="cost-total">{formatUSD(cost.total)}</div>
+          <div className="font-sans tabular-nums text-2xl" data-testid="cost-total">{formatUSD(cost.total)}{cost.incomplete.length > 0 && <span className="ml-1 align-middle text-[12px] text-warn">+ not estimated</span>}</div>
           <div className="text-[12px] text-muted">production {formatUSD(cost.production)} · non-production {formatUSD(cost.nonProduction)}</div>
+          {cost.incomplete.length > 0 && (
+            <div className="mt-2 rounded border border-warn/30 bg-warn/5 p-2 text-[12px] text-soft" data-testid="cost-incomplete">
+              <b className="font-medium text-warn">Estimate incomplete.</b> These components are missing a usage input, so the total understates the real cost:
+              <ul className="mt-1 list-disc pl-4">{cost.incomplete.map((i) => <li key={i}>{i}</li>)}</ul>
+            </div>
+          )}
         </div>
         {cost.budget !== null && util !== null && (
           <>
