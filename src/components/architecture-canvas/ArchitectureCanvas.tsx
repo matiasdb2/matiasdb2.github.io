@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import {
   Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow,
   ReactFlowProvider, useReactFlow, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
@@ -88,16 +88,16 @@ function EdgeLegend({ palette }: { palette: Palette }) {
   const [collapsed, setCollapsed] = useSessionFlag('as.studio.legendCollapsed', false);
   if (collapsed) {
     return (
-      <Panel position="top-left" className="!m-3 hidden md:block">
+      <div className="pointer-events-auto hidden md:block">
         <button type="button" onClick={() => setCollapsed(false)} aria-expanded={false} aria-controls="edge-legend" title="Show the edge legend"
           className="animate-fade-in flex items-center gap-1 rounded-control border border-line bg-panel px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted hover:border-line-strong hover:text-fg">
           Legend <ChevronDown size={12} aria-hidden />
         </button>
-      </Panel>
+      </div>
     );
   }
   return (
-    <Panel position="top-left" id="edge-legend" className="animate-fade-in !m-3 hidden rounded-control border border-line bg-panel px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted md:block" aria-label="Edge legend">
+    <div id="edge-legend" className="animate-fade-in pointer-events-auto relative hidden rounded-control border border-line bg-panel px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted md:block" aria-label="Edge legend">
       <button type="button" onClick={() => setCollapsed(true)} aria-expanded aria-controls="edge-legend" aria-label="Hide legend" title="Hide legend"
         className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded text-muted hover:bg-raised hover:text-fg">
         <ChevronUp size={12} aria-hidden />
@@ -109,11 +109,11 @@ function EdgeLegend({ palette }: { palette: Palette }) {
         </div>
       ))}
       <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
-    </Panel>
+    </div>
   );
 }
 
-function Canvas({ evaluation }: { evaluation: Evaluation }) {
+function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: ReactNode }) {
   const theme = useTheme();
   const palette = PALETTE[theme];
   const edgeColor = (kind: string) => ({ data: palette.edge.data, control: palette.edge.control, deploy: palette.edge.deploy, source: palette.edge.deploy })[kind] ?? palette.edge.other;
@@ -310,7 +310,18 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             <NodeFinder nodes={arch.nodes.map((n) => ({ id: n.id, label: nodeLabel(n), type: n.type, x: n.position.x, y: n.position.y }))} />
           </Panel>
         )}
-        <Panel position="top-right" className="!m-3 flex gap-1.5">
+        {/* One top bar for the legend, the design status and the canvas tools, so they never overlap.
+            When the canvas is narrow (side panel open) the status moves to a second row. */}
+        <Panel position="top-left" className="!pointer-events-none !m-0 !right-0 @container">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 p-3">
+            {/* Wide: legend · status · tools in one row. Medium: status under the tools. Narrow: one item per row. */}
+            <div className="col-[1] row-[1] @max-[60rem]:row-[1/3] @max-[36rem]:col-[1/4] @max-[36rem]:row-[2] @max-[36rem]:justify-self-start">{arch.edges.length > 0 && <EdgeLegend palette={palette} />}</div>
+            {status && (
+              <div className="col-[2] row-[1] justify-self-center @max-[60rem]:col-[2/4] @max-[60rem]:row-[2] @max-[60rem]:justify-self-end @max-[36rem]:col-[1/4] @max-[36rem]:row-[3] @max-[36rem]:justify-self-start">
+                {status}
+              </div>
+            )}
+            <div className="pointer-events-auto col-[3] row-[1] flex gap-1.5 @max-[36rem]:col-[1/4] @max-[36rem]:justify-self-end">
           <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
             className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
             <SquareDashed size={14} /> Zone
@@ -325,8 +336,9 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
               <LayoutGrid size={14} /> Align
             </button>
           )}
+            </div>
+          </div>
         </Panel>
-        {arch.edges.length > 0 && <EdgeLegend palette={palette} />}
         {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const c = getComponent((n.data as ArchNodeData).type)?.category; return c ? palette.cat[CATEGORY_GROUP[c]] : palette.muted; }} />}
       </ReactFlow>
       {!arch.nodes.length && !annotations.length && (
@@ -381,10 +393,11 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
   );
 }
 
-export function ArchitectureCanvas({ evaluation }: { evaluation: Evaluation }) {
+/** `status` is shown in the canvas top bar, between the legend and the canvas tools. */
+export function ArchitectureCanvas({ evaluation, status }: { evaluation: Evaluation; status?: ReactNode }) {
   return (
     <ReactFlowProvider>
-      <Canvas evaluation={evaluation} />
+      <Canvas evaluation={evaluation} status={status} />
     </ReactFlowProvider>
   );
 }
