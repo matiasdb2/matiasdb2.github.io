@@ -4,7 +4,7 @@ export const financialScenario: Scenario = {
   id: 'financial-governed-platform',
   title: 'Financial Services Governed Analytics',
   industry: 'Financial services',
-  difficulty: 'Advanced',
+  difficulty: 'Hard',
   summary:
     'Build a regulated analytical platform for a bank: sensitive data, strict access control, lineage, audit and controlled releases.',
   context:

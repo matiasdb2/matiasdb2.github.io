@@ -1,14 +1,17 @@
-import type { Scenario, WorkloadProfile } from '../../types';
+import type { Scenario, ScenarioDifficulty, WorkloadProfile } from '../../types';
 import { manufacturingScenario } from './manufacturing';
 import { financialScenario } from './financial';
 import { retailScenario } from './retail';
+import { EASY_SCENARIOS } from './easy';
 
 /**
  * Scenario library. To add a scenario, create a Scenario object (see manufacturing.ts
  * for a complete example) and append it here. No engine or UI changes are needed:
  * requirement checks are declarative and generic rules read the scenario profile.
  */
-export const SCENARIOS: Scenario[] = [manufacturingScenario, financialScenario, retailScenario];
+export const SCENARIOS: Scenario[] = [...EASY_SCENARIOS, retailScenario, manufacturingScenario, financialScenario];
+
+export const SCENARIO_DIFFICULTIES: ScenarioDifficulty[] = ['Easy', 'Medium', 'Hard'];
 
 export function getScenario(id: string | null | undefined): Scenario | undefined {
   if (!id) return undefined;

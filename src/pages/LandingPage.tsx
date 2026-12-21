@@ -1,7 +1,7 @@
 import { ArrowRight, Check, CircleCheck, Lightbulb, CircleX } from 'lucide-react';
 import { Link } from '../router';
 import { CATEGORY_LABELS, CATEGORY_ORDER, COMPONENTS, componentsInCategory } from '../data/components';
-import { SCENARIOS } from '../data/scenarios';
+import { SCENARIOS, SCENARIO_DIFFICULTIES } from '../data/scenarios';
 import { ComponentIcon, ScoreRing } from '../components/ui';
 import { formatUSD } from '../engine/requirements';
 import { evaluateArchitecture } from '../engine/evaluate';
@@ -178,11 +178,11 @@ export default function LandingPage() {
       <section>
         <div className="mx-auto max-w-6xl px-6 py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead n="03" title="Scenarios">Each scenario is a business brief with requirements, constraints and a budget. The validator checks your design against its requirements.</SectionHead>
+            <SectionHead n="03" title="Scenarios">Each scenario is a business brief with requirements, constraints and a budget, at an Easy, Medium or Hard level. The validator checks your design against its requirements.</SectionHead>
             <Link to="/scenarios" className="btn-pill btn-pill-outline reveal">All scenarios <ArrowRight size={16} aria-hidden /></Link>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {SCENARIOS.map((s, i) => (
+            {SCENARIO_DIFFICULTIES.map((d) => SCENARIOS.find((s) => s.difficulty === d)!).map((s, i) => (
               <Link key={s.id} to={`/scenarios?id=${s.id}`} className={`reveal reveal-delay-${i} group flex flex-col rounded-card border border-line bg-panel p-6 shadow-card transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-line-strong hover:shadow-float`}>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">{s.industry} · {s.difficulty}</div>
                 <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-heading">{s.title}</h3>

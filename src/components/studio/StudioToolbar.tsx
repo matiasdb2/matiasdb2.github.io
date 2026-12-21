@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Download, FolderOpen, PanelRightClose, PanelRightOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { getViewportForBounds } from '@xyflow/react';
-import { SCENARIOS } from '../../data/scenarios';
+import { SCENARIOS, SCENARIO_DIFFICULTIES } from '../../data/scenarios';
 import type { Evaluation } from '../../engine/evaluate';
 import { persistence, useArchitectureStore } from '../../store/architecture-store';
 import { downloadDataUrl, downloadText, parseArchitectureJSON, slug, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../../utils/exporters';
@@ -65,7 +65,11 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
           store().apply((a) => ({ ...a, scenarioId: id, mode: id ? 'guided' : 'free' }));
         }}>
         <option value="">Free architecture</option>
-        {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+        {SCENARIO_DIFFICULTIES.map((d) => (
+          <optgroup key={d} label={d}>
+            {SCENARIOS.filter((s) => s.difficulty === d).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+          </optgroup>
+        ))}
       </select>
       <div className="flex items-center gap-1">
         <Button variant="subtle" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => store().undo()}><Undo2 size={15} /></Button>

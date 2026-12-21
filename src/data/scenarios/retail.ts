@@ -4,7 +4,7 @@ export const retailScenario: Scenario = {
   id: 'retail-customer-analytics',
   title: 'Retail & Customer Analytics',
   industry: 'Retail',
-  difficulty: 'Foundational',
+  difficulty: 'Medium',
   summary:
     'Consolidate store, e-commerce and CRM data into one customer view that handles seasonal peaks such as Black Friday.',
   context:
