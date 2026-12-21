@@ -3,13 +3,15 @@ import { manufacturingScenario } from './manufacturing';
 import { financialScenario } from './financial';
 import { retailScenario } from './retail';
 import { EASY_SCENARIOS } from './easy';
+import { MEDIUM_SCENARIOS } from './medium';
+import { HARD_SCENARIOS } from './hard';
 
 /**
  * Scenario library. To add a scenario, create a Scenario object (see manufacturing.ts
  * for a complete example) and append it here. No engine or UI changes are needed:
  * requirement checks are declarative and generic rules read the scenario profile.
  */
-export const SCENARIOS: Scenario[] = [...EASY_SCENARIOS, retailScenario, manufacturingScenario, financialScenario];
+export const SCENARIOS: Scenario[] = [...EASY_SCENARIOS, retailScenario, manufacturingScenario, ...MEDIUM_SCENARIOS, financialScenario, ...HARD_SCENARIOS];
 
 export const SCENARIO_DIFFICULTIES: ScenarioDifficulty[] = ['Easy', 'Medium', 'Hard'];
 

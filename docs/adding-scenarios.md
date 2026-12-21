@@ -13,8 +13,8 @@ Scenarios are data files in `src/data/scenarios/`. Register new ones in `src/dat
 `difficulty` is `Easy`, `Medium` or `Hard`. The library groups scenarios by level, and the aim is five per level.
 
 - **Easy**: one or two sources, ingestion into Delta, a SQL warehouse and Power BI. No networking, streaming, sensitive data or second environment. Use the shared profile and `eltCore()` requirements in `easy.ts`, and set a budget the design meets only once the components are sized for the workload.
-- **Medium**: several sources, separate environments, data quality, monitoring, and some streaming or on-premises ingestion.
-- **Hard**: regulated or business-critical platforms with private networking, fine-grained access, auditability and recovery requirements.
+- **Medium**: several sources, separate environments, data quality, monitoring, and some streaming or on-premises ingestion. Private networking is not a requirement yet. Scenarios are in `medium.ts`.
+- **Hard**: regulated or business-critical platforms with private networking, fine-grained access, auditability and recovery requirements. `platformControls()` in `hard.ts` adds the private network, controlled deployment, audit and environment requirements that every Hard scenario shares.
 
 A missing control is not an error in a scenario that doesn't ask for it. Lower levels leave enterprise concerns out on purpose.
 
