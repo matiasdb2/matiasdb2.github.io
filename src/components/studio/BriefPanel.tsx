@@ -3,7 +3,7 @@ import { Lightbulb } from 'lucide-react';
 import type { WorkloadProfile } from '../../types';
 import { CATEGORY_LABELS, getComponent } from '../../data/components';
 import { getScenario } from '../../data/scenarios';
-import { formatUSD } from '../../engine/requirements';
+import { enterpriseGaps, formatUSD, plural } from '../../engine/requirements';
 import { environmentRole, normalizeEnvironmentName, normalizeEnvironments } from '../../engine/environments';
 import type { Evaluation } from '../../engine/evaluate';
 import { assistant } from '../../engine/assistant';
@@ -136,8 +136,8 @@ function FreeProfile() {
 }
 
 function NextDecision({ evaluation }: { evaluation: Evaluation }) {
-  const scenarioId = useArchitectureStore((s) => s.arch.scenarioId);
-  const scenario = getScenario(scenarioId)!;
+  const arch = useArchitectureStore((s) => s.arch);
+  const scenario = getScenario(arch.scenarioId)!;
   const [level, setLevel] = useState(0);
   const order = { must: 0, should: 1, could: 2 } as const;
   const unmet = scenario.requirements
@@ -146,7 +146,21 @@ function NextDecision({ evaluation }: { evaluation: Evaluation }) {
   const [index, setIndex] = useState(0);
   const req = unmet[Math.min(index, unmet.length - 1)];
   if (!req) {
-    return <div className="rounded-control border border-ok/40 bg-ok/5 p-3 text-[13px]">All scenario requirements are met. Review the remaining findings and the cost estimate to refine the design.</div>;
+    const gaps = enterpriseGaps(scenario, { graph: evaluation.graph, cost: evaluation.cost, arch });
+    return (
+      <div className="rounded-control border border-ok/40 bg-ok/5 p-3 text-[13px]" data-testid="scenario-complete">
+        <p>All scenario requirements are met. Review the remaining findings and the cost estimate to refine the design.</p>
+        {gaps.length > 0 && (
+          <>
+            <p className="mt-3 font-medium">In an enterprise solution</p>
+            <p className="mt-1 text-soft">This brief leaves some things out on purpose. A production deployment for a larger organisation would also include the following, which your design does not have yet.</p>
+            <ul className="mt-2 space-y-2" aria-label="Enterprise notes">
+              {gaps.map((g) => <li key={g.id}><b className="font-medium">{g.title}.</b> <span className="text-soft">{g.note}</span></li>)}
+            </ul>
+          </>
+        )}
+      </div>
+    );
   }
   return (
     <div className="rounded-control border border-accent/50 bg-accent/10 p-3" data-testid="next-decision">
@@ -181,8 +195,9 @@ export function BriefPanel({ evaluation }: { evaluation: Evaluation }) {
             <h2 className="text-base font-semibold">{scenario.title}</h2>
             <p className="mt-1 text-[13px] text-soft">{scenario.summary}</p>
             <div className="mt-2 flex flex-wrap gap-x-4 font-sans tabular-nums text-[11.5px] text-muted">
+              <span>{scenario.difficulty}</span>
               <span>budget {formatUSD(scenario.budget.monthlyUSD)}/mo</span>
-              <span>{scenario.profile.requiredEnvironments} environments</span>
+              <span>{plural(scenario.profile.requiredEnvironments, 'environment')}</span>
               <span>{scenario.requirements.length} requirements</span>
             </div>
             <Link to={`/scenarios?id=${scenario.id}`} className="mt-2 inline-block text-[12.5px] text-primary">Read the full brief →</Link>

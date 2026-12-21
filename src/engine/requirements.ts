@@ -1,5 +1,6 @@
-import type { Architecture, ComponentDefinition, CostReport, PropertyCondition, RequirementCheck, RequirementResult, Scenario } from '../types';
+import type { Architecture, ComponentDefinition, CostReport, EnterpriseNote, PropertyCondition, RequirementCheck, RequirementResult, Scenario } from '../types';
 import { CAPABILITY_LABELS } from '../data/capabilities';
+import { ENTERPRISE_NOTES } from '../data/scenarios/enterprise-notes';
 import { evaluateCondition } from './conditions';
 import type { ArchitectureGraph } from './dependency-engine';
 import { summarizeEnvironments } from './environments';
@@ -106,6 +107,14 @@ export function evaluateRequirements(
     const outcome = evaluateCheck(r.check, ctx);
     return { id: r.id, title: r.title, priority: r.priority, kind: r.kind, met: outcome.met, detail: outcome.detail };
   });
+}
+
+/** Enterprise notes the design does not yet cover, shown once the scenario is complete. */
+export function enterpriseGaps(
+  scenario: Scenario,
+  ctx: { graph: ArchitectureGraph; arch: Architecture; cost: CostReport },
+): EnterpriseNote[] {
+  return (scenario.enterpriseNotes ?? ENTERPRISE_NOTES).filter((n) => !evaluateCheck(n.presentWhen, ctx).met);
 }
 
 export function formatUSD(n: number): string {

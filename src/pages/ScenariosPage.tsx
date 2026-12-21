@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, navigate, useLocation } from '../router';
-import { SCENARIOS, getScenario } from '../data/scenarios';
+import { SCENARIOS, SCENARIO_DIFFICULTIES, getScenario } from '../data/scenarios';
 import { formatUSD } from '../engine/requirements';
 import { useArchitectureStore } from '../store/architecture-store';
-import type { Scenario } from '../types';
+import type { Scenario, ScenarioDifficulty } from '../types';
 import { useReveal } from '../utils/use-reveal';
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -13,6 +13,31 @@ function List({ title, items }: { title: string; items: string[] }) {
       <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary">{title}</h3>
       <ul className="list-disc space-y-1 pl-5 text-sm text-soft marker:text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>
     </div>
+  );
+}
+
+const TIER_TEXT: Record<ScenarioDifficulty, string> = {
+  Easy: 'One or two sources, a lakehouse and Power BI. No networking, streaming or sensitive data: the focus is the ELT path itself and sizing it to a small budget.',
+  Medium: 'Several sources, separate environments, data quality, monitoring and some streaming or on-premises ingestion.',
+  Hard: 'Regulated or business-critical platforms that need private networking, strict access control, auditability and recovery plans.',
+};
+
+function ScenarioCard({ s }: { s: Scenario }) {
+  return (
+    <article className="reveal flex flex-col rounded-card border border-line bg-panel p-7 shadow-card transition-[border-color,box-shadow] duration-500 ease-out-expo hover:border-line-strong hover:shadow-float">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">{s.industry} · {s.difficulty}</p>
+      <h3 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-heading">{s.title}</h3>
+      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-soft">{s.summary}</p>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sans tabular-nums text-xs text-muted">
+        <span>{s.requirements.filter((r) => r.priority === 'must').length} must-haves</span>
+        <span>budget {formatUSD(s.budget.monthlyUSD)}/mo</span>
+        <span>{s.profile.requiredEnvironments} {s.profile.requiredEnvironments === 1 ? 'environment' : 'environments'}</span>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to={`/scenarios?id=${s.id}`} className="btn-pill btn-pill-outline !px-5 !py-2 !text-sm">Read the brief</Link>
+        <button onClick={() => startScenario(s)} className="btn-pill btn-pill-primary !px-5 !py-2 !text-sm">Start designing <ArrowRight size={14} aria-hidden /></button>
+      </div>
+    </article>
   );
 }
 
@@ -73,31 +98,38 @@ function Detail({ s }: { s: Scenario }) {
 
 export default function ScenariosPage() {
   const { search } = useLocation();
-  useReveal([search.get('id')]);
+  useReveal([search.get('id'), search.get('level')]);
   const selected = getScenario(search.get('id'));
   if (selected) return <Detail s={selected} />;
+  const level = SCENARIO_DIFFICULTIES.find((d) => d.toLowerCase() === search.get('level'));
+  const tiers = level ? [level] : SCENARIO_DIFFICULTIES;
   return (
     <main id="main" className="mx-auto max-w-6xl px-6 py-20">
       <p className="eyebrow">Guided practice</p>
       <h1 className="mt-3 text-5xl font-bold tracking-[-0.035em] text-heading sm:text-[60px]">Scenarios</h1>
-      <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-soft">Each scenario is a business brief with requirements, constraints and a monthly budget. Read the brief, then design an architecture that meets it in the Studio.</p>
+      <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-soft">Each scenario is a business brief with requirements, constraints and a monthly budget. Start with the Easy ones and work up: each level adds the platform concerns the previous one left out. Read the brief, then design an architecture that meets it in the Studio.</p>
+      <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter by difficulty">
+        {(['All', ...SCENARIO_DIFFICULTIES] as const).map((d) => {
+          const on = (level ?? 'All') === d;
+          return (
+            <Link key={d} to={d === 'All' ? '/scenarios' : `/scenarios?level=${d.toLowerCase()}`} aria-current={on ? 'true' : undefined}
+              className={`btn-pill !px-4 !py-1.5 !text-sm ${on ? 'btn-pill-primary' : 'btn-pill-outline'}`}>{d}</Link>
+          );
+        })}
+      </div>
+      {tiers.map((d) => {
+        const list = SCENARIOS.filter((s) => s.difficulty === d);
+        return (
+          <section key={d} className="mt-12" aria-labelledby={`tier-${d}`}>
+            <h2 id={`tier-${d}`} className="text-3xl font-bold tracking-[-0.03em] text-heading">{d}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted">{TIER_TEXT[d]}</p>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {list.map((s) => <ScenarioCard key={s.id} s={s} />)}
+            </div>
+          </section>
+        );
+      })}
       <div className="mt-12 grid gap-5 md:grid-cols-2">
-        {SCENARIOS.map((s) => (
-          <article key={s.id} className="reveal flex flex-col rounded-card border border-line bg-panel p-7 shadow-card transition-[border-color,box-shadow] duration-500 ease-out-expo hover:border-line-strong hover:shadow-float">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">{s.industry} · {s.difficulty}</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-heading">{s.title}</h2>
-            <p className="mt-2 flex-1 text-[15px] leading-relaxed text-soft">{s.summary}</p>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sans tabular-nums text-xs text-muted">
-              <span>{s.requirements.filter((r) => r.priority === 'must').length} must-haves</span>
-              <span>budget {formatUSD(s.budget.monthlyUSD)}/mo</span>
-              <span>{s.profile.requiredEnvironments} environments</span>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to={`/scenarios?id=${s.id}`} className="btn-pill btn-pill-outline !px-5 !py-2 !text-sm">Read the brief</Link>
-              <button onClick={() => startScenario(s)} className="btn-pill btn-pill-primary !px-5 !py-2 !text-sm">Start designing <ArrowRight size={14} aria-hidden /></button>
-            </div>
-          </article>
-        ))}
         <article className="reveal flex flex-col rounded-card border border-dashed border-line-strong p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Open-ended</p>
           <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-heading">Free architecture</h2>

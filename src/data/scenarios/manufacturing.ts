@@ -4,7 +4,7 @@ export const manufacturingScenario: Scenario = {
   id: 'manufacturing-modernization',
   title: 'Manufacturing Data Platform Modernization',
   industry: 'Manufacturing',
-  difficulty: 'Intermediate',
+  difficulty: 'Medium',
   summary:
     'Retire a legacy SQL Server + SSIS warehouse, bring plant telemetry in near real time, and give the business governed self-service analytics.',
   context:

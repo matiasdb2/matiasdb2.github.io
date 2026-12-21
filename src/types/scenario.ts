@@ -40,12 +40,26 @@ export interface ScenarioRequirement {
   candidates: { type: string; note: string }[];
 }
 
+/** Easy: ELT only, no networking. Medium: several sources, environments, operations. Hard: regulated, private, resilient. */
+export type ScenarioDifficulty = 'Easy' | 'Medium' | 'Hard';
+
+/**
+ * Shown once every requirement is met: what an enterprise version would add. A note is listed only
+ * while `presentWhen` fails for the design, so it names what the student's architecture leaves out.
+ */
+export interface EnterpriseNote {
+  id: string;
+  title: string;
+  note: string;
+  presentWhen: RequirementCheck;
+}
+
 export interface Scenario {
   id: string;
   title: string;
   industry: string;
   summary: string;
-  difficulty: 'Foundational' | 'Intermediate' | 'Advanced';
+  difficulty: ScenarioDifficulty;
   context: string;
   existingInfrastructure: string[];
   objectives: string[];
@@ -60,4 +74,6 @@ export interface Scenario {
   /** Workload profile consumed by generic validation rules. */
   profile: WorkloadProfile;
   requirements: ScenarioRequirement[];
+  /** Overrides the shared enterprise notes (`src/data/scenarios/enterprise-notes.ts`). */
+  enterpriseNotes?: EnterpriseNote[];
 }
