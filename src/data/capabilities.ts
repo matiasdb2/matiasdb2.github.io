@@ -53,6 +53,12 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   llm: 'generative model (LLM)',
   'embedding-inference': 'embedding model',
   'pipeline-protection': 'sensitive-field protection in the pipeline',
+  'app-runtime': 'application hosting',
+  'ai-governance': 'AI access governance',
+  'ai-telemetry': 'AI usage telemetry',
+  'ai-functions': 'AI Functions in SQL or pipelines',
+  'governed-files': 'governed files (Unity Catalog volumes)',
+  'nl-query': 'natural-language questions over data',
 };
 
 export const EDGE_KIND_LABELS: Record<EdgeKind, string> = {

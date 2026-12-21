@@ -15,7 +15,7 @@ export const governanceComponents: ComponentDefinition[] = [
       'catalog',
       { capability: 'lineage', when: { prop: 'lineageSystemTables', eq: true } },
       { capability: 'audit', when: { prop: 'auditSystemTables', eq: true } },
-      { capability: 'fine-grained-access', when: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'columnMasks', eq: true }] } },
+      { capability: 'fine-grained-access', when: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'columnMasks', eq: true }, { prop: 'abacPolicies', eq: true }] } },
       { capability: 'data-quality', when: { prop: 'dataQualityMonitoring', eq: true } },
     ],
     properties: [
@@ -28,6 +28,7 @@ export const governanceComponents: ComponentDefinition[] = [
       { key: 'auditSystemTables', label: 'Audit logs (system tables)', type: 'boolean', default: true, affects: ['validation', 'score'] },
       { key: 'rowFilters', label: 'Row filters', type: 'boolean', default: false, affects: ['validation', 'score'] },
       { key: 'columnMasks', label: 'Column masks', type: 'boolean', default: false, affects: ['validation', 'score'] },
+      { key: 'abacPolicies', label: 'ABAC policies on governed tags', type: 'boolean', default: false, affects: ['validation', 'score'], help: 'Attribute-based policies apply row filters and column masks wherever a governed tag is set, instead of table by table. Needs serverless compute or Databricks Runtime 16.4 or above; some policy types are in Beta.' },
       { key: 'dataQualityMonitoring', label: 'Data quality monitoring', type: 'boolean', default: false, affects: ['validation'], help: 'Freshness and completeness monitoring with anomaly detection on Unity Catalog tables.' },
       { key: 'groupBasedGrants', label: 'Grants to groups only', type: 'boolean', default: true, affects: ['validation'], help: 'Grant to Entra ID groups, never to individual users.' },
       { key: 'storageIdentity', label: 'Identity for storage access', type: 'select', default: 'access-connector-system', affects: ['validation'], options: [

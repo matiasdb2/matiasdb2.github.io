@@ -1,6 +1,6 @@
 import type { ComponentDefinition } from '../../types';
 import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
-import { EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP } from './shared-props';
+import { EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP, AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
 
 export const processingComponents: ComponentDefinition[] = [
   {
@@ -156,7 +156,7 @@ export const processingComponents: ComponentDefinition[] = [
     tagline: 'Jobs and notebooks without cluster management',
     description:
       'Databricks-managed compute for notebooks, jobs and pipelines. Starts in seconds, scales automatically and bills DBUs that already include the VM cost. Requires Unity Catalog.',
-    capabilities: ['spark-compute', 'batch-processing', 'serverless-compute', PII_PROTECTION_GRANT],
+    capabilities: ['spark-compute', 'batch-processing', 'serverless-compute', PII_PROTECTION_GRANT, AI_FUNCTIONS_GRANT],
     properties: [
       PII_PROTECTION_PROP,
       EXTERNAL_CREDENTIALS_PROP,
@@ -167,11 +167,13 @@ export const processingComponents: ComponentDefinition[] = [
       { key: 'dbuPerHour', label: 'Estimated DBU per running hour', type: 'number', default: 12, min: 1, max: 500, step: 1, affects: ['cost'], help: 'Workload-dependent. Check system.billing.usage after a pilot run.' },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 3, min: 0.25, max: 24, step: 0.25, affects: ['cost'] },
       { key: 'daysPerMonth', label: 'Days per month', type: 'number', default: 30, min: 1, max: 31, step: 1, affects: ['cost'] },
+      ...AI_FUNCTION_PROPS,
     ],
     dependencies: [
       { capability: 'databricks-workspace', severity: 'error', reason: 'Serverless compute is a capability of a Premium Azure Databricks workspace.' },
       { capability: 'catalog', severity: 'error', reason: 'Serverless compute only works with Unity Catalog-enabled workspaces.' },
       { capability: 'lake-storage', severity: 'error', reason: 'Serverless jobs still read and write Delta tables stored in ADLS.' },
+      AI_QUERY_DEPENDENCY,
     ],
     graph: { acceptsData: true, emitsData: true },
     environmentScoped: true,
@@ -209,6 +211,7 @@ export const processingComponents: ComponentDefinition[] = [
       { capability: 'stream-processing', when: { prop: 'streamingTables', eq: true } },
       { capability: 'data-quality', when: { prop: 'expectations', eq: true } },
       PII_PROTECTION_GRANT,
+      AI_FUNCTIONS_GRANT,
     ],
     properties: [
       PII_PROTECTION_PROP,
@@ -227,11 +230,13 @@ export const processingComponents: ComponentDefinition[] = [
       { key: 'dbuPerHour', label: 'Estimated DBU per running hour', type: 'number', default: 10, min: 1, max: 500, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: true } },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 4, min: 0.25, max: 24, step: 0.25, affects: ['cost'], help: 'Ignored in continuous mode, which runs 24 hours a day.' },
       { key: 'workers', label: 'Workers (classic)', type: 'number', default: 4, min: 1, max: 100, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: false } },
+      ...AI_FUNCTION_PROPS,
     ],
     dependencies: [
       { capability: 'databricks-workspace', severity: 'error', reason: 'Pipelines run inside an Azure Databricks workspace.' },
       { capability: 'lake-storage', severity: 'error', reason: 'Pipelines materialise Delta tables in lake storage.' },
       { capability: 'catalog', severity: 'warning', reason: 'Publish pipeline tables to Unity Catalog so they are governed and carry lineage; serverless pipelines require it.' },
+      AI_QUERY_DEPENDENCY,
     ],
     graph: { acceptsData: true, emitsData: true },
     environmentScoped: true,
