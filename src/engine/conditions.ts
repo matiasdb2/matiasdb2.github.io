@@ -22,7 +22,7 @@ export function evaluateCondition(condition: PropertyCondition, props: PropertyV
 /** Default property values for a component definition. */
 export function defaultProps(def: ComponentDefinition): PropertyValues {
   const out: PropertyValues = {};
-  for (const p of def.properties) out[p.key] = p.default;
+  for (const p of def.properties) if (!(p.type === 'number' && p.optional)) out[p.key] = p.default;
   return out;
 }
 

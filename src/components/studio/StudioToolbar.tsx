@@ -8,6 +8,7 @@ import { persistence, useArchitectureStore } from '../../store/architecture-stor
 import { downloadDataUrl, downloadText, parseArchitectureJSON, slug, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../../utils/exporters';
 import { NODE_H, NODE_W } from '../architecture-canvas/ArchitectureCanvas';
 import { Button } from '../ui';
+import { ImportPreview, type PendingImport } from './ImportPreview';
 import { PALETTE, getTheme } from '../../theme';
 
 async function exportPng(name: string) {
@@ -43,6 +44,7 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
   const store = useArchitectureStore.getState;
   const fileRef = useRef<HTMLInputElement>(null);
   const [savesOpen, setSavesOpen] = useState(false);
+  const [pending, setPending] = useState<PendingImport | null>(null);
   const name = slug(arch.name);
 
   const exports: [string, () => void | Promise<void>][] = [
@@ -113,9 +115,13 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
           if (!file) return;
           const result = parseArchitectureJSON(await file.text());
           if (!result.ok) return flash(result.error);
-          store().loadArchitecture(result.architecture);
-          flash(result.warnings.length ? `Imported with warnings: ${result.warnings.join(' ')}` : 'Architecture imported');
+          setPending({ fileName: file.name, architecture: result.architecture, report: result.report });
         }} />
+      {pending && (
+        <ImportPreview pending={pending} replacing={arch.nodes.length > 0 || (arch.annotations ?? []).length > 0}
+          onCancel={() => { setPending(null); flash('Import cancelled; the canvas is unchanged'); }}
+          onConfirm={() => { store().loadArchitecture(pending.architecture); setPending(null); flash('Architecture imported'); }} />
+      )}
     </div>
   );
 }

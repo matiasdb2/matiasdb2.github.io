@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import {
   Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow,
   ReactFlowProvider, useReactFlow, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
@@ -10,7 +10,7 @@ import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
 import { CATEGORY_GROUP, PALETTE, categoryColor, useTheme, type Palette } from '../../theme';
-import { ChevronDown, ChevronUp, LayoutGrid, SquareDashed, Type } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleHelp, LayoutGrid, Search, SquareDashed, Type } from 'lucide-react';
 import { ANNOTATION_HEX, TextNode, ZoneNode, type TextFlowNode, type ZoneFlowNode } from './annotations';
 import { GRID, alignLayout } from '../../utils/align';
 import { useSessionFlag } from '../../utils/use-session-flag';
@@ -24,7 +24,26 @@ type ArchFlowNode = Node<ArchNodeData, 'arch'>;
 
 const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNode>) {
   const def = getComponent(data.type);
-  if (!def) return null;
+  if (!def) {
+    // A type this version does not know (imported from a newer or older file): kept, not dropped.
+    return (
+      <div data-testid="canvas-node-unsupported" title={`Not supported by this version: ${data.type}. Its settings are kept.`}
+        className={`relative flex items-center gap-2.5 rounded-lg border border-dashed bg-raised px-3 py-2 ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line-strong'}`}
+        style={{ width: NODE_W, height: NODE_H }}>
+        {SIDES.map((side) => (
+          <Fragment key={side}>
+            <Handle id={`t-${side}`} type="target" position={side} className={side === Position.Left || side === Position.Right ? undefined : 'handle-aux'} />
+            <Handle id={`s-${side}`} type="source" position={side} className={side === Position.Left || side === Position.Right ? undefined : 'handle-aux'} />
+          </Fragment>
+        ))}
+        <CircleHelp size={18} className="shrink-0 text-muted" aria-hidden />
+        <div className="min-w-0">
+          <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
+          <div className="truncate font-sans tabular-nums text-[10px] text-muted">unsupported · {data.type}</div>
+        </div>
+      </div>
+    );
+  }
   const sev = data.severity && data.severity !== 'passed' ? SEVERITY_STYLE[data.severity] : null;
   return (
     <div
@@ -286,6 +305,11 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-left" />
+        {arch.nodes.length > 1 && (
+          <Panel position="bottom-left" className="!mb-3 !ml-14">
+            <NodeFinder nodes={arch.nodes.map((n) => ({ id: n.id, label: nodeLabel(n), type: n.type, x: n.position.x, y: n.position.y }))} />
+          </Panel>
+        )}
         <Panel position="top-right" className="!m-3 flex gap-1.5">
           <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
             className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
@@ -311,6 +335,46 @@ function Canvas({ evaluation }: { evaluation: Evaluation }) {
             <p className="font-semibold tracking-tight text-xl text-soft">No components yet</p>
             <p className="mt-2">Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.</p>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Finds a component by name or type, selects it and centres the view on it. */
+function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: string; x: number; y: number }[] }) {
+  const { setCenter } = useReactFlow();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const query = q.trim().toLowerCase();
+  const matches = nodes.filter((n) => !query || n.label.toLowerCase().includes(query) || n.type.toLowerCase().includes(query) || (getComponent(n.type)?.name.toLowerCase().includes(query) ?? false)).slice(0, 12);
+  const go = (n: (typeof nodes)[number]) => {
+    useArchitectureStore.getState().select(n.id);
+    setCenter(n.x + NODE_W / 2, n.y + NODE_H / 2, { zoom: 1.2, duration: 300 });
+    setOpen(false);
+    setQ('');
+  };
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} title="Find a component on the canvas"
+        className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
+        <Search size={14} /> Find
+      </button>
+      {open && (
+        <div className="absolute bottom-full left-0 z-50 mb-1 w-64 rounded-control border border-line bg-raised p-1.5 shadow-float">
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Component name or type" aria-label="Find a component"
+            onKeyDown={(e) => { if (e.key === 'Enter' && matches[0]) go(matches[0]); if (e.key === 'Escape') setOpen(false); }}
+            className="w-full rounded border border-line bg-ink px-2 py-1 text-[12.5px]" />
+          <ul className="mt-1 max-h-64 overflow-y-auto" role="listbox" aria-label="Matching components">
+            {matches.map((n) => (
+              <li key={n.id}>
+                <button role="option" aria-selected={false} onClick={() => go(n)} className="block w-full truncate rounded px-2 py-1 text-left text-[12.5px] hover:bg-line">
+                  {n.label} <span className="text-[10.5px] text-muted">{getComponent(n.type)?.shortName ?? n.type}</span>
+                </button>
+              </li>
+            ))}
+            {!matches.length && <li className="px-2 py-1 text-[12px] text-muted">No match</li>}
+          </ul>
         </div>
       )}
     </div>

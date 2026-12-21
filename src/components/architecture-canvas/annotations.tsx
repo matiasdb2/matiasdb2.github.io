@@ -2,11 +2,11 @@
  * Canvas annotations: rounded zones drawn behind components, and free text labels.
  * They are React Flow nodes without handles, so they cannot be connected.
  */
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Trash2 } from 'lucide-react';
-import type { Annotation, AnnotationColor } from '../../types';
-import { ANNOTATION_COLORS } from '../../engine/architecture';
+import type { Annotation, AnnotationColor, ZoneBoundary } from '../../types';
+import { ANNOTATION_COLORS, ZONE_BOUNDARIES, ZONE_BOUNDARY_LABEL } from '../../engine/architecture';
 import { useArchitectureStore } from '../../store/architecture-store';
 
 /**
@@ -87,6 +87,18 @@ function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boo
             ))}
           </div>
         )}
+        {annotation.kind === 'zone' && (
+          <select
+            aria-label="Boundary type"
+            title="What this zone stands for. A zone is a drawing: it does not enforce anything by itself."
+            value={annotation.boundary ?? ''}
+            onChange={(e) => store().updateAnnotation(annotation.id, { boundary: (e.target.value || undefined) as ZoneBoundary | undefined })}
+            className="ml-1 max-w-[150px] rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-soft"
+          >
+            <option value="">No boundary</option>
+            {ZONE_BOUNDARIES.map((b) => <option key={b} value={b}>{ZONE_BOUNDARY_LABEL[b]}</option>)}
+          </select>
+        )}
         <button type="button" aria-label="Delete" onClick={() => store().removeAnnotations([annotation.id])} className="ml-1 rounded p-0.5 text-muted hover:text-err">
           <Trash2 size={13} />
         </button>
@@ -118,6 +130,11 @@ export const ZoneNode = memo(function ZoneNode({ data, selected }: NodeProps<Zon
           className="px-3.5 pt-2.5 text-[12px] font-semibold uppercase tracking-wider"
           style={{ color: `color-mix(in srgb, ${hex} 75%, var(--color-fg))` }}
         />
+        {a.boundary && (
+          <div className="px-3.5 text-[10.5px] text-muted" data-testid="zone-boundary" title="Diagram only: network, identity and data controls do the enforcing.">
+            Boundary: {ZONE_BOUNDARY_LABEL[a.boundary]}
+          </div>
+        )}
       </div>
     </>
   );
@@ -128,11 +145,24 @@ const TEXT_SIZE = { sm: 'text-[12px]', md: 'text-[15px] font-medium', lg: 'text-
 export const TextNode = memo(function TextNode({ data, selected }: NodeProps<TextFlowNode>) {
   const a = data.annotation;
   const color = a.color === 'slate' ? 'var(--color-fg)' : `color-mix(in srgb, ${ANNOTATION_HEX[a.color]} 80%, var(--color-fg))`;
+  // Long notes never clip silently: the box scrolls and offers to grow to fit the text.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const check = () => setOverflowing(el.scrollHeight > el.clientHeight + 2);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [a.text, a.size, a.width, a.height]);
   return (
     <>
       <Toolbar annotation={a} visible={!!selected} />
       <NodeResizer isVisible={!!selected} minWidth={60} minHeight={24} color="var(--color-soft)" onResizeStart={startResize} lineClassName="!border-transparent" handleClassName="!h-2 !w-2 !rounded-full" />
-      <div data-testid="canvas-text" className={`h-full w-full overflow-hidden rounded-lg px-1.5 py-1 ${selected ? 'ring-1 ring-soft/60' : ''}`}>
+      <div ref={boxRef} data-testid="canvas-text" className={`nowheel h-full w-full overflow-y-auto rounded-lg px-1.5 py-1 ${selected ? 'ring-1 ring-soft/60' : ''}`}>
         <EditableText
           value={a.text}
           multiline
@@ -141,6 +171,13 @@ export const TextNode = memo(function TextNode({ data, selected }: NodeProps<Tex
           style={{ color }}
         />
       </div>
+      {overflowing && (
+        <button type="button" data-testid="canvas-text-more" title="This note is longer than its box"
+          onClick={() => { const el = boxRef.current; if (el) useArchitectureStore.getState().updateAnnotation(a.id, { height: Math.ceil(el.scrollHeight + 4) }); }}
+          className="nodrag absolute -bottom-2.5 right-1 rounded-full border border-line bg-panel px-2 py-px text-[10.5px] text-soft shadow-card hover:text-fg">
+          Show all ↓
+        </button>
+      )}
     </>
   );
 });

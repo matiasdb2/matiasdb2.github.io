@@ -71,6 +71,26 @@ const PROFILE_FLAGS: [keyof WorkloadProfile, string][] = [
 function FreeProfile() {
   const p = useArchitectureStore((s) => s.arch.profile);
   const set = useArchitectureStore.getState().setProfile;
+  const optionalHours = (key: 'rtoHours' | 'rpoHours', label: string) => (
+    <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
+      <span>{label}</span>
+      <input type="number" min={0} max={720} step={0.5} placeholder="not set" aria-label={label} value={p[key] ?? ''} onChange={(e) => {
+        if (e.target.value === '') { set({ [key]: undefined }); return; }
+        const n = Number(e.target.value);
+        if (Number.isFinite(n) && n >= 0 && n <= 720) set({ [key]: n });
+      }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
+    </label>
+  );
+  const pick = (key: 'residency' | 'publicEgress' | 'crossBorder' | 'criticality' | 'regionalOutage', label: string, options: [string, string][]) => (
+    <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
+      <span>{label}</span>
+      <select aria-label={label} value={p[key] ?? ''} onChange={(e) => set({ [key]: e.target.value || undefined })}
+        className="w-44 rounded border border-line bg-ink px-1 py-0.5 text-[12px]">
+        <option value="">Not stated</option>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </label>
+  );
   const num = (key: keyof WorkloadProfile, label: string, min: number, max: number) => (
     <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">{label}
       <input type="number" min={min} max={max} value={p[key] as number} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) set({ [key]: n }); }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
@@ -87,7 +107,26 @@ function FreeProfile() {
           </label>
         ))}
         {num('requiredEnvironments', 'Environments expected', 1, 3)}
-        {num('retentionYears', 'Retention (years)', 0, 15)}
+        <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
+          <span>Retention (years)<span className="block text-[11px] text-muted">Empty = not stated · 0 = no requirement</span></span>
+          <input type="number" min={0} max={15} placeholder="not set" value={p.retentionYears ?? ''} onChange={(e) => {
+            if (e.target.value === '') { set({ retentionYears: null }); return; }
+            const n = Number(e.target.value);
+            if (Number.isFinite(n) && n >= 0 && n <= 15) set({ retentionYears: n });
+          }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
+        </label>
+        {pick('residency', 'Residency', [['none', 'No requirement'], ['data-onprem', 'Some data stays on-premises'], ['processing-onprem', 'Processing stays on-premises'], ['masked-only', 'Only masked or aggregated data leaves'], ['cloud-store-only', 'Cloud may store, not process']])}
+        {pick('publicEgress', 'Public internet egress', [['allowed', 'Allowed'], ['prohibited', 'Prohibited']])}
+        {pick('crossBorder', 'Cross-border transfer', [['allowed', 'Allowed'], ['prohibited', 'Prohibited']])}
+        <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
+          <span>Allowed regions</span>
+          <input value={p.allowedRegions ?? ''} placeholder="e.g. Brazil South" aria-label="Allowed regions" onChange={(e) => set({ allowedRegions: e.target.value || undefined })}
+            className="w-40 rounded border border-line bg-ink px-2 py-0.5 text-[12px]" />
+        </label>
+        {pick('criticality', 'Criticality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}
+        {pick('regionalOutage', 'Regional outage', [['tolerate', 'Can wait it out'], ['survive', 'Must keep running']])}
+        {optionalHours('rtoHours', 'Recovery time objective (h)')}
+        {optionalHours('rpoHours', 'Recovery point objective (h)')}
         {num('peakIngressMBps', 'Peak event ingress (MB/s)', 0, 1000)}
         {num('dailyBatchTB', 'Daily batch volume (TB)', 0, 1000)}
         {num('streamingLatencySeconds', 'Streaming latency target (s)', 0, 86400)}

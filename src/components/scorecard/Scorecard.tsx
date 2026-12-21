@@ -23,6 +23,10 @@ export function Scorecard({ evaluation }: { evaluation: Evaluation }) {
         <div>
           <div className="text-lg font-semibold" data-testid="score-grade">{s.grade}</div>
           <div className="text-[12.5px] text-muted">Overall {s.overall}/100{s.uncapped !== s.overall ? ` (uncapped ${s.uncapped})` : ''}</div>
+          <div className="text-[12.5px] text-muted" data-testid="score-coverage">
+            Confidence: <span className={s.coverage.confidence === 'high' ? 'text-ok' : s.coverage.confidence === 'medium' ? 'text-warn' : 'text-err'}>{s.coverage.confidence}</span>
+            {s.coverage.unknown > 0 ? ` · ${s.coverage.unknown} decision${s.coverage.unknown === 1 ? '' : 's'} needed` : ' · every check has an answer'}
+          </div>
         </div>
       </div>
       {s.caps.length > 0 && (

@@ -200,13 +200,24 @@ describe('persistence and export', () => {
     expect(parsed.architecture.edges).toEqual(a.edges);
     expect(evaluateArchitecture(parsed.architecture).cost.total).toBeCloseTo(evaluateArchitecture(a).cost.total, 6);
   });
-  it('import rejects invalid files and skips unknown components', () => {
+  it('import rejects invalid files and keeps unknown components as placeholders', () => {
     expect(parseArchitectureJSON('nope').ok).toBe(false);
     expect(parseArchitectureJSON('{"foo":1}').ok).toBe(false);
-    const r = parseArchitectureJSON(JSON.stringify({ nodes: [{ id: 'a', type: 'aws-s3', position: { x: 0, y: 0 }, props: {} }, { id: 'b', type: 'adls', position: { x: 0, y: 0 }, props: { capacityTB: 'x' } }], edges: [{ id: 'e', source: 'a', target: 'b' }] }));
-    expect(r.ok && r.architecture.nodes.map((n) => n.type)).toEqual(['adls']);
-    expect(r.ok && r.architecture.nodes[0].props.capacityTB).toBe(50);
-    expect(r.ok && r.warnings.length).toBe(2);
+    const r = parseArchitectureJSON(JSON.stringify({ nodes: [{ id: 'a', type: 'aws-s3', position: { x: 0, y: 0 }, props: { bucket: 'raw' } }, { id: 'b', type: 'adls', position: { x: 0, y: 0 }, props: { capacityTB: 'x', legacyFlag: true } }], edges: [{ id: 'e', source: 'a', target: 'b' }] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // Nothing is silently dropped: the unknown node, its settings and its connection survive.
+    expect(r.architecture.nodes.map((n) => n.type)).toEqual(['aws-s3', 'adls']);
+    expect(r.architecture.nodes[0].props).toEqual({ bucket: 'raw' });
+    expect(r.architecture.edges).toHaveLength(1);
+    expect(r.report.unsupported).toEqual([{ type: 'aws-s3', count: 1 }]);
+    // Invalid and unknown settings are reported, not hidden.
+    expect(r.architecture.nodes[1].props.capacityTB).toBe(50);
+    expect(r.report.invalidValues).toEqual(['ADLS Gen2: Stored data ("x")']);
+    expect(r.report.unknownProps).toEqual(['ADLS Gen2: legacyFlag']);
+    // The engine still evaluates the rest and flags the unknown component.
+    const ev = evaluateArchitecture(r.architecture);
+    expect(ev.validation.findings.some((f) => f.nodeIds?.includes('a'))).toBe(true);
   });
   it('produces Mermaid, summary and bill of materials', () => {
     const a = referenceLakehouse();

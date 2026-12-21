@@ -34,6 +34,8 @@ interface ModelResult {
   lines: CostLine[];
   notes?: string[];
   includedElsewhere?: boolean;
+  /** An essential usage input is missing; the figure understates the real cost. */
+  incomplete?: string;
 }
 
 type CostModel = (p: PropertyValues, price: PriceFn, hpm: number) => ModelResult;
@@ -238,6 +240,21 @@ export const COST_MODELS: Record<string, CostModel> = {
   },
 
   'model-serving': (p, price) => {
+    const purpose = str(p, 'purpose', 'custom-model');
+    const billing = purpose === 'custom-model' ? 'provisioned' : str(p, 'billing', 'provisioned');
+    if (billing === 'external') {
+      return { lines: [], includedElsewhere: true, notes: ['Tokens are billed by the external model provider. Add that provider (for example Azure OpenAI) to estimate them.'] };
+    }
+    if (billing === 'pay-per-token') {
+      const input = num(p, 'inputTokensMillions');
+      const output = purpose === 'llm' ? num(p, 'outputTokensMillions') : 0;
+      const tier = purpose === 'embedding' ? 'embedding' : str(p, 'modelTier', 'frontier');
+      const lines = [line(purpose === 'embedding' ? 'Embedding tokens' : 'Input tokens', input, 'million tokens', price(`fmapi.${tier}.input` as PriceKey))];
+      if (purpose === 'llm') lines.push(line('Output tokens', output, 'million tokens', price(`fmapi.${tier}.output` as PriceKey)));
+      return input === 0
+        ? { lines, incomplete: 'Token volume not estimated: set input (and output) tokens per month.', notes: ['Pay-per-token: no cost while idle, spend grows with every request and with the size of the retrieved context.'] }
+        : { lines, notes: ['Pay-per-token: no cost while idle, spend grows with every request and with the size of the retrieved context.'] };
+    }
     const share = bool(p, 'scaleToZero') ? num(p, 'activeShare', 100) / 100 : 1;
     const hours = num(p, 'hoursPerDay') * 30 * share;
     return { lines: [line('Endpoint hours', hours, 'endpoint-hours', price(`serving.${str(p, 'size', 'cpu.small')}` as PriceKey))] };
@@ -420,6 +437,7 @@ export function costForNode(gn: GraphNode, assumptions: CostAssumptions, nonProd
     lines,
     notes: result.notes ?? [],
     includedElsewhere: !!result.includedElsewhere,
+    incomplete: result.incomplete,
   };
 }
 
@@ -447,6 +465,7 @@ export function calculateCost(arch: Architecture, graph: ArchitectureGraph = new
     remaining: budget === null ? null : budget - total,
     utilization: budget === null || budget === 0 ? null : total / budget,
     topDrivers,
+    incomplete: components.filter((x) => x.incomplete).map((x) => `${x.name}: ${x.incomplete}`),
     assumptions: [
       `${envCount} environment${envCount === 1 ? '' : 's'} (${summarizeEnvironments(arch.settings.environments).names.join(', ')}); each non-production environment sized at ${Math.round(a.nonProdFactor * 100)}% of production for environment-scoped services.`,
       `Region price factor ×${a.regionFactor}; ${a.hoursPerMonth} hours per month.`,

@@ -3,6 +3,10 @@
  * Severity escalates with the workload profile (production, sensitive, regulated).
  */
 import type { Finding } from '../../types';
+import { DOCS } from '../../data/docs';
+import { PII_METHOD_LABEL } from '../../data/components/shared-props';
+import { SECRET_BEARING_AUTH, SOURCE_AUTH_OPTIONS, SOURCE_SPECS, UC_CONNECTION_METHODS, type IngestionMethod, type SourceAuth } from '../../data/source-catalog';
+import type { GraphNode } from '../dependency-engine';
 import { escalate, makeFinding, type RuleContext, type ValidationRule } from './types';
 
 export const governanceRule: ValidationRule = {
@@ -90,26 +94,7 @@ export const governanceRule: ValidationRule = {
             }),
       );
     }
-    if (profile.sensitiveData) {
-      out.push(
-        graph.has('fine-grained-access')
-          ? makeFinding('governance', 'fga', 'passed', 'security', {
-              title: 'Fine-grained access on sensitive data',
-              what: 'Row filters and/or column masks restrict sensitive data.',
-              why: 'Most users need the table, not every column or row in clear text.',
-              tags: ['pii', 'access'],
-            })
-          : makeFinding('governance', 'fga-missing', escalate(profile.regulated, 'warning', 'error'), 'security', {
-              title: 'Sensitive data without row/column controls',
-              what: 'The workload handles sensitive data, but no row filters or column masks are configured.',
-              why: 'Table-level grants force a choice between over-sharing PII and creating masked copies of data.',
-              fix: 'Enable row filters and column masks in Unity Catalog.',
-              suggestedComponents: ['unity-catalog'],
-              tags: ['pii', 'access', 'governance'],
-              weight: 1.5,
-            }),
-      );
-    }
+    if (profile.sensitiveData) out.push(...sensitiveDataFindings(graph, profile.regulated, uc.length > 0));
     if (profile.auditability) {
       out.push(
         graph.has('audit')
@@ -147,6 +132,157 @@ export const governanceRule: ValidationRule = {
   },
 };
 
+/**
+ * Sensitive-data exposure. Three different controls, checked separately:
+ * - query-time row filters / column masks in Unity Catalog;
+ * - protection applied in the pipeline (masking, tokenisation, hashing, anonymisation),
+ *   which only helps if the unprotected raw layer is not readable by the same consumers;
+ * - direct access to the storage account, which bypasses Unity Catalog entirely.
+ */
+function sensitiveDataFindings(graph: RuleContext['graph'], regulated: boolean, hasUc: boolean): Finding[] {
+  const out: Finding[] = [];
+  const fga = graph.withCapability('fine-grained-access');
+  const protectors = graph.withCapability('pipeline-protection').filter((p) => graph.dataSuccessors(p.node.id).length > 0);
+  const tables = graph.withCapability('table-format');
+  const broadRaw = tables.filter((t) => t.props.rawLayerAccess === 'broad');
+  const unknownRaw = tables.filter((t) => t.props.rawLayerAccess === 'unknown');
+  const methods = [...new Set(protectors.map((p) => PII_METHOD_LABEL[String(p.props.piiProtection)]).filter(Boolean))];
+
+  if (fga.length) {
+    out.push(makeFinding('governance', 'fga', 'passed', 'security', {
+      title: 'Fine-grained access on sensitive data',
+      what: 'Row filters and/or column masks restrict sensitive data at query time.',
+      why: 'Most users need the table, not every column or row in clear text. These controls apply to queries through Unity Catalog only, not to files read directly from storage.',
+      nodeIds: fga.map((n) => n.node.id),
+      tags: ['pii', 'access'],
+      docs: [DOCS.ucRowColumn],
+    }));
+  }
+  if (protectors.length) {
+    const evidence = protectors.map((p) => `${p.label}: ${PII_METHOD_LABEL[String(p.props.piiProtection)]}`);
+    if (broadRaw.length) {
+      out.push(makeFinding('governance', 'raw-exposed', escalate(regulated, 'warning', 'error'), 'security', {
+        title: 'Raw sensitive data still readable downstream',
+        what: `Sensitive fields are protected in ${protectors.map((p) => p.label).join(', ')}, but analysts and other consumers can also read the unprotected raw layer in ${broadRaw.map((t) => t.label).join(', ')}.`,
+        why: 'Protection in the pipeline only reduces exposure if the raw copy is out of reach. Otherwise the same people read the clear-text values one layer up.',
+        fix: 'Restrict the bronze (raw) schemas to pipeline identities and a small engineering group, or add column masks on the raw tables.',
+        nodeIds: [...broadRaw.map((t) => t.node.id), ...protectors.map((p) => p.node.id)],
+        evidence: [...evidence, ...broadRaw.map((t) => `${t.label}: raw layer readable by consumers`)],
+        tags: ['pii', 'access', 'governance'],
+        weight: 1.5,
+        docs: [DOCS.ucBestPractices],
+      }));
+    } else if (unknownRaw.length) {
+      out.push(makeFinding('governance', 'raw-access', 'unknown', 'security', {
+        title: 'Who can read the raw layer?',
+        what: `Sensitive fields are protected in ${protectors.map((p) => p.label).join(', ')} (${methods.join('; ')}), but the design does not say who can read the unprotected raw layer.`,
+        why: 'The protection counts only if consumers cannot read the raw tables it starts from.',
+        fix: `Set "Who can read the raw (bronze) layer" on ${unknownRaw.map((t) => t.label).join(', ')}.`,
+        nodeIds: unknownRaw.map((t) => t.node.id),
+        evidence,
+        tags: ['pii', 'access'],
+      }));
+    } else {
+      out.push(makeFinding('governance', 'pipeline-protection', 'passed', 'security', {
+        title: 'Sensitive fields protected before consumers see them',
+        what: `${protectors.map((p) => p.label).join(', ')} apply ${methods.join('; ')}, and the raw layer is restricted to pipeline identities.`,
+        why: methods.some((m) => m.includes('reversible') || m.includes('pseudonymised'))
+          ? 'Downstream users never receive the clear values. The protection can be reversed with the token vault, key or a lookup, so whoever holds those must be controlled as tightly as the raw data.'
+          : 'Downstream users never receive the clear values, and the protection cannot be reversed.',
+        nodeIds: protectors.map((p) => p.node.id),
+        evidence,
+        tags: ['pii', 'access'],
+      }));
+    }
+  }
+  if (!fga.length && !protectors.length) {
+    out.push(makeFinding('governance', 'fga-missing', escalate(regulated, 'warning', 'error'), 'security', {
+      title: 'Sensitive data without row/column controls',
+      what: 'The workload handles sensitive data, but nothing restricts the sensitive fields: no row filters or column masks, and no masking or tokenisation in the pipeline.',
+      why: 'Table-level grants force a choice between over-sharing personal data and creating unmanaged copies.',
+      fix: 'Add column masks and row filters in Unity Catalog, or protect the fields in a pipeline step (set "Sensitive-field protection" on the processing node) and restrict the raw layer.',
+      suggestedComponents: ['unity-catalog'],
+      tags: ['pii', 'access', 'governance'],
+      weight: 1.5,
+      docs: [DOCS.ucRowColumn, DOCS.ucAbac],
+    }));
+  }
+  if (hasUc) {
+    const lakes = graph.withCapability('lake-storage');
+    const broad = lakes.filter((l) => l.props.directAccess === 'broad');
+    const unknown = lakes.filter((l) => l.props.directAccess === 'unknown');
+    if (broad.length) {
+      out.push(makeFinding('governance', 'storage-bypass', escalate(regulated, 'warning', 'error'), 'security', {
+        title: 'Direct storage access bypasses Unity Catalog',
+        what: `Users or other identities hold data roles on ${broad.map((l) => l.label).join(', ')}, so they can read the files without Unity Catalog.`,
+        why: 'Unity Catalog grants, masks and row filters only apply to access through Databricks. Azure RBAC on the storage account is a separate layer and sees plain files.',
+        fix: 'Give Storage Blob Data roles only to the Unity Catalog access connector (through a storage credential and external location) and remove them from users and other workloads.',
+        nodeIds: broad.map((l) => l.node.id),
+        tags: ['pii', 'access', 'governance'],
+        docs: [DOCS.ucExternalLocations, DOCS.ucAdls],
+      }));
+    } else if (unknown.length) {
+      out.push(makeFinding('governance', 'storage-access', 'unknown', 'security', {
+        title: 'Who else can read the storage account?',
+        what: `The design does not say whether identities other than the Unity Catalog access connector hold data roles on ${unknown.map((l) => l.label).join(', ')}.`,
+        why: 'Direct access to the files bypasses every Unity Catalog control.',
+        fix: 'Set "Direct data access to the storage account" on the storage node.',
+        nodeIds: unknown.map((l) => l.node.id),
+        tags: ['pii', 'access'],
+        docs: [DOCS.ucExternalLocations],
+      }));
+    } else if (lakes.length) {
+      out.push(makeFinding('governance', 'storage-uc-only', 'passed', 'security', {
+        title: 'Storage reached only through Unity Catalog',
+        what: 'Only the Unity Catalog access connector holds data roles on the storage account.',
+        why: 'Every read goes through Unity Catalog, so grants, masks and audit apply.',
+        nodeIds: lakes.map((l) => l.node.id),
+        tags: ['access'],
+      }));
+    }
+  }
+  return out;
+}
+
+function ucStorageIdentityFindings(graph: RuleContext['graph'], profile: RuleContext['profile']): Finding[] {
+  const out: Finding[] = [];
+  for (const u of graph.ofType('unity-catalog')) {
+    const si = String(u.props.storageIdentity ?? 'access-connector-system');
+    const lakes = graph.withCapability('lake-storage');
+    if (!lakes.length) continue;
+    if (si === 'service-principal') {
+      out.push(makeFinding('identity', `uc-storage:${u.node.id}`, 'recommendation', 'security', {
+        title: 'Unity Catalog reaches storage with a client secret',
+        what: `${u.label} uses a service principal with a secret as its storage credential.`,
+        why: 'The secret expires and must be rotated, and it can leak. The Access Connector’s managed identity has no secret at all.',
+        fix: 'Create an Azure Databricks Access Connector and use its managed identity for the storage credential.',
+        docs: [DOCS.accessConnector], nodeIds: [u.node.id], tags: ['identity', 'secrets'],
+      }));
+    } else if (si === 'unknown') {
+      if (profile.sensitiveData || profile.regulated) {
+        out.push(makeFinding('identity', `uc-storage:${u.node.id}`, 'unknown', 'security', {
+          title: 'Storage identity for Unity Catalog not decided',
+          what: `Which identity ${u.label} uses to read and write storage is not recorded.`,
+          why: 'It decides who can change data access outside Databricks and whether a secret must be rotated.',
+          fix: 'Use the Access Connector’s managed identity (system-assigned unless you need to reuse it).',
+          docs: [DOCS.accessConnector], nodeIds: [u.node.id], tags: ['identity'],
+        }));
+      }
+    } else {
+      out.push(makeFinding('identity', `uc-storage:${u.node.id}`, 'passed', 'security', {
+        title: 'Unity Catalog uses a managed identity for storage',
+        what: `${u.label} reaches storage through the Access Connector’s ${si === 'access-connector-user' ? 'user-assigned' : 'system-assigned'} managed identity.`,
+        why: si === 'access-connector-user'
+          ? 'No secret to rotate. A user-assigned identity can be reused and pre-authorised, but its lifecycle is yours to manage.'
+          : 'No secret to rotate, and the identity is deleted with the connector.',
+        assumption: 'Only the Access Connector identity should hold data roles on the storage account; broad direct access is checked separately.',
+        docs: [DOCS.accessConnector], nodeIds: [u.node.id], tags: ['identity'],
+      }));
+    }
+  }
+  return out;
+}
+
 export const identityRule: ValidationRule = {
   id: 'identity',
   title: 'Identity and access management',
@@ -154,6 +290,7 @@ export const identityRule: ValidationRule = {
   run({ graph, profile }) {
     const out: Finding[] = [];
     if (graph.nodes.length < 2) return out;
+    out.push(...ucStorageIdentityFindings(graph, profile));
     const entra = graph.ofType('entra-id');
     if (!entra.length) {
       out.push(makeFinding('identity', 'missing', escalate(profile.sensitiveData, 'warning', 'error'), 'security', {
@@ -194,12 +331,43 @@ export const identityRule: ValidationRule = {
           tags: ['identity', 'secrets'],
         }));
       }
+      const strict = profile.regulated || profile.separationOfDuties;
+      const scope = String(e.props.adminRoleScope ?? 'resource-group');
+      if (scope === 'subscription' || scope === 'management-group') {
+        out.push(makeFinding('identity', `scope:${e.node.id}`, strict ? 'warning' : 'recommendation', 'security', {
+          title: 'Admin roles assigned too broadly',
+          what: `Platform admin roles are assigned at ${scope === 'subscription' ? 'subscription' : 'management-group'} scope${e.props.pim === true ? '' : ', as standing assignments'}.`,
+          why: 'Role assignments are inherited by everything below the scope, so admins of the data platform also control unrelated resources, and a compromised account reaches all of them.',
+          fix: 'Assign Owner/Contributor on the platform resource groups only, and make the assignments eligible through PIM.',
+          evidence: [`Scope: ${scope}`, `PIM: ${e.props.pim === true ? 'on' : 'off'}`],
+          docs: [DOCS.rbacScope, DOCS.pim], nodeIds: [e.node.id], tags: ['identity', 'access'],
+        }));
+      } else if (scope === 'unknown' && strict) {
+        out.push(makeFinding('identity', `scope:${e.node.id}`, 'unknown', 'security', {
+          title: 'Admin role scope not decided',
+          what: 'The scope of platform admin role assignments is not recorded.',
+          why: 'With separation of duties or regulation, reviewers check where admin rights are inherited from.',
+          fix: 'Decide the scope (resource group is the usual answer) and record it on Entra ID.',
+          docs: [DOCS.rbacScope], nodeIds: [e.node.id], tags: ['identity'],
+        }));
+      }
+      const wi = String(e.props.workloadIdentities ?? 'per-environment');
+      if (wi === 'shared' && profile.production) {
+        out.push(makeFinding('identity', `shared-identity:${e.node.id}`, strict ? 'warning' : 'recommendation', 'security', {
+          title: 'One automation identity for every environment',
+          what: 'The same service principal or managed identity runs automation in all environments.',
+          why: 'Anything that runs as it in dev or test can also write to production, so environment separation exists only on paper.',
+          fix: 'Create one identity per environment and grant each only its own workspace, catalog and storage.',
+          docs: [DOCS.managedIdentities], nodeIds: [e.node.id], tags: ['identity', 'environments'],
+        }));
+      }
       if (profile.separationOfDuties && e.props.pim !== true) {
         out.push(makeFinding('identity', `pim:${e.node.id}`, 'warning', 'security', {
           title: 'Standing admin privileges',
           what: 'Privileged Identity Management is not used for administrative roles.',
           why: 'Permanent admin rights undermine separation of duties and enlarge the blast radius of a compromised account.',
-          fix: 'Enable PIM for workspace, metastore and subscription admin roles.',
+          fix: 'Enable PIM for workspace, metastore and subscription admin roles. Keep roles tightly scoped and a monitored break-glass account: PIM reduces standing privilege, it does not replace those.',
+          docs: [DOCS.pim],
           nodeIds: [e.node.id],
           tags: ['separation-of-duties', 'identity'],
         }));
@@ -231,36 +399,153 @@ export const identityRule: ValidationRule = {
   },
 };
 
-const CREDENTIAL_CONSUMERS = ['adf', 'lakeflow-connect', 'azure-functions', 'databricks-compute', 'serverless-compute', 'azure-openai'];
+/**
+ * Secrets management.
+ *
+ * A secret store is needed only where secret material exists: a source that signs in with
+ * a password, key or client secret; a service principal with a client secret; code that
+ * calls another system with an API key. A managed identity or federated credential leaves
+ * nothing to store. Credentials used by Lakeflow Connect and Lakehouse Federation live in a
+ * Unity Catalog connection, which is itself a governed credential store.
+ */
+interface SecretNeed {
+  /** Where the secret comes from (a source, or the service itself). */
+  subject: GraphNode;
+  /** Services that must read the secret at run time. */
+  holders: GraphNode[];
+  reason: string;
+}
+
+const IDENTITY_LABEL: Record<string, string> = {
+  'managed-identity': 'a managed identity',
+  'sp-federated': 'a service principal with a federated credential or certificate',
+};
 
 export const secretsRule: ValidationRule = {
   id: 'secrets',
   title: 'Secrets management',
-  description: 'Credentials for sources and services must live outside code.',
+  description: 'Secret material (passwords, keys, client secrets) must live in a secret store; identity-based access needs no secret.',
   run({ graph, profile }) {
     const out: Finding[] = [];
-    const consumers = graph.nodes.filter((n) => CREDENTIAL_CONSUMERS.includes(n.def.type));
-    if (!consumers.length) return out;
-    const vaults = graph.ofType('key-vault');
-    if (!vaults.length) {
-      out.push(makeFinding('secrets', 'missing', escalate(profile.sensitiveData, 'warning', 'error'), 'security', {
-        title: 'No secret store',
-        what: `${consumers.map((n) => n.label).join(', ')} typically need credentials, but no secret store is in the design.`,
-        why: 'Credentials end up in notebooks, pipeline JSON or Git history, cannot be rotated and leak easily.',
-        fix: 'Add Azure Key Vault; use Key Vault-backed secret scopes in Databricks and Key Vault linked services in ADF. Prefer managed identities where possible.',
-        suggestedComponents: ['key-vault'],
-        nodeIds: consumers.map((n) => n.node.id),
-        tags: ['secrets'],
-      }));
-      return out;
+    const needs: SecretNeed[] = [];
+    const ucHeld: GraphNode[] = [];
+    const undecided: { node: GraphNode; what: string }[] = [];
+    const identityOnly: string[] = [];
+
+    for (const src of graph.withCapability('data-source')) {
+      const auth = String(src.props.authentication ?? 'unknown');
+      const method = String(src.props.method) as IngestionMethod;
+      if (auth === 'unknown') {
+        undecided.push({ node: src, what: `${src.label}: authentication` });
+        continue;
+      }
+      if (!SECRET_BEARING_AUTH.includes(auth as SourceAuth)) {
+        if (auth === 'entra') identityOnly.push(`${src.label} is read with Entra ID (no stored secret)`);
+        continue;
+      }
+      if (UC_CONNECTION_METHODS.includes(method)) {
+        ucHeld.push(src);
+        continue;
+      }
+      const holders = graph.dataSuccessors(src.node.id);
+      needs.push({ subject: src, holders, reason: `${src.label} signs in with ${SOURCE_AUTH_OPTIONS[auth as SourceAuth].label.toLowerCase()}` });
     }
-    out.push(makeFinding('secrets', 'present', 'passed', 'security', {
-      title: 'Secrets stored in Key Vault',
-      what: 'Credentials are kept in Azure Key Vault rather than in code.',
-      why: 'Central secrets enable rotation and access auditing.',
-      tags: ['secrets'],
-    }));
-    for (const v of vaults) {
+
+    for (const n of graph.nodes) {
+      const identity = n.props.identity;
+      if (identity === 'sp-secret') needs.push({ subject: n, holders: [n], reason: `${n.label} uses a service principal with a client secret` });
+      else if (identity === 'unknown') undecided.push({ node: n, what: `${n.label}: workload identity` });
+      else if (typeof identity === 'string' && IDENTITY_LABEL[identity]) identityOnly.push(`${n.label} uses ${IDENTITY_LABEL[identity]}`);
+      const ext = n.props.externalCredentials;
+      if (ext === 'secret') needs.push({ subject: n, holders: [n], reason: `code on ${n.label} calls another system with a stored credential` });
+      else if (ext === 'unknown') undecided.push({ node: n, what: `${n.label}: credentials for other systems` });
+      if (n.def.type === 'azure-openai') {
+        if (n.props.authMode === 'api-key') {
+          const callers = graph.neighbours(n.node.id).filter((c) => c.def.category !== 'security');
+          needs.push({ subject: n, holders: callers.length ? callers : [n], reason: `${n.label} is called with an API key` });
+        } else if (n.props.authMode === 'unknown') undecided.push({ node: n, what: `${n.label}: caller authentication` });
+      }
+    }
+
+    const vaults = graph.withCapability('secrets');
+    const docs = [DOCS.managedIdentities, DOCS.databricksSecrets];
+
+    if (ucHeld.length) {
+      out.push(makeFinding('secrets', 'uc-connection', 'passed', 'security', {
+        title: 'Source credentials held in Unity Catalog connections',
+        what: `${ucHeld.map((n) => n.label).join(', ')} ${ucHeld.length > 1 ? 'are' : 'is'} read through Lakeflow Connect, federation or Delta Sharing, which keep the credential in Unity Catalog (a connection or a share).`,
+        why: 'The secret never appears in code, and access to the connection is granted and audited in Unity Catalog. Rotation still happens on the source side, then on the connection.',
+        nodeIds: ucHeld.map((n) => n.node.id),
+        evidence: ucHeld.map((n) => `${n.label}: authentication ${String(n.props.authentication)}, method ${String(n.props.method)}`),
+        tags: ['secrets'],
+        docs: [DOCS.ucConnections],
+      }));
+    }
+
+    if (needs.length) {
+      if (!vaults.length) {
+        const holders = [...new Set(needs.flatMap((x) => x.holders))];
+        out.push(makeFinding('secrets', 'missing', escalate(profile.sensitiveData, 'warning', 'error'), 'security', {
+          title: 'No secret store',
+          what: `The design holds secret material but has no secret store: ${needs.map((x) => x.reason).join('; ')}.`,
+          why: 'Without a secret store, credentials end up in notebooks, pipeline definitions or Git history, cannot be rotated and leak easily.',
+          fix: 'Add Azure Key Vault and read it through Key Vault-backed secret scopes (Databricks) or Key Vault linked services (ADF). Better still, remove the secret: use a managed identity or a Unity Catalog connection where the source supports it.',
+          suggestedComponents: ['key-vault'],
+          nodeIds: [...new Set([...needs.map((x) => x.subject.node.id), ...holders.map((h) => h.node.id)])],
+          evidence: needs.map((x) => x.reason),
+          basis: 'best-practice',
+          tags: ['secrets'],
+          docs: [DOCS.keyVault, ...docs],
+        }));
+      } else {
+        for (const need of needs) {
+          const linked = need.holders.length === 0 || need.holders.some((h) => graph.isConnectedTo(h.node.id, 'secrets'));
+          out.push(
+            linked
+              ? makeFinding('secrets', `stored:${need.subject.node.id}`, 'passed', 'security', {
+                  title: `${need.subject.label}: secret read from the secret store`,
+                  what: `${need.reason}, and ${need.holders.length ? need.holders.map((h) => h.label).join(', ') : 'it'} reads it from ${vaults.map((v) => v.label).join(', ')}.`,
+                  why: 'A central secret store allows rotation and audits every read. It does not grant access to the source: the account behind the secret still needs the right permissions there.',
+                  nodeIds: [need.subject.node.id],
+                  tags: ['secrets'],
+                })
+              : makeFinding('secrets', `unlinked:${need.subject.node.id}`, 'recommendation', 'security', {
+                  title: `${need.subject.label}: secret store not connected`,
+                  what: `${need.reason}, but ${need.holders.map((h) => h.label).join(', ')} ${need.holders.length > 1 ? 'are' : 'is'} not connected to a secret store.`,
+                  why: 'A secret store helps only if the service that needs the secret reads it from there, instead of keeping a copy in its own configuration.',
+                  fix: `Connect ${need.holders.map((h) => h.label).join(', ')} to ${vaults[0].label}.`,
+                  nodeIds: [need.subject.node.id, ...need.holders.map((h) => h.node.id)],
+                  basis: 'best-practice',
+                  tags: ['secrets'],
+                  docs,
+                }),
+          );
+        }
+      }
+    } else if (identityOnly.length && !undecided.length) {
+      out.push(makeFinding('secrets', 'identity-only', 'passed', 'security', {
+        title: 'No stored secrets needed',
+        what: 'Every connection in the design uses an identity rather than a stored secret, so there is nothing to put in a secret store.',
+        why: 'Managed identities and federated credentials cannot leak from code or expire unnoticed. They still need authorisation: grant each identity the narrowest role on each target (for example Storage Blob Data Reader on one container, or a Unity Catalog grant).',
+        evidence: identityOnly,
+        tags: ['secrets', 'identity'],
+        docs: [DOCS.managedIdentities],
+      }));
+    }
+
+    if (undecided.length) {
+      out.push(makeFinding('secrets', 'undecided', 'unknown', 'security', {
+        title: 'Authentication not decided',
+        what: `The design does not say how these connect: ${undecided.map((u) => u.what).join('; ')}.`,
+        why: 'Whether a secret store is needed depends on it. A managed identity needs no stored secret; a password, API key or client secret does.',
+        fix: 'Choose the authentication in each component’s settings. Prefer Entra ID with a managed identity where the target supports it.',
+        nodeIds: [...new Set(undecided.map((u) => u.node.node.id))],
+        tags: ['secrets'],
+        docs,
+      }));
+    }
+
+    for (const v of graph.ofType('key-vault')) {
       if (v.props.purgeProtection === false) {
         out.push(makeFinding('secrets', `purge:${v.node.id}`, escalate(profile.regulated, 'recommendation', 'warning'), 'security', {
           title: 'Key Vault without purge protection',
@@ -284,15 +569,60 @@ export const networkRule: ValidationRule = {
     const out: Finding[] = [];
     if (graph.nodes.length < 2) return out;
     const workspaces = graph.ofType('databricks-workspace');
-    const privateLink = graph.ofType('private-link');
+    const allPrivateLink = graph.ofType('private-link');
     const sensitive = profile.sensitiveData || profile.regulated;
+    const plTargets = new Map(allPrivateLink.map((pl) => [pl.node.id, privateTargets(graph, pl)]));
+    for (const pl of allPrivateLink) {
+      const status = String(pl.props.status ?? 'approved');
+      if (!plTargets.get(pl.node.id)!.length) {
+        out.push(makeFinding('network', `pl-untargeted:${pl.node.id}`, 'warning', 'security', {
+          title: 'Private endpoint not attached to any service',
+          what: `${pl.label} is not connected to a target service, so it protects nothing in this design.`,
+          why: 'A private endpoint gives one service a private IP. It does not make the rest of the design private.',
+          fix: `Connect ${pl.label} to each service it fronts (ADLS, Key Vault, the workspace, Event Hubs…).`,
+          docs: [DOCS.storagePrivateEndpoints], nodeIds: [pl.node.id], tags: ['network'],
+        }));
+      } else if (status === 'pending' || status === 'failed') {
+        out.push(makeFinding('network', `pl-status:${pl.node.id}`, 'warning', 'security', {
+          title: status === 'pending' ? 'Private endpoint waiting for approval' : 'Private endpoint failed',
+          what: `${pl.label} is ${status === 'pending' ? 'pending approval' : 'failed or rejected'}, so no traffic uses it yet.`,
+          why: 'Until the target owner approves the connection, clients either fail or fall back to the public endpoint.',
+          fix: 'Approve the connection on the target resource (ideally in infrastructure as code), then disable public access.',
+          evidence: [`Status: ${status}`], nodeIds: [pl.node.id], tags: ['network'],
+        }));
+      } else if (status === 'unknown') {
+        out.push(makeFinding('network', `pl-status:${pl.node.id}`, 'unknown', 'security', {
+          title: 'Private endpoint status not known',
+          what: `Whether ${pl.label} is approved is not recorded.`,
+          why: 'An endpoint that is not approved carries no traffic, so it cannot be counted as protection.',
+          fix: 'Set the connection status once known.',
+          nodeIds: [pl.node.id], tags: ['network'],
+        }));
+      }
+      const storage = plTargets.get(pl.node.id)!.filter((t) => t.caps.has('lake-storage'));
+      const sub = String(pl.props.storageSubresources ?? 'dfs-blob');
+      if (storage.length && sub !== 'dfs-blob') {
+        out.push(makeFinding('network', `pl-subresource:${pl.node.id}`, 'recommendation', 'maintainability', {
+          title: `Only the ${sub} endpoint for storage`,
+          what: `${pl.label} reaches ${storage.map((s) => s.label).join(', ')} through the ${sub} sub-resource only.`,
+          why: 'Databricks reads ADLS through dfs, and some features and tools call the blob endpoint. With public access off, calls to the missing sub-resource fail.',
+          fix: 'Create endpoints for both dfs and blob, each with its privatelink DNS zone.',
+          docs: [DOCS.storagePrivateEndpoints, DOCS.privateEndpointDns], nodeIds: [pl.node.id], tags: ['network'],
+        }));
+      }
+    }
+    // Only approved endpoints with a target count as private connectivity.
+    const privateLink = allPrivateLink.filter((pl) => String(pl.props.status ?? 'approved') === 'approved' && plTargets.get(pl.node.id)!.length > 0);
+    const covered = new Set(privateLink.flatMap((pl) => plTargets.get(pl.node.id)!.map((t) => t.node.id)));
     const hardenedWorkspace = (w: (typeof workspaces)[number]) => w.props.vnetInjection === true && w.props.secureClusterConnectivity === true;
 
     if (sensitive) {
       if (!privateLink.length) {
         out.push(makeFinding('network', 'private-missing', escalate(profile.regulated, 'warning', 'error'), 'security', {
           title: 'Data services exposed on public endpoints',
-          what: 'Sensitive data is stored and processed on services reachable from the internet.',
+          what: allPrivateLink.length
+            ? 'Private Link is in the design, but no approved endpoint is attached to a service, so data services remain reachable from the internet.'
+            : 'Sensitive data is stored and processed on services reachable from the internet.',
           why: 'Even with authentication, public endpoints enlarge the attack surface and enable exfiltration paths that many security policies forbid.',
           fix: 'Add private endpoints (Private Link) for ADLS, Key Vault and the Databricks workspace, then disable public network access.',
           suggestedComponents: ['private-link'],
@@ -300,9 +630,20 @@ export const networkRule: ValidationRule = {
           weight: 1.5,
         }));
       } else {
+        const exposed = [...graph.withCapability('lake-storage'), ...graph.ofType('key-vault')].filter((n) => !covered.has(n.node.id));
+        if (exposed.length) {
+          out.push(makeFinding('network', 'private-partial', escalate(profile.regulated, 'warning', 'error'), 'security', {
+            title: 'Some data services have no private endpoint',
+            what: `${exposed.map((n) => n.label).join(', ')} ${exposed.length > 1 ? 'are' : 'is'} not connected to an approved private endpoint.`,
+            why: 'Private endpoints protect only the services they front. Each storage account and vault needs its own.',
+            fix: 'Connect an approved private endpoint to each listed service, then disable its public network access.',
+            evidence: [`Private endpoints cover: ${[...covered].map((id) => graph.nodes.find((n) => n.node.id === id)?.label).join(', ')}`],
+            docs: [DOCS.storagePrivateEndpoints], nodeIds: exposed.map((n) => n.node.id), tags: ['network'],
+          }));
+        }
         out.push(makeFinding('network', 'private', 'passed', 'security', {
           title: 'Private connectivity in place',
-          what: 'Private endpoints keep data traffic on the Microsoft backbone and the corporate network.',
+          what: `Approved private endpoints front ${[...covered].map((id) => graph.nodes.find((n) => n.node.id === id)?.label).join(', ')}.`,
           why: 'Removes public attack surface for data services.',
           tags: ['network'],
         }));
@@ -398,6 +739,14 @@ export const networkRule: ValidationRule = {
   },
 };
 
+/** Services a private endpoint is connected to on the canvas (network infrastructure excluded). */
+function privateTargets(graph: RuleContext['graph'], pl: GraphNode): GraphNode[] {
+  return graph.edges
+    .filter((e) => e.source.node.id === pl.node.id || e.target.node.id === pl.node.id)
+    .map((e) => (e.source.node.id === pl.node.id ? e.target : e.source))
+    .filter((n) => n.def.category !== 'network');
+}
+
 /** Compute that runs in the Databricks serverless plane, outside the customer VNet. */
 function serverlessNodes(graph: RuleContext['graph']) {
   return graph.nodes.filter((n) =>
@@ -417,6 +766,8 @@ function networkInfrastructureFindings(graph: RuleContext['graph'], profile: Rul
   const sensitive = profile.sensitiveData || profile.regulated;
   const injected = graph.ofType('databricks-workspace').filter((w) => w.props.vnetInjection === true);
   const names = (ns: { label: string }[]) => ns.map((n) => n.label).join(', ');
+  const noEgress = profile.publicEgress === 'prohibited';
+  const egressEvidence = noEgress ? ['Workload brief: no public internet egress'] : undefined;
 
   for (const v of graph.ofType('vnet')) {
     if (v.props.nsgOnSubnets === false) {
@@ -454,9 +805,10 @@ function networkInfrastructureFindings(graph: RuleContext['graph'], profile: Rul
     }
   }
 
-  if (sensitive && injected.length) {
+  if ((sensitive || noEgress) && injected.length) {
     if (!graph.has('egress-control')) {
-      out.push(makeFinding('network', 'egress-filter', escalate(profile.regulated, 'recommendation', 'warning'), 'security', {
+      out.push(makeFinding('network', 'egress-filter', escalate(profile.regulated || noEgress, 'recommendation', 'warning'), 'security', {
+        evidence: egressEvidence, basis: noEgress ? 'requirement' : 'best-practice',
         title: 'Outbound traffic from clusters is not filtered',
         what: 'Classic compute can reach any address on the internet.',
         why: 'Code on a cluster can send sensitive data anywhere. Filtering egress closes the main exfiltration path and logs every outbound connection.',
@@ -491,8 +843,9 @@ function networkInfrastructureFindings(graph: RuleContext['graph'], profile: Rul
         tags: ['network'],
       }));
     }
-    if (sensitive && !graph.has('serverless-egress-control')) {
-      out.push(makeFinding('network', 'serverless-egress', 'recommendation', 'security', {
+    if ((sensitive || noEgress) && !graph.has('serverless-egress-control')) {
+      out.push(makeFinding('network', 'serverless-egress', noEgress ? 'warning' : 'recommendation', 'security', {
+        evidence: egressEvidence, basis: noEgress ? 'requirement' : 'best-practice', docs: [DOCS.serverlessNetworking],
         title: 'Serverless egress is unrestricted',
         what: `${names(serverless)} can reach any internet destination.`,
         why: 'Serverless compute does not pass through your firewall. A serverless network policy is the equivalent control for it.',
@@ -501,6 +854,22 @@ function networkInfrastructureFindings(graph: RuleContext['graph'], profile: Rul
         tags: ['network'],
       }));
     }
+  }
+
+  // Serverless compute does not use the VNet's ExpressRoute or VPN route.
+  const sspec = (n: GraphNode) => SOURCE_SPECS[n.def.type as keyof typeof SOURCE_SPECS];
+  const onPremPath = graph.ofType('databricks-ncc').some((n) => n.props.onPremPath === 'private-link-service');
+  for (const e of graph.edges) {
+    const spec = sspec(e.source);
+    if (!spec?.locations.includes('onprem') || (e.source.props.location ?? spec.locations[0]) !== 'onprem') continue;
+    if (e.target.def.type === 'lakeflow-connect' || !serverless.some((s) => s.node.id === e.target.node.id) || onPremPath) continue;
+    out.push(makeFinding('network', `serverless-onprem:${e.target.node.id}`, 'warning', 'operations', {
+      title: 'Serverless compute cannot reach the datacentre',
+      what: `${e.target.label} runs on serverless compute and reads ${e.source.label}, which is on-premises.`,
+      why: 'ExpressRoute or VPN routes serve your VNet and classic compute. Serverless runs in the Databricks-managed plane and does not use them.',
+      fix: 'Read the source from classic compute in a VNet with a route to the datacentre, land files from on-premises, or add an NCC private endpoint to a Private Link service in front of the source (check availability).',
+      docs: [DOCS.serverlessNetworking], nodeIds: [e.target.node.id, e.source.node.id], tags: ['network'],
+    }));
   }
 
   // People and systems need a way in to private-only workspaces and endpoints.

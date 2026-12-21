@@ -11,7 +11,7 @@ import { Button, CategoryBadge, ComponentIcon, SEVERITY_STYLE, SectionLabel, Ven
 
 const EFFECT_LABEL = { cost: '$', validation: '✓', score: '★' } as const;
 
-function PropertyField({ def, value, onChange }: { def: PropertyDefinition; value: PropertyValue; onChange: (v: PropertyValue) => void }) {
+function PropertyField({ def, value, onChange }: { def: PropertyDefinition; value: PropertyValue | undefined; onChange: (v: PropertyValue | undefined) => void }) {
   const id = `prop-${def.key}`;
   const label = (
     <label htmlFor={id} className="flex items-center gap-1.5 text-[13px] text-soft">
@@ -42,6 +42,18 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
       </div>
     );
   }
+  if (def.optional && value === undefined) {
+    return (
+      <div className="py-2">
+        {label}
+        <div className="mt-1 flex items-center justify-between gap-2 rounded-control border border-dashed border-line px-2 py-1.5 text-[13px]">
+          <span className="text-muted">Not set: shown as a decision to make</span>
+          <button type="button" onClick={() => onChange(def.default)} className="text-[12px] text-primary underline underline-offset-2 hover:text-primary-hover">Set a value</button>
+        </div>
+        {help}
+      </div>
+    );
+  }
   return (
     <div className="py-2">
       {label}
@@ -60,6 +72,7 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
           className="w-full rounded-control border border-line bg-ink px-2 py-1.5 font-sans tabular-nums text-[13px]"
         />
         {def.unit && <span className="shrink-0 font-sans tabular-nums text-[11px] text-muted">{def.unit}</span>}
+        {def.optional && <button type="button" onClick={() => onChange(undefined)} className="shrink-0 text-[11.5px] text-muted underline underline-offset-2 hover:text-fg" aria-label={`Clear ${def.label}`}>Clear</button>}
       </div>
       {help}
     </div>
@@ -122,6 +135,19 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
 
   const node = arch.nodes.find((n) => n.id === nodeId);
   const def = node && getComponent(node.type);
+  if (node && !def) {
+    return (
+      <div className="p-4 text-[13px]">
+        <SectionLabel>Unsupported component</SectionLabel>
+        <p className="font-medium">{nodeLabel(node)}</p>
+        <p className="mt-1 text-soft">Type <code className="font-sans tabular-nums">{node.type}</code> is not in this version’s catalogue, so the engine cannot evaluate it. It stays on the canvas, with its original settings, so exporting the design keeps it.</p>
+        {Object.keys(node.props).length > 0 && (
+          <pre className="mt-3 max-h-48 overflow-auto rounded-control border border-line bg-ink p-2 text-[11.5px] text-soft">{JSON.stringify(node.props, null, 2)}</pre>
+        )}
+        <Button variant="danger" className="mt-4" onClick={() => store().removeNodes([node.id])}><Trash size={14} /> Remove component</Button>
+      </div>
+    );
+  }
   if (!node || !def) {
     return (
       <div className="p-4 text-sm text-muted">

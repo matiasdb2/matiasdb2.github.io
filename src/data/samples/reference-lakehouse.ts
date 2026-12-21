@@ -31,14 +31,14 @@ export function referenceLakehouse(): Architecture {
     n('lfc-erp', 'lakeflow-connect', C[1], R(1), { connector: 'sqlserver', hybridNetwork: true, tables: 120 }, 'ERP CDC'),
     n('lfc-crm', 'lakeflow-connect', C[1], R(2), { connector: 'salesforce', tables: 25, pipelineDbuPerHour: 2, hoursPerDay: 1 }, 'CRM sync'),
     n('eh', 'event-hubs', C[1], R(3), { throughputUnits: 4, eventsPerSecond: 3000, autoInflate: true, retentionDays: 3 }, 'POS events'),
-    n('adls', 'adls', C[2], R(1), { capacityTB: 80, retentionYears: 7, lifecyclePolicy: true, transactionsMillions: 300 }, 'industry-lake'),
+    n('adls', 'adls', C[2], R(1), { capacityTB: 80, retentionYears: 7, lifecyclePolicy: true, transactionsMillions: 300, directAccess: 'uc-only' }, 'industry-lake'),
     n('stream', 'structured-streaming', C[2], R(3), { latencySeconds: 30 }, 'POS stream'),
     // Lakehouse
     n('jobs', 'lakeflow-jobs', C[3], R(-1), { jobs: 4 }, 'medallion jobs'),
     n('ws', 'databricks-workspace', C[4], R(-1), { vnetInjection: true, onPremConnectivity: 'expressroute', publicNetworkAccess: 'disabled' }, 'industry-dbw'),
     n('etl', 'serverless-compute', C[3], R(0), { dbuPerHour: 16, hoursPerDay: 3 }, 'brz → slv → gld'),
     n('dlt', 'lakeflow-pipelines', C[3], R(1), { expectations: true }, 'CDC to silver'),
-    n('delta', 'delta-lake', C[4], R(1), { medallion: 'bronze-silver-gold', changeDataFeed: true }, 'medallion'),
+    n('delta', 'delta-lake', C[4], R(1), { medallion: 'bronze-silver-gold', changeDataFeed: true, rawLayerAccess: 'restricted' }, 'medallion'),
     // Serving & AI
     n('dbsql', 'dbsql-warehouse', C[5], R(0), { size: 'S', maxClusters: 2, hoursPerDay: 3, daysPerMonth: 30 }, 'gold SQL'),
     n('pbi', 'power-bi', C[6], R(0), { licensing: 'pro', creators: 25, viewers: 300, connectionMode: 'import', gateway: true }, 'Retail dashboards'),
@@ -80,7 +80,7 @@ export function referenceLakehouse(): Architecture {
   arch.annotations = referenceAnnotations();
   arch.settings = { environments: ['dev', 'uat', 'prod'] };
   arch.profile = {
-    ...arch.profile, production: true, streaming: true, onPremSources: true, sensitiveData: true, selfServiceBI: true,
+    ...arch.profile, residency: 'none', criticality: 'medium', regionalOutage: 'tolerate', production: true, streaming: true, onPremSources: true, sensitiveData: true, selfServiceBI: true,
     dataQuality: true, lineage: true, auditability: true, separationOfDuties: true, aiWorkloads: true,
     retentionYears: 7, requiredEnvironments: 3,
   };

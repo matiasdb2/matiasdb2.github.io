@@ -312,6 +312,10 @@ export const networkComponents: ComponentDefinition[] = [
         { value: 'full', label: 'Full internet access' },
         { value: 'restricted', label: 'Restricted to approved destinations' },
       ] },
+      { key: 'onPremPath', label: 'Private path to on-premises', type: 'select', default: 'none', affects: ['validation'], options: [
+        { value: 'none', label: 'None' },
+        { value: 'private-link-service', label: 'Private endpoint to a Private Link service in front of the source', hint: 'A load balancer in your VNet that forwards to the datacentre. Check current availability in your region.' },
+      ], help: 'Serverless compute does not use your VNet’s ExpressRoute or VPN route. It reaches on-premises systems only through a private endpoint rule to a service you expose.' },
     ],
     dependencies: [
       { capability: 'databricks-workspace', severity: 'error', reason: 'An NCC is attached to Azure Databricks workspaces.' },

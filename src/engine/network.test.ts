@@ -60,8 +60,9 @@ describe('network infrastructure', () => {
 
   it('private endpoints used from on-premises need DNS forwarding', () => {
     const nodes: NodeSpec[] = [['adls', 'adls'], ['ws', 'databricks-workspace'], ['pl', 'private-link'], ['vnet', 'vnet'], ['er', 'expressroute-gateway']];
-    expect(finding(design(nodes), 'network:hybrid-dns')?.severity).toBe('recommendation');
-    expect(finding(design([...nodes, ['dns', 'dns-private-resolver']]), 'network:hybrid-dns')?.severity).toBe('passed');
+    const links: [string, string][] = [['pl', 'adls']];
+    expect(finding(design(nodes, links), 'network:hybrid-dns')?.severity).toBe('recommendation');
+    expect(finding(design([...nodes, ['dns', 'dns-private-resolver']], links), 'network:hybrid-dns')?.severity).toBe('passed');
   });
 
   it('flags subnets without NSGs and gateways without a VNet', () => {

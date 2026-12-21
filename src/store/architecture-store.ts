@@ -27,7 +27,8 @@ interface State {
   newArchitecture: (mode: ArchitectureMode, scenarioId?: string | null) => void;
   loadArchitecture: (arch: Architecture) => void;
   addNode: (type: string, position?: { x: number; y: number }) => string;
-  setNodeProp: (id: string, key: string, value: PropertyValue) => void;
+  /** `undefined` clears an optional property back to "not set". */
+  setNodeProp: (id: string, key: string, value: PropertyValue | undefined) => void;
   setNodeLabel: (id: string, label: string) => void;
   moveNodes: (moves: { id: string; position: { x: number; y: number } }[], record: boolean) => void;
   removeNodes: (ids: string[]) => void;
@@ -109,7 +110,16 @@ export const useArchitectureStore = create<State>((set, get) => ({
     return node.id;
   },
   setNodeProp(id, key, value) {
-    get().apply((a) => ({ ...a, nodes: a.nodes.map((n) => (n.id === id ? { ...n, props: { ...n.props, [key]: value } } : n)) }));
+    get().apply((a) => ({
+      ...a,
+      nodes: a.nodes.map((n) => {
+        if (n.id !== id) return n;
+        const props = { ...n.props };
+        if (value === undefined) delete props[key];
+        else props[key] = value;
+        return { ...n, props };
+      }),
+    }));
   },
   setNodeLabel(id, label) {
     get().apply((a) => ({ ...a, nodes: a.nodes.map((n) => (n.id === id ? { ...n, label: label || undefined } : n)) }));

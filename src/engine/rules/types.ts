@@ -40,6 +40,10 @@ export interface FindingInput {
   nodeIds?: string[];
   tags: string[];
   weight?: number;
+  evidence?: string[];
+  assumption?: string;
+  basis?: 'requirement' | 'best-practice';
+  docs?: { label: string; url: string }[];
 }
 
 export function makeFinding(

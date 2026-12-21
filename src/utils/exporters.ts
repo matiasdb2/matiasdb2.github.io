@@ -7,6 +7,7 @@ import { getComponent, CATEGORY_LABELS, CATEGORY_ORDER } from '../data/component
 import { getScenario, DEFAULT_FREE_PROFILE } from '../data/scenarios';
 import { PRICING_DISCLAIMER } from '../data/pricing/illustrative-prices';
 import { DEFAULT_ASSUMPTIONS, nodeLabel, parseAnnotations } from '../engine/architecture';
+import { CURRENT_SCHEMA_VERSION, migrateArchitecture } from '../engine/migrations';
 import { resolveProps } from '../engine/conditions';
 import { normalizeEnvironmentName, normalizeEnvironments } from '../engine/environments';
 import type { Evaluation } from '../engine/evaluate';
@@ -24,8 +25,9 @@ export function toJSON(arch: Architecture, evaluation?: Evaluation): string {
       exportedAt: new Date().toISOString(),
       scenario: scenario ? { id: scenario.id, title: scenario.title, budgetUSD: scenario.budget.monthlyUSD } : null,
       architecture: arch,
+      // A snapshot for readers of the file. It is never read back: import recomputes everything.
       summary: evaluation
-        ? { score: evaluation.score.overall, grade: evaluation.score.grade, monthlyCostUSD: Math.round(evaluation.cost.total), findings: evaluation.validation.counts }
+        ? { note: 'Snapshot at export time; recalculated on import.', score: evaluation.score.overall, grade: evaluation.score.grade, monthlyCostUSD: Math.round(evaluation.cost.total), findings: evaluation.validation.counts }
         : undefined,
     },
     null,
@@ -33,9 +35,36 @@ export function toJSON(arch: Architecture, evaluation?: Evaluation): string {
   );
 }
 
-export type ParseResult = { ok: true; architecture: Architecture; warnings: string[] } | { ok: false; error: string };
+/** What an import changed or could not carry over. Shown before the canvas is replaced. */
+export interface ImportReport {
+  /** Schema version declared by the file (1 when absent). */
+  fromVersion: number;
+  /** Notes from schema migrations. */
+  migrated: string[];
+  /** Component types this version does not know; kept on the canvas as placeholders. */
+  unsupported: { type: string; count: number }[];
+  /** Settings the catalogue does not define, dropped (node label: key). */
+  unknownProps: string[];
+  /** Settings with a value of the wrong type or outside its options, replaced by the default. */
+  invalidValues: string[];
+  /** How many settings were missing and took their default value. */
+  defaultsApplied: number;
+  /** Other problems: skipped connections, invalid environment names. */
+  warnings: string[];
+}
 
-/** Parses either an export envelope or a bare Architecture, validating and normalising it. */
+export type ParseResult = { ok: true; architecture: Architecture; warnings: string[]; report: ImportReport } | { ok: false; error: string };
+
+/** True when the import changes or drops something the user should see before continuing. */
+export function importNeedsReview(r: ImportReport): boolean {
+  return r.migrated.length > 0 || r.unsupported.length > 0 || r.unknownProps.length > 0 || r.invalidValues.length > 0 || r.warnings.length > 0;
+}
+
+/**
+ * Parses either an export envelope or a bare Architecture, migrating and normalising it.
+ * Derived values in the file (score, cost, findings) are ignored: the engine recomputes them.
+ * Unknown component types are kept, with their original settings, as unsupported placeholders.
+ */
 export function parseArchitectureJSON(text: string): ParseResult {
   let data: unknown;
   try {
@@ -44,52 +73,80 @@ export function parseArchitectureJSON(text: string): ParseResult {
     return { ok: false, error: 'The file is not valid JSON.' };
   }
   const obj = data as Record<string, unknown>;
-  const raw = (obj && typeof obj === 'object' && 'architecture' in obj ? obj.architecture : obj) as Partial<Architecture> | null;
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) {
+  const raw0 = (obj && typeof obj === 'object' && 'architecture' in obj ? obj.architecture : obj) as Record<string, unknown> | null;
+  if (!raw0 || typeof raw0 !== 'object' || !Array.isArray(raw0.nodes) || !Array.isArray(raw0.edges)) {
     return { ok: false, error: 'This does not look like an Architecture Studio export (missing nodes/edges).' };
   }
+  const { doc, fromVersion, notes } = migrateArchitecture(raw0);
+  const raw = doc as Partial<Architecture>;
   const warnings: string[] = [];
+  const unknownProps: string[] = [];
+  const invalidValues: string[] = [];
+  const unsupportedCount = new Map<string, number>();
+  let defaultsApplied = 0;
   const nodes: ArchitectureNode[] = [];
   for (const n of raw.nodes as ArchitectureNode[]) {
-    if (!n || typeof n.id !== 'string' || typeof n.type !== 'string') continue;
-    const def = getComponent(n.type);
-    if (!def) {
-      warnings.push(`Unknown component type "${n.type}" was skipped.`);
+    if (!n || typeof n.id !== 'string' || typeof n.type !== 'string') {
+      warnings.push('A component without an id or type was skipped.');
       continue;
     }
     const x = Number(n.position?.x);
     const y = Number(n.position?.y);
-    nodes.push({
-      id: n.id,
-      type: n.type,
-      label: typeof n.label === 'string' ? n.label : undefined,
-      position: { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 },
-      props: resolveProps(def, n.props),
-    });
+    const position = { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 };
+    const label = typeof n.label === 'string' ? n.label : undefined;
+    const stored = n.props && typeof n.props === 'object' ? n.props : {};
+    const def = getComponent(n.type);
+    if (!def) {
+      unsupportedCount.set(n.type, (unsupportedCount.get(n.type) ?? 0) + 1);
+      nodes.push({ id: n.id, type: n.type, label, position, props: { ...stored } });
+      continue;
+    }
+    const name = label || def.shortName;
+    const props = resolveProps(def, stored);
+    for (const key of Object.keys(stored)) if (!def.properties.some((p) => p.key === key)) unknownProps.push(`${name}: ${key}`);
+    for (const p of def.properties) {
+      const v = stored[p.key];
+      if (v === undefined) {
+        if (!(p.type === 'number' && p.optional)) defaultsApplied++;
+      } else if (props[p.key] !== v && !(p.type === 'number' && typeof v === 'number')) {
+        invalidValues.push(`${name}: ${p.label} (${JSON.stringify(v)})`);
+      }
+    }
+    nodes.push({ id: n.id, type: n.type, label, position, props });
   }
   const ids = new Set(nodes.map((n) => n.id));
   const edges: ArchitectureEdge[] = (raw.edges as ArchitectureEdge[]).filter(
     (e) => e && typeof e.id === 'string' && ids.has(e.source) && ids.has(e.target) && e.source !== e.target,
   );
-  if (edges.length < raw.edges.length) warnings.push(`${raw.edges.length - edges.length} connection(s) referenced missing components and were skipped.`);
+  if (edges.length < raw.edges!.length) warnings.push(`${raw.edges!.length - edges.length} connection(s) referenced missing components and were skipped.`);
   const rawEnvs: unknown[] = Array.isArray(raw.settings?.environments) ? raw.settings!.environments : ['prod'];
   const envs = normalizeEnvironments(rawEnvs);
   const invalidEnvs = rawEnvs.filter((e) => normalizeEnvironmentName(e) === null);
   if (invalidEnvs.length) warnings.push(`Skipped environment name(s) that are not valid identifiers: ${invalidEnvs.map((e) => JSON.stringify(e)).join(', ')}.`);
   const scenarioId = typeof raw.scenarioId === 'string' && getScenario(raw.scenarioId) ? raw.scenarioId : null;
+  if (typeof raw.scenarioId === 'string' && !scenarioId) warnings.push(`Scenario "${raw.scenarioId}" is not available; the design opens in free mode.`);
+  const annotations = parseAnnotations((raw as { annotations?: unknown }).annotations, warnings);
+  const unsupported = [...unsupportedCount].map(([type, count]) => ({ type, count }));
   const now = new Date().toISOString();
+  const report: ImportReport = { fromVersion, migrated: notes, unsupported, unknownProps, invalidValues, defaultsApplied, warnings };
+  const legacyWarnings = [
+    ...notes,
+    ...unsupported.map((u) => `Component type "${u.type}" (${u.count}) is not supported by this version; kept as a placeholder.`),
+    ...warnings,
+  ];
   return {
     ok: true,
-    warnings,
+    warnings: legacyWarnings,
+    report,
     architecture: {
-      schemaVersion: 1,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       id: typeof raw.id === 'string' ? raw.id : `arch-import-${Date.now().toString(36)}`,
       name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : 'Imported architecture',
       mode: scenarioId ? (raw.mode === 'free' ? 'free' : 'guided') : 'free',
       scenarioId,
       nodes,
       edges,
-      annotations: parseAnnotations((raw as { annotations?: unknown }).annotations),
+      annotations,
       settings: { environments: envs.length ? envs : ['prod'] },
       assumptions: {
         ...DEFAULT_ASSUMPTIONS,

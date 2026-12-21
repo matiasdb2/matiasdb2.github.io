@@ -35,6 +35,8 @@ test('guided design journey: scenario → build → validate → cost → score 
   // Configure: select ADLS and change retention.
   await nodes.nth(0).click({ position: { x: 30, y: 12 } });
   await expect(page.getByRole('tab', { name: 'Inspect' })).toHaveAttribute('aria-selected', 'true');
+  // Retention starts unset: it is a workload decision, not a default.
+  await page.getByRole('button', { name: 'Set a value' }).click();
   await page.locator('#prop-retentionYears').fill('7');
 
   // Validate: errors exist because governance, ingestion etc. are missing.
