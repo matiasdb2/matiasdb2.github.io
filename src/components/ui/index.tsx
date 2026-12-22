@@ -5,6 +5,7 @@ import {
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap, Box,
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
   ArrowUpFromLine, BrickWall, Castle, Network, Route, Signpost, Waypoints,
+  AppWindow, Braces, FolderArchive, LayoutDashboard, ShieldEllipsis,
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentCategory, ComponentDefinition, Severity } from '../../types';
@@ -16,6 +17,7 @@ const ICONS: Record<string, LucideIcon> = {
   Package, Radio, Rocket, ScanSearch, Search, Server, ShieldCheck, Sparkles, Table2, Workflow, Zap,
   Briefcase, Building2, Cloud, Contact, DatabaseZap, FolderSync, HardDrive, Share2, Snowflake, Webhook,
   ArrowUpFromLine, BrickWall, Castle, Network, Route, Signpost, Waypoints,
+  AppWindow, Braces, FolderArchive, LayoutDashboard, ShieldEllipsis,
 };
 
 /** Component icon, coloured by what the component does (its category), not by vendor. */

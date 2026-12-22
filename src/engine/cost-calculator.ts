@@ -80,6 +80,31 @@ export function adlsMonthly(p: PropertyValues, price: PriceFn): ModelResult {
   return { lines, notes };
 }
 
+const AI_FUNCTION_TASKS: Record<string, { label: string; unit: string }> = {
+  light: { label: 'classify or decide', unit: 'thousand rows' },
+  extract: { label: 'extract', unit: 'thousand rows' },
+  parse: { label: 'parse documents', unit: 'thousand pages' },
+};
+
+/** Adds AI Functions inference to the compute that calls them; the compute itself is billed as usual. */
+function withAiFunctions(model: CostModel): CostModel {
+  return (p, price, hpm) => {
+    const r = model(p, price, hpm);
+    const mode = str(p, 'aiFunctions', 'none');
+    if (mode === 'ai-query') return { ...r, notes: [...(r.notes ?? []), 'ai_query tokens are billed on the model endpoint it calls.'] };
+    if (mode !== 'task') return r;
+    const task = str(p, 'aiFunctionWorkload', 'light');
+    const t = AI_FUNCTION_TASKS[task] ?? AI_FUNCTION_TASKS.light;
+    const qty = num(p, 'aiFunctionThousands');
+    return {
+      ...r,
+      lines: [...r.lines, line(`AI Functions inference (${t.label})`, qty, t.unit, price(`aiFunctions.${task}` as PriceKey))],
+      notes: [...(r.notes ?? []), 'AI Functions inference is billed on top of the compute that runs the query. Rates vary with text length and document complexity.'],
+      ...(qty === 0 ? { incomplete: 'AI Functions volume not estimated: set rows or pages per month.' } : {}),
+    };
+  };
+}
+
 export const COST_MODELS: Record<string, CostModel> = {
   included: () => ({ lines: [], includedElsewhere: true, notes: ['No separate charge — billed through the compute or service that runs it.'] }),
 
@@ -203,13 +228,13 @@ export const COST_MODELS: Record<string, CostModel> = {
     };
   },
 
-  'serverless-compute': (p, price) => {
+  'serverless-compute': withAiFunctions((p, price) => {
     const factor = str(p, 'performanceMode') === 'standard' ? price('serverless.standardModeFactor') : 1;
     const dbu = num(p, 'dbuPerHour') * factor * num(p, 'hoursPerDay') * num(p, 'daysPerMonth', 30);
     return { lines: [line(`Serverless DBUs (${str(p, 'performanceMode')} mode)`, dbu, 'DBU', price('dbu.serverlessJobs'))], notes: ['VM cost is included in the serverless DBU price.'] };
-  },
+  }),
 
-  'lakeflow-pipelines': (p, price) => {
+  'lakeflow-pipelines': withAiFunctions((p, price) => {
     const hoursPerDay = str(p, 'mode') === 'continuous' ? 24 : num(p, 'hoursPerDay');
     const hours = hoursPerDay * 30;
     if (bool(p, 'serverless')) {
@@ -224,9 +249,9 @@ export const COST_MODELS: Record<string, CostModel> = {
       ],
       notes: ['Classic pipelines assumed on Standard_D8ds_v5 nodes.'],
     };
-  },
+  }),
 
-  'dbsql-warehouse': (p, price) => {
+  'dbsql-warehouse': withAiFunctions((p, price) => {
     const type = str(p, 'warehouseType', 'serverless');
     const dbuPerHour = SQL_WAREHOUSE_DBU[str(p, 'size', 'S')] ?? 12;
     const minC = num(p, 'minClusters', 1);
@@ -237,7 +262,7 @@ export const COST_MODELS: Record<string, CostModel> = {
     const lines = [line(`${type[0].toUpperCase()}${type.slice(1)} warehouse DBUs`, dbu, 'DBU', price(`dbu.sql.${type}` as PriceKey))];
     if (type !== 'serverless') lines.push(line('Warehouse VMs (approx.)', dbu, 'DBU-hours', price('sql.vmPerDbu')));
     return { lines, notes: [`Average ${round1(avgClusters)} active clusters (scale-out assumed 25% of the time).`] };
-  },
+  }),
 
   'model-serving': (p, price) => {
     const purpose = str(p, 'purpose', 'custom-model');
@@ -258,6 +283,31 @@ export const COST_MODELS: Record<string, CostModel> = {
     const share = bool(p, 'scaleToZero') ? num(p, 'activeShare', 100) / 100 : 1;
     const hours = num(p, 'hoursPerDay') * 30 * share;
     return { lines: [line('Endpoint hours', hours, 'endpoint-hours', price(`serving.${str(p, 'size', 'cpu.small')}` as PriceKey))] };
+  },
+
+  'databricks-apps': (p, price) => {
+    const dbuPerHour = { medium: 0.5, large: 1, xlarge: 3 }[str(p, 'size', 'medium')] ?? 0.5;
+    const hours = num(p, 'hoursPerDay', 24) * num(p, 'daysPerMonth', 30);
+    return {
+      lines: [line(`App compute (${str(p, 'size', 'medium')})`, dbuPerHour * hours, 'DBU', price('dbu.apps'))],
+      notes: ['Billed for every hour the app is running, with or without users. A stopped app is not billed.'],
+    };
+  },
+
+  'aibi-dashboards': () => ({
+    lines: [],
+    includedElsewhere: true,
+    notes: ['No separate charge: queries are billed on the SQL warehouse. Genie is free for users until 31 January 2027; calls by service principals are billed.'],
+  }),
+
+  'unity-gateway': (p) => {
+    const logging = bool(p, 'usageTracking') || bool(p, 'inferenceTables');
+    return {
+      lines: [],
+      includedElsewhere: !logging,
+      notes: ['Model tokens are billed on the model endpoint or by the external provider, not by the gateway.'],
+      ...(logging ? { incomplete: 'Usage tracking and inference tables are billed per KB of logged payload; this estimate does not include them.' } : {}),
+    };
   },
 
   'vector-search': (p, price, hpm) => ({ lines: [line('Endpoint units', num(p, 'endpointUnits', 1) * hpm, 'unit-hours', price('vectorSearch.unit'))] }),

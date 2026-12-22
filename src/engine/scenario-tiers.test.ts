@@ -124,7 +124,10 @@ const REFERENCE: Record<string, () => Architecture> = {
     ['emb', 'model-serving', { purpose: 'embedding', billing: 'pay-per-token', inputTokensMillions: 50 }],
     ['llm', 'model-serving', { purpose: 'llm', billing: 'pay-per-token', inputTokensMillions: 300, outputTokensMillions: 30 }],
     ['vs', 'vector-search', { endpointUnits: 1, vectorsMillions: 1.5 }], ['mlflow', 'mlflow'],
-  ], [['src', 'lc'], ['lc', 'adls'], ['delta', 'vs'], ['emb', 'vs'], ['vs', 'llm'], ['ws', 'llm'], ['ws', 'emb'], ['ws', 'vs'], ['uc', 'vs'], ['uc', 'llm'], ['llm', 'mlflow'], ['llm', 'mon']], 50, ['dev', 'prod']),
+    ['app', 'databricks-apps', { purpose: 'agent', authorization: 'user', privateIngress: true, hoursPerDay: 12, daysPerMonth: 22 }],
+    ['gw', 'unity-gateway', { usageTracking: true, rateLimits: true, guardrails: true }],
+  ], [['src', 'lc'], ['lc', 'adls'], ['delta', 'vs'], ['emb', 'vs'], ['vs', 'llm'], ['ws', 'llm'], ['ws', 'emb'], ['ws', 'vs'], ['uc', 'vs'], ['uc', 'llm'], ['llm', 'mlflow'], ['llm', 'mon'],
+    ['llm', 'app'], ['ws', 'app'], ['uc', 'app'], ['gw', 'llm'], ['gw', 'emb'], ['ws', 'gw']], 50, ['dev', 'prod']),
   'hard-cross-region-dr': () => {
     const a = hard('hard-cross-region-dr', [
       ['src', 'source-sqlserver', { location: 'cloud', authentication: 'entra' }],

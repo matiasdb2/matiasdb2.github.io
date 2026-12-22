@@ -85,7 +85,19 @@ export type Capability =
   /** Turns text into vectors; needed to build and query a vector index. */
   | 'embedding-inference'
   /** A processing step masks, tokenises, hashes or anonymises sensitive fields. */
-  | 'pipeline-protection';
+  | 'pipeline-protection'
+  /** Hosts an application that users open (Databricks Apps). */
+  | 'app-runtime'
+  /** Central policies over model and MCP access: permissions, rate limits, guardrails. */
+  | 'ai-governance'
+  /** Token usage, latency and requester of AI calls are recorded. */
+  | 'ai-telemetry'
+  /** SQL or pipeline code calls AI Functions (ai_classify, ai_extract, ai_query…). */
+  | 'ai-functions'
+  /** Non-tabular files governed by Unity Catalog (volumes). */
+  | 'governed-files'
+  /** Natural-language questions over governed data (Genie). */
+  | 'nl-query';
 
 export type PropertyValue = number | string | boolean;
 export type PropertyValues = Record<string, PropertyValue>;

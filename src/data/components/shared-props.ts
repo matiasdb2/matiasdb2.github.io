@@ -51,3 +51,39 @@ export const PII_METHOD_LABEL: Record<string, string> = {
   hash: 'hashing (pseudonymised, not anonymous)',
   anonymise: 'aggregation or anonymisation (irreversible)',
 };
+
+/**
+ * AI Functions run on the compute that calls them (SQL warehouse, notebook, pipeline), so they are a
+ * property of that compute, not a separate service. Task functions bill their inference separately.
+ */
+export const AI_FUNCTION_PROPS: PropertyDefinition[] = [
+  {
+    key: 'aiFunctions', label: 'AI Functions in this code', type: 'select', default: 'none', affects: ['cost', 'validation'],
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'task', label: 'Task functions', hint: 'ai_classify, ai_extract, ai_parse_document…' },
+      { value: 'ai-query', label: 'ai_query against a model endpoint', hint: 'Tokens billed on the endpoint' },
+    ],
+    help: 'AI Functions are not available on Classic SQL warehouses. The compute running the query is billed as usual; inference is billed separately.',
+  },
+  {
+    key: 'aiFunctionWorkload', label: 'Main task', type: 'select', default: 'light', affects: ['cost'], visibleWhen: { prop: 'aiFunctions', eq: 'task' },
+    options: [
+      { value: 'light', label: 'Classify, sentiment or decide on short text' },
+      { value: 'extract', label: 'Extract fields' },
+      { value: 'parse', label: 'Parse documents (ai_parse_document)' },
+    ],
+  },
+  {
+    key: 'aiFunctionThousands', label: 'Rows or pages per month', type: 'number', default: 0, min: 0, max: 1000000, step: 10, unit: 'thousand', affects: ['cost'], visibleWhen: { prop: 'aiFunctions', eq: 'task' },
+    help: 'Thousands of rows (or pages, for document parsing) processed per month.',
+  },
+];
+
+export const AI_FUNCTIONS_GRANT: CapabilityGrant = { capability: 'ai-functions', when: { prop: 'aiFunctions', neq: 'none' } };
+
+/** ai_query calls a model endpoint, which must exist. */
+export const AI_QUERY_DEPENDENCY = {
+  capability: 'model-serving' as const, severity: 'warning' as const, when: { prop: 'aiFunctions', eq: 'ai-query' },
+  reason: 'ai_query calls a Model Serving endpoint (a Foundation Model API, a provisioned endpoint or an external model). Add the endpoint so its token cost is counted.',
+};

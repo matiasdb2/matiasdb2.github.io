@@ -162,6 +162,10 @@ export const ILLUSTRATIVE_PRICES = {
   'fmapi.small.input': { value: 0.15, unit: 'per 1M input tokens', label: 'Foundation Model API, small model — input', group: 'AI' },
   'fmapi.small.output': { value: 0.6, unit: 'per 1M output tokens', label: 'Foundation Model API, small model — output', group: 'AI' },
   'fmapi.embedding.input': { value: 0.1, unit: 'per 1M tokens', label: 'Foundation Model API, embedding model', group: 'AI' },
+  'dbu.apps': { value: 0.75, unit: 'per DBU', label: 'Databricks Apps (all-purpose serverless)', group: 'Databricks' },
+  'aiFunctions.light': { value: 0.3, unit: 'per 1,000 rows', label: 'AI Functions: classify, sentiment, decide (short text)', group: 'AI' },
+  'aiFunctions.extract': { value: 3, unit: 'per 1,000 rows', label: 'AI Functions: extract fields', group: 'AI' },
+  'aiFunctions.parse': { value: 1.5, unit: 'per 1,000 pages', label: 'AI Functions: parse documents', group: 'AI' },
 } as const satisfies Record<string, UnitPrice>;
 
 export type PriceKey = keyof typeof ILLUSTRATIVE_PRICES;

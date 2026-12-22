@@ -104,8 +104,7 @@ export default function StudioPage() {
       <div className="relative flex min-h-0 flex-1">
         {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel"><ComponentLibrary /></aside>}
         <section className="relative min-w-0 flex-1" aria-label="Canvas">
-          <ArchitectureCanvas evaluation={evaluation} />
-          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2">{statusBar}</div>
+          <ArchitectureCanvas evaluation={evaluation} status={statusBar} />
         </section>
         {desktop && (
           // Collapsing only animates the width: the panel stays mounted, so the active tab and

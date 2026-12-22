@@ -239,8 +239,8 @@ export const sourceComponents: ComponentDefinition[] = [
     name: 'SaaS application',
     shortName: 'SaaS app',
     icon: 'Contact',
-    tagline: 'Workday, ServiceNow, NetSuite, HubSpot, GA4',
-    description: 'A SaaS application with a Lakeflow Connect connector: Workday reports, ServiceNow, NetSuite, HubSpot or Google Analytics 4. Pick the application; ADF or custom API code cover others.',
+    tagline: 'Workday, ServiceNow, NetSuite, HubSpot, GA4 or any other API',
+    description: 'A SaaS application. Workday reports, ServiceNow, NetSuite, HubSpot and Google Analytics 4 have Lakeflow Connect connectors; for any other application, pick Other and name it in the label, then use ADF or custom API code.',
     extraProps: [
       { key: 'app', label: 'Application', type: 'select', default: 'workday', affects: ['validation'], options: [
         { value: 'workday', label: 'Workday (reports)' },
@@ -248,7 +248,13 @@ export const sourceComponents: ComponentDefinition[] = [
         { value: 'netsuite', label: 'NetSuite' },
         { value: 'hubspot', label: 'HubSpot' },
         { value: 'ga4', label: 'Google Analytics 4' },
+        { value: 'other', label: 'Other (no managed connector)', hint: 'For example Freshdesk or Zendesk' },
       ] },
+      { key: 'incremental', label: 'Extraction', type: 'select', default: 'cursor', affects: ['validation'], options: [
+        { value: 'cursor', label: 'Incremental (changed since the last run)' },
+        { value: 'full', label: 'Full extract every run' },
+        { value: 'unknown', label: 'Not known yet' },
+      ], help: 'Full extracts are simple but hit API rate limits and grow with the data. Some APIs keep only a limited history, so a missed window cannot be fetched again.' },
     ],
     useCases: ['HR, IT service and marketing analytics'],
     limitations: ['Vendor API limits and authentication models differ per app'],

@@ -34,4 +34,10 @@ export const DOCS = {
   accessConnector: ms('Use Azure managed identities in Unity Catalog to access storage', 'azure/databricks/connect/unity-catalog/cloud-storage/azure-managed-identities'),
   rbacScope: ms('Understand scope for Azure RBAC', 'azure/role-based-access-control/scope-overview'),
   pim: ms('What is Microsoft Entra Privileged Identity Management?', 'entra/id-governance/privileged-identity-management/pim-configure'),
+  appsAuth: ms('Configure authorization in a Databricks app', 'azure/databricks/dev-tools/databricks-apps/auth'),
+  appsNetworking: ms('Networking for Databricks Apps', 'azure/databricks/dev-tools/databricks-apps/networking'),
+  aiUsageTracking: ms('Track model usage with Unity Gateway', 'azure/databricks/ai-gateway/usage-tracking'),
+  dashboardSharing: ms('Share an AI/BI dashboard', 'azure/databricks/dashboards/share/share'),
+  managedVsExternal: ms('Unity Catalog managed and external tables and volumes', 'azure/databricks/data-governance/unity-catalog/managed-versus-external'),
+  bicep: ms('What is Bicep?', 'azure/azure-resource-manager/bicep/overview'),
 } satisfies Record<string, DocLink>;

@@ -86,7 +86,31 @@ export const sourcesRule: ValidationRule = {
       }
 
       let configured = true;
-      if (method === 'lakeflow-connect' && spec.connector) {
+      const noConnector = s.def.type === 'source-saas-app' && s.props.app === 'other';
+      if (method === 'lakeflow-connect' && noConnector) {
+        configured = false;
+        out.push(makeFinding('sources', `no-connector:${id}`, 'warning', 'maintainability', {
+          title: `${s.label} has no managed connector`,
+          what: `${s.label} is set to an application without a Lakeflow Connect connector, but it is ingested through ${target.label}.`,
+          why: 'Lakeflow Connect only reads applications it has a connector for. Anything else needs Data Factory or code that calls the API.',
+          fix: 'Set the ingestion method to Data Factory or custom code, and connect the source to that component.',
+          suggestedComponents: ['adf', 'serverless-compute', 'azure-functions'],
+          nodeIds: [id, target.node.id],
+          tags: ['sources', 'ingestion', 'saas'],
+        }));
+      }
+      if (s.def.type === 'source-saas-app' && s.props.incremental === 'full' && profile.production) {
+        out.push(makeFinding('sources', `full-extract:${id}`, 'recommendation', 'cost', {
+          title: `${s.label} is extracted in full every run`,
+          what: `${s.label} is read completely on every run instead of only what changed.`,
+          why: 'SaaS APIs have rate limits. Full extracts take longer and use more of the limit as the data grows, and they hide deletes unless you compare snapshots.',
+          fix: 'Use an incremental cursor (an updated-since field or change feed) if the API offers one, and keep full extracts for small reference objects.',
+          nodeIds: [id],
+          tags: ['sources', 'ingestion', 'saas'],
+          weight: 0.5,
+        }));
+      }
+      if (method === 'lakeflow-connect' && spec.connector && !noConnector) {
         const want = spec.connector(s.props);
         if (target.props.connector !== want) {
           configured = false;

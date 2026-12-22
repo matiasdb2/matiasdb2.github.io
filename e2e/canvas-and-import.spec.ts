@@ -77,3 +77,22 @@ test('import previews changes, keeps unknown components and can be cancelled', a
   await expect(page.getByTestId('canvas-node')).toHaveCount(1);
   await expect(page.getByTestId('canvas-node-unsupported')).toHaveCount(1);
 });
+
+test('the legend toggle stays clickable with the side panel open', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/studio?sample=reference');
+  await expect(page.getByTestId('canvas-node')).toHaveCount(35);
+  await expect(page.getByRole('complementary', { name: 'Side panel' })).toBeVisible();
+  const legend = page.getByLabel('Edge legend');
+  const status = page.getByLabel('Design status');
+  const a = (await legend.boundingBox())!;
+  const b = (await status.boundingBox())!;
+  const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  expect(overlap).toBe(false);
+
+  // A real click, not a programmatic one: nothing may cover the button.
+  await page.getByRole('button', { name: 'Hide legend' }).click();
+  await expect(legend).toBeHidden();
+  await page.getByRole('button', { name: /Legend/ }).click();
+  await expect(legend).toBeVisible();
+});
