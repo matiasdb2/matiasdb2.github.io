@@ -670,17 +670,10 @@ export const networkRule: ValidationRule = {
           }));
         }
       }
-    } else if (!privateLink.length && graph.has('lake-storage') && profile.production) {
-      out.push(makeFinding('network', 'private-optional', 'recommendation', 'security', {
-        title: 'Consider private endpoints',
-        what: 'Storage and Databricks use public endpoints.',
-        why: 'For non-sensitive data this can be acceptable, but private endpoints are the enterprise default.',
-        fix: 'Add Private Link when the organisation’s policy requires it.',
-        suggestedComponents: ['private-link'],
-        tags: ['network'],
-        weight: 0.5,
-      }));
     }
+    // Without sensitive or regulated data, public endpoints are acceptable: the validation panel
+    // lists Private Link under "Not required for this workload" with the reason, instead of a
+    // recommendation that would contradict it.
 
     for (const pl of privateLink) {
       if (pl.props.privateDns === false) {

@@ -39,14 +39,33 @@ export function coverageOf(findings: Finding[]): Scorecard['coverage'] {
 }
 const PRIORITY_WEIGHT = { must: 3, should: 2, could: 1 } as const;
 
+/**
+ * Which findings count towards a dimension score:
+ * - decisions still open (`unknown`) never do: they lower coverage instead;
+ * - a finding whose root cause is another open finding is already penalised through it;
+ * - a satisfied component dependency is a prerequisite, not a quality: it earns no credit,
+ *   so adding components does not raise the score by itself. Unmet dependencies still count.
+ */
+export function scoredFindings(findings: Finding[]): Finding[] {
+  return findings.filter((f) => f.severity !== 'unknown' && !f.rootCause && !(f.ruleId === 'component-dependencies' && f.severity === 'passed'));
+}
+
+/**
+ * Dimension score from its findings. Each rule's checks are averaged first, then rules are
+ * averaged by their heaviest check, so a rule that emits one finding per component cannot
+ * outweigh a rule that emits one finding for the whole design.
+ */
 function findingsScore(findings: Finding[]): number | null {
+  const byRule = new Map<string, Finding[]>();
+  for (const f of scoredFindings(findings)) byRule.set(f.ruleId, [...(byRule.get(f.ruleId) ?? []), f]);
   let total = 0;
   let credit = 0;
-  for (const f of findings) {
-    if (f.severity === 'unknown') continue;
-    const w = f.weight ?? 1;
-    total += w;
-    credit += w * SEVERITY_CREDIT[f.severity];
+  for (const fs of byRule.values()) {
+    const w = fs.reduce((s, f) => s + (f.weight ?? 1), 0);
+    const ruleScore = fs.reduce((s, f) => s + (f.weight ?? 1) * SEVERITY_CREDIT[f.severity as Exclude<Severity, 'unknown'>], 0) / w;
+    const ruleWeight = Math.max(...fs.map((f) => f.weight ?? 1));
+    total += ruleWeight;
+    credit += ruleWeight * ruleScore;
   }
   return total === 0 ? null : (100 * credit) / total;
 }
@@ -79,8 +98,10 @@ export function grade(score: number): Scorecard['grade'] {
 export function scoreArchitecture(validation: ValidationReport, cost: CostReport, nodeCount: number): Scorecard {
   const method = [
     'Each validation check contributes to one dimension: passed = 100%, recommendation = 85%, warning = 45%, error = 0%, weighted by importance.',
+    'Checks are averaged per rule first, then rules are averaged within the dimension, so a rule that checks every component does not outweigh one that checks the whole design.',
+    'Adding components does not raise the score by itself: a satisfied dependency earns no credit, and a finding caused by another open finding (for example "needs a catalog" when there is no catalog) is shown with its cause and counted once.',
     'Requirements coverage weights scenario requirements by priority (must 3, should 2, could 1).',
-    'Cost efficiency blends budget fit (60%) with cost-related checks (40%) when a budget exists.',
+    'Cost efficiency blends budget fit (60%) with the other cost checks (40%) when a budget exists; the budget finding itself is not counted twice.',
     `The overall score is the weighted average of the dimensions that apply (${DIMENSIONS.map((d) => `${d.label} ${Math.round(d.weight * 100)}%`).join(', ')}).`,
     'Caps then apply: unmet mandatory security requirement → max 55; security error → max 59; any other error → max 74; any unmet mandatory requirement → max 79.',
     'Checks marked "decision needed" are left out of the score. They lower the coverage indicator instead, so a high score with many open decisions reads as less certain.',
@@ -117,7 +138,8 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
       explanation = score === null ? 'No scenario requirements (free mode).' : `${met} of ${validation.requirements.length} scenario requirements met, weighted by priority.`;
       return { dimension, label, weight, score, explanation, passed: met, issues: validation.requirements.length - met };
     }
-    const fromFindings = findingsScore(fs);
+    // With a budget, budget fit is scored directly; the budget findings would count it twice.
+    const fromFindings = findingsScore(dimension === 'cost' && cost.utilization !== null ? fs.filter((f) => f.ruleId !== 'budget') : fs);
     if (dimension === 'cost' && cost.utilization !== null) {
       const b = budgetScore(cost.utilization);
       score = fromFindings === null ? b : 0.6 * b + 0.4 * fromFindings;

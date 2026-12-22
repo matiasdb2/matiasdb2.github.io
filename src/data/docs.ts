@@ -38,6 +38,10 @@ export const DOCS = {
   appsNetworking: ms('Networking for Databricks Apps', 'azure/databricks/dev-tools/databricks-apps/networking'),
   aiUsageTracking: ms('Track model usage with Unity Gateway', 'azure/databricks/ai-gateway/usage-tracking'),
   dashboardSharing: ms('Share an AI/BI dashboard', 'azure/databricks/dashboards/share/share'),
+  azureBudgets: ms('Create and manage budgets (Cost Management)', 'azure/cost-management-billing/costs/tutorial-acm-create-budgets'),
+  databricksBudgets: ms('Create and monitor budgets (Azure Databricks)', 'azure/databricks/admin/account-settings/budgets'),
+  computePolicies: ms('Create and manage classic compute policies', 'azure/databricks/admin/clusters/policies'),
+  usagePolicies: ms('Attribute usage with serverless usage policies', 'azure/databricks/admin/usage/budget-policies'),
   managedVsExternal: ms('Unity Catalog managed and external tables and volumes', 'azure/databricks/data-governance/unity-catalog/managed-versus-external'),
   bicep: ms('What is Bicep?', 'azure/azure-resource-manager/bicep/overview'),
 } satisfies Record<string, DocLink>;

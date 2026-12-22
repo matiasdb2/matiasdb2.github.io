@@ -12,10 +12,14 @@ function FindingItem({ f }: { f: Finding }) {
     <details className="group rounded-control border border-line bg-panel open:bg-raised" data-testid={`finding-${f.severity}`}>
       <summary className="flex cursor-pointer list-none items-start gap-2 px-3 py-2 text-[13px]">
         <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${s.dot}`} aria-hidden />
-        <span className="flex-1">{f.title}</span>
+        <span className="flex-1">
+          {f.title}
+          {f.rootCause && <span className="block text-[11.5px] text-muted" data-testid="finding-root-cause">Follows from: {f.rootCause.title}</span>}
+        </span>
         <span className={`font-sans tabular-nums text-[10px] uppercase ${s.text}`}>{s.label}</span>
       </summary>
       <div className="space-y-2 border-t border-line px-3 py-2.5 text-[13px] leading-relaxed">
+        {f.rootCause && <p className="text-soft">Fixing “{f.rootCause.title}” resolves this too, so the score counts it once.</p>}
         <p><b className="font-medium text-fg">What: </b><span className="text-soft">{f.what}</span></p>
         <p><b className="font-medium text-fg">Why it matters: </b><span className="text-soft">{f.why}</span></p>
         {f.affectedRequirements?.length ? <p><b className="font-medium text-fg">Affects: </b><span className="text-soft">{f.affectedRequirements.map((r) => r.title).join('; ')}</span></p> : null}
@@ -50,9 +54,18 @@ function FindingItem({ f }: { f: Finding }) {
 const GROUP_LABEL: Record<Severity, string> = { error: 'Errors', warning: 'Warnings', recommendation: 'Recommendations', unknown: 'Decisions needed', passed: 'Passed' };
 
 export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
-  const { findings, counts, requirements } = evaluation.validation;
+  const { findings, counts, requirements, notRequired } = evaluation.validation;
   const [show, setShow] = useState<Severity | 'all'>('all');
   const groups: Severity[] = ['error', 'warning', 'recommendation', 'unknown', 'passed'];
+  const notRequiredSection = notRequired.length > 0 ? (
+    <section aria-label="Not required for this workload" data-testid="not-required" className="mb-3 mt-4 rounded-control border border-line bg-raised p-3">
+      <SectionLabel>Not required for this workload</SectionLabel>
+      <p className="mb-2 text-[12px] text-muted">Controls that are often added by habit. This design leaves them out, and the workload does not call for them. Adding them would add cost and work without raising the score.</p>
+      <ul className="space-y-2 text-[12.5px]">
+        {notRequired.map((n) => <li key={n.control}><span className="font-medium text-fg">{n.control}.</span> <span className="text-soft">{n.reason}</span></li>)}
+      </ul>
+    </section>
+  ) : null;
   return (
     <div className="space-y-5 p-4" aria-label="Validation results">
       {requirements.length > 0 && (
@@ -82,9 +95,12 @@ export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
         {findings.length === 0 && <p className="text-[13px] text-muted">Add components to see validation results.</p>}
         {groups.filter((g) => show === 'all' || show === g).map((g) => {
           const items = findings.filter((f) => f.severity === g);
-          if (!items.length) return null;
+          // Shown before the passed checks, where it is still in view.
+          const before = g === 'passed' && show === 'all' ? notRequiredSection : null;
+          if (!items.length) return before;
           return (
             <div key={g} className="mt-3">
+              {before}
               <div className={`mb-1.5 font-sans tabular-nums text-[11px] uppercase ${SEVERITY_STYLE[g].text}`}>{GROUP_LABEL[g]} · {items.length}</div>
               <div className="space-y-1.5">{items.map((f) => <FindingItem key={f.id} f={f} />)}</div>
             </div>

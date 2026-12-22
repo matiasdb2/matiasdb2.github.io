@@ -181,7 +181,7 @@ export const processingComponents: ComponentDefinition[] = [
     costCharacteristics: 'Only DBUs (VM included) while running. Higher price per DBU than classic jobs compute, but no idle clusters, no start-up waste and no VM line item.',
     useCases: ['Scheduled ETL with variable duration', 'Bursty or infrequent jobs', 'Teams that do not want to tune clusters'],
     limitations: ['Requires Unity Catalog', 'Less control over Spark configuration and libraries', 'Network access to private sources needs network connectivity configurations (NCC)'],
-    bestPractices: ['Set budget policies and monitor system.billing.usage', 'Use standard performance mode for non-urgent batch', 'Configure NCC private endpoints for private storage'],
+    bestPractices: ['Tag usage with serverless usage policies (Public Preview) to attribute it, and set Databricks budgets to be alerted; neither stops spending', 'Monitor system.billing.usage', 'Use standard performance mode for non-urgent batch', 'Configure NCC private endpoints for private storage'],
     learn: {
       what: 'Compute that Databricks runs for you: you submit work, it appears in seconds and disappears afterwards.',
       why: 'Most clusters spend a surprising share of their life idle or starting. Serverless removes both, and removes cluster tuning.',

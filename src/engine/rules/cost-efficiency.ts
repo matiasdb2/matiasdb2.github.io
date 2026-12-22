@@ -42,6 +42,18 @@ export const budgetRule: ValidationRule = {
         weight: 2,
       }));
     }
+    if (u <= 1 && cost.high > cost.budget) {
+      const ranged = cost.components.filter((c) => c.high > c.total).sort((a, b) => (b.high - b.total) - (a.high - a.total)).slice(0, 3);
+      out.push(makeFinding('budget', 'high-range', 'recommendation', 'cost', {
+        title: 'The high estimate exceeds the budget',
+        what: `The expected ${formatUSD(cost.total)}/month fits, but the high estimate of ${formatUSD(cost.high)}/month is over the ${formatUSD(cost.budget)} budget.`,
+        why: 'The high estimate assumes autoscaling reaches its maximum and usage volumes come in at double the entered values. Real usage often lands there after go-live.',
+        fix: `Check the components with the widest range${ranged.length ? `: ${ranged.map((c) => `${c.name} (up to ${formatUSD(c.high)})`).join(', ')}` : ''}. Lower the autoscaling maximum, or set an Azure budget alert on the subscription and a Databricks budget with alerts. Both notify; neither stops spending.`,
+        nodeIds: ranged.map((c) => c.nodeId),
+        tags: ['cost', 'budget'],
+        docs: [DOCS.azureBudgets, DOCS.databricksBudgets],
+      }));
+    }
     return out;
   },
 };

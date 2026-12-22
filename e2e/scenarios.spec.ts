@@ -64,4 +64,11 @@ test('a finished Easy design lists what an enterprise version would add', async 
   await expect(notes).toContainText('Private networking');
   await expect(notes).toContainText('Source control and automated deployment');
   await expect(page.getByTestId('status-score')).toHaveAccessibleName(/^Score (9\d|100) of 100/);
+
+  // Validation explains the controls this workload does not need; Cost splits who bills.
+  await page.getByRole('tab', { name: 'Validation' }).click();
+  await expect(page.getByTestId('not-required')).toContainText('Private Link');
+  await page.getByRole('tab', { name: 'Cost' }).click();
+  await expect(page.getByRole('region', { name: 'By who bills' })).toContainText('Databricks');
+  await expect(page.getByText('Controlling spend')).toBeVisible();
 });

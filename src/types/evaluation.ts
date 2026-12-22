@@ -54,6 +54,18 @@ export interface Finding {
   basis?: 'requirement' | 'best-practice';
   /** Authoritative documentation for the topic. */
   docs?: DocLink[];
+  /**
+   * Set by the validator when another open finding is the root cause of this one (for example,
+   * "no catalog" causes every "needs a catalog" dependency). It is shown with its cause and
+   * left out of the score, so one missing decision is not penalised twice.
+   */
+  rootCause?: { id: string; title: string };
+}
+
+/** A control the design leaves out on purpose: the workload does not call for it. */
+export interface NotRequiredControl {
+  control: string;
+  reason: string;
 }
 
 export interface RequirementResult {
@@ -70,11 +82,16 @@ export interface ValidationReport {
   findings: Finding[];
   requirements: RequirementResult[];
   counts: Record<Severity, number>;
+  /** Controls learners often add that this workload does not need, with the reason. */
+  notRequired: NotRequiredControl[];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cost
 // ─────────────────────────────────────────────────────────────────────────────
+
+/** Who bills a cost line: Azure infrastructure, Databricks (DBUs and serverless) or AI model usage. */
+export type CostFamily = 'azure' | 'databricks' | 'ai';
 
 export interface CostLine {
   label: string;
@@ -82,6 +99,11 @@ export interface CostLine {
   unit: string;
   unitPrice: number;
   monthly: number;
+  /** Low and high monthly figures when the design leaves the quantity uncertain. Absent = fixed. */
+  low?: number;
+  high?: number;
+  /** Set by the calculator from the line or its component. */
+  family?: CostFamily;
 }
 
 export interface ComponentCost {
@@ -94,6 +116,9 @@ export interface ComponentCost {
   /** Additional cost for non-production environments. */
   nonProduction: number;
   total: number;
+  /** Total range across environments; equal to `total` when nothing is uncertain. */
+  low: number;
+  high: number;
   lines: CostLine[];
   notes: string[];
   /** True when the service is billed elsewhere (e.g. runs on Databricks compute). */
@@ -105,9 +130,14 @@ export interface ComponentCost {
 export interface CostReport {
   currency: 'USD';
   total: number;
+  /** Low and high estimates; equal to `total` when no input is uncertain. */
+  low: number;
+  high: number;
   production: number;
   nonProduction: number;
   components: ComponentCost[];
+  /** Expected monthly cost by who bills it. */
+  byFamily: Record<CostFamily, number>;
   byCategory: { category: ComponentCategory; total: number }[];
   budget: number | null;
   remaining: number | null;
