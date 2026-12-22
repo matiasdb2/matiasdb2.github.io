@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, FolderOpen, PanelRightClose, PanelRightOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
+import { CircleHelp, Download, FolderOpen, PanelRightClose, PanelRightOpen, Redo2, Save, ShieldCheck, Undo2, Upload, FilePlus } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { getViewportForBounds } from '@xyflow/react';
 import { SCENARIOS, SCENARIO_DIFFICULTIES } from '../../data/scenarios';
@@ -37,7 +37,7 @@ async function exportPng(name: string) {
 /** Present on desktop only, where the side panel sits to the right of the canvas. */
 type SidePanelControl = { collapsed: boolean; toggle: () => void };
 
-export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evaluation: Evaluation; onValidate: () => void; flash: (msg: string) => void; panel?: SidePanelControl }) {
+export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: { evaluation: Evaluation; onValidate: () => void; onTour: () => void; flash: (msg: string) => void; panel?: SidePanelControl }) {
   const arch = useArchitectureStore((s) => s.arch);
   const canUndo = useArchitectureStore((s) => s.past.length > 0);
   const canRedo = useArchitectureStore((s) => s.future.length > 0);
@@ -58,7 +58,7 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
       <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
-      <select aria-label="Scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
+      <select aria-label="Scenario" data-tour="scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
         onChange={(e) => {
           const id = e.target.value || null;
           if (arch.nodes.length && !confirm('Switch scenario? Your current design stays on the canvas and will be evaluated against the new brief.')) return;
@@ -74,8 +74,9 @@ export function StudioToolbar({ evaluation, onValidate, flash, panel }: { evalua
       <div className="flex items-center gap-1">
         <Button variant="subtle" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => store().undo()}><Undo2 size={15} /></Button>
         <Button variant="subtle" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => store().redo()}><Redo2 size={15} /></Button>
+        <Button variant="subtle" onClick={onTour} title="Take the Studio tour"><CircleHelp size={15} /> Tour</Button>
       </div>
-      <div className="ml-auto flex flex-wrap items-center gap-1.5">
+      <div className="ml-auto flex flex-wrap items-center gap-1.5" data-tour="actions">
         <Button variant="primary" onClick={onValidate}><ShieldCheck size={15} /> Validate</Button>
         <Button onClick={() => { const ok = persistence.save(arch); flash(ok ? 'Saved to this browser' : 'Could not save (storage unavailable)'); }}><Save size={15} /> Save</Button>
         <div className="relative">

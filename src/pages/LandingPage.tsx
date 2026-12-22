@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleCheck, Lightbulb, CircleX } from 'lucide-react';
+import { ArrowRight, Calculator, Check, CircleCheck, CircleX, FileText, Lightbulb, Network, ShieldCheck } from 'lucide-react';
 import { Link } from '../router';
 import { CATEGORY_LABELS, CATEGORY_ORDER, COMPONENTS, componentsInCategory } from '../data/components';
 import { SCENARIOS, SCENARIO_DIFFICULTIES } from '../data/scenarios';
@@ -51,11 +51,10 @@ function PreviewDiagram() {
   );
 }
 
-function SectionHead({ n, title, children }: { n: string; title: string; children?: React.ReactNode }) {
+function SectionHead({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="reveal max-w-2xl">
-      <p className="eyebrow">{n}</p>
-      <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-heading sm:text-[44px] sm:leading-[1.1]">{title}</h2>
+      <h2 className="text-4xl font-bold tracking-[-0.03em] text-heading sm:text-[44px] sm:leading-[1.1]">{title}</h2>
       {children && <p className="mt-4 text-[17px] leading-relaxed text-soft">{children}</p>}
     </div>
   );
@@ -76,7 +75,7 @@ export default function LandingPage() {
     <main id="main">
       {/* Hero */}
       <section className="overflow-hidden">
-        <div className="mx-auto grid max-w-6xl gap-14 px-6 pt-20 pb-24 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:pt-24">
+        <div className="mx-auto grid max-w-6xl gap-14 px-6 pt-14 pb-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:pt-16">
           <div className="animate-fade-in">
             <p className="eyebrow">Azure · Azure Databricks · Data architecture</p>
             <h1 className="mt-4 text-5xl font-bold leading-[1.04] tracking-[-0.035em] text-heading sm:text-[64px]">
@@ -98,7 +97,7 @@ export default function LandingPage() {
             <div className="rounded-card border border-line bg-panel p-5 shadow-float">
               <div className="mb-3 flex items-center justify-between gap-3 whitespace-nowrap font-sans tabular-nums text-[11px] text-muted">
                 <span className="font-medium uppercase tracking-[0.08em]">Reference design</span>
-                <span>{formatUSD(reference.cost.total)}/mo est.</span>
+                <span className="font-semibold text-primary sm:hidden">{formatUSD(reference.cost.total)}/month, estimated</span>
               </div>
               <PreviewDiagram />
               <Link to="/studio?sample=reference" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:text-primary-hover">Open this reference design in the Studio <ArrowRight size={13} aria-hidden /></Link>
@@ -106,6 +105,11 @@ export default function LandingPage() {
             <div className="animate-drift absolute -top-7 -left-4 hidden items-center gap-3 rounded-card border border-line bg-panel py-2.5 pr-4 pl-2.5 shadow-float sm:flex">
               <ScoreRing score={reference.score.overall} size={44} />
               <div className="text-[12px] leading-tight"><div className="font-semibold text-fg">Score {reference.score.overall}/100</div><div className="text-muted">across {DIMENSIONS.length} dimensions</div></div>
+            </div>
+            <div className="animate-drift absolute -top-9 -right-4 hidden rounded-card border border-primary/40 bg-panel px-4 py-3 shadow-float sm:block" style={{ animationDelay: '-1.5s' }} data-testid="hero-cost">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Estimated monthly cost</div>
+              <div className="mt-0.5 font-sans text-[28px] font-bold leading-tight tracking-[-0.02em] text-primary tabular-nums">{formatUSD(reference.cost.total)}</div>
+              <div className="text-[11.5px] text-soft">All environments · illustrative list prices</div>
             </div>
             <div className="animate-drift absolute -right-3 -bottom-8 hidden rounded-card border border-line bg-panel px-4 py-3 shadow-float sm:block" style={{ animationDelay: '-3s' }}>
               <div className="text-[12px] font-semibold text-fg">Validation</div>
@@ -122,7 +126,7 @@ export default function LandingPage() {
       <section className="border-y border-line bg-panel">
         <div className="mx-auto grid max-w-6xl grid-cols-2 px-6 lg:grid-cols-4">
           {STATS.map(([v, label], i) => (
-            <div key={label} className={`reveal reveal-delay-${Math.min(i, 3)} px-2 py-10 sm:px-8 ${i > 0 ? 'lg:border-l lg:border-line' : ''} ${i % 2 ? 'border-l border-line lg:border-l' : ''} ${i > 1 ? 'border-t border-line lg:border-t-0' : ''}`}>
+            <div key={label} className={`reveal reveal-delay-${Math.min(i, 3)} px-2 py-7 sm:px-8 ${i > 0 ? 'lg:border-l lg:border-line' : ''} ${i % 2 ? 'border-l border-line lg:border-l' : ''} ${i > 1 ? 'border-t border-line lg:border-t-0' : ''}`}>
               <div className="font-sans text-5xl font-bold tracking-[-0.03em] text-primary tabular-nums">{v}</div>
               <div className="mt-2 max-w-[14rem] text-[14px] leading-snug text-soft">{label}</div>
             </div>
@@ -132,18 +136,18 @@ export default function LandingPage() {
 
       {/* How it works */}
       <section>
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <SectionHead n="01" title="How it works">You can work through a guided scenario or start from a blank canvas. In both cases the design is evaluated again after every change.</SectionHead>
-          <div className="mt-14 grid gap-y-10 md:grid-cols-4">
-            {[
-              ['Brief', 'A scenario describes the existing estate, data volumes, constraints, monthly budget and success criteria. In free mode you describe the workload yourself.'],
-              ['Design', 'Drag Azure and Databricks services onto the canvas, connect data, orchestration and governance flows, and configure each service.'],
-              ['Validate', 'A rules engine checks layering, dependencies, security, environments and CI/CD, and explains each finding it raises.'],
-              ['Cost and score', 'An illustrative monthly cost and a scorecard update with each change, so you can compare one design option against another.'],
-            ].map(([t, d], i) => (
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <SectionHead title="How it works">You can work through a guided scenario or start from a blank canvas. In both cases the design is evaluated again after every change.</SectionHead>
+          <div className="mt-10 grid gap-y-10 md:grid-cols-4">
+            {([
+              [FileText, 'Brief', 'A scenario describes the existing estate, data volumes, constraints, monthly budget and success criteria. In free mode you describe the workload yourself.'],
+              [Network, 'Design', 'Drag Azure and Databricks services onto the canvas, connect data, orchestration and governance flows, and configure each service.'],
+              [ShieldCheck, 'Validate', 'A rules engine checks layering, dependencies, security, environments and CI/CD, and explains each finding it raises.'],
+              [Calculator, 'Cost and score', 'An illustrative monthly cost and a scorecard update with each change, so you can compare one design option against another.'],
+            ] as const).map(([Icon, t, d], i) => (
               <div key={t} className={`reveal reveal-delay-${i} md:px-7 ${i > 0 ? 'md:border-l md:border-line' : 'md:pl-0'}`}>
-                <div className="font-sans text-sm font-semibold text-secondary tabular-nums">0{i + 1}</div>
-                <h3 className="mt-2 text-[22px] font-bold tracking-[-0.02em] text-heading">{t}</h3>
+                <span className="grid h-10 w-10 place-items-center rounded-control border border-line bg-raised text-secondary" aria-hidden><Icon size={19} /></span>
+                <h3 className="mt-4 text-[22px] font-bold tracking-[-0.02em] text-heading">{t}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-soft">{d}</p>
               </div>
             ))}
@@ -155,8 +159,7 @@ export default function LandingPage() {
       <section className="px-4 sm:px-6">
         <div className="reveal mx-auto grid max-w-6xl gap-12 rounded-band border border-line bg-raised px-6 py-14 sm:px-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
           <div>
-            <p className="eyebrow">02</p>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-heading sm:text-[44px] sm:leading-[1.1]">Validation findings</h2>
+            <h2 className="text-4xl font-bold tracking-[-0.03em] text-heading sm:text-[44px] sm:leading-[1.1]">Validation findings</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-soft">Each finding states what is wrong, why it matters, which requirement it affects and how to fix it. The inspector also documents every service: what it does, when to use it, when it adds complexity you don’t need, and the alternatives in Azure and Databricks.</p>
           </div>
           <div className="space-y-3 text-[14px]">
@@ -176,12 +179,12 @@ export default function LandingPage() {
 
       {/* Scenarios */}
       <section>
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead n="03" title="Scenarios">Each scenario is a business brief with requirements, constraints and a budget, at an Easy, Medium or Hard level. The validator checks your design against its requirements.</SectionHead>
+            <SectionHead title="Scenarios">Each scenario is a business brief with requirements, constraints and a budget, at an Easy, Medium or Hard level. The validator checks your design against its requirements.</SectionHead>
             <Link to="/scenarios" className="btn-pill btn-pill-outline reveal">All scenarios <ArrowRight size={16} aria-hidden /></Link>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
             {SCENARIO_DIFFICULTIES.map((d) => SCENARIOS.find((s) => s.difficulty === d)!).map((s, i) => (
               <Link key={s.id} to={`/scenarios?id=${s.id}`} className={`reveal reveal-delay-${i} group flex flex-col rounded-card border border-line bg-panel p-6 shadow-card transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-line-strong hover:shadow-float`}>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">{s.industry} · {s.difficulty}</div>
@@ -199,21 +202,21 @@ export default function LandingPage() {
 
       {/* Supported services */}
       <section className="border-t border-line bg-panel">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <SectionHead n="04" title="Supported services">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <SectionHead title="Supported services">
             The component library contains Azure and Databricks services, plus source systems and Terraform for infrastructure as code. Each category has its own colour on the canvas.
             Services are listed under their current names, with the former name where it changed. Other clouds and third-party CI tools are out of scope, and delivery is modelled with Azure DevOps.
           </SectionHead>
-          <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORY_ORDER.map((cat) => (
               <div key={cat} className="reveal">
                 <div className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
                   <span className="h-2 w-2 rounded-full" style={{ background: categoryColor(cat) }} aria-hidden />
                   {CATEGORY_LABELS[cat]}
                 </div>
-                <ul className="space-y-2 text-[14.5px] text-fg">
+                <ul className="flex flex-wrap gap-1.5 text-[13px] text-fg">
                   {componentsInCategory(cat).filter((c) => c.category === cat).map((c) => (
-                    <li key={c.type} className="flex items-center gap-2.5"><ComponentIcon def={c} size={15} /> {c.shortName}</li>
+                    <li key={c.type} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink px-2.5 py-1"><ComponentIcon def={c} size={13} /> {c.shortName}</li>
                   ))}
                 </ul>
               </div>
@@ -223,7 +226,7 @@ export default function LandingPage() {
       </section>
 
       {/* Feedback: forest band */}
-      <section className="px-4 py-24 sm:px-6">
+      <section className="px-4 py-16 sm:px-6">
         <div className="reveal mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 rounded-band bg-band px-8 py-12 text-on-band sm:px-14">
           <div className="max-w-2xl">
             <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-band-soft">Version 1</p>
@@ -242,9 +245,9 @@ export default function LandingPage() {
 
       {/* About */}
       <section className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[1fr_1.3fr]">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-[1fr_1.3fr]">
           <div className="reveal">
-            <p className="eyebrow">05 · About</p>
+            <p className="eyebrow">About</p>
             <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-heading">Matias Bertuzzi</h2>
             <p className="mt-2 text-[17px] text-soft">Data Engineer at SunnyData · Buenos Aires</p>
           </div>

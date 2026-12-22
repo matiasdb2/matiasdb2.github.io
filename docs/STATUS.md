@@ -4,20 +4,21 @@ Last updated 2026-12-21. Deployed from `main` to GitHub Pages by `.github/workfl
 
 ## Site
 
-- **Pages:** landing (live evaluation of the reference design), scenario library and briefs, Studio, About (the portfolio content), and 404. The snake easter egg is still in the footer.
+- **Pages:** landing (live evaluation of the reference design, with its estimated monthly cost highlighted), scenario library with collapsible levels, scenario briefs, Studio, About (the portfolio content, with experience, certifications and technologies as tabs), and 404. The snake easter egg is still in the footer.
 - **Routing:** a custom history router. `404.html` is a copy of `index.html`, so deep links work on Pages. `CNAME` is copied into the build.
 - **Theme:** light and dark themes.
 
 ## Studio
 
 - **Component library:** 58 components in 11 categories. Search, drag onto the canvas, or add with "+".
-- **Canvas:** React Flow with typed edges (data, orchestration, deploy, security and governance), coloured zones and text labels, Align, Find (selects and centres a component), a collapsible legend, and a minimap.
+- **Canvas:** React Flow with typed edges (data, orchestration, deploy, security and governance), coloured zones and text labels, Align, Find (selects and centres a component), a collapsible legend, and a minimap. A status card at the top right of the canvas, above the canvas tools, shows errors and warnings, the monthly cost against the budget, and the score; each opens its tab.
 - **Side panel** (collapsible) with five tabs:
   - **Brief:** in guided mode, the next decision with two hint levels. Once the brief is met, it lists what an enterprise version would add, limited to what the design leaves out. In free mode, a workload profile editor (residency, egress, criticality, RTO/RPO and more).
   - **Inspect:** Configure and Learn tabs for components; reverse and delete for edges.
   - **Validation:** a requirements checklist, plus findings that explain what is wrong, why, how to fix it, and the evidence.
   - **Cost:** illustrative estimates with Recharts, editable assumptions and price overrides.
   - **Score:** caps, dimensions, coverage and confidence.
+- **Tour:** an eight-step guided tour opens on the first visit (remembered in localStorage) and can be replayed from the Tour button. It works on desktop and on the mobile layout.
 - **Toolbar:** undo and redo (also Ctrl/Cmd+Z), save, open, and import with a preview dialog. Exports: JSON, PNG, Mermaid, a Markdown summary and a bill of materials (CSV).
 - **Saving and layout:** an autosaved draft. Below 1024px the side panels are replaced by a bottom sheet.
 
@@ -47,7 +48,7 @@ There are 15 guided scenarios, five per level:
 ## Tests
 
 - **Unit:** 171 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels.
-- **End-to-end:** 10 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, canvas selection and Find, import, the legend with the side panel open, and the scenario levels.
+- **End-to-end:** 12 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, and the Studio tour. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it.
 
 ## Known gaps
 
