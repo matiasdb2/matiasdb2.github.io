@@ -1,23 +1,26 @@
 /**
- * Light / dark theme ("Paper + Forest" / "Dark Forest"). The CSS palette lives in
+ * Light / dark theme ("Arctic Blueprint" / "Midnight Observatory"). The CSS palette lives in
  * styles/index.css (light in @theme, `[data-theme='dark']` overrides it); `PALETTE` mirrors it
  * for code that needs concrete colour values (React Flow markers, Recharts, PNG export).
  *
  * index.html applies the theme before first paint: the saved choice if there is one, otherwise
- * the system preference (`prefers-color-scheme`). Without a saved choice the page keeps following
- * the system setting; choosing a theme in the UI saves it.
+ * the system preference (`prefers-color-scheme`). The saved choice is a mode: `system`, `light`
+ * or `dark`. In `system` mode the page follows the system setting and reacts to changes to it;
+ * choosing Light or Dark saves that mode and stops following the system.
  */
 import { useSyncExternalStore } from 'react';
 import type { ComponentCategory } from './types';
 
-export type Theme = 'dark' | 'light';
+export type Theme = 'light' | 'dark';
+/** What the user chose: follow the system, or pin one theme. */
+export type ThemeMode = 'system' | Theme;
 export const THEME_STORAGE_KEY = 'as.theme';
 
-/** Component categories share six colours, by function rather than importance. */
-export type CategoryGroup = 'source' | 'processing' | 'storage' | 'governance' | 'orchestration' | 'analytics';
+/** Component categories share seven colours, by function rather than importance. */
+export type CategoryGroup = 'source' | 'ingestion' | 'processing' | 'storage' | 'governance' | 'orchestration' | 'analytics';
 export const CATEGORY_GROUP: Record<ComponentCategory, CategoryGroup> = {
   sources: 'source',
-  ingestion: 'source',
+  ingestion: 'ingestion',
   processing: 'processing',
   storage: 'storage',
   governance: 'governance',
@@ -33,20 +36,20 @@ export const categoryColor = (category: ComponentCategory) => `var(--color-cat-$
 
 export const PALETTE = {
   light: {
-    ink: '#f0efe8', page: '#f8f7f2', panel: '#ffffff', raised: '#f0efe8', line: '#e2e1d9', fg: '#242b27', soft: '#626d65', muted: '#6a7268',
-    primary: '#183c35', accent: '#d99b54', err: '#be4a3f', warn: '#94672b', rec: '#4c7396', ok: '#357c61',
-    cat: { source: '#547fa5', processing: '#8271a6', storage: '#c58a3a', governance: '#398568', orchestration: '#b47760', analytics: '#4f8a70' },
-    edge: { data: '#4f8a70', control: '#b47760', deploy: '#8271a6', other: '#a3a89f', invalid: '#c65d53' },
-    edgeLabel: { text: '#242b27', bg: '#ffffff' },
-    chart: ['#4f8a70', '#547fa5', '#c58a3a', '#8271a6', '#b47760', '#398568', '#d99b54', '#929990', '#183c35'],
+    ink: '#f8fafd', page: '#f5f7fa', panel: '#ffffff', raised: '#edf3fa', line: '#dce4ee', fg: '#172b4d', soft: '#506580', muted: '#5c6f86',
+    primary: '#0067c0', accent: '#6554c0', err: '#c83545', warn: '#995c00', rec: '#0067c0', ok: '#16794b',
+    cat: { source: '#526680', ingestion: '#0067c0', processing: '#6554c0', storage: '#007f83', governance: '#ac386b', orchestration: '#a55012', analytics: '#16794b' },
+    edge: { data: '#0067c0', control: '#a55012', deploy: '#6554c0', other: '#647c99', invalid: '#c83545' },
+    edgeLabel: { text: '#172b4d', bg: '#ffffff' },
+    chart: ['#0067c0', '#007f83', '#6554c0', '#16794b', '#a55012', '#ac386b', '#526680', '#806000', '#8242b8'],
   },
   dark: {
-    ink: '#151c19', page: '#151c19', panel: '#1d2923', raised: '#26352d', line: '#35443a', fg: '#f0f2ec', soft: '#b4beb5', muted: '#829087',
-    primary: '#8fbba2', accent: '#e4b477', err: '#e18a7f', warn: '#e4b477', rec: '#83acd0', ok: '#76b99a',
-    cat: { source: '#83acd0', processing: '#b3a0d8', storage: '#e4b477', governance: '#76b99a', orchestration: '#d79c83', analytics: '#8fbba2' },
-    edge: { data: '#8fbba2', control: '#d79c83', deploy: '#b3a0d8', other: '#5f6e64', invalid: '#e18a7f' },
-    edgeLabel: { text: '#f0f2ec', bg: '#1d2923' },
-    chart: ['#8fbba2', '#83acd0', '#e4b477', '#b3a0d8', '#d79c83', '#76b99a', '#6fad8b', '#829087', '#f0f2ec'],
+    ink: '#0e1728', page: '#0b1120', panel: '#121e32', raised: '#1a2940', line: '#293b55', fg: '#e8eef8', soft: '#b0c0d7', muted: '#91a4bf',
+    primary: '#60afff', accent: '#b5a0ff', err: '#ff818d', warn: '#f5bd60', rec: '#60afff', ok: '#4ed6a1',
+    cat: { source: '#a1b4ce', ingestion: '#60afff', processing: '#b5a0ff', storage: '#43d4c5', governance: '#f38fb8', orchestration: '#f5ad66', analytics: '#4ed6a1' },
+    edge: { data: '#60afff', control: '#f5ad66', deploy: '#b5a0ff', other: '#8299b9', invalid: '#ff818d' },
+    edgeLabel: { text: '#e8eef8', bg: '#121e32' },
+    chart: ['#60afff', '#43d4c5', '#b5a0ff', '#4ed6a1', '#f5ad66', '#f38fb8', '#a1b4ce', '#f5cd70', '#cd9dff'],
   },
 } as const;
 
@@ -55,47 +58,68 @@ export type Palette = (typeof PALETTE)[Theme];
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
+function prefersDark(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+/** The theme a mode resolves to. Pure, so it can be tested without a browser. */
+export function resolveTheme(mode: ThemeMode, systemPrefersDark: boolean): Theme {
+  return mode === 'system' ? (systemPrefersDark ? 'dark' : 'light') : mode;
+}
+
 export function getTheme(): Theme {
   return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-function savedTheme(): Theme | null {
+function savedMode(): ThemeMode | null {
   try {
     const v = localStorage.getItem(THEME_STORAGE_KEY);
-    return v === 'dark' || v === 'light' ? v : null;
+    return v === 'dark' || v === 'light' || v === 'system' ? v : null;
   } catch {
     return null;
   }
 }
 
-export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+/** The saved mode, or `system` when nothing was chosen yet. */
+export function getThemeMode(): ThemeMode {
+  return savedMode() ?? 'system';
+}
+
+export function setThemeMode(mode: ThemeMode) {
+  document.documentElement.dataset.theme = resolveTheme(mode, prefersDark());
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
   } catch {
     /* storage unavailable: the choice lasts for this page only */
   }
   notify();
 }
 
-// Until the user picks a theme, follow changes to the system setting.
+/** Pin one theme. Kept for callers that only offer light and dark. */
+export function setTheme(theme: Theme) {
+  setThemeMode(theme);
+}
+
+// In system mode, follow changes to the system setting. A pinned theme ignores them.
 if (typeof window !== 'undefined' && window.matchMedia) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (savedTheme()) return;
+    if (getThemeMode() !== 'system') return;
     document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
     notify();
   });
 }
 
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
 export function useTheme(): Theme {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    getTheme,
-    () => 'light',
-  );
+  return useSyncExternalStore(subscribe, getTheme, () => 'light');
+}
+
+export function useThemeMode(): ThemeMode {
+  return useSyncExternalStore(subscribe, getThemeMode, () => 'system');
 }
 
 export function usePalette(): Palette {

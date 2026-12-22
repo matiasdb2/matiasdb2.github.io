@@ -1,7 +1,7 @@
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import {
   Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow,
-  ReactFlowProvider, useReactFlow, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
+  ReactFlowProvider, useReactFlow, useViewportStore, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
 } from '@xyflow/react';
 import type { Severity } from '../../types';
 import { getComponent } from '../../data/components';
@@ -19,7 +19,8 @@ export const DRAG_MIME = 'application/x-architecture-component';
 export const NODE_W = 196;
 export const NODE_H = 58;
 
-type ArchNodeData = { label: string; type: string; severity: Severity | null; issues: number };
+/** `endpoint`: this node is one end of the selected connection. */
+type ArchNodeData = { label: string; type: string; severity: Severity | null; issues: number; endpoint?: 'from' | 'to' };
 type ArchFlowNode = Node<ArchNodeData, 'arch'>;
 
 const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNode>) {
@@ -48,7 +49,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
   return (
     <div
       data-testid="canvas-node"
-      className={`relative flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 shadow-card transition-[border-color,box-shadow] duration-200 ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line hover:border-line-strong'}`}
+      className={`relative flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 shadow-card transition-[border-color,box-shadow] duration-200 ${selected ? 'border-primary ring-2 ring-primary/25' : data.endpoint ? 'border-primary ring-2 ring-primary/15' : 'border-line hover:border-line-strong'}`}
       style={{ width: NODE_W, height: NODE_H, borderLeft: `3px solid ${categoryColor(def.category)}` }}
     >
       {SIDES.map((side) => (
@@ -62,10 +63,24 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
         <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{def.category}</div>
       </div>
+      {data.endpoint && (
+        // Text as well as colour: which end of the selected connection this is.
+        <span data-testid="endpoint-badge" className="absolute -top-2.5 left-2 rounded bg-primary px-1 font-sans text-[9.5px] font-semibold uppercase tracking-[0.06em] text-on-primary">{data.endpoint}</span>
+      )}
       {sev && <span title={`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
     </div>
   );
 });
+
+/**
+ * Dot grid every 22px. Below half zoom the dots would crowd into noise, so the grid fades out.
+ * The selector returns a boolean, so zooming re-renders only when it crosses the threshold.
+ */
+function DotGrid() {
+  const far = useViewportStore((s) => s.transform[2] < 0.5);
+  // Only the dots go: the canvas colour behind them stays.
+  return <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color={far ? 'transparent' : undefined} />;
+}
 
 const SIDES = [Position.Left, Position.Right, Position.Top, Position.Bottom] as const;
 const nodeTypes = { arch: ArchNode, zone: ZoneNode, text: TextNode };
@@ -113,7 +128,15 @@ function EdgeLegend({ palette }: { palette: Palette }) {
   );
 }
 
-function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: ReactNode }) {
+function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect }: {
+  evaluation: Evaluation;
+  status?: ReactNode;
+  lessonStrip?: ReactNode;
+  start?: ReactNode;
+  connectFrom?: string | null;
+  onNodeClick?: (id: string) => void;
+  onCancelConnect?: () => void;
+}) {
   const theme = useTheme();
   const palette = PALETTE[theme];
   const edgeColor = (kind: string) => ({ data: palette.edge.data, control: palette.edge.control, deploy: palette.edge.deploy, source: palette.edge.deploy })[kind] ?? palette.edge.other;
@@ -164,7 +187,7 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
     width: a.width,
     height: a.height,
     selected: a.id === selectedAnnotationId,
-    zIndex: a.kind === 'zone' ? -1 : 5,
+    zIndex: a.kind === 'zone' ? -10 : 5,
     data: { annotation: a },
     ariaLabel: a.kind === 'zone' ? `Zone ${a.text}` : `Label ${a.text}`,
   }));
@@ -191,13 +214,18 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
     };
   }, []);
 
+  const selectedEdge = selectedEdgeId ? arch.edges.find((e) => e.id === selectedEdgeId) : undefined;
   const nodes: FlowNode[] = [...annotationNodes, ...arch.nodes.map((n): ArchFlowNode => ({
     id: n.id,
     type: 'arch',
     position: n.position,
     selected: n.id === selectedNodeId,
+    // Components sit above every edge, so an edge's wide hit area never swallows a click on a
+    // component it happens to cross. Layers: zones -10, edges -3…-1 (React Flow adds the
+    // selected component's z to its edges: -1 + 20 = 19), components 20.
+    zIndex: 20,
     measured: measured.current.get(n.id),
-    data: { label: nodeLabel(n), type: n.type, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0 },
+    data: { label: nodeLabel(n), type: n.type, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0, endpoint: n.id === selectedEdge?.source ? 'from' : n.id === selectedEdge?.target ? 'to' : undefined },
     ariaLabel: `${nodeLabel(n)} component`,
   }))];
 
@@ -221,8 +249,7 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
       pathOptions: { borderRadius: 12, offset: 16 },
       label: related ? e.label : undefined,
       selected,
-      zIndex: related ? 10 : primary ? 1 : 0,
-      animated: e.kind === 'data' && e.valid,
+      zIndex: related ? -1 : primary ? -2 : -3,
       className: e.kind === 'data' ? undefined : 'flow-dash',
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
       style: { stroke: color, strokeWidth: related ? 2.25 : primary ? 1.6 : 1.2, opacity },
@@ -288,6 +315,7 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onNodeClick={(_, node) => onNodeClick?.(node.id)}
         onNodeDragStart={onNodeDragStart}
         onNodeDragStop={() => { carried.current = null; }}
         elevateNodesOnSelect={false}
@@ -303,7 +331,7 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
         proOptions={{ hideAttribution: true }}
         aria-label="Architecture canvas"
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
+        <DotGrid />
         <Controls showInteractive={false} position="bottom-left" />
         {arch.nodes.length > 1 && (
           <Panel position="bottom-left" className="!mb-3 !ml-14">
@@ -311,11 +339,12 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
           </Panel>
         )}
         {/* One top bar: the legend on the left; on the right, the design status card with the canvas tools under it.
-            Both sides sit in one flex row, so they never overlap. */}
+            Both sides sit in one flex row, so they never overlap; on a narrow canvas the right side
+            wraps under the left instead of covering it. */}
         <Panel position="top-left" className="!pointer-events-none !m-0 !right-0">
-          <div className="flex items-start justify-between gap-3 p-3">
-            <div className="min-w-0">{arch.edges.length > 0 && <EdgeLegend palette={palette} />}</div>
-            <div className="flex shrink-0 flex-col items-end gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3 p-3">
+            <div className="min-w-0 space-y-2">{lessonStrip}{arch.edges.length > 0 && <EdgeLegend palette={palette} />}</div>
+            <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
               {status}
               <div className="pointer-events-auto flex gap-1.5" data-tour="canvas-tools">
                 <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
@@ -337,13 +366,23 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
           </div>
         </Panel>
         {(arch.nodes.length > 0 || annotations.length > 0) && <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => { if (n.type === 'zone') return `${ANNOTATION_HEX[(n as ZoneFlowNode).data.annotation.color]}33`; if (n.type === 'text') return 'transparent'; const c = getComponent((n.data as ArchNodeData).type)?.category; return c ? palette.cat[CATEGORY_GROUP[c]] : palette.muted; }} />}
+        {connectFrom && (
+          <Panel position="bottom-center" className="!mb-3">
+            <div className="pointer-events-auto flex items-center gap-2 rounded-control border border-primary bg-panel px-3 py-1.5 text-[12.5px] text-soft shadow-float" role="status" data-testid="connect-banner">
+              <span>Connecting from <b className="text-fg">{nodeLabel(arch.nodes.find((n) => n.id === connectFrom) ?? { id: connectFrom, type: '', props: {}, position: { x: 0, y: 0 } })}</b>. Select the destination component.</span>
+              <button type="button" onClick={onCancelConnect} className="rounded px-1.5 py-0.5 text-[12px] text-primary hover:bg-raised">Cancel</button>
+            </div>
+          </Panel>
+        )}
       </ReactFlow>
       {!arch.nodes.length && !annotations.length && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
-          <div className="max-w-sm text-sm text-muted">
-            <p className="font-semibold tracking-tight text-xl text-soft">No components yet</p>
-            <p className="mt-2">Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.</p>
-          </div>
+          {start ?? (
+            <div className="max-w-sm text-sm text-muted">
+              <p className="font-semibold tracking-tight text-xl text-soft">No components yet</p>
+              <p className="mt-2">Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.</p>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -391,10 +430,18 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
 }
 
 /** `status` is shown at the top right of the canvas, above the canvas tools. */
-export function ArchitectureCanvas({ evaluation, status }: { evaluation: Evaluation; status?: ReactNode }) {
+export function ArchitectureCanvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect }: {
+  evaluation: Evaluation;
+  status?: ReactNode;
+  lessonStrip?: ReactNode;
+  start?: ReactNode;
+  connectFrom?: string | null;
+  onNodeClick?: (id: string) => void;
+  onCancelConnect?: () => void;
+}) {
   return (
     <ReactFlowProvider>
-      <Canvas evaluation={evaluation} status={status} />
+      <Canvas evaluation={evaluation} status={status} lessonStrip={lessonStrip} start={start} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={onCancelConnect} />
     </ReactFlowProvider>
   );
 }

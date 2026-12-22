@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { BookOpen, ChartColumn, Layers, ShieldCheck, SlidersHorizontal, Gauge, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { BookOpen, ChartColumn, GraduationCap, Layers, ShieldCheck, SlidersHorizontal, Gauge, X } from 'lucide-react';
 import { evaluateArchitecture } from '../engine/evaluate';
+import { evaluateLesson } from '../engine/lesson';
 import { getScenario } from '../data/scenarios';
+import { getLesson } from '../data/lessons';
 import { referenceLakehouse } from '../data/samples/reference-lakehouse';
 import { formatUSD, plural } from '../engine/requirements';
 import { navigate, useLocation } from '../router';
-import { useArchitectureStore } from '../store/architecture-store';
+import { persistence, useArchitectureStore } from '../store/architecture-store';
+import { useLessonStore } from '../store/lesson-store';
 import { ArchitectureCanvas } from '../components/architecture-canvas/ArchitectureCanvas';
 import { ComponentLibrary } from '../components/component-library/ComponentLibrary';
 import { Inspector } from '../components/properties-panel/Inspector';
@@ -14,6 +17,8 @@ import { BudgetDashboard } from '../components/budget-dashboard/BudgetDashboard'
 import { Scorecard } from '../components/scorecard/Scorecard';
 import { BriefPanel } from '../components/studio/BriefPanel';
 import { StudioToolbar } from '../components/studio/StudioToolbar';
+import { LessonPanel, LessonStrip } from '../components/studio/LessonPanel';
+import { StudioStart } from '../components/studio/StudioStart';
 import { useSessionFlag } from '../utils/use-session-flag';
 import { ScoreRing } from '../components/ui';
 import { STUDIO_TOUR, StudioTour, TOUR_DONE_KEY } from '../components/studio/StudioTour';
@@ -22,7 +27,7 @@ function tourSeen() {
   try { return localStorage.getItem(TOUR_DONE_KEY) === '1'; } catch { return true; }
 }
 
-type Tab = 'brief' | 'inspect' | 'validate' | 'cost' | 'score';
+type Tab = 'brief' | 'lesson' | 'inspect' | 'validate' | 'cost' | 'score';
 type MobileSheet = Tab | 'library' | null;
 
 function useMediaQuery(q: string) {
@@ -55,22 +60,40 @@ export default function StudioPage() {
   const selectedEdgeId = useArchitectureStore((s) => s.selectedEdgeId);
   const evaluation = useMemo(() => evaluateArchitecture(arch), [arch]);
   const desktop = useMediaQuery('(min-width: 1024px)');
+  // Both side columns only when the canvas keeps enough room; below that the panel starts collapsed.
+  const wide = useMediaQuery('(min-width: 1280px)');
   const [tab, setTab] = useState<Tab>('brief');
   const [sheet, setSheet] = useState<MobileSheet>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [panelCollapsed, setPanelCollapsed] = useSessionFlag('as.studio.panelCollapsed', false);
+  const [connectFrom, setConnectFrom] = useState<string | null>(null);
+  const [panelCollapsed, setPanelCollapsed] = useSessionFlag('as.studio.panelCollapsed', !wide);
+  const [startDismissed, setStartDismissed] = useSessionFlag('as.studio.startDismissed', false);
   // The tour opens once, on the first visit to the Studio in this browser.
   const [touring, setTouring] = useState(() => !tourSeen());
   const startTour = () => { setSheet(null); setPanelCollapsed(false); setTouring(true); };
   const endTour = () => { setTouring(false); try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch { /* storage unavailable */ } };
 
+  const lessonId = useLessonStore((s) => s.lessonId);
+  const stepIndex = useLessonStore((s) => s.stepIndex);
+  const hintShown = useLessonStore((s) => s.hintShown);
+  const lesson = getLesson(lessonId);
+  const progress = useMemo(() => (lesson ? evaluateLesson(lesson, arch, selectedNodeId) : null), [lesson, arch, selectedNodeId]);
+
+  // Read through a ref so that ending a lesson does not re-run the effect below and pull the
+  // panel to Inspect just because something is still selected.
+  const inLesson = useRef(false);
+  inLesson.current = !!lesson;
   useEffect(() => {
+    // A lesson keeps its own panel open: the strip on the canvas shows progress, and the
+    // learner opens Inspect deliberately instead of being pulled out of the exercise.
+    if (inLesson.current) return;
     if (selectedNodeId || selectedEdgeId) { setTab('inspect'); if (!desktop) setSheet('inspect'); }
   }, [selectedNodeId, selectedEdgeId, desktop]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select')) return;
+      if (e.key === 'Escape') setConnectFrom(null);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); const s = useArchitectureStore.getState(); if (e.shiftKey) s.redo(); else s.undo(); }
     };
     window.addEventListener('keydown', onKey);
@@ -81,6 +104,7 @@ export default function StudioPage() {
   const { counts } = evaluation.validation;
   const tabs: { id: Tab; label: string; icon: typeof BookOpen; badge?: string }[] = [
     { id: 'brief', label: 'Brief', icon: BookOpen },
+    ...(lesson ? [{ id: 'lesson' as const, label: 'Lesson', icon: GraduationCap }] : []),
     { id: 'inspect', label: 'Inspect', icon: SlidersHorizontal },
     { id: 'validate', label: 'Validation', icon: ShieldCheck, badge: counts.error ? String(counts.error) : undefined },
     { id: 'cost', label: 'Cost', icon: ChartColumn },
@@ -88,7 +112,11 @@ export default function StudioPage() {
   ];
   const panel = (t: Tab) => ({
     brief: <BriefPanel evaluation={evaluation} />,
-    inspect: <Inspector evaluation={evaluation} />,
+    lesson: lesson && progress
+      ? <LessonPanel lesson={lesson} progress={progress} stepIndex={stepIndex} hintShown={hintShown}
+          onGo={(i) => useLessonStore.getState().go(i)} onToggleHint={() => useLessonStore.getState().toggleHint()} onExit={exitLesson} />
+      : <BriefPanel evaluation={evaluation} />,
+    inspect: <Inspector evaluation={evaluation} onStartConnect={(id) => setConnectFrom(id)} />,
     validate: <ValidationPanel evaluation={evaluation} />,
     cost: <BudgetDashboard evaluation={evaluation} />,
     score: <Scorecard evaluation={evaluation} />,
@@ -97,6 +125,38 @@ export default function StudioPage() {
     if (!desktop) return setSheet(t);
     setTab(t);
     setPanelCollapsed(false);
+  };
+
+  /** The lesson opens its own example; the learner's design stays in undo history. */
+  function startLesson() {
+    const store = useArchitectureStore.getState();
+    const l = getLesson('first-pipeline');
+    if (!l) return;
+    if ((store.arch.nodes.length || (store.arch.annotations ?? []).length) && !confirm('Start the lesson in its own example? Your current design stays in undo history (Ctrl+Z) and in any saved copy.')) return;
+    store.loadArchitecture(l.start());
+    useLessonStore.getState().start(l.id);
+    setConnectFrom(null);
+    setSheet(null);
+    setPanelCollapsed(false);
+    setTab('lesson');
+  }
+  function exitLesson() {
+    useLessonStore.getState().exit();
+    setSheet(null);
+    setTab('brief');
+  }
+  const explore = () => {
+    useArchitectureStore.getState().loadArchitecture(referenceLakehouse());
+    setStartDismissed(true);
+    setToast('Reference design loaded');
+  };
+  const onNodeClick = (id: string) => {
+    if (!connectFrom) return;
+    if (id !== connectFrom) {
+      useArchitectureStore.getState().connect(connectFrom, id);
+      setToast('Connected');
+    }
+    setConnectFrom(null);
   };
 
   const { cost, score } = evaluation;
@@ -126,6 +186,21 @@ export default function StudioPage() {
     </div>
   );
 
+  const empty = !arch.nodes.length && !(arch.annotations ?? []).length;
+  const latestSave = empty ? persistence.listSaves()[0] : undefined;
+  const resume = () => {
+    const a = latestSave && persistence.load(latestSave.id);
+    if (!a) return;
+    useArchitectureStore.getState().loadArchitecture(a);
+    setToast(`Loaded "${latestSave!.name}"`);
+  };
+  const start = empty && !startDismissed && !lesson && !touring
+    ? <StudioStart resume={latestSave} onResume={resume} onLearn={startLesson} onExplore={explore} onBlank={() => setStartDismissed(true)} onDismiss={() => setStartDismissed(true)} />
+    : undefined;
+  const lessonStrip = lesson && progress
+    ? <LessonStrip lesson={lesson} progress={progress} stepIndex={stepIndex} onOpen={() => open('lesson')} onExit={exitLesson} />
+    : undefined;
+
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] flex-col">
       <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} onTour={startTour} flash={setToast}
@@ -133,7 +208,8 @@ export default function StudioPage() {
       <div className="relative flex min-h-0 flex-1">
         {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel" data-tour="library"><ComponentLibrary /></aside>}
         <section className="relative min-w-0 flex-1" aria-label="Canvas" data-tour="canvas">
-          <ArchitectureCanvas evaluation={evaluation} status={statusBar} />
+          <ArchitectureCanvas evaluation={evaluation} status={statusBar} lessonStrip={lessonStrip} start={start}
+            connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
         </section>
         {desktop && (
           // Collapsing only animates the width: the panel stays mounted, so the active tab and

@@ -1,25 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from '../../router';
 import { FEEDBACK_ISSUE_URL, LINKEDIN_URL } from '../../data/feedback';
-import { setTheme, useTheme } from '../../theme';
+import { ThemeSwitch } from '../ui/ThemeSwitch';
 
 const LINKS = [
   { to: '/studio', label: 'Studio' },
   { to: '/scenarios', label: 'Scenarios' },
   { to: '/about', label: 'About' },
 ];
-
-function ThemeToggle() {
-  const theme = useTheme();
-  const next = theme === 'dark' ? 'light' : 'dark';
-  return (
-    <button onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-soft transition-colors duration-300 hover:border-line-strong hover:text-fg">
-      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-    </button>
-  );
-}
 
 export function SiteNav() {
   const { pathname } = useLocation();
@@ -42,7 +31,8 @@ export function SiteNav() {
           <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="text-[15px] text-fg transition-colors duration-300 hover:text-primary">Feedback ↗</a>
         </nav>
         <div className="ml-auto flex items-center gap-3 md:ml-0">
-          <ThemeToggle />
+          {/* The Studio toolbar carries its own theme control, so the nav does not repeat it there. */}
+          {pathname !== '/studio' && <ThemeSwitch />}
           <button className="md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>

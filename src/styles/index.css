@@ -1,6 +1,6 @@
 /*
- * Paper + Forest design system. Every colour in the app comes from these tokens.
- * Light ("Paper + Forest") is the default; [data-theme='dark'] ("Dark Forest") overrides it.
+ * Arctic Blueprint / Midnight Observatory design system. Every colour in the app comes from these tokens.
+ * Light ("Arctic Blueprint") is the default; [data-theme='dark'] ("Midnight Observatory") overrides it.
  * Keep PALETTE in src/theme.ts in sync: it mirrors these values for code that needs
  * concrete colours (React Flow markers, Recharts, PNG export).
  *
@@ -11,11 +11,15 @@
  *   fg / soft / muted / heading        text-primary, text-secondary, text-muted, headings
  *   primary(-hover) / on-primary       primary actions, links, selection, focus
  *   secondary                          secondary actions and labels
- *   accent / accent-fg / on-accent     amber, used sparingly for learning insights (accent-fg for text)
+ *   accent / accent-fg / on-accent     education (violet), used sparingly for learning content (accent-fg for text)
  *   ok / warn / err / rec              success, warning, danger, recommendation
  *   cat-*                              architecture component categories (function, not importance)
  * In the light theme, colours used as small text (muted, secondary, accent-fg, ok, warn, err, rec)
  * are slightly darker than the palette swatch, at the same hue, to reach WCAG AA (4.5:1) on the page.
+ * Adjustments to the brief's palette, checked against every surface they sit on:
+ *   muted (light) #61738a → #5c6f86: 4.5:1 on raised as well as on the panel.
+ *   line-strong uses border-interactive (#687e99 / #7189a9): border-strong fell below 3:1
+ *   on the page (light, 2.93:1) and on raised surfaces (dark, 2.69:1).
  */
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
@@ -24,43 +28,44 @@
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: Menlo, ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
-  /* Paper + Forest (light, default) */
-  --color-page: #f8f7f2;
+  /* Arctic Blueprint (light, default) */
+  --color-page: #f5f7fa;
   --color-panel: #ffffff;
-  --color-raised: #f0efe8;
-  --color-elevated: #e8e6df;
-  --color-ink: #f0efe8;
-  --color-line: #e2e1d9;
-  --color-line-strong: #c9c7bc;
-  --color-fg: #242b27;
-  --color-soft: #626d65;
-  --color-muted: #6a7268;
-  --color-heading: #183c35;
-  --color-primary: #183c35;
-  --color-primary-hover: #24574b;
+  --color-raised: #edf3fa;
+  --color-elevated: #e5edf7;
+  --color-ink: #f8fafd;
+  --color-line: #dce4ee;
+  --color-line-strong: #687e99; /* brief: border-interactive; border-strong (#8193aa) is 2.93:1 on the page */
+  --color-fg: #172b4d;
+  --color-soft: #506580;
+  --color-muted: #5c6f86;
+  --color-heading: #172b4d;
+  --color-primary: #0067c0;
+  --color-primary-hover: #00539c;
   --color-on-primary: #ffffff;
-  --color-secondary: #467a63;
-  --color-accent: #d99b54;
-  --color-accent-fg: #9a6222;
-  --color-on-accent: #242b27;
-  --color-ok: #357c61;
-  --color-warn: #94672b;
-  --color-err: #be4a3f;
-  --color-rec: #4c7396;
+  --color-secondary: #007f83;
+  --color-accent: #6554c0;
+  --color-accent-fg: #5546a8;
+  --color-on-accent: #ffffff;
+  --color-ok: #16794b;
+  --color-warn: #995c00;
+  --color-err: #c83545;
+  --color-rec: #0067c0;
 
-  /* Forest band: the one dark, full-width call-to-action surface on the site pages */
-  --color-band: #183c35;
-  --color-on-band: #f8f7f2;
-  --color-band-soft: #b9cbc1;
-  --color-band-cta: #f8f7f2;
-  --color-on-band-cta: #183c35;
+  /* Navy band: the one dark, full-width call-to-action surface on the site pages */
+  --color-band: #0e1728;
+  --color-on-band: #e8eef8;
+  --color-band-soft: #b0c0d7;
+  --color-band-cta: #f5f7fa;
+  --color-on-band-cta: #0b1120;
 
-  --color-cat-source: #547fa5;
-  --color-cat-processing: #8271a6;
-  --color-cat-storage: #c58a3a;
-  --color-cat-governance: #398568;
-  --color-cat-orchestration: #b47760;
-  --color-cat-analytics: #4f8a70;
+  --color-cat-source: #526680;
+  --color-cat-ingestion: #0067c0;
+  --color-cat-processing: #6554c0;
+  --color-cat-storage: #007f83;
+  --color-cat-governance: #ac386b;
+  --color-cat-orchestration: #a55012;
+  --color-cat-analytics: #16794b;
 
   --shadow-card: 0 1px 2px rgba(36, 43, 39, 0.05), 0 4px 14px rgba(36, 43, 39, 0.05);
   --shadow-float: 0 2px 6px rgba(36, 43, 39, 0.06), 0 12px 32px rgba(36, 43, 39, 0.08);
@@ -76,49 +81,50 @@
 
 :root {
   color-scheme: light;
-  --dots-color: #d6d4ca;
-  --grid-dot: #e2e1d9;
-  --overlay: rgba(248, 247, 242, 0.72);
+  --dots-color: #d6e0ed;
+  --grid-dot: #d6e0ed;
+  --overlay: rgba(245, 247, 250, 0.72);
 }
-/* Dark Forest: keep in sync with PALETTE.dark in src/theme.ts. */
+/* Midnight Observatory: keep in sync with PALETTE.dark in src/theme.ts. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-page: #151c19;
-  --color-panel: #1d2923;
-  --color-raised: #26352d;
-  --color-elevated: #304137;
-  --color-ink: #151c19;
-  --color-line: #35443a;
-  --color-line-strong: #4a5c50;
-  --color-fg: #f0f2ec;
-  --color-soft: #b4beb5;
-  --color-muted: #829087;
-  --color-heading: #f0f2ec;
-  --color-primary: #8fbba2;
-  --color-primary-hover: #a7ceb6;
-  --color-on-primary: #151c19;
-  --color-secondary: #6fad8b;
-  --color-accent: #e4b477;
-  --color-accent-fg: #e4b477;
-  --color-on-accent: #151c19;
-  --color-ok: #76b99a;
-  --color-warn: #e4b477;
-  --color-err: #e18a7f;
-  --color-rec: #83acd0;
-  --color-band: #26352d;
-  --color-on-band: #f0f2ec;
-  --color-band-soft: #b4beb5;
-  --color-band-cta: #8fbba2;
-  --color-on-band-cta: #151c19;
-  --color-cat-source: #83acd0;
-  --color-cat-processing: #b3a0d8;
-  --color-cat-storage: #e4b477;
-  --color-cat-governance: #76b99a;
-  --color-cat-orchestration: #d79c83;
-  --color-cat-analytics: #8fbba2;
-  --dots-color: #2c3a32;
-  --grid-dot: #26332c;
-  --overlay: rgba(21, 28, 25, 0.72);
+  --color-page: #0b1120;
+  --color-panel: #121e32;
+  --color-raised: #1a2940;
+  --color-elevated: #263b59;
+  --color-ink: #0e1728;
+  --color-line: #293b55;
+  --color-line-strong: #7189a9; /* brief: border-interactive; border-strong (#536b8d) is 2.69:1 on raised */
+  --color-fg: #e8eef8;
+  --color-soft: #b0c0d7;
+  --color-muted: #91a4bf;
+  --color-heading: #e8eef8;
+  --color-primary: #60afff;
+  --color-primary-hover: #89c5ff;
+  --color-on-primary: #08182b;
+  --color-secondary: #43d4c5;
+  --color-accent: #b5a0ff;
+  --color-accent-fg: #b5a0ff;
+  --color-on-accent: #08182b;
+  --color-ok: #4ed6a1;
+  --color-warn: #f5bd60;
+  --color-err: #ff818d;
+  --color-rec: #60afff;
+  --color-band: #1a2940;
+  --color-on-band: #e8eef8;
+  --color-band-soft: #b0c0d7;
+  --color-band-cta: #60afff;
+  --color-on-band-cta: #08182b;
+  --color-cat-source: #a1b4ce;
+  --color-cat-ingestion: #60afff;
+  --color-cat-processing: #b5a0ff;
+  --color-cat-storage: #43d4c5;
+  --color-cat-governance: #f38fb8;
+  --color-cat-orchestration: #f5ad66;
+  --color-cat-analytics: #4ed6a1;
+  --dots-color: #243550;
+  --grid-dot: #243550;
+  --overlay: rgba(11, 17, 32, 0.72);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.3);
 }

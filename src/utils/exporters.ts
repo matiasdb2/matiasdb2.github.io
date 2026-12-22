@@ -179,7 +179,7 @@ export function toMermaid(arch: Architecture, evaluation: Evaluation): string {
     const arrow = EDGE_ARROWS[e.kind] ?? '-.->';
     lines.push(`  ${id(from.node.id)} ${arrow}|${esc(e.label)}| ${id(to.node.id)}`);
   }
-  // Colour by category (Paper + Forest light palette), matching the canvas.
+  // Colour by category (Arctic Blueprint light palette), matching the canvas.
   for (const [group, c] of Object.entries(PALETTE.light.cat)) lines.push(`  classDef cat_${group} fill:#ffffff,stroke:${c},stroke-width:2px,color:#242b27`);
   const byGroup = new Map<string, string[]>();
   for (const n of evaluation.graph.nodes) {

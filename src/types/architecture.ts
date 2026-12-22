@@ -212,6 +212,8 @@ export interface ComponentDefinition {
   /** Lucide icon name, resolved by the UI layer. */
   icon: string;
   tagline: string;
+  /** Abbreviations, former names and everyday tasks this component is searched by. */
+  aliases?: string[];
   description: string;
   capabilities: CapabilityGrant[];
   properties: PropertyDefinition[];

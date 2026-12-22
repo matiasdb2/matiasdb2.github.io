@@ -27,11 +27,11 @@
 <body>
   <div id="root"></div>
   <script>
-    // Apply the theme before first paint (see src/theme.ts): the saved choice, else the system preference.
+    // Apply the theme before first paint (see src/theme.ts): the saved mode, else the system preference.
     (function () {
-      var t = null;
-      try { t = localStorage.getItem('as.theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var m = null;
+      try { m = localStorage.getItem('as.theme'); } catch (e) {}
+      var t = m === 'light' || m === 'dark' ? m : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.dataset.theme = t;
     })();
   </script>
