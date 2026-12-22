@@ -33,6 +33,15 @@ const sharepointDesign = JSON.stringify({
 test('the scenario library groups scenarios by difficulty and filters them', async ({ page }) => {
   await page.goto('/scenarios');
   for (const tier of ['Easy', 'Medium', 'Hard']) await expect(page.getByRole('heading', { level: 2, name: tier, exact: true })).toBeVisible();
+  // Only the first level starts open; the others expand on demand.
+  const medium = page.getByRole('button', { name: 'Medium', exact: true });
+  await expect(medium).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('heading', { level: 3, name: 'Finance Spreadsheets to Power BI' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'On-Premises ERP Reporting' })).toHaveCount(0);
+  await medium.click();
+  await expect(page.getByRole('heading', { level: 3, name: 'On-Premises ERP Reporting' })).toBeVisible();
+  await page.getByRole('button', { name: 'Expand all levels' }).click();
+  await expect(page.getByRole('button', { name: 'Hard', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('group', { name: 'Filter by difficulty' }).getByRole('link', { name: 'Easy', exact: true }).click();
   await expect(page).toHaveURL(/level=easy/);
   await expect(page.getByRole('heading', { level: 2, name: 'Medium', exact: true })).toHaveCount(0);
@@ -54,5 +63,5 @@ test('a finished Easy design lists what an enterprise version would add', async 
   const notes = done.getByRole('list', { name: 'Enterprise notes' });
   await expect(notes).toContainText('Private networking');
   await expect(notes).toContainText('Source control and automated deployment');
-  await expect(page.getByTestId('status-score')).toContainText(/score (9\d|100)/);
+  await expect(page.getByTestId('status-score')).toHaveAccessibleName(/^Score (9\d|100) of 100/);
 });

@@ -75,6 +75,14 @@ test('reference sample loads with no errors and deep links work', async ({ page 
   await expect(page.getByRole('button', { name: /0 errors/ })).toBeVisible();
   await page.goto('/about');
   await expect(page.getByText('Matias Bertuzzi').first()).toBeVisible();
+  // Experience, certifications and technologies are tabs.
+  const tabs = page.getByRole('tablist', { name: 'Profile' });
+  await expect(tabs.getByRole('tab', { name: 'Experience' })).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('tab', { name: 'Certifications' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Certifications' })).toContainText('Azure Solutions Architect Expert');
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Technologies' })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'Technologies' })).toContainText('Unity Catalog');
 });
 
 test('mobile studio uses bottom panels @mobile', async ({ page }) => {

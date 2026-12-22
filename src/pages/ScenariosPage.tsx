@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { Link, navigate, useLocation } from '../router';
 import { SCENARIOS, SCENARIO_DIFFICULTIES, getScenario } from '../data/scenarios';
 import { formatUSD } from '../engine/requirements';
@@ -24,16 +25,16 @@ const TIER_TEXT: Record<ScenarioDifficulty, string> = {
 
 function ScenarioCard({ s }: { s: Scenario }) {
   return (
-    <article className="reveal flex flex-col rounded-card border border-line bg-panel p-7 shadow-card transition-[border-color,box-shadow] duration-500 ease-out-expo hover:border-line-strong hover:shadow-float">
+    <article className="reveal flex flex-col rounded-card border border-line bg-panel p-6 shadow-card transition-[border-color,box-shadow] duration-500 ease-out-expo hover:border-line-strong hover:shadow-float">
       <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">{s.industry} · {s.difficulty}</p>
-      <h3 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-heading">{s.title}</h3>
+      <h3 className="mt-2 text-xl font-bold tracking-[-0.02em] text-heading">{s.title}</h3>
       <p className="mt-2 flex-1 text-[15px] leading-relaxed text-soft">{s.summary}</p>
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sans tabular-nums text-xs text-muted">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-sans tabular-nums text-xs text-muted">
         <span>{s.requirements.filter((r) => r.priority === 'must').length} must-haves</span>
         <span>budget {formatUSD(s.budget.monthlyUSD)}/mo</span>
         <span>{s.profile.requiredEnvironments} {s.profile.requiredEnvironments === 1 ? 'environment' : 'environments'}</span>
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-3">
         <Link to={`/scenarios?id=${s.id}`} className="btn-pill btn-pill-outline !px-5 !py-2 !text-sm">Read the brief</Link>
         <button onClick={() => startScenario(s)} className="btn-pill btn-pill-primary !px-5 !py-2 !text-sm">Start designing <ArrowRight size={14} aria-hidden /></button>
       </div>
@@ -48,7 +49,7 @@ function startScenario(s: Scenario) {
 
 function Detail({ s }: { s: Scenario }) {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-6 py-16">
+    <main id="main" className="mx-auto max-w-6xl px-6 py-12">
       <Link to="/scenarios" className="inline-flex items-center gap-1 text-sm text-soft transition-colors duration-300 hover:text-primary"><ArrowLeft size={14} /> All scenarios</Link>
       <div className="mt-6 flex flex-wrap items-start justify-between gap-6">
         <div>
@@ -65,7 +66,7 @@ function Detail({ s }: { s: Scenario }) {
           </button>
         </div>
       </div>
-      <div className="mt-14 grid gap-10 md:grid-cols-2">
+      <div className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
         <List title="Existing infrastructure" items={s.existingInfrastructure} />
         <List title="Business objectives" items={s.objectives} />
         <List title="Functional requirements" items={s.functionalRequirements} />
@@ -81,7 +82,7 @@ function Detail({ s }: { s: Scenario }) {
         <List title="Security & governance" items={s.securityGovernance} />
         <List title="Success criteria" items={s.successCriteria} />
       </div>
-      <h2 className="mt-16 text-3xl font-bold tracking-[-0.03em] text-heading">Assessed requirements</h2>
+      <h2 className="mt-12 text-3xl font-bold tracking-[-0.03em] text-heading">Assessed requirements</h2>
       <p className="mt-1 text-sm text-muted">The validator checks each of these against your design.</p>
       <ul className="mt-5 divide-y divide-line rounded-card border border-line bg-panel">
         {s.requirements.map((r) => (
@@ -96,6 +97,46 @@ function Detail({ s }: { s: Scenario }) {
   );
 }
 
+/** Difficulty levels as collapsible sections: the first one starts open, to keep the page short. */
+function TierList({ tiers }: { tiers: readonly ScenarioDifficulty[] }) {
+  const [open, setOpen] = useState<ReadonlySet<ScenarioDifficulty>>(() => new Set(tiers.slice(0, 1)));
+  const allOpen = tiers.every((d) => open.has(d));
+  const toggle = (d: ScenarioDifficulty) => setOpen((o) => { const n = new Set(o); if (n.has(d)) n.delete(d); else n.add(d); return n; });
+  return (
+    <>
+      {tiers.length > 1 && (
+        <div className="mt-6 flex justify-end">
+          <button onClick={() => setOpen(allOpen ? new Set() : new Set(tiers))} className="text-[13px] font-medium text-primary hover:text-primary-hover">
+            {allOpen ? 'Collapse all levels' : 'Expand all levels'}
+          </button>
+        </div>
+      )}
+      <div className={`${tiers.length > 1 ? 'mt-2' : 'mt-8'} divide-y divide-line border-y border-line`}>
+        {tiers.map((d) => {
+          const list = SCENARIOS.filter((s) => s.difficulty === d);
+          const isOpen = open.has(d);
+          return (
+            <section key={d} aria-labelledby={`tier-${d}`} className="py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 id={`tier-${d}`} className="text-3xl font-bold tracking-[-0.03em] text-heading">
+                  <button onClick={() => toggle(d)} aria-expanded={isOpen} aria-controls={`tier-list-${d}`} className="flex items-center gap-2 hover:text-primary">
+                    <ChevronDown size={22} aria-hidden className={`transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />{d}
+                  </button>
+                </h2>
+                <span className="font-sans text-[13px] text-muted tabular-nums">{list.length} scenarios</span>
+              </div>
+              <p className="mt-1 max-w-2xl pl-[30px] text-sm text-muted">{TIER_TEXT[d]}</p>
+              <div id={`tier-list-${d}`} hidden={!isOpen} className="mt-5 grid gap-5 md:grid-cols-2">
+                {list.map((s) => <ScenarioCard key={s.id} s={s} />)}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export default function ScenariosPage() {
   const { search } = useLocation();
   useReveal([search.get('id'), search.get('level')]);
@@ -104,11 +145,11 @@ export default function ScenariosPage() {
   const level = SCENARIO_DIFFICULTIES.find((d) => d.toLowerCase() === search.get('level'));
   const tiers = level ? [level] : SCENARIO_DIFFICULTIES;
   return (
-    <main id="main" className="mx-auto max-w-6xl px-6 py-20">
+    <main id="main" className="mx-auto max-w-6xl px-6 py-14">
       <p className="eyebrow">Guided practice</p>
       <h1 className="mt-3 text-5xl font-bold tracking-[-0.035em] text-heading sm:text-[60px]">Scenarios</h1>
       <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-soft">Each scenario is a business brief with requirements, constraints and a monthly budget. Start with the Easy ones and work up: each level adds the platform concerns the previous one left out. Read the brief, then design an architecture that meets it in the Studio.</p>
-      <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter by difficulty">
+      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by difficulty">
         {(['All', ...SCENARIO_DIFFICULTIES] as const).map((d) => {
           const on = (level ?? 'All') === d;
           return (
@@ -117,20 +158,9 @@ export default function ScenariosPage() {
           );
         })}
       </div>
-      {tiers.map((d) => {
-        const list = SCENARIOS.filter((s) => s.difficulty === d);
-        return (
-          <section key={d} className="mt-12" aria-labelledby={`tier-${d}`}>
-            <h2 id={`tier-${d}`} className="text-3xl font-bold tracking-[-0.03em] text-heading">{d}</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">{TIER_TEXT[d]}</p>
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {list.map((s) => <ScenarioCard key={s.id} s={s} />)}
-            </div>
-          </section>
-        );
-      })}
-      <div className="mt-12 grid gap-5 md:grid-cols-2">
-        <article className="reveal flex flex-col rounded-card border border-dashed border-line-strong p-7">
+      <TierList key={level ?? 'all'} tiers={tiers} />
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <article className="reveal flex flex-col rounded-card border border-dashed border-line-strong p-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Open-ended</p>
           <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-heading">Free architecture</h2>
           <p className="mt-2 flex-1 text-[15px] leading-relaxed text-soft">Start from an empty canvas and describe the workload in the Brief tab (streaming, sensitive data, environments and so on). The validator adjusts its rules to that description.</p>

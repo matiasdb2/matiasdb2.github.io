@@ -15,6 +15,12 @@ import { Scorecard } from '../components/scorecard/Scorecard';
 import { BriefPanel } from '../components/studio/BriefPanel';
 import { StudioToolbar } from '../components/studio/StudioToolbar';
 import { useSessionFlag } from '../utils/use-session-flag';
+import { ScoreRing } from '../components/ui';
+import { STUDIO_TOUR, StudioTour, TOUR_DONE_KEY } from '../components/studio/StudioTour';
+
+function tourSeen() {
+  try { return localStorage.getItem(TOUR_DONE_KEY) === '1'; } catch { return true; }
+}
 
 type Tab = 'brief' | 'inspect' | 'validate' | 'cost' | 'score';
 type MobileSheet = Tab | 'library' | null;
@@ -53,6 +59,10 @@ export default function StudioPage() {
   const [sheet, setSheet] = useState<MobileSheet>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [panelCollapsed, setPanelCollapsed] = useSessionFlag('as.studio.panelCollapsed', false);
+  // The tour opens once, on the first visit to the Studio in this browser.
+  const [touring, setTouring] = useState(() => !tourSeen());
+  const startTour = () => { setSheet(null); setPanelCollapsed(false); setTouring(true); };
+  const endTour = () => { setTouring(false); try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
     if (selectedNodeId || selectedEdgeId) { setTab('inspect'); if (!desktop) setSheet('inspect'); }
@@ -89,21 +99,40 @@ export default function StudioPage() {
     setPanelCollapsed(false);
   };
 
+  const { cost, score } = evaluation;
+  const overBudget = cost.utilization !== null && cost.utilization > 1;
+  const cell = 'flex min-w-0 flex-col items-start rounded-[8px] px-3 py-2 text-left transition-colors duration-200 hover:bg-raised';
+  const cellLabel = 'whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-muted';
   const statusBar = (
-    <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1.5 rounded-lg border border-line bg-panel p-1 font-sans tabular-nums text-[10.5px] whitespace-nowrap sm:text-[11.5px] shadow-card" aria-label="Design status">
-      <button onClick={() => open('validate')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2"><span className="text-err">{plural(counts.error, 'error')}</span> · <span className="text-warn">{plural(counts.warning, 'warning')}</span></button>
-      <button onClick={() => open('cost')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-cost">{formatUSD(evaluation.cost.total)}/mo{evaluation.cost.utilization !== null ? ` · ${Math.round(evaluation.cost.utilization * 100)}%` : ''}</button>
-      <button onClick={() => open('score')} className="rounded px-1.5 py-1 hover:bg-raised sm:px-2" data-testid="status-score">score {evaluation.score.overall}</button>
+    <div data-tour="status" aria-label="Design status"
+      className="pointer-events-auto grid w-[22rem] max-w-[calc(100vw-1.5rem)] grid-cols-[1fr_1.1fr_auto] divide-x divide-line rounded-card border border-line-strong bg-panel p-1 font-sans tabular-nums shadow-float">
+      <button onClick={() => open('validate')} className={cell}>
+        <span className={cellLabel}>Validation</span>
+        <span className={`mt-0.5 text-[15px] font-bold leading-tight ${counts.error ? 'text-err' : 'text-ok'}`}>{plural(counts.error, 'error')}</span>
+        <span className={`text-[11.5px] ${counts.warning ? 'text-warn' : 'text-muted'}`}>{plural(counts.warning, 'warning')}</span>
+      </button>
+      <button onClick={() => open('cost')} className={cell} data-testid="status-cost">
+        <span className={cellLabel}>Monthly cost</span>
+        <span className={`mt-0.5 text-[15px] font-bold leading-tight ${overBudget ? 'text-err' : 'text-heading'}`}>{formatUSD(cost.total)}</span>
+        <span className={`text-[11.5px] ${overBudget ? 'text-err' : 'text-muted'}`}>{cost.utilization !== null ? `${Math.round(cost.utilization * 100)}% of budget` : 'estimate'}</span>
+      </button>
+      <button onClick={() => open('score')} className={`${cell} flex-row items-center gap-2`} data-testid="status-score" aria-label={`Score ${score.overall} of 100, ${score.grade}`}>
+        <ScoreRing score={score.overall} size={36} />
+        <span className="flex flex-col">
+          <span className={cellLabel}>Score</span>
+          <span className="text-[15px] font-bold leading-tight text-heading">{score.overall}</span>
+        </span>
+      </button>
     </div>
   );
 
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] flex-col">
-      <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} flash={setToast}
+      <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} onTour={startTour} flash={setToast}
         panel={desktop ? { collapsed: panelCollapsed, toggle: () => setPanelCollapsed(!panelCollapsed) } : undefined} />
       <div className="relative flex min-h-0 flex-1">
-        {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel"><ComponentLibrary /></aside>}
-        <section className="relative min-w-0 flex-1" aria-label="Canvas">
+        {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel" data-tour="library"><ComponentLibrary /></aside>}
+        <section className="relative min-w-0 flex-1" aria-label="Canvas" data-tour="canvas">
           <ArchitectureCanvas evaluation={evaluation} status={statusBar} />
         </section>
         {desktop && (
@@ -112,7 +141,7 @@ export default function StudioPage() {
           <aside id="studio-side-panel" aria-label="Side panel"
             className={`shrink-0 overflow-hidden bg-panel transition-[width] duration-200 ease-out border-l border-line ${panelCollapsed ? 'w-0' : 'w-[400px]'}`}>
             <div className="flex h-full w-[400px] flex-col" inert={panelCollapsed}>
-              <div className="flex border-b border-line" role="tablist" aria-label="Studio panels">
+              <div className="flex border-b border-line" role="tablist" aria-label="Studio panels" data-tour="panels">
                 {tabs.map(({ id, label, badge }) => (
                   <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-primary text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
                     {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
@@ -136,9 +165,9 @@ export default function StudioPage() {
               <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'library' ? <ComponentLibrary onAdded={() => setSheet(null)} /> : panel(sheet)}</div>
             </div>
           )}
-          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label="Studio panels">
+          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label="Studio panels" data-tour="mobile-panels">
             {[{ id: 'library' as const, label: 'Library', icon: Layers }, ...tabs].map(({ id, label, icon: Icon }) => (
-              <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-primary' : 'text-muted'}`}>
+              <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id} data-tour={id === 'library' ? 'mobile-library' : undefined} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-primary' : 'text-muted'}`}>
                 <Icon size={17} />{label}
               </button>
             ))}
@@ -146,6 +175,7 @@ export default function StudioPage() {
           <div className="h-14 shrink-0" />
         </>
       )}
+      {touring && <StudioTour steps={STUDIO_TOUR} onClose={endTour} />}
       {toast && <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-control border border-line bg-raised px-4 py-2 text-sm shadow-float">{toast}</div>}
     </main>
   );

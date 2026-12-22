@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import {
   Activity, Bot, Boxes, Cable, ChartColumn, ChartPie, CloudLightning, Cpu, Database, Factory, FileCode,
   FingerprintPattern, FlaskConical, FolderInput, Gauge, GitBranch, GitFork, Globe, KeyRound, Layers, Lock,
@@ -53,7 +53,7 @@ export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot
 };
 
 type BtnVariant = 'primary' | 'ghost' | 'subtle' | 'danger';
-export function Button({ variant = 'ghost', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant }) {
+export function Button({ variant = 'ghost', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; ref?: Ref<HTMLButtonElement> }) {
   const v = {
     primary: 'border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover',
     ghost: 'border-line bg-panel text-fg hover:border-line-strong hover:bg-raised active:bg-elevated aria-pressed:border-primary aria-pressed:text-primary',

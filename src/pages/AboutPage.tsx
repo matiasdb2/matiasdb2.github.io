@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { Award, BriefcaseBusiness, Layers } from 'lucide-react';
 import { useReveal } from '../utils/use-reveal';
 
 /** Profile page — content preserved from the original portfolio site. */
@@ -80,16 +82,92 @@ const CONTACT = [
   ['tel:+5491123913513', '+54 11 2391 3513', 'phone'],
 ];
 
-function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
+function Experience() {
   return (
-    <section className="reveal border-t border-line py-20">
-      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
-        <div className="eyebrow pt-3">{n}</div>
-        <div>
-          <h2 className="mb-10 text-4xl font-bold tracking-[-0.03em] text-heading">{title}</h2>
-          {children}
+    <div className="space-y-10">
+      {JOBS.map((j) => (
+        <article key={j.when} className="grid gap-2 md:grid-cols-[170px_1fr]">
+          <div className="font-sans tabular-nums text-xs text-muted">{j.when}</div>
+          <div>
+            <h3 className="text-lg font-semibold text-heading">{j.title} <span className="font-normal text-muted">· {j.org}</span></h3>
+            {j.client && <p className="font-sans tabular-nums text-xs text-muted">Client: {j.client}</p>}
+            {j.groups.map((g, i) => (
+              <div key={i} className="mt-3">
+                {g.h && <h4 className="mb-1.5 text-sm font-medium text-fg">{g.h}</h4>}
+                <ul className="list-disc space-y-1 pl-5 text-sm text-soft marker:text-muted">{g.items.map((it) => <li key={it}>{it}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Certifications() {
+  return (
+    <table className="w-full text-sm">
+      <tbody>
+        {CERTS.map(([code, name, who], i) => (
+          <tr key={code} className="border-t border-line last:border-b">
+            <td className={`w-24 py-2.5 font-sans tabular-nums text-xs ${i === 0 ? 'text-primary' : 'text-muted'}`}>{code}</td>
+            <td className={i === 0 ? 'font-medium' : ''}>{name}</td>
+            <td className="hidden text-right font-sans tabular-nums text-xs text-muted sm:table-cell">{who}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Technologies() {
+  return (
+    <dl className="text-sm">
+      {STACK.map(([k, v]) => (
+        <div key={k} className="grid gap-1 border-t border-line py-3 last:border-b sm:grid-cols-[180px_1fr]">
+          <dt className="font-sans tabular-nums text-xs text-muted">{k}</dt><dd className="text-soft">{v}</dd>
         </div>
+      ))}
+    </dl>
+  );
+}
+
+const TABS = [
+  { id: 'experience', label: 'Experience', icon: BriefcaseBusiness, body: Experience },
+  { id: 'certifications', label: 'Certifications', icon: Award, body: Certifications },
+  { id: 'technologies', label: 'Technologies', icon: Layers, body: Technologies },
+] as const;
+
+/** Experience, certifications and technologies as tabs, so the page stays short. Arrow keys move between tabs. */
+function ProfileTabs() {
+  const [active, setActive] = useState(0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const select = (i: number) => { const n = (i + TABS.length) % TABS.length; setActive(n); refs.current[n]?.focus(); };
+  return (
+    <section className="reveal border-t border-line py-12" aria-label="Profile">
+      <div role="tablist" aria-label="Profile" className="flex gap-1 overflow-x-auto border-b border-line"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') select(active + 1);
+          else if (e.key === 'ArrowLeft') select(active - 1);
+          else if (e.key === 'Home') select(0);
+          else if (e.key === 'End') select(TABS.length - 1);
+          else return;
+          e.preventDefault();
+        }}>
+        {TABS.map((t, i) => (
+          <button key={t.id} ref={(el) => { refs.current[i] = el; }} role="tab" id={`tab-${t.id}`} aria-selected={active === i} aria-controls={`panel-${t.id}`} tabIndex={active === i ? 0 : -1}
+            onClick={() => setActive(i)}
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-[15px] font-medium transition-colors duration-200 ${active === i ? 'border-primary text-heading' : 'border-transparent text-muted hover:text-fg'}`}>
+            <t.icon size={16} aria-hidden /> {t.label}
+          </button>
+        ))}
       </div>
+      {TABS.map((t, i) => (
+        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={active !== i} tabIndex={0} className="pt-8 focus-visible:outline-none">
+          <h2 className="sr-only">{t.label}</h2>
+          <t.body />
+        </div>
+      ))}
     </section>
   );
 }
@@ -98,10 +176,10 @@ export default function AboutPage() {
   useReveal();
   return (
     <main id="main" className="mx-auto max-w-6xl px-6">
-      <section className="animate-fade-in py-20">
+      <section className="animate-fade-in pt-14 pb-12">
         <p className="eyebrow">Matias Bertuzzi · SunnyData · Buenos Aires, Argentina</p>
         <h1 className="mt-4 max-w-3xl text-5xl font-bold leading-[1.05] tracking-[-0.035em] text-heading sm:text-[60px]">Data Engineer working with Azure and Databricks</h1>
-        <div className="mt-10 grid gap-10 md:grid-cols-[1.4fr_1fr]">
+        <div className="mt-8 grid gap-10 md:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4 text-[18px] leading-relaxed text-soft">
             <p className="text-fg">I’m a Data Engineer at SunnyData with 4+ years building cloud data platforms for enterprise clients, mostly in oil &amp; gas and energy.</p>
             <p>Right now I split my time between an agentic customer-support workflow built natively on Databricks, and the architecture and development of a Synapse-to-Databricks migration covering 400 tables and 100 views of Dynamics 365 F&amp;O data.</p>
@@ -115,62 +193,21 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Section n="01" title="Experience">
-        <div className="space-y-10">
-          {JOBS.map((j) => (
-            <article key={j.when} className="grid gap-2 md:grid-cols-[170px_1fr]">
-              <div className="font-sans tabular-nums text-xs text-muted">{j.when}</div>
-              <div>
-                <h3 className="text-lg font-semibold text-heading">{j.title} <span className="font-normal text-muted">· {j.org}</span></h3>
-                {j.client && <p className="font-sans tabular-nums text-xs text-muted">Client: {j.client}</p>}
-                {j.groups.map((g, i) => (
-                  <div key={i} className="mt-3">
-                    {g.h && <h4 className="mb-1.5 text-sm font-medium text-fg">{g.h}</h4>}
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-soft marker:text-muted">{g.items.map((it) => <li key={it}>{it}</li>)}</ul>
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </Section>
+      <ProfileTabs />
 
-      <Section n="02" title="Certifications">
-        <table className="w-full text-sm">
-          <tbody>
-            {CERTS.map(([code, name, who], i) => (
-              <tr key={code} className="border-t border-line last:border-b">
-                <td className={`w-24 py-2.5 font-sans tabular-nums text-xs ${i === 0 ? 'text-primary' : 'text-muted'}`}>{code}</td>
-                <td className={i === 0 ? 'font-medium' : ''}>{name}</td>
-                <td className="hidden text-right font-sans tabular-nums text-xs text-muted sm:table-cell">{who}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
-
-      <Section n="03" title="Technologies">
-        <dl className="text-sm">
-          {STACK.map(([k, v]) => (
-            <div key={k} className="grid gap-1 border-t border-line py-3 last:border-b sm:grid-cols-[180px_1fr]">
-              <dt className="font-sans tabular-nums text-xs text-muted">{k}</dt><dd className="text-soft">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section n="04" title="Contact">
+      <section className="reveal border-t border-line py-12">
+        <h2 className="mb-6 text-4xl font-bold tracking-[-0.03em] text-heading">Contact</h2>
         <p className="mb-4 font-sans tabular-nums text-xs text-muted">Available for data architecture work and pre-sales collaboration.</p>
         <ul>
           {CONTACT.map(([href, label, kind]) => (
             <li key={href} className="border-t border-line last:border-b">
-              <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} className="flex justify-between gap-4 py-5 text-xl transition-colors duration-500 ease-out-expo hover:text-primary">
+              <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} className="flex justify-between gap-4 py-4 text-xl transition-colors duration-500 ease-out-expo hover:text-primary">
                 <span className="break-all">{label}</span><span className="shrink-0 self-center font-sans tabular-nums text-xs text-muted">{kind} ↗</span>
               </a>
             </li>
           ))}
         </ul>
-      </Section>
+      </section>
     </main>
   );
 }

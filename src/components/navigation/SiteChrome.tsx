@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from '../../router';
 import { FEEDBACK_ISSUE_URL, LINKEDIN_URL } from '../../data/feedback';
 import { setTheme, useTheme } from '../../theme';
@@ -42,7 +42,6 @@ export function SiteNav() {
           <a href={FEEDBACK_ISSUE_URL} target="_blank" rel="noopener" className="text-[15px] text-fg transition-colors duration-300 hover:text-primary">Feedback ↗</a>
         </nav>
         <div className="ml-auto flex items-center gap-3 md:ml-0">
-          <Link to="/studio" className="btn-pill btn-pill-primary hidden !px-5 !py-2.5 !text-sm sm:inline-flex">Open the Studio <ArrowRight size={15} aria-hidden /></Link>
           <ThemeToggle />
           <button className="md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={20} /> : <Menu size={20} />}

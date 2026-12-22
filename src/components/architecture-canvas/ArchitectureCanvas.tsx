@@ -310,32 +310,29 @@ function Canvas({ evaluation, status }: { evaluation: Evaluation; status?: React
             <NodeFinder nodes={arch.nodes.map((n) => ({ id: n.id, label: nodeLabel(n), type: n.type, x: n.position.x, y: n.position.y }))} />
           </Panel>
         )}
-        {/* One top bar for the legend, the design status and the canvas tools, so they never overlap.
-            When the canvas is narrow (side panel open) the status moves to a second row. */}
-        <Panel position="top-left" className="!pointer-events-none !m-0 !right-0 @container">
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 p-3">
-            {/* Wide: legend · status · tools in one row. Medium: status under the tools. Narrow: one item per row. */}
-            <div className="col-[1] row-[1] @max-[60rem]:row-[1/3] @max-[36rem]:col-[1/4] @max-[36rem]:row-[2] @max-[36rem]:justify-self-start">{arch.edges.length > 0 && <EdgeLegend palette={palette} />}</div>
-            {status && (
-              <div className="col-[2] row-[1] justify-self-center @max-[60rem]:col-[2/4] @max-[60rem]:row-[2] @max-[60rem]:justify-self-end @max-[36rem]:col-[1/4] @max-[36rem]:row-[3] @max-[36rem]:justify-self-start">
-                {status}
+        {/* One top bar: the legend on the left; on the right, the design status card with the canvas tools under it.
+            Both sides sit in one flex row, so they never overlap. */}
+        <Panel position="top-left" className="!pointer-events-none !m-0 !right-0">
+          <div className="flex items-start justify-between gap-3 p-3">
+            <div className="min-w-0">{arch.edges.length > 0 && <EdgeLegend palette={palette} />}</div>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              {status}
+              <div className="pointer-events-auto flex gap-1.5" data-tour="canvas-tools">
+                <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
+                  className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
+                  <SquareDashed size={14} /> Zone
+                </button>
+                <button onClick={() => addAnnotation('text')} title="Add a text label"
+                  className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
+                  <Type size={14} /> Text
+                </button>
+                {arch.nodes.length > 1 && (
+                  <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
+                    className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
+                    <LayoutGrid size={14} /> Align
+                  </button>
+                )}
               </div>
-            )}
-            <div className="pointer-events-auto col-[3] row-[1] flex gap-1.5 @max-[36rem]:col-[1/4] @max-[36rem]:justify-self-end">
-          <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
-            className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-            <SquareDashed size={14} /> Zone
-          </button>
-          <button onClick={() => addAnnotation('text')} title="Add a text label"
-            className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-            <Type size={14} /> Text
-          </button>
-          {arch.nodes.length > 1 && (
-            <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
-              className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-              <LayoutGrid size={14} /> Align
-            </button>
-          )}
             </div>
           </div>
         </Panel>
@@ -393,7 +390,7 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
   );
 }
 
-/** `status` is shown in the canvas top bar, between the legend and the canvas tools. */
+/** `status` is shown at the top right of the canvas, above the canvas tools. */
 export function ArchitectureCanvas({ evaluation, status }: { evaluation: Evaluation; status?: ReactNode }) {
   return (
     <ReactFlowProvider>
