@@ -77,9 +77,8 @@ export default function LandingPage() {
       <section className="overflow-hidden">
         <div className="mx-auto grid max-w-6xl gap-14 px-6 pt-14 pb-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:pt-16">
           <div className="animate-fade-in">
-            <p className="eyebrow">Azure · Azure Databricks · Data architecture</p>
-            <h1 className="mt-4 text-5xl font-bold leading-[1.04] tracking-[-0.035em] text-heading sm:text-[64px]">
-              Architecture Studio
+            <h1 className="text-5xl font-bold leading-[1.04] tracking-[-0.035em] text-heading sm:text-[64px]">
+              Architecture <span className="text-accent-fg">Studio</span>
             </h1>
             <p className="mt-6 max-w-xl text-[19px] leading-relaxed text-soft">
               A browser-based tool for learning to design data platforms on Azure and Azure Databricks.

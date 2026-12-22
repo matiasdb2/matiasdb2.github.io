@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Lightbulb } from 'lucide-react';
+import { ChevronRight, Lightbulb } from 'lucide-react';
 import type { WorkloadProfile } from '../../types';
 import { CATEGORY_LABELS, getComponent } from '../../data/components';
 import { getScenario } from '../../data/scenarios';
+import { WORKLOAD_PRESETS, matchingPreset, presetProfile } from '../../data/workload-presets';
 import { enterpriseGaps, formatUSD, plural } from '../../engine/requirements';
 import { environmentRole, normalizeEnvironmentName, normalizeEnvironments } from '../../engine/environments';
 import type { Evaluation } from '../../engine/evaluate';
@@ -68,6 +69,34 @@ const PROFILE_FLAGS: [keyof WorkloadProfile, string][] = [
   ['aiWorkloads', 'AI / ML workloads'],
 ];
 
+const RESIDENCY_OPTIONS: [string, string][] = [['none', 'No requirement'], ['data-onprem', 'Some data stays on-premises'], ['processing-onprem', 'Processing stays on-premises'], ['masked-only', 'Only masked or aggregated data leaves'], ['cloud-store-only', 'Cloud may store, not process']];
+const ALLOWED_OPTIONS: [string, string][] = [['allowed', 'Allowed'], ['prohibited', 'Prohibited']];
+const CRITICALITY_OPTIONS: [string, string][] = [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']];
+const OUTAGE_OPTIONS: [string, string][] = [['tolerate', 'Can wait it out'], ['survive', 'Must keep running']];
+const optionLabel = (options: [string, string][], value: string) => options.find(([v]) => v === value)?.[1] ?? value;
+
+/** Plain-language list of what the profile states, and which decisions it leaves open. */
+function assumptionSummary(p: WorkloadProfile): { stated: string[]; unstated: string[] } {
+  const stated: string[] = [p.production ? 'Production workload' : 'Not a production workload'];
+  for (const [key, label] of PROFILE_FLAGS) if (key !== 'production' && p[key] === true) stated.push(label);
+  stated.push(plural(p.requiredEnvironments, 'environment') + ' expected');
+  const unstated: string[] = [];
+  if (p.retentionYears === null) unstated.push('retention');
+  else stated.push(p.retentionYears === 0 ? 'No retention requirement' : `Retention: ${plural(p.retentionYears, 'year')}`);
+  if (p.residency) stated.push(`Residency: ${optionLabel(RESIDENCY_OPTIONS, p.residency).toLowerCase()}`); else unstated.push('residency');
+  if (p.publicEgress) stated.push(`Public internet egress ${p.publicEgress}`); else unstated.push('public egress');
+  if (p.crossBorder) stated.push(`Cross-border transfer ${p.crossBorder}`); else unstated.push('cross-border transfer');
+  if (p.allowedRegions?.trim()) stated.push(`Allowed regions: ${p.allowedRegions.trim()}`);
+  if (p.criticality) stated.push(`Criticality ${p.criticality}`); else unstated.push('criticality');
+  if (p.regionalOutage) stated.push(`Regional outage: ${optionLabel(OUTAGE_OPTIONS, p.regionalOutage).toLowerCase()}`); else unstated.push('regional outage');
+  if (p.rtoHours !== undefined) stated.push(`Recovery time objective ${p.rtoHours} h`); else unstated.push('RTO');
+  if (p.rpoHours !== undefined) stated.push(`Recovery point objective ${p.rpoHours} h`); else unstated.push('RPO');
+  if (p.peakIngressMBps > 0) stated.push(`Peak event ingress ${p.peakIngressMBps} MB/s`);
+  if (p.dailyBatchTB > 0) stated.push(`Daily batch ${p.dailyBatchTB} TB`);
+  if (p.streamingLatencySeconds > 0) stated.push(`Streaming latency target ${p.streamingLatencySeconds} s`);
+  return { stated, unstated };
+}
+
 function FreeProfile() {
   const p = useArchitectureStore((s) => s.arch.profile);
   const set = useArchitectureStore.getState().setProfile;
@@ -96,11 +125,33 @@ function FreeProfile() {
       <input type="number" min={min} max={max} value={p[key] as number} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min && n <= max) set({ [key]: n }); }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
     </label>
   );
+  const preset = matchingPreset(p);
+  const { stated, unstated } = assumptionSummary(p);
   return (
     <section>
       <SectionLabel>Workload context</SectionLabel>
       <p className="mb-2 text-[12px] text-muted">Free mode has no brief, so describe the workload. The validator adapts its rules (severity, required controls) to this context.</p>
-      <div className="grid grid-cols-1 gap-x-3">
+      <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
+        <span>Start from a preset</span>
+        <select aria-label="Workload preset" value={preset?.id ?? ''} onChange={(e) => {
+          const next = WORKLOAD_PRESETS.find((x) => x.id === e.target.value);
+          if (next) useArchitectureStore.getState().apply((a) => ({ ...a, profile: presetProfile(next) }));
+        }} className="w-48 rounded border border-line bg-ink px-1 py-0.5 text-[12px]">
+          {!preset && <option value="">Custom</option>}
+          {WORKLOAD_PRESETS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+        </select>
+      </label>
+      <p className="mt-1 text-[12px] text-muted">{preset ? preset.description : 'Your own assumptions. Choosing a preset replaces them; you can still edit every value afterwards.'}</p>
+      <div className="mt-3 rounded-control border border-line p-3 text-[12.5px]" data-testid="assumptions">
+        <p className="font-medium">Assumptions</p>
+        <ul className="mt-1.5 flex flex-wrap gap-1">{stated.map((s) => <li key={s} className="rounded border border-line px-1.5 py-0.5 text-[11.5px] text-soft">{s}</li>)}</ul>
+        {unstated.length > 0 && <p className="mt-2 text-muted">Not stated: {unstated.join(', ')}. The validator asks about these where they matter.</p>}
+      </div>
+      <details className="group mt-3">
+        <summary className="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-soft hover:text-fg [&::-webkit-details-marker]:hidden">
+          <ChevronRight size={14} className="transition-transform group-open:rotate-90" aria-hidden /> Edit assumptions
+        </summary>
+      <div className="mt-2 grid grid-cols-1 gap-x-3">
         {PROFILE_FLAGS.map(([key, label]) => (
           <label key={key} className="flex items-center justify-between py-1 text-[13px] text-soft">{label}
             <input type="checkbox" className="accent-[var(--color-primary)]" checked={p[key] === true} onChange={(e) => set({ [key]: e.target.checked })} />
@@ -115,22 +166,23 @@ function FreeProfile() {
             if (Number.isFinite(n) && n >= 0 && n <= 15) set({ retentionYears: n });
           }} className="w-20 rounded border border-line bg-ink px-2 py-0.5 text-right font-sans tabular-nums text-[12px]" />
         </label>
-        {pick('residency', 'Residency', [['none', 'No requirement'], ['data-onprem', 'Some data stays on-premises'], ['processing-onprem', 'Processing stays on-premises'], ['masked-only', 'Only masked or aggregated data leaves'], ['cloud-store-only', 'Cloud may store, not process']])}
-        {pick('publicEgress', 'Public internet egress', [['allowed', 'Allowed'], ['prohibited', 'Prohibited']])}
-        {pick('crossBorder', 'Cross-border transfer', [['allowed', 'Allowed'], ['prohibited', 'Prohibited']])}
+        {pick('residency', 'Residency', RESIDENCY_OPTIONS)}
+        {pick('publicEgress', 'Public internet egress', ALLOWED_OPTIONS)}
+        {pick('crossBorder', 'Cross-border transfer', ALLOWED_OPTIONS)}
         <label className="flex items-center justify-between gap-2 py-1 text-[13px] text-soft">
           <span>Allowed regions</span>
           <input value={p.allowedRegions ?? ''} placeholder="e.g. Brazil South" aria-label="Allowed regions" onChange={(e) => set({ allowedRegions: e.target.value || undefined })}
             className="w-40 rounded border border-line bg-ink px-2 py-0.5 text-[12px]" />
         </label>
-        {pick('criticality', 'Criticality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}
-        {pick('regionalOutage', 'Regional outage', [['tolerate', 'Can wait it out'], ['survive', 'Must keep running']])}
+        {pick('criticality', 'Criticality', CRITICALITY_OPTIONS)}
+        {pick('regionalOutage', 'Regional outage', OUTAGE_OPTIONS)}
         {optionalHours('rtoHours', 'Recovery time objective (h)')}
         {optionalHours('rpoHours', 'Recovery point objective (h)')}
         {num('peakIngressMBps', 'Peak event ingress (MB/s)', 0, 1000)}
         {num('dailyBatchTB', 'Daily batch volume (TB)', 0, 1000)}
         {num('streamingLatencySeconds', 'Streaming latency target (s)', 0, 86400)}
       </div>
+      </details>
     </section>
   );
 }

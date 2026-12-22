@@ -54,6 +54,14 @@ export interface EnterpriseNote {
   presentWhen: RequirementCheck;
 }
 
+/** One row of a scenario's data-boundary table: whether a kind of data may leave the datacentre. */
+export interface DataBoundaryRule {
+  data: string;
+  /** `stays`: must not leave. `may-cross`: allowed, possibly under a condition. `unknown`: not decided yet. */
+  status: 'stays' | 'may-cross' | 'unknown';
+  note: string;
+}
+
 export interface Scenario {
   id: string;
   title: string;
@@ -70,6 +78,8 @@ export interface Scenario {
   workloads: string[];
   dataVolumes: { label: string; value: string }[];
   securityGovernance: string[];
+  /** What may cross the datacentre boundary, by kind of data. Shown on the brief page. */
+  dataBoundary?: DataBoundaryRule[];
   successCriteria: string[];
   /** Workload profile consumed by generic validation rules. */
   profile: WorkloadProfile;

@@ -137,6 +137,7 @@ const REFERENCE: Record<string, () => Architecture> = {
     a.nodes.find((n) => n.id === 'adls')!.props.redundancy = 'GRS';
     return a;
   },
+  'financial-governed-platform': () => meridian('masked-extract'),
   'hard-health-residency': () => hard('hard-health-residency', [
     ['src', 'source-sqlserver', { location: 'onprem', authentication: 'password', leavesAs: 'masked' }],
     ['lc', 'lakeflow-connect', { connector: 'sqlserver', hybridNetwork: true, tables: 20, hoursPerDay: 2 }],
@@ -150,6 +151,44 @@ const REFERENCE: Record<string, () => Architecture> = {
     ['purview', 'purview'],
   ], [['sap', 'adf'], ['ora', 'adf'], ['adf', 'adls'], ['er', 'adf'], ['hub', 'er'], ['er', 'ws'], ['kv', 'adf'], ['adf', 'mon'], ['crm', 'lc'], ['lc', 'adls'], ['purview', 'uc']], 390),
 };
+
+/**
+ * Meridian Bank: retail data may move to Azure, Private Banking client records may not. Three
+ * different ways of bringing Private Banking figures in must all pass.
+ */
+type PrivateBanking = 'aggregates-pushed' | 'masked-extract' | 'hybrid-orchestration' | 'raw-copy';
+function meridian(approach: PrivateBanking): Architecture {
+  const pb: Record<PrivateBanking, { nodes: NodeSpec[]; links: [string, string][] }> = {
+    'aggregates-pushed': {
+      nodes: [['pb', 'source-oracle', { location: 'onprem', method: 'file-export', leavesAs: 'aggregated' }]],
+      links: [['pb', 'adls']],
+    },
+    'masked-extract': {
+      nodes: [['pb', 'source-oracle', { location: 'onprem', method: 'lakeflow-connect', leavesAs: 'masked' }],
+        ['lc2', 'lakeflow-connect', { connector: 'oracle', hybridNetwork: true, tables: 20, hoursPerDay: 2 }]],
+      links: [['pb', 'lc2'], ['lc2', 'adls'], ['er', 'lc2'], ['kv', 'lc2'], ['lc2', 'mon']],
+    },
+    'hybrid-orchestration': {
+      nodes: [['pb', 'source-oracle', { location: 'onprem', method: 'adf', leavesAs: 'aggregated' }],
+        ['adf', 'adf', { pipelines: 4, runsPerDay: 1, dataMovementGBPerDay: 5, selfHostedIR: true }]],
+      links: [['pb', 'adf'], ['adf', 'adls'], ['er', 'adf'], ['kv', 'adf'], ['adf', 'mon']],
+    },
+    'raw-copy': {
+      nodes: [['pb', 'source-oracle', { location: 'onprem', method: 'lakeflow-connect' }],
+        ['lc2', 'lakeflow-connect', { connector: 'oracle', hybridNetwork: true, tables: 20, hoursPerDay: 2 }]],
+      links: [['pb', 'lc2'], ['lc2', 'adls'], ['er', 'lc2'], ['kv', 'lc2'], ['lc2', 'mon']],
+    },
+  };
+  const a = hard('financial-governed-platform', [
+    ['core', 'source-sqlserver', { location: 'onprem', authentication: 'password', restricted: false }],
+    ['lc', 'lakeflow-connect', { connector: 'sqlserver', hybridNetwork: true, tables: 150, hoursPerDay: 6 }],
+    ['er', 'expressroute-gateway', { circuit: 'metered-1g' }],
+    ...pb[approach].nodes,
+  ], [['core', 'lc'], ['lc', 'adls'], ['er', 'lc'], ['hub', 'er'], ['er', 'ws'], ['kv', 'lc'], ['lc', 'mon'], ...pb[approach].links], 300);
+  a.nodes.find((n) => n.id === 'adls')!.props.redundancy = 'GRS';
+  a.nodes.find((n) => n.id === 'kv')!.props.customerManagedKeys = true;
+  return a;
+}
 
 describe('scenario difficulty tiers', () => {
   it('has five scenarios per tier', () => {
@@ -191,6 +230,25 @@ describe('scenario difficulty tiers', () => {
       expect(e.cost.total).toBeGreaterThan(scenario.budget.monthlyUSD * (scenario.difficulty === 'Easy' ? 0.15 : 0.4));
     });
   }
+
+  it('Meridian Bank: three different Private Banking designs pass, a raw copy does not', () => {
+    for (const approach of ['aggregates-pushed', 'masked-extract', 'hybrid-orchestration'] as const) {
+      const e = evaluateArchitecture(meridian(approach));
+      expect(e.validation.requirements.filter((r) => !r.met).map((r) => r.id), approach).toEqual([]);
+      expect(e.validation.findings.filter((f) => f.severity === 'error').map((f) => f.id), approach).toEqual([]);
+    }
+    const raw = evaluateArchitecture(meridian('raw-copy'));
+    expect(raw.validation.requirements.find((r) => r.id === 'f-private-banking')?.met).toBe(false);
+    expect(raw.validation.findings.map((f) => f.id)).toContain('residency:breach:pb');
+  });
+
+  it('Meridian Bank: retail data counts as restricted until the source says otherwise', () => {
+    const a = meridian('masked-extract');
+    delete a.nodes.find((n) => n.id === 'core')!.props.restricted;
+    const e = evaluateArchitecture(a);
+    expect(e.validation.findings.map((f) => f.id)).toContain('residency:breach:core');
+    expect(e.validation.requirements.find((r) => r.id === 'f-private-banking')?.met).toBe(false);
+  });
 
   it('lists enterprise notes only for what the design leaves out', () => {
     const a = REFERENCE['easy-sharepoint-finance']();

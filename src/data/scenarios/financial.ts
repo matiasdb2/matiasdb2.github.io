@@ -6,11 +6,12 @@ export const financialScenario: Scenario = {
   industry: 'Financial services',
   difficulty: 'Hard',
   summary:
-    'Build a regulated analytical platform for a bank: sensitive data, strict access control, lineage, audit and controlled releases.',
+    'Build a regulated analytical platform for a bank: sensitive data, strict access control, lineage, audit and controlled releases. Residency rules differ by business unit.',
   context:
-    'Meridian Bank wants a single analytical platform for risk, finance and compliance reporting. Today, each team extracts data from the core banking system into its own spreadsheets and SQL databases. The regulator has asked the bank to demonstrate who accessed customer data, where reported figures come from, and how changes reach production.',
+    'Meridian Bank wants a single analytical platform for risk, finance and compliance reporting. Today, each team extracts data from the core banking system into its own spreadsheets and SQL databases. The regulator has asked the bank to demonstrate who accessed customer data, where reported figures come from, and how changes reach production. The rules are not the same across the bank: Retail Banking data may be stored and processed in Azure, but Private Banking client records may not leave the datacentre, and only approved masked or aggregated extracts of them may.',
   existingInfrastructure: [
-    'Core banking system on SQL Server in the bank’s datacentre (ExpressRoute to Azure)',
+    'Retail core banking system on SQL Server in the bank’s datacentre (ExpressRoute to Azure)',
+    'Private Banking wealth platform on Oracle in the same datacentre, run by a separate team',
     'Hub-and-spoke Azure landing zone with central firewall and private DNS',
     'Entra ID with Privileged Identity Management licensed',
     'Azure DevOps for application delivery',
@@ -20,11 +21,13 @@ export const financialScenario: Scenario = {
     'Demonstrable lineage from source tables to reported figures',
     'Evidence of access control and audit for regulators',
     'Controlled, approved production changes',
+    'Private Banking figures in group reporting without its client records leaving the datacentre',
   ],
   functionalRequirements: [
     'Reliable daily (and intraday CDC) ingestion from core banking',
     'Curated risk and finance data marts',
     'Analyst access to curated data via SQL and Power BI',
+    'Private Banking portfolio and risk figures included in group risk reporting',
   ],
   nonFunctionalRequirements: [
     'Ten-year immutable retention of reported datasets',
@@ -34,6 +37,8 @@ export const financialScenario: Scenario = {
   constraints: [
     'No public network endpoints for data services',
     'Customer PII must be masked for most users',
+    'Private Banking client records may not leave the datacentre in raw form. Masked, tokenised or aggregated extracts approved by the data protection officer may',
+    'Retail Banking data may be copied to and processed in Azure',
     'Production changes require approval by someone other than the author',
     'Azure and Azure Databricks only',
   ],
@@ -54,6 +59,16 @@ export const financialScenario: Scenario = {
     'Lineage and audit logs retained and queryable',
     'Private networking end to end; customer-managed keys for data at rest',
     'Separation of duties between developers, deployers and data owners',
+  ],
+  dataBoundary: [
+    { data: 'Retail Banking records', status: 'may-cross', note: 'May be copied to Azure. Personal data is masked for most users by Unity Catalog column masks.' },
+    { data: 'Private Banking client records', status: 'stays', note: 'Names, holdings and transaction history. Any processing that needs row-level client data runs on-premises.' },
+    { data: 'Private Banking derived data', status: 'may-cross', note: 'Masked or tokenised extracts and aggregates may leave once the data protection officer has approved the extract definition.' },
+    { data: 'Metadata', status: 'may-cross', note: 'Table and column names and lineage may be held in Unity Catalog in Azure.' },
+    { data: 'Logs', status: 'may-cross', note: 'Audit and pipeline logs may be kept in Azure, as long as they contain no Private Banking record values.' },
+    { data: 'Model prompts', status: 'stays', note: 'No AI workloads are in scope. A prompt that contains Private Banking client data would count as raw client data.' },
+    { data: 'Backups', status: 'stays', note: 'Private Banking backups stay in the bank’s datacentre. Backups and geo-replicas of retail data in Azure are allowed.' },
+    { data: 'Tokenisation keys', status: 'unknown', note: 'The bank has not decided whether keys used for tokenisation may be held in Azure Key Vault. The design should work with either answer.' },
   ],
   successCriteria: [
     'All mandatory security requirements satisfied',
@@ -78,6 +93,7 @@ export const financialScenario: Scenario = {
     peakIngressMBps: 0,
     dailyBatchTB: 0.8,
     streamingLatencySeconds: 0,
+    residency: 'masked-only',
   },
   requirements: [
     {
@@ -88,12 +104,35 @@ export const financialScenario: Scenario = {
       priority: 'must',
       check: { type: 'all', checks: [{ type: 'path', from: 'onprem-connectivity', to: 'lake-storage' }, { type: 'capability', capability: 'orchestration' }] },
       tags: ['onprem', 'ingestion', 'orchestration'],
-      guidance: 'The source is inside the bank’s datacentre. Reliability means private connectivity, incremental extraction and orchestrated retries.',
+      guidance: 'The retail source is inside the bank’s datacentre. Reliability means private connectivity, incremental extraction and orchestrated retries. Retail data may leave the datacentre, so say so on the source: it is not covered by the residency requirement.',
       exploreCategories: ['ingestion', 'orchestration'],
       candidates: [
         { type: 'lakeflow-connect', note: 'SQL Server CDC with a gateway; data lands governed in Unity Catalog.' },
         { type: 'adf', note: 'Self-hosted IR copy pipelines; broad connector set.' },
         { type: 'lakeflow-jobs', note: 'Orchestrates downstream transformations.' },
+      ],
+    },
+    {
+      id: 'f-private-banking',
+      title: 'Private Banking data leaves only as approved extracts',
+      description: 'Private Banking figures reach the platform, but no source covered by the residency requirement sends raw records.',
+      kind: 'security',
+      priority: 'must',
+      check: {
+        type: 'all',
+        checks: [
+          { type: 'property', capability: 'data-source', condition: { all: [{ prop: 'restricted', eq: true }, { prop: 'leavesAs', in: ['masked', 'aggregated'] }] } },
+          { type: 'every-property', capability: 'data-source', condition: { any: [{ prop: 'restricted', neq: true }, { prop: 'leavesAs', in: ['masked', 'aggregated'] }, { prop: 'location', in: ['cloud', 'saas'] }] } },
+        ],
+      },
+      tags: ['residency', 'onprem', 'ingestion'],
+      guidance: 'The residency rule applies to one business unit, not the whole bank. Decide it per source system. Then choose how Private Banking figures reach the lake: aggregates computed on-premises, a masked or tokenised extract, or cloud orchestration that runs the restricted step on-premises and copies only its output. Each of these can pass.',
+      exploreCategories: ['sources', 'ingestion', 'orchestration'],
+      candidates: [
+        { type: 'source-oracle', note: 'Keep it covered by the residency requirement and set what leaves: masked or aggregated.' },
+        { type: 'adls', note: 'The wealth platform can push approved extracts as files; no inbound connection to the datacentre is needed.' },
+        { type: 'adf', note: 'A self-hosted integration runtime runs the on-premises step and copies only its output.' },
+        { type: 'lakeflow-connect', note: 'Ingests a masked view or table through the gateway; the masking happens on-premises.' },
       ],
     },
     {

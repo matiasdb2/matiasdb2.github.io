@@ -17,6 +17,8 @@ function List({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+const BOUNDARY_LABEL = { stays: 'Stays on-premises', 'may-cross': 'May leave', unknown: 'Not decided' } as const;
+
 const TIER_TEXT: Record<ScenarioDifficulty, string> = {
   Easy: 'One or two sources, a lakehouse and Power BI. No networking, streaming or sensitive data: the focus is the ELT path itself and sizing it to a small budget.',
   Medium: 'Several sources, separate environments, data quality, monitoring and some streaming or on-premises ingestion.',
@@ -82,6 +84,24 @@ function Detail({ s }: { s: Scenario }) {
         <List title="Security & governance" items={s.securityGovernance} />
         <List title="Success criteria" items={s.successCriteria} />
       </div>
+      {s.dataBoundary && (
+        <>
+          <h2 className="mt-12 text-3xl font-bold tracking-[-0.03em] text-heading">What may leave the datacentre</h2>
+          <p className="mt-1 text-sm text-muted">The brief, by kind of data. Where it says “not decided”, design so the answer can go either way.</p>
+          <table className="mt-5 w-full overflow-hidden rounded-card border border-line bg-panel text-left text-sm" data-testid="data-boundary">
+            <thead className="text-[11px] uppercase tracking-[0.08em] text-secondary"><tr><th className="px-4 py-2 font-semibold">Data</th><th className="px-4 py-2 font-semibold">Rule</th><th className="px-4 py-2 font-semibold">Detail</th></tr></thead>
+            <tbody className="divide-y divide-line">
+              {s.dataBoundary.map((b) => (
+                <tr key={b.data} className="align-baseline">
+                  <td className="px-4 py-3 font-medium">{b.data}</td>
+                  <td className={`whitespace-nowrap px-4 py-3 font-sans text-[12px] ${b.status === 'stays' ? 'text-err' : b.status === 'unknown' ? 'text-warn' : 'text-ok'}`}>{BOUNDARY_LABEL[b.status]}</td>
+                  <td className="px-4 py-3 text-soft">{b.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
       <h2 className="mt-12 text-3xl font-bold tracking-[-0.03em] text-heading">Assessed requirements</h2>
       <p className="mt-1 text-sm text-muted">The validator checks each of these against your design.</p>
       <ul className="mt-5 divide-y divide-line rounded-card border border-line bg-panel">
