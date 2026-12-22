@@ -29,7 +29,50 @@ export interface UnitPrice {
     | 'DevOps'
     | 'Analytics'
     | 'AI';
+  /** ISO date the value was last checked against the public price page. Absent = not yet checked. */
+  verified?: string;
 }
+
+export type PriceGroup = UnitPrice['group'];
+
+/**
+ * Where each price family comes from: the public pay-as-you-go pages to check a value against.
+ * Values are rounded and approximate; a `verified` date on a price records when it was compared.
+ */
+export const PRICE_SOURCES: Record<PriceGroup, { label: string; url: string }[]> = {
+  Databricks: [{ label: 'Azure Databricks pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/databricks/' }],
+  'Virtual machines': [{ label: 'Linux virtual machines pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/' }],
+  Storage: [{ label: 'Azure Data Lake Storage pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/storage/data-lake/' }],
+  Integration: [
+    { label: 'Data Factory pipeline pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/data-factory/data-pipeline/' },
+    { label: 'Azure Functions pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/functions/' },
+  ],
+  Streaming: [
+    { label: 'Event Hubs pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/event-hubs/' },
+    { label: 'IoT Hub pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/iot-hub/' },
+  ],
+  Databases: [
+    { label: 'Azure SQL Database pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/azure-sql-database/single/' },
+    { label: 'Azure Cosmos DB pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/cosmos-db/' },
+  ],
+  'Security & operations': [
+    { label: 'Key Vault pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/key-vault/' },
+    { label: 'Azure Monitor pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/monitor/' },
+    { label: 'Microsoft Purview pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/purview/' },
+  ],
+  Networking: [
+    { label: 'Private Link pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/private-link/' },
+    { label: 'Azure Firewall pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/azure-firewall/' },
+    { label: 'VPN Gateway pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/vpn-gateway/' },
+    { label: 'ExpressRoute pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/expressroute/' },
+  ],
+  DevOps: [{ label: 'Azure DevOps pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/' }],
+  Analytics: [{ label: 'Power BI pricing', url: 'https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing' }],
+  AI: [
+    { label: 'Azure OpenAI pricing', url: 'https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/' },
+    { label: 'Azure Databricks pricing (Model Serving, Vector Search, AI Functions)', url: 'https://azure.microsoft.com/en-us/pricing/details/databricks/' },
+  ],
+};
 
 export const ILLUSTRATIVE_PRICES = {
   // ── Databricks DBU rates (Premium tier) ──────────────────────────────────
@@ -162,10 +205,10 @@ export const ILLUSTRATIVE_PRICES = {
   'fmapi.small.input': { value: 0.15, unit: 'per 1M input tokens', label: 'Foundation Model API, small model — input', group: 'AI' },
   'fmapi.small.output': { value: 0.6, unit: 'per 1M output tokens', label: 'Foundation Model API, small model — output', group: 'AI' },
   'fmapi.embedding.input': { value: 0.1, unit: 'per 1M tokens', label: 'Foundation Model API, embedding model', group: 'AI' },
-  'dbu.apps': { value: 0.75, unit: 'per DBU', label: 'Databricks Apps (all-purpose serverless)', group: 'Databricks' },
-  'aiFunctions.light': { value: 0.3, unit: 'per 1,000 rows', label: 'AI Functions: classify, sentiment, decide (short text)', group: 'AI' },
-  'aiFunctions.extract': { value: 3, unit: 'per 1,000 rows', label: 'AI Functions: extract fields', group: 'AI' },
-  'aiFunctions.parse': { value: 1.5, unit: 'per 1,000 pages', label: 'AI Functions: parse documents', group: 'AI' },
+  'dbu.apps': { value: 0.75, unit: 'per DBU', label: 'Databricks Apps (all-purpose serverless)', group: 'Databricks', verified: '2026-12-21' },
+  'aiFunctions.light': { verified: '2026-12-21', value: 0.3, unit: 'per 1,000 rows', label: 'AI Functions: classify, sentiment, decide (short text)', group: 'AI' },
+  'aiFunctions.extract': { verified: '2026-12-21', value: 3, unit: 'per 1,000 rows', label: 'AI Functions: extract fields', group: 'AI' },
+  'aiFunctions.parse': { verified: '2026-12-21', value: 1.5, unit: 'per 1,000 pages', label: 'AI Functions: parse documents', group: 'AI' },
 } as const satisfies Record<string, UnitPrice>;
 
 export type PriceKey = keyof typeof ILLUSTRATIVE_PRICES;

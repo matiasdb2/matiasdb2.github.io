@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CATEGORY_LABELS } from '../../data/components';
-import { ILLUSTRATIVE_PRICES, PRICING_DISCLAIMER, type PriceKey } from '../../data/pricing/illustrative-prices';
+import { ILLUSTRATIVE_PRICES, PRICE_SOURCES, PRICING_DISCLAIMER, type PriceKey } from '../../data/pricing/illustrative-prices';
+import { DOCS } from '../../data/docs';
+import type { CostFamily } from '../../types';
 import { formatUSD } from '../../engine/requirements';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
@@ -34,12 +36,23 @@ function Assumptions() {
         <div className="mt-2 max-h-80 overflow-y-auto rounded border border-line">
           {groups.map((g) => (
             <div key={g}>
-              <div className="sticky top-0 bg-raised px-2 py-1 font-sans tabular-nums text-[10.5px] uppercase text-muted">{g}</div>
+              <div className="sticky top-0 bg-raised px-2 py-1">
+                <div className="font-sans tabular-nums text-[10.5px] uppercase text-muted">{g}</div>
+                <div className="flex flex-wrap gap-x-2 text-[10.5px]">
+                  {PRICE_SOURCES[g].map((src) => <a key={src.url} href={src.url} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">{src.label} ↗</a>)}
+                </div>
+              </div>
               {(Object.entries(ILLUSTRATIVE_PRICES) as [PriceKey, (typeof ILLUSTRATIVE_PRICES)[PriceKey]][]).filter(([, p]) => p.group === g).map(([key, p]) => {
                 const v = a.priceOverrides[key];
                 return (
                   <label key={key} className="flex items-center justify-between gap-2 border-t border-line/50 px-2 py-1 text-[12px]">
-                    <span className={v !== undefined ? 'text-primary' : 'text-soft'} title={p.unit}>{p.label}<span className="block text-[10.5px] text-muted">{p.unit}</span></span>
+                    <span className={v !== undefined ? 'text-primary' : 'text-soft'} title={p.unit}>
+                      {p.label}
+                      <span className="block text-[10.5px] text-muted">
+                        {p.unit}
+                        {v !== undefined ? <> · <b className="font-medium text-primary">your override</b> (list {p.value})</> : 'verified' in p ? ` · checked ${p.verified}` : ' · not yet checked against the source'}
+                      </span>
+                    </span>
                     <input type="number" min={0} step="any" value={v ?? p.value} aria-label={p.label}
                       onChange={(e) => { const n = Number(e.target.value); if (!Number.isFinite(n) || n < 0) return; const next = { ...a.priceOverrides }; if (n === p.value) delete next[key]; else next[key] = n; set({ priceOverrides: next }); }}
                       className="w-20 rounded border border-line bg-ink px-1.5 py-0.5 text-right font-sans tabular-nums" />
@@ -55,6 +68,30 @@ function Assumptions() {
   );
 }
 
+const FAMILY_LABEL: Record<CostFamily, string> = {
+  azure: 'Azure infrastructure',
+  databricks: 'Databricks (DBUs, serverless, Apps)',
+  ai: 'AI model usage',
+};
+
+/** Spend controls do different jobs; none of the first three stops spending. */
+const SPEND_CONTROLS: { what: string; does: string; doc: { label: string; url: string } }[] = [
+  { what: 'Tags and serverless usage policies (Public Preview)', does: 'Attribute usage to a team or project in billing records. They do not limit spending.', doc: DOCS.usagePolicies },
+  { what: 'Azure budgets and cost alerts', does: 'Notify, and can call an action group, when spending crosses a threshold. Resources keep running.', doc: DOCS.azureBudgets },
+  { what: 'Databricks budgets and billing system tables', does: 'Show consumption against a target and send alerts. Only Unity Gateway budgets can block usage, and only approximately.', doc: DOCS.databricksBudgets },
+  { what: 'Compute policies, autoscaling limits, rate limits', does: 'Constrain how much each workload can consume, for example a maximum cluster size or DBUs per hour. These are the controls that limit spend.', doc: DOCS.computePolicies },
+];
+
+const OFTEN_MISSED = [
+  'Data egress and cross-region transfer (not modelled here).',
+  'Log ingestion and long log retention in Azure Monitor.',
+  'Storage redundancy (GRS copies everything to a second region) and long retention in the Hot tier.',
+  'AI tokens: retrieved context makes every prompt larger, and spend grows with each request.',
+  'Always-on services: gateways, firewalls, endpoints and apps bill every hour, used or not.',
+];
+
+const range = (low: number, high: number) => `${formatUSD(low)} – ${formatUSD(high)}`;
+
 export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
   const palette = usePalette();
   const { cost } = evaluation;
@@ -68,6 +105,9 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
         <div className="col-span-2 rounded-control border border-line bg-ink p-3">
           <div className="font-sans tabular-nums text-[11px] uppercase text-muted">Estimated monthly total</div>
           <div className="font-sans tabular-nums text-2xl" data-testid="cost-total">{formatUSD(cost.total)}{cost.incomplete.length > 0 && <span className="ml-1 align-middle text-[12px] text-warn">+ not estimated</span>}</div>
+          {Math.round(cost.high) > Math.round(cost.low) && (
+            <div className="text-[12.5px] text-soft" data-testid="cost-range">Range {range(cost.low, cost.high)}{cost.incomplete.length > 0 ? ', plus what is not estimated' : ''}</div>
+          )}
           <div className="text-[12px] text-muted">production {formatUSD(cost.production)} · non-production {formatUSD(cost.nonProduction)}</div>
           {cost.incomplete.length > 0 && (
             <div className="mt-2 rounded border border-warn/30 bg-warn/5 p-2 text-[12px] text-soft" data-testid="cost-incomplete">
@@ -92,6 +132,23 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
           <ol className="space-y-1 text-[13px]">{cost.topDrivers.map((d, i) => <li key={d.nodeId} className="flex justify-between"><span>{i + 1}. {d.name}</span><span className="font-sans tabular-nums">{formatUSD(d.total)} · {Math.round((d.total / cost.total) * 100)}%</span></li>)}</ol>
         </section>
       )}
+      {cost.total > 0 && (
+        <section aria-label="By who bills">
+          <SectionLabel>By who bills</SectionLabel>
+          <ul className="space-y-1.5 text-[12.5px]">
+            {(Object.keys(FAMILY_LABEL) as CostFamily[]).map((f) => {
+              const v = cost.byFamily[f];
+              return (
+                <li key={f}>
+                  <div className="flex justify-between"><span className="text-soft">{FAMILY_LABEL[f]}</span><span className="font-sans tabular-nums">{formatUSD(v)}</span></div>
+                  <div className="mt-0.5 h-1.5 overflow-hidden rounded bg-line"><div className="h-full bg-primary" style={{ width: `${(v / cost.total) * 100}%` }} /></div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-1.5 text-[11.5px] text-muted">The VMs behind classic Databricks compute are Azure charges; the DBUs on top of them are Databricks charges.</p>
+        </section>
+      )}
       {data.length > 0 && (
         <section>
           <SectionLabel>By category</SectionLabel>
@@ -114,11 +171,29 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
             {components.map((c) => (
               <tr key={c.nodeId} className="border-t border-line/60">
                 <td className="py-1.5"><button className="text-left hover:text-primary" onClick={() => useArchitectureStore.getState().select(c.nodeId)}>{c.name}</button></td>
-                <td className="py-1.5 text-right font-sans tabular-nums text-muted">{c.includedElsewhere ? 'incl.' : formatUSD(c.total)}</td>
+                <td className="py-1.5 text-right font-sans tabular-nums text-muted">
+                  {c.includedElsewhere ? 'incl.' : formatUSD(c.total)}
+                  {!c.includedElsewhere && Math.round(c.high) > Math.round(c.low) && <span className="block text-[10.5px]">{range(c.low, c.high)}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+      </section>
+      <section>
+        <SectionLabel>Controlling spend</SectionLabel>
+        <ul className="space-y-2 text-[12px]">
+          {SPEND_CONTROLS.map((c) => (
+            <li key={c.what}>
+              <span className="font-medium text-fg">{c.what}.</span> <span className="text-soft">{c.does}</span>{' '}
+              <a href={c.doc.url} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">Docs ↗</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <SectionLabel>Often missed costs</SectionLabel>
+        <ul className="list-disc space-y-1 pl-4 text-[12px] text-soft">{OFTEN_MISSED.map((m) => <li key={m}>{m}</li>)}</ul>
       </section>
       <Assumptions />
       <section>

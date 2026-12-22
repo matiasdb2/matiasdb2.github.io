@@ -10,6 +10,8 @@ import { ArchitectureGraph, evaluateDependencies } from './dependency-engine';
 import { makePriceFn } from './cost-calculator';
 import { evaluateRequirements } from './requirements';
 import { RULES, type ValidationRule } from './rules';
+import { linkRootCauses } from './root-causes';
+import { notRequiredControls } from './not-required';
 
 export const SEVERITY_ORDER: Severity[] = ['error', 'warning', 'recommendation', 'unknown', 'passed'];
 
@@ -35,7 +37,8 @@ export function validateArchitecture(
 ): ValidationReport {
   const scenario = getScenario(arch.scenarioId);
   const graph = options.graph ?? new ArchitectureGraph(arch);
-  const ctx = { arch, scenario, profile: profileFor(arch, scenario), graph, cost, price: makePriceFn(arch.assumptions) };
+  const profile = profileFor(arch, scenario);
+  const ctx = { arch, scenario, profile, graph, cost, price: makePriceFn(arch.assumptions) };
 
   const raw: Finding[] = [...evaluateDependencies(graph)];
   for (const rule of options.rules ?? RULES) raw.push(...rule.run(ctx));
@@ -43,12 +46,12 @@ export function validateArchitecture(
   // De-duplicate by id (first wins) and sort by severity.
   const seen = new Set<string>();
   const unique = raw.filter((f) => (seen.has(f.id) ? false : (seen.add(f.id), true)));
-  const findings = linkRequirements(unique, scenario).sort(
+  const findings = linkRootCauses(linkRequirements(unique, scenario)).sort(
     (a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity),
   );
 
   const counts: Record<Severity, number> = { error: 0, warning: 0, recommendation: 0, unknown: 0, passed: 0 };
   for (const f of findings) counts[f.severity]++;
 
-  return { findings, requirements: evaluateRequirements(scenario, { graph, arch, cost }), counts };
+  return { findings, requirements: evaluateRequirements(scenario, { graph, arch, cost }), counts, notRequired: notRequiredControls(graph, profile, findings) };
 }

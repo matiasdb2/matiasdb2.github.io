@@ -15,8 +15,8 @@ Last updated 2026-12-21. Deployed from `main` to GitHub Pages by `.github/workfl
 - **Side panel** (collapsible) with five tabs:
   - **Brief:** in guided mode, the next decision with two hint levels. Once the brief is met, it lists what an enterprise version would add, limited to what the design leaves out. In free mode, a workload profile editor (residency, egress, criticality, RTO/RPO and more).
   - **Inspect:** Configure and Learn tabs for components; reverse and delete for edges.
-  - **Validation:** a requirements checklist, plus findings that explain what is wrong, why, how to fix it, and the evidence.
-  - **Cost:** illustrative estimates with Recharts, editable assumptions and price overrides.
+  - **Validation:** a requirements checklist, plus findings that explain what is wrong, why, how to fix it, and the evidence. Follow-on findings show their root cause. A "Not required for this workload" list explains controls the workload does not call for (Key Vault, Private Link, ExpressRoute, a second region, Azure Firewall).
+  - **Cost:** illustrative estimates with a low–high range, a split by who bills (Azure, Databricks, AI), what each spend control does and does not do, often-missed costs, price sources per family, and editable assumptions and price overrides (marked as yours).
   - **Score:** caps, dimensions, coverage and confidence.
 - **Tour:** an eight-step guided tour opens on the first visit (remembered in localStorage) and can be replayed from the Tour button. It works on desktop and on the mobile layout.
 - **Toolbar:** undo and redo (also Ctrl/Cmd+Z), save, open, and import with a preview dialog. Exports: JSON, PNG, Mermaid, a Markdown summary and a bill of materials (CSV).
@@ -29,7 +29,8 @@ Last updated 2026-12-21. Deployed from `main` to GitHub Pages by `.github/workfl
 - **Validation:** 21 validation rules covering sources, foundation, security, residency, operations, resilience, the AI and app platform, and cost. Requirement checks are declarative.
 - **Findings:** five severities: error, warning, recommendation, "decision needed" (`unknown`, kept out of the score) and passed.
 - **Import:** saved designs use schema version 2, with migrations from version 1. Unknown component types are kept as placeholders.
-- **Cost:** illustrative list prices, including token pricing for pay-per-token model serving. Estimates are marked incomplete when an essential usage input is missing.
+- **Cost:** illustrative list prices, including token pricing for pay-per-token model serving. Each estimate has a range: autoscaling and multi-cluster sizing run from minimum to maximum, and estimated usage volumes from half to double. Estimates are marked incomplete when an essential usage input is missing or usage-billed lines come to zero. Prices link to their public source; those checked carry a date.
+- **Scoring:** checks are averaged per rule and then per dimension. Satisfied dependencies earn no credit and follow-on findings count once, so adding components does not raise the score by itself. With a budget, budget fit is scored once.
 
 ## Scenarios
 
@@ -47,14 +48,13 @@ There are 15 guided scenarios, five per level:
 
 ## Tests
 
-- **Unit:** 171 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels.
+- **Unit:** 187 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels.
 - **End-to-end:** 12 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, and the Studio tour. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it.
 
 ## Known gaps
 
 - Retail, Manufacturing and Financial have no reference design in the tests yet.
 - The main bundle and the Studio chunk are each about 730 kB (about 220 kB gzip). The Studio is already lazy-loaded.
-- Planned next: cost ranges with sources; scoring that excludes non-applicable checks.
 
 ## Ideas for later
 

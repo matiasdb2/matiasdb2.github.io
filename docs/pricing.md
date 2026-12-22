@@ -23,6 +23,33 @@
 - **Not estimated:** Unity Gateway usage tracking and inference tables are billed per KB of logged payload, and no rate is published. The estimate leaves them out and marks the component incomplete. AI/BI dashboards have no separate charge; Genie is free for users until 31 January 2027.
 - **Environments:** an environment-scoped component costs `prod × (1 + nonProdFactor × nonProdEnvCount)`. Shared services such as Entra ID and Azure DevOps users are counted once.
 
+## Ranges
+
+Each estimate has a low, expected and high figure. The expected figure uses the values entered; the range comes from what the design leaves open:
+
+- **Bounded by the design:** autoscaling classic compute runs from its minimum to its maximum workers, a SQL warehouse from its minimum to its maximum clusters, and Cosmos DB autoscale from 10% to 100% of its maximum RU/s.
+- **Estimated usage volumes:** tokens, events, rows and pages for AI Functions, data processed, log ingestion and retention, activity runs, Key Vault operations and storage transactions run from 50% to 200% of the entered value (`USAGE_RANGE` in `cost-calculator.ts`). Mark a new usage-driven line with `usage(...)`, and a line bounded by a minimum and maximum with `between(...)`.
+- **Fixed:** hourly gateways, firewalls, endpoints, licences and configured compute hours have no range.
+
+A component whose usage-billed lines all come to zero is marked **incomplete** ("No usage entered") instead of being shown as free.
+
+## Who bills
+
+Each cost line belongs to one family: **Azure infrastructure**, **Databricks** (DBUs, serverless, Apps) or **AI model usage**. By default a line takes its component's family (AI category → AI, Databricks vendor → Databricks, otherwise Azure). The VMs behind classic compute, classic pipelines and Pro/Classic warehouses are marked Azure with `billedBy(...)`; AI Functions inference is marked AI.
+
+## Sources
+
+`PRICE_SOURCES` in `illustrative-prices.ts` lists the public pay-as-you-go page for each price group; the Cost panel links to them. A price with a `verified` date was compared with its source on that date. The others are rounded approximations not yet checked one by one, and the panel says so.
+
+## Budgets and spend controls
+
+Budgets and usage policies do not stop spending, and the copy must not say they do:
+
+- Serverless usage policies (Public Preview) apply tags for attribution in billing records.
+- Azure budgets send alerts and can call an action group; resources keep running.
+- Databricks budgets show consumption and send alerts. Only Unity Gateway budgets can block usage, and only approximately.
+- Compute policies (maximum cluster size, DBUs per hour), autoscaling limits and rate limits are what actually constrain consumption.
+
 ## Updating prices
 
 Edit the values in `illustrative-prices.ts` and keep the units consistent. Then run `npm test`; the cost-calculator tests pin the formulas, not the prices, except for one worked example you may need to update.
