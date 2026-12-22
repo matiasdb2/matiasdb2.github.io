@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Az104Connection, Az104Toggle, useAz104Lens } from '../ui/Az104';
 import { az104ForComponent } from '../../data/az104';
-import { ArrowLeftRight, Trash } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Cable, ChevronRight, Trash } from 'lucide-react';
 import type { ComponentDefinition, PropertyDefinition, PropertyValue } from '../../types';
 import { getComponent } from '../../data/components';
+import { GLOSSARY } from '../../data/glossary';
 import { evaluateCondition, resolveProps } from '../../engine/conditions';
 import { nodeLabel } from '../../engine/architecture';
+import { explainConnection } from '../../engine/connection-explainer';
 import { formatUSD } from '../../engine/requirements';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
@@ -92,31 +94,90 @@ function Az104Lens({ type }: { type: string }) {
   );
 }
 
-function LearnSection({ def }: { def: ComponentDefinition }) {
+function LearnSection({ def, next }: { def: ComponentDefinition; next: string }) {
   const l = def.learn;
   const block = (title: string, body: React.ReactNode) => (
-    <div className="mb-3"><h4 className="mb-1 text-[12px] font-semibold text-fg">{title}</h4><div className="text-[13px] leading-relaxed text-soft">{body}</div></div>
+    <div className="mb-3"><h4 className="mb-1 text-[13px] font-semibold text-fg">{title}</h4><div className="text-[14px] leading-relaxed text-soft">{body}</div></div>
   );
   const list = (items: string[]) => <ul className="list-disc space-y-0.5 pl-4 marker:text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
-  // Learning notes carry the amber accent (used sparingly, for learning content only).
+  const more = (title: string, body: React.ReactNode) => (
+    <details className="group border-t border-line/60 py-2">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-soft hover:text-fg [&::-webkit-details-marker]:hidden">
+        <ChevronRight size={13} className="transition-transform group-open:rotate-90" aria-hidden /> {title}
+      </summary>
+      <div className="mt-1.5 text-[13.5px] leading-relaxed text-soft">{body}</div>
+    </details>
+  );
+  // Learning notes carry the education accent (used sparingly, for learning content only).
   return (
     <div className="border-l-2 border-accent/70 pl-3">
-      {block('What it does', l.what)}
-      {block('Why it is in a data platform', l.why)}
-      {block('Use it when', list(l.whenToUse))}
-      {block('Avoid it when', list(l.whenNotToUse))}
-      {block('Alternatives in Azure / Databricks', <ul className="space-y-1">{l.alternatives.map((a) => <li key={a.name}><b className="font-medium text-fg">{a.name}</b> — {a.note}</li>)}</ul>)}
-      {block('Trade-offs', list(l.tradeoffs))}
-      {block('Cost impact', l.costImpact)}
-      {block('Security & governance', l.securityImpact)}
-      {block('Integrates with', list(l.integrations))}
-      {block('Limitations', list(def.limitations))}
-      {block('Best practices', list(def.bestPractices))}
+      {block('What is it?', l.what)}
+      {block('Why is it here?', l.why)}
+      {block('What happens next?', next)}
+      {more('Use it when', list(l.whenToUse))}
+      {more('Avoid it when', list(l.whenNotToUse))}
+      {more('Alternatives in Azure / Databricks', <ul className="space-y-1">{l.alternatives.map((a) => <li key={a.name}><b className="font-medium text-fg">{a.name}</b> — {a.note}</li>)}</ul>)}
+      {more('Trade-offs', list(l.tradeoffs))}
+      {more('Cost impact', l.costImpact)}
+      {more('Security & governance', l.securityImpact)}
+      {more('Integrates with', list(l.integrations))}
+      {more('Limitations', list(def.limitations))}
+      {more('Best practices', list(def.bestPractices))}
     </div>
   );
 }
 
-export function Inspector({ evaluation }: { evaluation: Evaluation }) {
+/** Plain-language definitions, reachable by keyboard and touch. */
+function Glossary() {
+  return (
+    <details className="rounded-control border border-line bg-ink px-3 py-2">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12.5px] font-medium text-soft hover:text-fg [&::-webkit-details-marker]:hidden">
+        <ChevronRight size={13} className="transition-transform group-open:rotate-90" aria-hidden /> Terms used here
+      </summary>
+      <dl className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed">
+        {GLOSSARY.map((g) => (
+          <div key={g.term}><dt className="inline font-medium text-fg">{g.term}: </dt><dd className="inline text-soft">{g.definition}</dd></div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+/**
+ * A text outline of the design: every component and connection as a button. It is the
+ * keyboard and screen-reader route into the canvas, and it selects the same items the
+ * canvas does, so both stay in step.
+ */
+function Outline({ evaluation }: { evaluation: Evaluation }) {
+  const { nodes, edges } = evaluation.graph;
+  const select = useArchitectureStore.getState().select;
+  if (!nodes.length) return null;
+  const item = 'block w-full truncate rounded px-2 py-1 text-left text-[13px] text-fg hover:bg-raised';
+  return (
+    <nav aria-label="Design outline" className="mt-4 space-y-3" data-testid="design-outline">
+      <div>
+        <h4 className="mb-1 text-[12px] font-semibold text-soft">Components ({nodes.length})</h4>
+        <ul>{nodes.map((n) => (
+          <li key={n.node.id}><button type="button" className={item} onClick={() => select(n.node.id)}>
+            {n.label} <span className="text-[11.5px] text-muted">{n.def.shortName}</span>
+          </button></li>
+        ))}</ul>
+      </div>
+      {edges.length > 0 && (
+        <div>
+          <h4 className="mb-1 text-[12px] font-semibold text-soft">Connections ({edges.length})</h4>
+          <ul>{edges.map((e) => (
+            <li key={e.edge.id}><button type="button" className={item} onClick={() => select(null, e.edge.id)}>
+              {e.source.label} → {e.target.label} <span className="text-[11.5px] text-muted">{e.valid ? e.label : 'not supported'}</span>
+            </button></li>
+          ))}</ul>
+        </div>
+      )}
+    </nav>
+  );
+}
+
+export function Inspector({ evaluation, onStartConnect }: { evaluation: Evaluation; onStartConnect?: (id: string) => void }) {
   const arch = useArchitectureStore((s) => s.arch);
   const nodeId = useArchitectureStore((s) => s.selectedNodeId);
   const edgeId = useArchitectureStore((s) => s.selectedEdgeId);
@@ -125,22 +186,25 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
 
   const edge = evaluation.graph.edges.find((e) => e.edge.id === edgeId);
   if (edge) {
+    const x = explainConnection(edge);
     return (
-      <div className="p-4">
+      <div className="p-4" data-testid="connection-inspector">
         <SectionLabel>Connection</SectionLabel>
-        <p className="text-sm"><b>{edge.source.label}</b> → <b>{edge.target.label}</b></p>
-        <dl className="mt-3 space-y-1 text-[13px]">
-          <div className="flex justify-between"><dt className="text-muted">Kind</dt><dd className="font-sans tabular-nums">{edge.kind}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">Label</dt><dd>{edge.label}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">Valid</dt><dd className={edge.valid ? 'text-ok' : 'text-err'}>{edge.valid ? 'yes' : 'no'}</dd></div>
+        <h3 className="text-[16px] font-semibold text-heading">{x.title}</h3>
+        <p className="mt-1 text-[13px] text-soft"><b className="font-medium text-fg">{edge.source.label}</b> → <b className="font-medium text-fg">{edge.target.label}</b> <span className="text-muted">· {edge.label}</span></p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Button variant="subtle" onClick={() => store().select(edge.source.node.id)} aria-label={`Select the source, ${edge.source.label}`}><ArrowLeft size={13} /> Source</Button>
+          <Button variant="subtle" onClick={() => store().select(edge.target.node.id)} aria-label={`Select the destination, ${edge.target.label}`}>Destination <ArrowRight size={13} /></Button>
+        </div>
+        <dl className="mt-4 space-y-3 border-l-2 border-accent/70 pl-3 text-[14px] leading-relaxed">
+          <div><dt className="text-[13px] font-semibold text-fg">What moves?</dt><dd className="text-soft">{x.moves}</dd></div>
+          <div><dt className="text-[13px] font-semibold text-fg">What keeps the data?</dt><dd className="text-soft">{x.persists}</dd></div>
+          <div><dt className="text-[13px] font-semibold text-fg">{edge.valid ? 'What the diagram does not say' : 'What to do'}</dt><dd className="text-soft">{x.unknown}</dd></div>
         </dl>
-        {edge.note && <p className="mt-3 rounded border border-line bg-ink p-2 text-[13px] text-soft">{edge.note}</p>}
-        <p className="mt-3 text-[12.5px] text-muted">
-          {edge.kind === 'data' ? 'Data edges are used to trace ingestion, processing and serving paths.' : 'Non-data edges document control, security, governance and deployment relationships; they do not carry data.'}
-        </p>
         <div className="mt-4 flex gap-2">
           <Button onClick={() => store().reverseEdge(edge.edge.id)}><ArrowLeftRight size={14} /> Reverse direction</Button>
           <Button variant="danger" onClick={() => store().removeEdges([edge.edge.id])}><Trash size={14} /> Delete</Button>
+          <Button variant="subtle" className="ml-auto" onClick={() => store().select(null)}>Back to outline</Button>
         </div>
       </div>
     );
@@ -165,7 +229,8 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
     return (
       <div className="p-4 text-sm text-muted">
         <SectionLabel>Inspector</SectionLabel>
-        Select a component or connection on the canvas to configure it and learn how it fits the architecture.
+        Select a component or connection on the canvas, or in the outline below, to configure it and learn how it fits the architecture.
+        <Outline evaluation={evaluation} />
       </div>
     );
   }
@@ -173,6 +238,16 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
   const cost = evaluation.cost.components.find((c) => c.nodeId === node.id);
   const findings = evaluation.validation.findings.filter((f) => f.severity !== 'passed' && f.nodeIds?.includes(node.id));
   const visible = def.properties.filter((p) => !p.visibleWhen || evaluateCondition(p.visibleWhen, props));
+  const links = evaluation.graph.edges.filter((e) => e.edge.source === node.id || e.edge.target === node.id);
+  const names = (xs: string[]) => [...new Set(xs)].join(', ');
+  const dataIn = links.filter((e) => e.edge.target === node.id && e.kind === 'data').map((e) => e.source.label);
+  const dataOut = links.filter((e) => e.edge.source === node.id && e.kind === 'data').map((e) => e.target.label);
+  const otherOut = links.filter((e) => e.edge.source === node.id && e.kind !== 'data').map((e) => e.target.label);
+  const next = [
+    dataIn.length ? `Data arrives from ${names(dataIn)}.` : '',
+    dataOut.length ? `Data leaves for ${names(dataOut)}.` : '',
+    otherOut.length ? `It also links to ${names(otherOut)} for control, security or deployment.` : '',
+  ].filter(Boolean).join(' ') || 'Nothing is connected yet. Connect it to another component to see what happens next.';
 
   return (
     <div className="p-4">
@@ -193,7 +268,7 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
       </div>
 
       {tab === 'learn' ? (
-        <div className="space-y-3 pt-4"><Az104Lens type={def.type} /><LearnSection def={def} /></div>
+        <div className="space-y-3 pt-4"><Az104Lens type={def.type} /><LearnSection def={def} next={next} /><Glossary /></div>
       ) : (
         <div className="pt-3">
           <label className="block py-2 text-[13px] text-soft" htmlFor="node-label">Display name
@@ -221,7 +296,28 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
             </div>
           )}
 
-          <Button variant="danger" className="mt-5" onClick={() => store().removeNodes([node.id])}><Trash size={14} /> Remove component</Button>
+          {links.length > 0 && (
+            <div className="mt-4">
+              <SectionLabel>Connections</SectionLabel>
+              <ul>{links.map((e) => (
+                <li key={e.edge.id}>
+                  <button type="button" onClick={() => store().select(null, e.edge.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[13px] text-fg hover:bg-raised">
+                    {e.edge.source === node.id ? <>→ {e.target.label}</> : <>← {e.source.label}</>} <span className="text-[11.5px] text-muted">{e.valid ? e.label : 'not supported'}</span>
+                  </button>
+                </li>
+              ))}</ul>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            {onStartConnect && (
+              <Button onClick={() => onStartConnect(node.id)} title="Connect this component to another one without dragging">
+                <Cable size={14} /> Connect to…
+              </Button>
+            )}
+            <Button variant="danger" onClick={() => store().removeNodes([node.id])}><Trash size={14} /> Remove component</Button>
+            <Button variant="subtle" onClick={() => store().select(null)}>Back to outline</Button>
+          </div>
         </div>
       )}
     </div>

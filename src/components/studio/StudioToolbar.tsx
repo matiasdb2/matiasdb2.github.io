@@ -8,6 +8,7 @@ import { persistence, useArchitectureStore } from '../../store/architecture-stor
 import { downloadDataUrl, downloadText, parseArchitectureJSON, slug, toBillOfMaterials, toJSON, toMermaid, toSummary } from '../../utils/exporters';
 import { NODE_H, NODE_W } from '../architecture-canvas/ArchitectureCanvas';
 import { Button } from '../ui';
+import { ThemeSwitch } from '../ui/ThemeSwitch';
 import { ImportPreview, type PendingImport } from './ImportPreview';
 import { PALETTE, getTheme } from '../../theme';
 
@@ -45,6 +46,9 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
   const fileRef = useRef<HTMLInputElement>(null);
   const [savesOpen, setSavesOpen] = useState(false);
   const [pending, setPending] = useState<PendingImport | null>(null);
+  // Real save state: the design changed since it was last written to this browser.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const dirty = !savedAt || arch.updatedAt > savedAt;
   const name = slug(arch.name);
 
   const exports: [string, () => void | Promise<void>][] = [
@@ -58,6 +62,9 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
       <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
+      <span className="hidden rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] uppercase tracking-[0.06em] text-muted md:inline" title={arch.scenarioId ? 'Evaluated against a guided scenario brief' : 'No scenario: the workload profile in the Brief tab is used'}>
+        {arch.scenarioId ? 'Guided' : 'Free'}
+      </span>
       <select aria-label="Scenario" data-tour="scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
         onChange={(e) => {
           const id = e.target.value || null;
@@ -77,8 +84,11 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
         <Button variant="subtle" onClick={onTour} title="Take the Studio tour"><CircleHelp size={15} /> Tour</Button>
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-1.5" data-tour="actions">
+        <span data-testid="save-state" aria-live="polite" className={`hidden font-sans text-[11px] tabular-nums sm:inline ${dirty ? 'text-warn' : 'text-muted'}`}>
+          {dirty ? 'Unsaved changes' : `Saved ${new Date(savedAt!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+        </span>
         <Button variant="primary" onClick={onValidate}><ShieldCheck size={15} /> Validate</Button>
-        <Button onClick={() => { const ok = persistence.save(arch); flash(ok ? 'Saved to this browser' : 'Could not save (storage unavailable)'); }}><Save size={15} /> Save</Button>
+        <Button onClick={() => { const ok = persistence.save(arch); if (ok) setSavedAt(new Date().toISOString()); flash(ok ? 'Saved to this browser' : 'Could not save (storage unavailable)'); }}><Save size={15} /> Save</Button>
         <div className="relative">
           <Button onClick={() => setSavesOpen(!savesOpen)} aria-expanded={savesOpen}><FolderOpen size={15} /> Open</Button>
           {savesOpen && (
@@ -86,7 +96,7 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
               {persistence.listSaves().length === 0 && <p className="p-2 text-[12.5px] text-muted">No saved architectures in this browser yet.</p>}
               {persistence.listSaves().map((s) => (
                 <div key={s.id} className="flex items-center gap-1 rounded hover:bg-line">
-                  <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) store().loadArchitecture(a); setSavesOpen(false); flash(`Loaded "${s.name}"`); }}>
+                  <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) { store().loadArchitecture(a); setSavedAt(new Date().toISOString()); } setSavesOpen(false); flash(`Loaded "${s.name}"`); }}>
                     {s.name}<span className="block font-sans tabular-nums text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString()}</span>
                   </button>
                   <button className="px-2 text-[11px] text-muted hover:text-err" aria-label={`Delete ${s.name}`} onClick={() => { persistence.remove(s.id); setSavesOpen(false); }}>✕</button>
@@ -106,6 +116,7 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
             ))}
           </div>
         </details>
+        <ThemeSwitch className="ml-1" />
         {panel && (
           <Button variant="subtle" className="ml-1" onClick={panel.toggle} aria-controls="studio-side-panel" aria-expanded={!panel.collapsed}
             aria-label={panel.collapsed ? 'Show side panel' : 'Hide side panel'} title={panel.collapsed ? 'Show side panel (Brief, Inspect, Validation, Cost, Score)' : 'Hide side panel to give the canvas more room'}>
@@ -125,7 +136,7 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
       {pending && (
         <ImportPreview pending={pending} replacing={arch.nodes.length > 0 || (arch.annotations ?? []).length > 0}
           onCancel={() => { setPending(null); flash('Import cancelled; the canvas is unchanged'); }}
-          onConfirm={() => { store().loadArchitecture(pending.architecture); setPending(null); flash('Architecture imported'); }} />
+          onConfirm={() => { store().loadArchitecture(pending.architecture); setSavedAt(new Date().toISOString()); setPending(null); flash('Architecture imported'); }} />
       )}
     </div>
   );

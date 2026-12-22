@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Annotation, Architecture, ArchitectureMode, CostAssumptions, PropertyValue, WorkloadProfile } from '../types';
-import { createAnnotation, createArchitecture, createEdge, createNode } from '../engine/architecture';
+import { createAnnotation, createArchitecture, createEdge, createNode, freeSlot } from '../engine/architecture';
 import { createPersistence } from '../utils/persistence';
 import { normalizeEnvironments } from '../engine/environments';
 
@@ -102,8 +102,7 @@ export const useArchitectureStore = create<State>((set, get) => ({
     set((s) => ({ arch, past: [...s.past, prev].slice(-HISTORY_LIMIT), future: [], selectedNodeId: null, selectedEdgeId: null, selectedAnnotationId: null }));
   },
   addNode(type, position) {
-    const count = get().arch.nodes.length;
-    const pos = position ?? { x: 60 + (count % 4) * 230, y: 60 + Math.floor(count / 4) * 130 };
+    const pos = position ?? freeSlot(get().arch.nodes);
     const node = createNode(type, pos);
     get().apply((a) => ({ ...a, nodes: [...a.nodes, node] }));
     set({ selectedNodeId: node.id, selectedEdgeId: null });

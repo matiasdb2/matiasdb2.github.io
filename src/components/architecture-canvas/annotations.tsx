@@ -11,7 +11,7 @@ import { useArchitectureStore } from '../../store/architecture-store';
 
 /**
  * Zone colours. The stored names stay the same (saved designs keep working); the swatches are
- * muted to sit with the Paper + Forest palette and read on both themes, since zones are drawn as
+ * muted to sit with the Arctic Blueprint / Midnight Observatory palettes and read on both themes, since zones are drawn as
  * light tints and dashed outlines rather than solid fills.
  */
 export const ANNOTATION_HEX: Record<AnnotationColor, string> = {

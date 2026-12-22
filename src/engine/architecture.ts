@@ -52,6 +52,21 @@ export function createEdge(source: string, target: string, id?: string): Archite
   return { id: id ?? newId('e'), source, target };
 }
 
+/**
+ * Where a component added without a drop position goes: the first slot of a 4-wide grid
+ * (230 × 130 px, wider and taller than a node) that does not overlap a component already
+ * on the canvas. Adding never stacks a new component on an existing one.
+ */
+export function freeSlot(nodes: Pick<ArchitectureNode, 'position'>[]): { x: number; y: number } {
+  const W = 230, H = 130, COLS = 4;
+  const taken = (x: number, y: number) => nodes.some((n) => Math.abs(n.position.x - x) < W && Math.abs(n.position.y - y) < H);
+  for (let i = 0; ; i++) {
+    const x = 60 + (i % COLS) * W;
+    const y = 60 + Math.floor(i / COLS) * H;
+    if (!taken(x, y)) return { x, y };
+  }
+}
+
 /** Display label for a node: custom label or the component's short name. */
 export function nodeLabel(node: ArchitectureNode): string {
   if (node.label && node.label.trim()) return node.label.trim();

@@ -224,7 +224,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Feedback: forest band */}
+      {/* Feedback: navy band */}
       <section className="px-4 py-16 sm:px-6">
         <div className="reveal mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 rounded-band bg-band px-8 py-12 text-on-band sm:px-14">
           <div className="max-w-2xl">
