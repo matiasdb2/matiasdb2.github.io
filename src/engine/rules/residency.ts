@@ -43,6 +43,17 @@ export const residencyRule: ValidationRule = {
 
     if (residency && residency !== 'none') {
       for (const s of onPrem) {
+        if (s.props.restricted === false) {
+          out.push(makeFinding('residency', `out-of-scope:${s.node.id}`, 'passed', 'security', {
+            title: 'Outside the residency requirement',
+            what: `${s.label} is marked as not covered by the residency requirement, so its data may leave the datacentre.`,
+            why: 'Residency rules often apply to one business unit or data domain, not to every system.',
+            assumption: 'The brief allows this system’s data to leave; the Studio takes the setting at its word.',
+            evidence: [`Requirement: ${RESIDENCY_LABEL[residency]}`, `${s.label}: not covered`],
+            basis: 'requirement', nodeIds: [s.node.id], tags: ['residency'],
+          }));
+          continue;
+        }
         const leaves = String(s.props.leavesAs ?? 'raw');
         const method = String(s.props.method ?? '');
         const federated = method === 'federation';

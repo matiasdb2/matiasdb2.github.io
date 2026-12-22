@@ -5,9 +5,13 @@ import { getComponent } from '../../data/components';
 import type { Evaluation } from '../../engine/evaluate';
 import { useArchitectureStore } from '../../store/architecture-store';
 import { SEVERITY_STYLE, SectionLabel } from '../ui';
+import { Az104Connection, Az104Toggle, useAz104Lens } from '../ui/Az104';
+import { az104ForFinding } from '../../data/az104';
 
 function FindingItem({ f }: { f: Finding }) {
   const s = SEVERITY_STYLE[f.severity];
+  const [lens] = useAz104Lens();
+  const az104 = lens ? az104ForFinding(f.id) : undefined;
   return (
     <details className="group rounded-control border border-line bg-panel open:bg-raised" data-testid={`finding-${f.severity}`}>
       <summary className="flex cursor-pointer list-none items-start gap-2 px-3 py-2 text-[13px]">
@@ -36,6 +40,7 @@ function FindingItem({ f }: { f: Finding }) {
             {f.docs.map((d) => <a key={d.url} href={d.url} target="_blank" rel="noreferrer" className="text-[12px] text-primary underline underline-offset-2 hover:text-primary-hover">{d.label} ↗</a>)}
           </p>
         ) : null}
+        {az104 && <Az104Connection note={az104} />}
         {f.suggestedComponents?.length ? (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {f.suggestedComponents.map((t) => {
@@ -92,6 +97,7 @@ export function ValidationPanel({ evaluation }: { evaluation: Evaluation }) {
             </button>
           ))}
         </div>
+        <div className="mb-3"><Az104Toggle /></div>
         {findings.length === 0 && <p className="text-[13px] text-muted">Add components to see validation results.</p>}
         {groups.filter((g) => show === 'all' || show === g).map((g) => {
           const items = findings.filter((f) => f.severity === g);

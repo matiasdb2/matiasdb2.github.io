@@ -13,8 +13,9 @@ Last updated 2026-12-21. Deployed from `main` to GitHub Pages by `.github/workfl
 - **Component library:** 58 components in 11 categories. Search, drag onto the canvas, or add with "+".
 - **Canvas:** React Flow with typed edges (data, orchestration, deploy, security and governance), coloured zones and text labels, Align, Find (selects and centres a component), a collapsible legend, and a minimap. A status card at the top right of the canvas, above the canvas tools, shows errors and warnings, the monthly cost against the budget, and the score; each opens its tab.
 - **Side panel** (collapsible) with five tabs:
-  - **Brief:** in guided mode, the next decision with two hint levels. Once the brief is met, it lists what an enterprise version would add, limited to what the design leaves out. In free mode, a workload profile editor (residency, egress, criticality, RTO/RPO and more).
+  - **Brief:** in guided mode, the next decision with two hint levels. Once the brief is met, it lists what an enterprise version would add, limited to what the design leaves out. In free mode, five workload presets (Learning, Standard production, Sensitive data, Regulated hybrid, Mission-critical) fill an editable profile. An Assumptions summary lists what is stated and what is not; the full editor (residency, egress, criticality, RTO/RPO and more) sits under Edit assumptions.
   - **Inspect:** Configure and Learn tabs for components; reverse and delete for edges.
+  - **AZ-104 notes** (off by default, in the Learn tab and the Validation tab): link components and findings to skills in the Microsoft Learn AZ-104 study guide. They cover only the part of AZ-104 that appears on a data architecture canvas and make no exam claims.
   - **Validation:** a requirements checklist, plus findings that explain what is wrong, why, how to fix it, and the evidence. Follow-on findings show their root cause. A "Not required for this workload" list explains controls the workload does not call for (Key Vault, Private Link, ExpressRoute, a second region, Azure Firewall).
   - **Cost:** illustrative estimates with a low–high range, a split by who bills (Azure, Databricks, AI), what each spend control does and does not do, often-missed costs, price sources per family, and editable assumptions and price overrides (marked as yours).
   - **Score:** caps, dimensions, coverage and confidence.
@@ -40,7 +41,7 @@ There are 15 guided scenarios, five per level:
 | --- | --- |
 | Easy | ELT only: one source, Delta in Unity Catalog, a SQL warehouse and Power BI. No networking. |
 | Medium | Several sources, two environments, data quality and alerting, some streaming or on-premises ingestion. |
-| Hard | Private networking, approved deployments with infrastructure as code, audit and lineage, fine-grained access. Covers residency, cross-region recovery and a RAG assistant. |
+| Hard | Private networking, approved deployments with infrastructure as code, audit and lineage, fine-grained access. Covers residency, cross-region recovery and a RAG assistant. In Meridian Bank, residency applies to one business unit: three different Private Banking designs pass, and the brief has a table of what may leave the datacentre. |
 
 ## AI
 
@@ -48,12 +49,12 @@ There are 15 guided scenarios, five per level:
 
 ## Tests
 
-- **Unit:** 187 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels.
-- **End-to-end:** 12 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, and the Studio tour. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it.
+- **Unit:** 199 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels and for Meridian Bank (three Private Banking approaches).
+- **End-to-end:** 14 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, the Studio tour, the Meridian data-boundary table, and the workload presets with the AZ-104 notes. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it.
 
 ## Known gaps
 
-- Retail, Manufacturing and Financial have no reference design in the tests yet.
+- Retail and Manufacturing have no reference design in the tests yet.
 - The main bundle and the Studio chunk are each about 730 kB (about 220 kB gzip). The Studio is already lazy-loaded.
 
 ## Ideas for later

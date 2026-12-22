@@ -72,3 +72,33 @@ test('a finished Easy design lists what an enterprise version would add', async 
   await expect(page.getByRole('region', { name: 'By who bills' })).toContainText('Databricks');
   await expect(page.getByText('Controlling spend')).toBeVisible();
 });
+
+test('Meridian Bank states what may leave the datacentre, by kind of data', async ({ page }) => {
+  await page.goto('/scenarios?id=financial-governed-platform');
+  const table = page.getByTestId('data-boundary');
+  await expect(table.getByRole('row', { name: /Private Banking client records/ })).toContainText('Stays on-premises');
+  await expect(table.getByRole('row', { name: /Retail Banking records/ })).toContainText('May leave');
+  await expect(table.getByRole('row', { name: /Tokenisation keys/ })).toContainText('Not decided');
+});
+
+test('free mode: a preset fills the assumptions, and the AZ-104 lens adds notes', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/studio?sample=reference');
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await page.getByRole('combobox', { name: 'Workload preset' }).selectOption({ label: 'Regulated hybrid' });
+  await expect(page.getByTestId('assumptions')).toContainText('Residency: only masked or aggregated data leaves');
+  // Every value stays editable; editing one turns the preset into a custom profile.
+  await page.getByText('Edit assumptions').click();
+  await page.getByRole('checkbox', { name: 'Lineage required' }).uncheck();
+  await expect(page.getByRole('combobox', { name: 'Workload preset' })).toHaveValue('');
+
+  await page.getByRole('button', { name: 'Find' }).click();
+  await page.getByRole('textbox', { name: 'Find a component' }).fill('adls');
+  await page.getByRole('listbox', { name: 'Matching components' }).getByRole('option').first().click();
+  await page.getByRole('tab', { name: /Inspect/ }).click();
+  await page.getByRole('tab', { name: 'learn' }).click();
+  await expect(page.getByTestId('az104-note')).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Show AZ-104 notes' }).check();
+  await expect(page.getByTestId('az104-note')).toContainText('Configure Azure Storage redundancy');
+  await expect(page.getByText(/not exam preparation/)).toBeVisible();
+});

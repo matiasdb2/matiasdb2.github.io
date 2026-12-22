@@ -6,6 +6,8 @@ Scenarios are data files in `src/data/scenarios/`. Register new ones in `src/dat
 
 `title`, `industry`, `difficulty`, `context`, `existingInfrastructure`, `objectives`, `functionalRequirements`, `nonFunctionalRequirements`, `constraints`, `budget.monthlyUSD`, `workloads`, `dataVolumes`, `securityGovernance` and `successCriteria` are displayed as written. Keep numbers realistic and label the budget as illustrative.
 
+Optional `dataBoundary` rows state, per kind of data, whether it stays on-premises, may leave, or is not decided yet. The brief page shows them as a table. When residency applies to only some systems, say which in the brief: sources have a "Covered by the residency requirement" setting, on by default, and the residency rule skips sources where it is off.
+
 `profile` (`WorkloadProfile`) feeds the validation rules: streaming, latency, sensitive data, private networking, users, and so on.
 
 ## Difficulty

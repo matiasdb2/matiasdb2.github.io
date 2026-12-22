@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Az104Connection, Az104Toggle, useAz104Lens } from '../ui/Az104';
+import { az104ForComponent } from '../../data/az104';
 import { ArrowLeftRight, Trash } from 'lucide-react';
 import type { ComponentDefinition, PropertyDefinition, PropertyValue } from '../../types';
 import { getComponent } from '../../data/components';
@@ -75,6 +77,17 @@ function PropertyField({ def, value, onChange }: { def: PropertyDefinition; valu
         {def.optional && <button type="button" onClick={() => onChange(undefined)} className="shrink-0 text-[11.5px] text-muted underline underline-offset-2 hover:text-fg" aria-label={`Clear ${def.label}`}>Clear</button>}
       </div>
       {help}
+    </div>
+  );
+}
+
+function Az104Lens({ type }: { type: string }) {
+  const [on] = useAz104Lens();
+  const note = on ? az104ForComponent(type) : undefined;
+  return (
+    <div className="space-y-2">
+      <Az104Toggle />
+      {note ? <Az104Connection note={note} /> : on && <p className="text-[12px] text-muted">The AZ-104 study guide does not cover this service.</p>}
     </div>
   );
 }
@@ -180,7 +193,7 @@ export function Inspector({ evaluation }: { evaluation: Evaluation }) {
       </div>
 
       {tab === 'learn' ? (
-        <div className="pt-4"><LearnSection def={def} /></div>
+        <div className="space-y-3 pt-4"><Az104Lens type={def.type} /><LearnSection def={def} /></div>
       ) : (
         <div className="pt-3">
           <label className="block py-2 text-[13px] text-soft" htmlFor="node-label">Display name

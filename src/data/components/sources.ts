@@ -41,6 +41,11 @@ function source(input: SourceInput): ComponentDefinition {
       ],
       help: 'Checked against the residency requirement in the workload brief. The Studio cannot see the on-premises step; this records what your design commits to.',
     });
+    properties.push({
+      key: 'restricted', label: 'Covered by the residency requirement', type: 'boolean', default: true, affects: ['validation'],
+      visibleWhen: spec.locations[0] === 'onprem' ? undefined : { prop: 'location', eq: 'onprem' },
+      help: 'Residency rules can differ by business unit or data domain. Turn this off only when the brief says this system’s data may leave the datacentre; the residency check then skips it.',
+    });
   }
   properties.push(...(input.extraProps ?? []));
   properties.push({
