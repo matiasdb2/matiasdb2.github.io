@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Info, Plus, Search, X } from 'lucide-react';
 import type { ComponentDefinition } from '../../types';
 import { CATEGORY_LABELS, CATEGORY_ORDER, componentsInCategory, matchesComponentQuery } from '../../data/components';
-import { useArchitectureStore } from '../../store/architecture-store';
+import { useArchitectureApi } from '../../store/architecture-store';
 import { Button, ComponentIcon } from '../ui';
 import { DRAG_MIME } from '../architecture-canvas/ArchitectureCanvas';
 import { COPYRIGHT } from '../navigation/SiteChrome';
@@ -42,18 +42,20 @@ function ComponentPreview({ def, onClose, onAdd }: { def: ComponentDefinition; o
   );
 }
 
-export function ComponentLibrary({ highlight = [], onAdded }: { highlight?: string[]; onAdded?: () => void }) {
+/** `allowedTypes`, when given, limits the list to those component types (Story Mode's unlocked palette). */
+export function ComponentLibrary({ highlight = [], onAdded, allowedTypes }: { highlight?: string[]; onAdded?: () => void; allowedTypes?: readonly string[] }) {
+  const api = useArchitectureApi();
   const [q, setQ] = useState('');
   const [preview, setPreview] = useState<ComponentDefinition | null>(null);
   // Said aloud and shown: adding from the library is not otherwise visible to keyboard or screen-reader users.
   const [added, setAdded] = useState<string | null>(null);
   const add = (def: ComponentDefinition) => {
-    useArchitectureStore.getState().addNode(def.type);
+    api.getState().addNode(def.type);
     setAdded(`Added ${def.name}. It is selected on the canvas.`);
     onAdded?.();
   };
   const query = q.trim();
-  const groups = CATEGORY_ORDER.map((cat) => ({ cat, items: componentsInCategory(cat).filter((c) => matchesComponentQuery(c, query)) })).filter((g) => g.items.length);
+  const groups = CATEGORY_ORDER.map((cat) => ({ cat, items: componentsInCategory(cat).filter((c) => (!allowedTypes || allowedTypes.includes(c.type)) && matchesComponentQuery(c, query)) })).filter((g) => g.items.length);
   return (
     <div className="flex h-full flex-col" aria-label="Component library">
       <div className="border-b border-line p-3">

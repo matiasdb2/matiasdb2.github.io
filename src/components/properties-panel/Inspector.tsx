@@ -10,7 +10,7 @@ import { nodeLabel } from '../../engine/architecture';
 import { explainConnection } from '../../engine/connection-explainer';
 import { formatUSD } from '../../engine/requirements';
 import type { Evaluation } from '../../engine/evaluate';
-import { useArchitectureStore } from '../../store/architecture-store';
+import { useArch, useArchitectureApi } from '../../store/architecture-store';
 import { Button, CategoryBadge, ComponentIcon, SEVERITY_STYLE, SectionLabel, VendorBadge } from '../ui';
 
 const EFFECT_LABEL = { cost: '$', validation: '✓', score: '★' } as const;
@@ -150,7 +150,7 @@ function Glossary() {
  */
 function Outline({ evaluation }: { evaluation: Evaluation }) {
   const { nodes, edges } = evaluation.graph;
-  const select = useArchitectureStore.getState().select;
+  const select = useArchitectureApi().getState().select;
   if (!nodes.length) return null;
   const item = 'block w-full truncate rounded px-2 py-1 text-left text-[13px] text-fg hover:bg-raised';
   return (
@@ -178,10 +178,10 @@ function Outline({ evaluation }: { evaluation: Evaluation }) {
 }
 
 export function Inspector({ evaluation, onStartConnect }: { evaluation: Evaluation; onStartConnect?: (id: string) => void }) {
-  const arch = useArchitectureStore((s) => s.arch);
-  const nodeId = useArchitectureStore((s) => s.selectedNodeId);
-  const edgeId = useArchitectureStore((s) => s.selectedEdgeId);
-  const store = useArchitectureStore.getState;
+  const arch = useArch((s) => s.arch);
+  const nodeId = useArch((s) => s.selectedNodeId);
+  const edgeId = useArch((s) => s.selectedEdgeId);
+  const store = useArchitectureApi().getState;
   const [tab, setTab] = useState<'configure' | 'learn'>('configure');
 
   const edge = evaluation.graph.edges.find((e) => e.edge.id === edgeId);
