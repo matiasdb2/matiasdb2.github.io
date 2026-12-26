@@ -4,8 +4,9 @@
  * that provides what it asks for, not one exact graph.
  */
 import type { Architecture } from '../../types';
-import type { FindingLevel, StoryCheck } from '../../types/story';
+import type { FindingLevel, NodeMatch, StoryCheck } from '../../types/story';
 import { evaluateCondition } from '../conditions';
+import type { GraphNode } from '../dependency-engine';
 import type { Evaluation } from '../evaluate';
 import { checkDone } from '../lesson';
 import { evaluateCheck } from '../requirements';
@@ -19,6 +20,8 @@ export interface CheckContext {
 
 const LEVEL_RANK: Record<FindingLevel, number> = { recommendation: 0, warning: 1, error: 2 };
 const SEVERITY_RANK: Partial<Record<string, number>> = LEVEL_RANK;
+
+const matches = (n: GraphNode, m: NodeMatch) => m.types.includes(n.def.type) && (!m.where || evaluateCondition(m.where, n.props));
 
 export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolean {
   const { arch, evaluation } = ctx;
@@ -45,6 +48,19 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
       if (!nodes.length) return false;
       const holds = (props: (typeof nodes)[number]['props']) => evaluateCondition(check.condition, props);
       return check.every ? nodes.every((n) => holds(n.props)) : nodes.some((n) => holds(n.props));
+    }
+    case 'flow': {
+      // The nodes that can stand at each step, given a chain of direct data connections up to it.
+      const [first, ...rest] = check.steps;
+      let at = graph.nodes.filter((n) => matches(n, first));
+      for (const step of rest) at = [...new Set(at.flatMap((n) => graph.dataSuccessors(n.node.id)))].filter((n) => matches(n, step));
+      return at.length > 0;
+    }
+    case 'each-linked': {
+      const nodes = graph.nodes.filter((n) => check.types.includes(n.def.type));
+      return nodes.length > 0 && nodes.every((n) => graph.edges.some(
+        (e) => (e.target === n && !!check.from?.includes(e.source.def.type)) || (e.source === n && !!check.to?.includes(e.target.def.type)),
+      ));
     }
     case 'no-finding':
       return !evaluation.validation.findings.some(

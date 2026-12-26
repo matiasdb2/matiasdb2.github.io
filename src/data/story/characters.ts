@@ -11,4 +11,8 @@ export const CHARACTERS: Record<string, StoryCharacter> = {
   ada: { id: 'ada', name: 'Ada Delta', role: { en: 'Data engineer', es: 'Ingeniera de datos' } },
   nico: { id: 'nico', name: 'Nico', role: { en: "Owner, Nico's Bikes", es: "Dueño de Nico's Bikes" } },
   marta: { id: 'marta', name: 'Marta Ríos', role: { en: 'Accountant', es: 'Contadora' } },
+  rulo: { id: 'rulo', name: 'Rulo', role: { en: 'Warehouse keeper', es: 'Encargado del depósito' } },
 };
+
+/** The name shown next to a line. The player's character goes by the player's name once they change it. */
+export const speakerName = (c: StoryCharacter, playerName: string) => (c.id === 'ada' && playerName !== 'Ada' ? playerName : c.name);

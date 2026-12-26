@@ -78,6 +78,28 @@ export const SPRITES: Record<string, Sprite> = {
       '..cckkkkwwCcccc.',
     ],
   },
+  // Shaved head (the nickname means "curl"), full beard, hi-vis vest over a dark shirt, clipboard.
+  rulo: {
+    palette: { ...FACE, s: '#c98f5f', d: '#a8713f', b: '#3b2a1e', v: '#d7e022', r: '#c4c9cf', u: '#2f4858', p: '#8a5a2b', w: '#f4f4f4', g: '#7a828a' },
+    rows: [
+      '................',
+      '.....ssssss.....',
+      '....ssssssss....',
+      '...ssssssssss...',
+      '...ssssssssss...',
+      '...sbbssssbbs...',
+      '..sssesssesssd..',
+      '...ssssddssss...',
+      '...bbbbbbbbbb...',
+      '...bbbmmmmbbb...',
+      '....bbbbbbbb....',
+      '...uuubbbbuuu...',
+      '..uvvvuuuuvvvu..',
+      '..uvvvuuppggpp..',
+      '..urrruupwwwwp..',
+      '..uvvvuupwwwwp..',
+    ],
+  },
 };
 
 export interface SpriteRect {

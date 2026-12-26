@@ -18,6 +18,12 @@ export type Line = Text & { speaker?: string };
 /** Severities a `no-finding` check can look for, lowest first. */
 export type FindingLevel = 'recommendation' | 'warning' | 'error';
 
+/** A component of one of these types, optionally with a setting. */
+export interface NodeMatch {
+  types: string[];
+  where?: PropertyCondition;
+}
+
 /** What a goal checks. Reuses the Free Mode check formats, plus a few story-only kinds. */
 export type StoryCheck =
   /** A scenario-style check on capabilities and settings. `budget` compares with the level's `budgetUSD`. */
@@ -30,6 +36,10 @@ export type StoryCheck =
   | { kind: 'count'; types: string[]; min?: number; max?: number }
   /** A setting on a component type: on some node of these types, or on every one (`every`). Fails when none exist. */
   | { kind: 'setting'; types: string[]; condition: PropertyCondition; every?: boolean }
+  /** Data flows through these steps in this order, each one connected directly to the next. */
+  | { kind: 'flow'; steps: NodeMatch[] }
+  /** Every node of these types has a connection, as drawn, from one of `from` or to one of `to`. Fails when none exist. */
+  | { kind: 'each-linked'; types: string[]; from?: string[]; to?: string[] }
   /** Passes when a Free Mode rule raises no finding at `atLeast` severity or worse (optionally only findings whose id, after `ruleId:`, starts with `idPrefix`). */
   | { kind: 'no-finding'; ruleId: string; idPrefix?: string; atLeast: FindingLevel }
   /** None of these component types is on the canvas (anti-patterns). */
@@ -76,7 +86,7 @@ export interface Level {
   dialogue: { intro: Line[]; success: Line[]; failure: Line[] };
   /** Component types newly available at this level; the palette is the union of this and every earlier level. */
   unlocked: string[];
-  /** Story-only settings this level reveals in the Inspector. */
+  /** Story-only settings (property keys) the Inspector shows from this level on. */
   shownSettings?: string[];
   /** The diagram the level opens with (nodes, edges, environments). */
   start?: Architecture;

@@ -1,18 +1,25 @@
-/** Story Mode levels, in play order. Release 1 ships Chapter 1 (L01–L05). */
+/** Story Mode levels, in play order. Chapters 1 and 2 are written (L01–L10). */
 import type { Level } from '../../types/story';
 import { CHAPTER_1 } from './chapter1';
+import { CHAPTER_2 } from './chapter2';
 
-export const LEVELS: Level[] = [...CHAPTER_1];
+export const LEVELS: Level[] = [...CHAPTER_1, ...CHAPTER_2];
 
 export function getLevel(id: string): Level | undefined {
   return LEVELS.find((l) => l.id === id);
 }
 
+/** The levels up to and including this one; none for an unknown id. */
+const upTo = (id: string) => LEVELS.slice(0, LEVELS.findIndex((l) => l.id === id) + 1);
+
 /** The palette of a level: the component types it unlocks, plus every earlier level's. */
 export function availableTypes(id: string): string[] {
-  const index = LEVELS.findIndex((l) => l.id === id);
-  if (index < 0) return [];
-  return [...new Set(LEVELS.slice(0, index + 1).flatMap((l) => l.unlocked))];
+  return [...new Set(upTo(id).flatMap((l) => l.unlocked))];
+}
+
+/** The story-only settings the Inspector shows in a level: its own, plus every earlier level's. */
+export function availableSettings(id: string): string[] {
+  return [...new Set(upTo(id).flatMap((l) => l.shownSettings ?? []))];
 }
 
 /** The level after this one, if it exists yet. */
