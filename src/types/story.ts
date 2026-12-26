@@ -12,6 +12,9 @@ export type Locale = 'en' | 'es';
 /** One piece of player-facing text in both languages. */
 export type Text = { en: string; es: string };
 
+/** One line of dialogue. Spoken by the level's NPC unless `speaker` names another character. */
+export type Line = Text & { speaker?: string };
+
 /** Severities a `no-finding` check can look for, lowest first. */
 export type FindingLevel = 'recommendation' | 'warning' | 'error';
 
@@ -70,13 +73,13 @@ export interface Level {
   title: Text;
   /** The one new idea the level introduces. */
   concept: Text;
-  dialogue: { intro: Text[]; success: Text[]; failure: Text[] };
+  dialogue: { intro: Line[]; success: Line[]; failure: Line[] };
   /** Component types newly available at this level; the palette is the union of this and every earlier level. */
   unlocked: string[];
   /** Story-only settings this level reveals in the Inspector. */
   shownSettings?: string[];
   /** The diagram the level opens with (nodes, edges, environments). */
-  start?: Partial<Architecture>;
+  start?: Architecture;
   /** Used by `requirement` checks of type `budget`. */
   budgetUSD?: number;
   goals: Goal[];

@@ -140,7 +140,7 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Every arrow points the way the data moves | Todas las flechas apuntan para donde van los datos |
 | feedback | An arrow points from storage back to an export. The files move the other way, so anyone reading the diagram gets the story backwards. | Hay una flecha que va del almacenamiento hacia una exportación. Los archivos van para el otro lado, así que quien lea el diagrama entiende la historia al revés. |
-| hint 1 | Select each connection and read the "from" and "to" labels on its ends. | Seleccioná cada conexión y leé las etiquetas "from" y "to" en sus puntas. |
+| hint 1 | Select each connection: the Inspect tab shows it as source → destination. | Seleccioná cada conexión: la pestaña Inspect la muestra como origen → destino. |
 | hint 2 | Data starts at the exports and ends in storage. The arrow should start at an export. | Los datos arrancan en las exportaciones y terminan en el almacenamiento. La flecha tiene que salir de una exportación. |
 | hint 3 | Select the backwards connection and use Reverse direction in the Inspect tab. | Seleccioná la conexión al revés y usá Reverse direction en la pestaña Inspect. |
 
@@ -413,7 +413,7 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Every arrow points the way the data moves | Todas las flechas apuntan para donde van los datos |
 | feedback | An arrow points against the data flow. Rulo will read the diagram backwards. | Hay una flecha en contra del flujo de datos. Rulo va a leer el diagrama al revés. |
-| hint 1 | Select each connection and check its "from" and "to" ends. | Seleccioná cada conexión y revisá sus puntas "from" y "to". |
+| hint 1 | Select each connection and check which end is the source. | Seleccioná cada conexión y fijate qué punta es el origen. |
 | hint 2 | Data moves from the sources, through storage, to the table. | Los datos van de los orígenes, pasando por el almacenamiento, hasta la tabla. |
 | hint 3 | Select the backwards connection and use Reverse direction. | Seleccioná la conexión al revés y usá Reverse direction. |
 
