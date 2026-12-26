@@ -4,13 +4,13 @@
  * together. Designs here are shared constants: copy one (structuredClone) before editing it.
  */
 import type { Level, NodeMatch, StoryCheck } from '../../types/story';
-import { ADF_DAILY, ADF_ONCE, COMPUTE_SHORT, METHODS_MATCH, SFTP, SHOP, SHOP_FETCHED, SIMPLICITY, build, goal, hints, t, type NodeSpec } from './authoring';
+import { ADF_DAILY, ADF_ONCE, COMPUTE_SHORT, METHODS_MATCH, SFTP, SHOP, SHOP_FETCHED, SIMPLICITY, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
 
 // ── Checks shared by several levels ──────────────────────────────────────────
 
-const LAKE: NodeMatch = { types: ['adls'] };
-const STEP: NodeMatch = { types: ['serverless-compute'] };
-const layer = (name: 'bronze' | 'silver' | 'gold'): NodeMatch => ({ types: ['delta-lake'], where: { prop: 'layer', eq: name } });
+export const LAKE: NodeMatch = { types: ['adls'] };
+export const STEP: NodeMatch = { types: STEP_TYPES };
+export const layer = (name: 'bronze' | 'silver' | 'gold' | 'quarantine'): NodeMatch => ({ types: ['delta-lake'], where: { prop: 'layer', eq: name } });
 
 /** Each layer is written by a processing step that reads the one before it. */
 const BRONZE: StoryCheck = { kind: 'flow', steps: [LAKE, STEP, layer('bronze')] };
@@ -25,25 +25,25 @@ const GOLD: StoryCheck = {
 };
 /** One unbroken path, so separate fragments that each look right do not count. */
 const RAW_TO_CLEAN = [LAKE, STEP, layer('bronze'), STEP, layer('silver')];
-const LAYERS: StoryCheck = { kind: 'flow', steps: [...RAW_TO_CLEAN, STEP, layer('gold')] };
+export const LAYERS: StoryCheck = { kind: 'flow', steps: [...RAW_TO_CLEAN, STEP, layer('gold')] };
 
 /** Data Factory can run Databricks jobs too, so either orchestrator counts. */
 const ORCHESTRATORS = ['lakeflow-jobs', 'adf'];
-const SCHEDULED: StoryCheck = { kind: 'each-linked', types: ['serverless-compute'], from: ORCHESTRATORS };
+export const SCHEDULED: StoryCheck = { kind: 'each-linked', types: STEP_TYPES, from: ORCHESTRATORS };
 const NO_JOBS: StoryCheck = { kind: 'absent', types: ['lakeflow-jobs'] };
-const ONE_JOB: StoryCheck = {
+export const ONE_JOB: StoryCheck = {
   kind: 'all',
   checks: [
     // The same scheduler starts every step: two of them would not wait for each other.
-    { kind: 'any', checks: ORCHESTRATORS.map((o): StoryCheck => ({ kind: 'each-linked', types: ['serverless-compute'], from: [o] })) },
+    { kind: 'any', checks: ORCHESTRATORS.map((o): StoryCheck => ({ kind: 'each-linked', types: STEP_TYPES, from: [o] })) },
     { kind: 'count', types: ['lakeflow-jobs'], max: 1 },
     { kind: 'count', types: ['adf'], max: 1 },
     { kind: 'any', checks: [NO_JOBS, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] },
   ],
 };
-const RETRIES: StoryCheck = { kind: 'any', checks: [NO_JOBS, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] };
+export const RETRIES: StoryCheck = { kind: 'any', checks: [NO_JOBS, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] };
 const RERUN_SAFE: StoryCheck = { kind: 'setting', types: ['serverless-compute'], condition: { prop: 'writeMode', in: ['overwrite', 'merge'] }, every: true };
-const CLEAN_HISTORY: StoryCheck = {
+export const CLEAN_HISTORY: StoryCheck = {
   kind: 'setting',
   types: ['delta-lake'],
   condition: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 30 }] },
@@ -53,24 +53,24 @@ const CLEAN_HISTORY: StoryCheck = {
 
 // Levels 6 to 9 start at storage: the sources and their ingestion were solved in Chapter 1.
 // Tables sit on the upper row and the steps that write them on the lower one, left to right.
-const lake: NodeSpec = { id: 'lake', type: 'adls', x: 0, y: 140, label: 'Shop files' };
+export const lake: NodeSpec = { id: 'lake', type: 'adls', x: 0, y: 140, label: 'Shop files' };
 const HOUR = { hoursPerDay: 1 };
-const load: NodeSpec = { id: 'load', type: 'serverless-compute', x: 240, y: 280, label: 'Load', props: HOUR };
+export const load: NodeSpec = { id: 'load', type: 'serverless-compute', x: 240, y: 280, label: 'Load', props: HOUR };
 const clean: NodeSpec = { id: 'clean', type: 'serverless-compute', x: 720, y: 280, label: 'Clean', props: HOUR };
-const summarise: NodeSpec = { id: 'summarise', type: 'serverless-compute', x: 1200, y: 280, label: 'Summarise', props: HOUR };
+export const summarise: NodeSpec = { id: 'summarise', type: 'serverless-compute', x: 1200, y: 280, label: 'Summarise', props: HOUR };
 const salesTable: NodeSpec = { id: 'raw', type: 'delta-lake', x: 480, y: 140, label: 'Sales table' };
-const raw: NodeSpec = { ...salesTable, label: 'Raw data', props: { layer: 'bronze' } };
-const cleaned: NodeSpec = { id: 'cleaned', type: 'delta-lake', x: 960, y: 140, label: 'Clean data', props: { layer: 'silver' } };
-const totals: NodeSpec = { id: 'totals', type: 'delta-lake', x: 1440, y: 140, label: 'Daily totals', props: { layer: 'gold' } };
-const catalog: NodeSpec = { id: 'catalog', type: 'unity-catalog', x: 960, y: 0 };
-const workspace: NodeSpec = { id: 'workspace', type: 'databricks-workspace', x: 480, y: 420 };
-const job: NodeSpec = { id: 'job', type: 'lakeflow-jobs', x: 960, y: 420, label: 'Daily job', props: { jobs: 1 } };
-const safe = (n: NodeSpec): NodeSpec => ({ ...n, props: { ...n.props, writeMode: 'overwrite' } });
+export const raw: NodeSpec = { ...salesTable, label: 'Raw data', props: { layer: 'bronze' } };
+export const cleaned: NodeSpec = { id: 'cleaned', type: 'delta-lake', x: 960, y: 140, label: 'Clean data', props: { layer: 'silver' } };
+export const totals: NodeSpec = { id: 'totals', type: 'delta-lake', x: 1440, y: 140, label: 'Daily totals', props: { layer: 'gold' } };
+export const catalog: NodeSpec = { id: 'catalog', type: 'unity-catalog', x: 960, y: 0 };
+export const workspace: NodeSpec = { id: 'workspace', type: 'databricks-workspace', x: 480, y: 420 };
+export const job: NodeSpec = { id: 'job', type: 'lakeflow-jobs', x: 960, y: 420, label: 'Daily job', props: { jobs: 1 } };
+export const safe = (n: NodeSpec): NodeSpec => ({ ...n, props: { ...n.props, writeMode: 'overwrite' } });
 
-type Links = [string, string][];
-const LOAD_LINKS: Links = [['lake', 'load'], ['load', 'raw'], ['workspace', 'load'], ['catalog', 'raw']];
+export type Links = [string, string][];
+export const LOAD_LINKS: Links = [['lake', 'load'], ['load', 'raw'], ['workspace', 'load'], ['catalog', 'raw']];
 const CLEAN_LINKS: Links = [['raw', 'clean'], ['clean', 'cleaned'], ['workspace', 'clean'], ['catalog', 'cleaned']];
-const TOTAL_LINKS: Links = [['cleaned', 'summarise'], ['summarise', 'totals'], ['workspace', 'summarise'], ['catalog', 'totals']];
+export const TOTAL_LINKS: Links = [['cleaned', 'summarise'], ['summarise', 'totals'], ['workspace', 'summarise'], ['catalog', 'totals']];
 const JOB_LINKS: Links = [['job', 'load'], ['job', 'clean'], ['job', 'summarise']];
 
 const TWO_LAYERS = [lake, load, raw, clean, cleaned, workspace, catalog];

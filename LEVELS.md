@@ -2,7 +2,7 @@
 
 The level content for Story Mode, written to the schema in `PLAN.md` section 5a. Every player-facing line is given in English and in Rioplatense Spanish with voseo. Component types, capabilities and settings are the ids in `src/data/components/`. Product names stay in English in both languages.
 
-Status: Chapters 1 and 2 written. Chapters 3 to 7 follow one at a time.
+Status: Chapters 1 to 3 written. Chapters 4 to 7 follow one at a time.
 
 ## Cast
 
@@ -12,6 +12,7 @@ Status: Chapters 1 and 2 written. Chapters 3 to 7 follow one at a time.
 | `nico` | Nico | Ada's friend; runs Nico's Bikes, a bike shop with a website | Warm, informal, a little chaotic. Describes what hurts, never how to fix it. Starts many lines with a story about his day. | Curly hair, cycling cap, grease on one cheek, orange apron |
 | `marta` | Marta Ríos | Nico's accountant | Dry, precise, patient. Asks in numbers ("Does it add up to the cent?"). Distrusts anything she cannot check against the original. | Glasses on a chain, grey bob, cardigan, calculator |
 | `rulo` | Rulo | Runs the warehouse | Few words, practical, deadpan. Reads diagrams like comics. The nickname means "curl"; he is bald. | Shaved head, full beard, hi-vis vest, clipboard |
+| `vale` | Vale | Runs the online shop | Quick, friendly, everything is "super". Describes the shop's API as if everyone knew it. | Long red hair, headset, green top, phone |
 
 ## Chapter 1: Novice
 
@@ -516,7 +517,7 @@ Shared settings for the chapter:
 1. `bronze` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }
 ```
 
 | | English | Español |
@@ -530,7 +531,7 @@ Shared settings for the chapter:
 2. `silver` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
 ```
 
 | | English | Español |
@@ -597,7 +598,7 @@ Shared settings for the chapter:
 1. `gold` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
 ```
 
 | | English | Español |
@@ -611,7 +612,7 @@ Shared settings for the chapter:
 2. `clean-kept` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
 ```
 
 | | English | Español |
@@ -678,7 +679,7 @@ Shared settings for the chapter:
 1. `scheduled` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs', 'adf'] }
+{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
 ```
 
 | | English | Español |
@@ -692,7 +693,7 @@ Shared settings for the chapter:
 2. `layers` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -706,7 +707,7 @@ Shared settings for the chapter:
 3. `one-job` · practice · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }
 ```
 
 | | English | Español |
@@ -787,7 +788,7 @@ Shared settings for the chapter:
 2. `still-runs` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs', 'adf'] }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }] }
 ```
 
 | | English | Español |
@@ -828,7 +829,7 @@ Shared settings for the chapter:
 
 **Bonus**
 
-- `merge-clean`: `{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }`
+- `merge-clean`: `{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }`
   - EN: Use Merge for the clean table, so a corrected sale updates its row.
   - ES: Usá Merge para la tabla limpia, así una venta corregida actualiza su fila.
 
@@ -885,7 +886,7 @@ Shared settings for the chapter:
 2. `layers` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -899,7 +900,7 @@ Shared settings for the chapter:
 3. `scheduled` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs', 'adf'] }
+{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
 ```
 
 | | English | Español |
@@ -927,7 +928,7 @@ Shared settings for the chapter:
 5. `one-job` · practice · weight 2 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
 ```
 
 | | English | Español |
@@ -983,6 +984,571 @@ Shared settings for the chapter:
 
 ---
 
+## Chapter 3: Trainee
+
+Concepts: quality rules, quarantine, merge, incremental processing. Levels 11 to 14 introduce one idea each and build on the same design; level 15 combines them on a new source.
+
+Shared settings for the chapter:
+- Story-only settings: `expectationAction` on Lakeflow Declarative Pipelines, shown from L11; `writeMode` on the same component (shown since L09 on Serverless Compute); and the `quarantine` value of `layer`.
+- New components: `lakeflow-pipelines` at L11 and `auto-loader` at L14. Data Factory is accepted as the scheduler and as the fetch.
+- Extra steps and working tables between two layers are accepted. A route that avoids the rules, or avoids Auto Loader, is not.
+- A new character: Vale, who runs the online shop.
+
+---
+
+### L11 · Minus three hundred thousand
+
+| Field | Value |
+|---|---|
+| NPC | Marta |
+| Unlocked | `lakeflow-pipelines` |
+| Story-only settings shown | `expectationAction` |
+| Accepted extras | `adf` |
+
+**Title:** Minus three hundred thousand · Menos trescientos mil
+
+**Concept:** Quality rules: every row is checked before it reaches the totals · Reglas de calidad: cada fila se revisa antes de llegar a los totales
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Yesterday we sold a bicycle for minus 300,000 pesos. According to the totals. | Ayer vendimos una bicicleta a menos 300.000 pesos. Según los totales. |
+| intro 2 | The till had a bad night. The row was loaded, cleaned and added up, and nothing stopped it. | La caja tuvo una mala noche. La fila se cargó, se limpió y se sumó, y nada la frenó. |
+| intro 3 | A price is never below zero. A sale is never dated next year. I want those rules checked on every row, before the totals, every day. Not by me. | Un precio nunca es menor que cero. Una venta nunca tiene fecha del año que viene. Quiero que esas reglas se revisen en cada fila, antes de los totales, todos los días. Y que no las revise yo. |
+| success | Two rows broke a rule last night. Neither reached the totals. I didn’t have to look for them. | Anoche dos filas no cumplieron una regla. Ninguna llegó a los totales. No tuve que buscarlas. |
+| failure | There is still a negative bicycle in my totals. | Todavía hay una bicicleta negativa en mis totales. |
+
+**Goals**
+
+1. `gate` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['drop', 'quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['drop', 'quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['drop', 'quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Bad rows are left out, and the good ones reach the clean table | Las filas malas quedan afuera, y las buenas llegan a la tabla limpia |
+| feedback | Bad rows are not handled the way Marta needs: there is no pipeline between the raw and the clean table, its rules are off, only warn or stop the whole run, or some data reaches the clean table or the totals without going through it. | Las filas malas no se tratan como Marta necesita: falta un pipeline entre la tabla cruda y la limpia, sus reglas están desactivadas, solo avisan o frenan toda la corrida, o hay datos que llegan a la tabla limpia o a los totales sin pasar por él. |
+| hint 1 | Look in Processing for a component that checks data against rules. | Buscá en Processing un componente que revise los datos contra reglas. |
+| hint 2 | Lakeflow Declarative Pipelines can check every row against rules, called expectations. By default they only warn. | Lakeflow Declarative Pipelines puede revisar cada fila contra reglas, llamadas expectations. Por defecto solo avisan. |
+| hint 3 | Remove Clean: the pipeline cleans and checks in one step. Add Lakeflow Declarative Pipelines, connect Raw data → the pipeline → Clean data, and set “When a row breaks a rule” to Drop the row. | Sacá Clean: el pipeline limpia y revisa en un solo paso. Agregá Lakeflow Declarative Pipelines, conectá Raw data → el pipeline → Clean data, y poné “When a row breaks a rule” en Drop the row. |
+
+2. `runs-alone` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still runs the three layers, and running it twice leaves the same data | El job sigue corriendo las tres capas, y correrlo dos veces deja los mismos datos |
+| feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
+| hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
+| hint 2 | A step you add needs a table to read, a table to write and an arrow from the job. | Un paso que agregás necesita una tabla para leer, una para escribir y una flecha desde el job. |
+| hint 3 | Connect Daily job → the new step, and check Shop files → Load → Raw data → the new step → Clean data → Summarise → Daily totals. Keep Write mode on Overwrite in Load and Summarise. | Conectá Daily job → el paso nuevo, y revisá Shop files → Load → Raw data → el paso nuevo → Clean data → Summarise → Daily totals. Dejá Write mode en Overwrite en Load y Summarise. |
+
+3. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `right-size`: `{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true }`
+  - EN: Size every step for two small shops (Estimated DBU per running hour: 4 at most).
+  - ES: Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho).
+
+**Start:** 10 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Clean; Clean → Clean data; `databricks-workspace` → Clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Clean; Daily job → Summarise.
+
+**Reference (S):** Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise.
+
+**Failed fixture:** fails `gate`. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise.
+
+---
+
+### L12 · The tandem
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | `adf` |
+
+**Title:** The tandem · El tándem
+
+**Concept:** Quarantine: rejected rows are kept apart, not lost · Cuarentena: las filas rechazadas se apartan, no se pierden
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | I sold a tandem! Two seats, three million pesos. I rang the bell and everything. | ¡Vendí un tándem! Dos asientos, tres millones de pesos. Hasta toqué la bocina. |
+| intro 2 | And it’s not in the totals. Marta added a rule that says no bike costs more than two million, so the tandem got thrown out. My tandem! | Y no está en los totales. Marta agregó una regla que dice que ninguna bici cuesta más de dos millones, así que el tándem quedó afuera. ¡Mi tándem! |
+| intro 3 (marta) | The rule is reasonable. Losing the row is not. I want to see what was rejected and decide myself. | La regla es razonable. Perder la fila, no. Quiero ver qué se rechazó y decidir yo. |
+| success 1 | Marta found the tandem in the rejected rows and approved it. Then she asked if it comes in grey. | Marta encontró el tándem en las filas rechazadas y lo aprobó. Después preguntó si viene en gris. |
+| success 2 (marta) | It was a question. | Era una pregunta. |
+| failure | The tandem still doesn’t show up anywhere Marta can see it. | El tándem todavía no aparece en ningún lugar donde Marta lo pueda ver. |
+
+**Goals**
+
+1. `quarantine` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Rejected rows go to a table of their own | Las filas rechazadas van a una tabla propia |
+| feedback | Rejected rows need two things: rules that send them to quarantine, and a table marked Quarantine that the pipeline writes. That table must not feed the totals directly, and all the data has to go through the rules to reach the clean table. | Las filas rechazadas necesitan dos cosas: reglas que las manden a cuarentena y una tabla marcada como Quarantine que escriba el pipeline. Esa tabla no puede alimentar los totales directamente, y todos los datos tienen que pasar por las reglas para llegar a la tabla limpia. |
+| hint 1 | Look at what the pipeline does when a row breaks a rule. | Mirá qué hace el pipeline cuando una fila no cumple una regla. |
+| hint 2 | The pipeline can write two tables: one for good rows and one for rejected rows. | El pipeline puede escribir dos tablas: una para las filas buenas y otra para las rechazadas. |
+| hint 3 | On Check and clean, set “When a row breaks a rule” to Quarantine. Add a Delta Lake, set its Layer to Quarantine and connect Check and clean → the new table. | En Check and clean, poné “When a row breaks a rule” en Quarantine. Agregá un Delta Lake, poné su Layer en Quarantine y conectá Check and clean → la tabla nueva. |
+
+2. `runs-alone` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still runs the three layers, and running it twice leaves the same data | El job sigue corriendo las tres capas, y correrlo dos veces deja los mismos datos |
+| feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
+| hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Overwrite o Merge en Load y Summarise. |
+
+3. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `rejected-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'quarantine' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Keep 30 days of history on the rejected rows, so Marta can see what was there before each decision.
+  - ES: Guardá 30 días de historial de las filas rechazadas, para que Marta pueda ver qué había antes de cada decisión.
+
+**Start:** 10 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise.
+
+**Reference (S):** Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+**Failed fixture:** fails `quarantine`. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+---
+
+### L13 · One order, three times
+
+| Field | Value |
+|---|---|
+| NPC | Vale |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | `adf` |
+
+**Title:** One order, three times · Un pedido, tres veces
+
+**Concept:** Merge: update what exists, add what is new · Merge: actualizar lo que existe, agregar lo nuevo
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Hi! I’m Vale, I run the online shop for Nico. Super quick question. | ¡Hola! Soy Vale, le manejo la tienda online a Nico. Una preguntita súper rápida. |
+| intro 2 | When an order changes, it shows up in our API again with the new status: paid, shipped, returned. Always the same order number. Super standard! | Cuando un pedido cambia, vuelve a aparecer en nuestra API con el estado nuevo: pagado, enviado, devuelto. Siempre con el mismo número de pedido. ¡Súper estándar! |
+| intro 3 | But your clean table has order 5501 three times. It’s one helmet. And it was returned! | Pero en la tabla limpia de ustedes el pedido 5501 está tres veces. Es un casco. ¡Y encima lo devolvieron! |
+| success | Order 5501, once, returned. Super clear! I’m telling everyone at the office. | Pedido 5501, una vez, devuelto. ¡Súper claro! Se lo voy a contar a toda la oficina. |
+| failure | Hmm, I still see order 5501 three times. Maybe refresh? | Mmm, sigo viendo el pedido 5501 tres veces. ¿Y si actualizás la página? |
+
+**Goals**
+
+1. `merge` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Each order appears once, with its latest status | Cada pedido aparece una vez, con su último estado |
+| feedback | No step takes the raw data and updates the clean table with it, or another step adds rows to that table or overwrites it. If every change of an order is one more row, one helmet counts three times. | Ningún paso toma los datos crudos y actualiza con ellos la tabla limpia, o hay otro paso que le agrega filas o la sobrescribe. Si cada cambio de un pedido es una fila más, un casco cuenta tres veces. |
+| hint 1 | The raw table is right to keep all three versions. Look at the step after it. | Está bien que la tabla cruda guarde las tres versiones. Mirá el paso que sigue. |
+| hint 2 | The “Write mode” setting can update rows that match a key, such as the order number. On a pipeline that is called AUTO CDC. It uses a date or a number in the data to know which version is the latest. You don’t have to set that here. | La opción “Write mode” puede actualizar las filas que coinciden en una clave, como el número de pedido. En un pipeline eso se llama AUTO CDC. Usa una fecha o un número de los datos para saber cuál es la última versión. Eso no hace falta configurarlo acá. |
+| hint 3 | Select Check and clean and set Write mode to Merge (AUTO CDC). | Seleccioná Check and clean y poné Write mode en Merge (AUTO CDC). |
+
+2. `quarantine-kept` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Bad rows still go to the rejected table | Las filas malas siguen yendo a la tabla de rechazadas |
+| feedback | The raw data no longer goes through the rules to the clean table, bad rows are not sent to a table marked Quarantine, some data skips the rules, or the rejected rows go straight to the totals. | Los datos crudos ya no pasan por las reglas para llegar a la tabla limpia, las filas malas no van a una tabla marcada como Quarantine, hay datos que se saltean las reglas, o las filas rechazadas van directo a los totales. |
+| hint 1 | This level started with the rules already working. | Este nivel empezó con las reglas funcionando. |
+| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Check and clean escribe dos tablas: la limpia y la de rechazadas. |
+| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Raw data → Check and clean → Clean data y Check and clean → Rejected rows, con “When a row breaks a rule” en Quarantine. |
+
+3. `runs-alone` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still runs the three layers, and running it twice leaves the same data | El job sigue corriendo las tres capas, y correrlo dos veces deja los mismos datos |
+| feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
+| hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Overwrite o Merge en Load y Summarise. |
+
+4. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `clean-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Keep 30 days of history on the clean table, so you can look up the status an order had last week.
+  - ES: Guardá 30 días de historial en la tabla limpia, para poder ver qué estado tenía un pedido la semana pasada.
+
+**Start:** 11 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+**Reference (S):** Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+**Failed fixture:** fails `merge`. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+---
+
+### L14 · Ten in the morning
+
+| Field | Value |
+|---|---|
+| NPC | Rulo |
+| Unlocked | `auto-loader` |
+| Story-only settings shown | none new |
+| Accepted extras | `adf` |
+
+**Title:** Ten in the morning · Las diez de la mañana
+
+**Concept:** Incremental processing: work only on what is new · Procesamiento incremental: trabajar solo con lo nuevo
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | The job starts at six. It ends at ten. I open at eight. | El job arranca a las seis. Termina a las diez. Yo abro a las ocho. |
+| intro 2 | It reads every file since the first day. Then it adds up every sale since the first day. Every day. | Lee todos los archivos desde el primer día. Después suma todas las ventas desde el primer día. Todos los días. |
+| intro 3 | My cousin wrote a program that compares every row with yesterday’s. It takes longer than the job. I only want the work of one day. | Mi primo hizo un programa que compara cada fila con las de ayer. Tarda más que el job. Yo quiero el trabajo de un día. Nada más. |
+| success | Ten past six. Finished. I had breakfast sitting down. | Seis y diez. Terminó. Desayuné sentado. |
+| failure | It’s nine. It’s still reading March. | Son las nueve. Sigue leyendo marzo. |
+
+**Goals**
+
+1. `new-files` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Read only the files that are new | Leé solo los archivos nuevos |
+| feedback | The raw table has to be loaded only from new files. Something has to remember which files were already read, every file has to go through it, and a step has to write the raw table from there. | La tabla cruda se tiene que cargar solo con los archivos nuevos. Algo tiene que recordar qué archivos ya se leyeron, todos los archivos tienen que pasar por ahí, y un paso tiene que escribir la tabla cruda a partir de eso. |
+| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingestion algo que lleve un registro de los archivos ya leídos. |
+| hint 2 | Auto Loader remembers which files it has read, and hands over each one once. It goes between storage and the first step. | Auto Loader recuerda qué archivos ya leyó y entrega cada uno una sola vez. Va entre el almacenamiento y el primer paso. |
+| hint 3 | Delete the connection Shop files → Load. Add Auto Loader and connect Shop files → Auto Loader → Load. | Borrá la conexión Shop files → Load. Agregá Auto Loader y conectá Shop files → Auto Loader → Load. |
+
+2. `changed-rows` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Recalculate only what changed | Recalculá solo lo que cambió |
+| feedback | The clean table does not record which rows changed, or no step reads it to write the Gold table. Without that record, the results are recalculated from the first day on every run. | La tabla limpia no registra qué filas cambiaron, o ningún paso la lee para escribir la tabla Gold. Sin ese registro, los resultados se recalculan desde el primer día en cada corrida. |
+| hint 1 | The last step reads the clean table. How could it know which rows are different today? | El último paso lee la tabla limpia. ¿Cómo podría saber qué filas son distintas hoy? |
+| hint 2 | Delta Lake can record which rows were inserted, updated or deleted. The setting is “Change data feed”. | Delta Lake puede registrar qué filas se insertaron, se actualizaron o se borraron. La opción es “Change data feed”. |
+| hint 3 | Select Clean data and turn on Change data feed. | Seleccioná Clean data y activá Change data feed. |
+
+3. `runs-alone` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still runs the three layers, and running it twice leaves the same data | El job sigue corriendo las tres capas, y correrlo dos veces deja los mismos datos |
+| feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
+| hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Append on Load is only safe behind Auto Loader. Summarise needs Merge. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Append en Load solo es seguro detrás de Auto Loader. Summarise necesita Merge. |
+
+4. `quarantine-kept` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Bad rows still go to the rejected table | Las filas malas siguen yendo a la tabla de rechazadas |
+| feedback | The raw data no longer goes through the rules to the clean table, bad rows are not sent to a table marked Quarantine, some data skips the rules, or the rejected rows go straight to the totals. | Los datos crudos ya no pasan por las reglas para llegar a la tabla limpia, las filas malas no van a una tabla marcada como Quarantine, hay datos que se saltean las reglas, o las filas rechazadas van directo a los totales. |
+| hint 1 | This level started with the rules already working. | Este nivel empezó con las reglas funcionando. |
+| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Check and clean escribe dos tablas: la limpia y la de rechazadas. |
+| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Raw data → Check and clean → Clean data y Check and clean → Rejected rows, con “When a row breaks a rule” en Quarantine. |
+
+5. `keeps-rows` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | New data does not erase what was already there | Los datos nuevos no borran lo que ya estaba |
+| feedback | The step after Auto Loader or the step that writes the Gold table is missing, or one of them overwrites its table. When a step receives only new data, overwriting can erase the rows from earlier runs. | Falta el paso que sigue a Auto Loader o el que escribe la tabla Gold, o uno de los dos sobrescribe su tabla. Cuando un paso recibe solo datos nuevos, sobrescribir puede borrar las filas de las corridas anteriores. |
+| hint 1 | In level 9 Overwrite was safe because each run read everything again. Is that still the case? | En el nivel 9 Overwrite era seguro porque cada corrida volvía a leer todo. ¿Sigue siendo así? |
+| hint 2 | Behind Auto Loader each file arrives once, so Append no longer duplicates rows. The Gold table keeps the results of earlier runs, so its step has to update them. | Detrás de Auto Loader cada archivo llega una sola vez, así que Append ya no duplica filas. La tabla Gold guarda los resultados de las corridas anteriores, así que su paso tiene que actualizarlos. |
+| hint 3 | Set Write mode to Append on Load and to Merge on Summarise. | Poné Write mode en Append en Load y en Merge en Summarise. |
+
+6. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `raw-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'bronze' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Keep 30 days of history on the raw table, so you can go back if a file with errors is loaded.
+  - ES: Guardá 30 días de historial en la tabla cruda, para poder volver atrás si se carga un archivo con errores.
+
+**Start:** 11 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows.
+
+**Reference (S):** Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+**Failed fixture:** fails `changed-rows`. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+---
+
+### L15 · The price list (boss)
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | `adf` |
+
+**Title:** The price list · La lista de precios
+
+**Concept:** Everything from Chapter 3, together · Todo el capítulo 3, junto
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | New supplier, Ada! Great prices. They left the whole price list on a server, and several times a day they add a file with the prices that changed. Those prices never sit still. | ¡Proveedor nuevo, Ada! Precios buenísimos. Dejaron la lista completa en un servidor, y varias veces por día agregan un archivo con los precios que cambiaron. ¡Esos precios no se quedan quietos! |
+| intro 2 (marta) | On Monday the list had a helmet at minus 4,500 pesos. I don’t want impossible prices in my margins. And I want to see every row that was rejected. | El lunes la lista tenía un casco a menos 4.500 pesos. No quiero precios imposibles en mis márgenes. Y quiero ver cada fila que se rechazó. |
+| intro 3 (vale) | The website reads those prices too! One product, one price, the latest one. If a helmet shows up with two prices, people screenshot it. | ¡La web también usa esos precios! Un producto, un precio, el último. Si un casco aparece con dos precios, la gente saca captura. |
+| intro 4 (rulo) | Ninety thousand products on the list. Ten in each new file. I’m not waiting for ninety thousand. And I’m not pressing buttons. | Noventa mil productos en la lista. Diez en cada archivo nuevo. No voy a esperar a los noventa mil. Y no aprieto botones. |
+| success 1 | We changed prices four times today and nobody noticed. That’s the best compliment! | Hoy cambiamos los precios cuatro veces y nadie se dio cuenta. ¡No hay mejor elogio! |
+| success 2 (marta) | Eleven rows rejected. I read all eleven. They deserved it. | Once filas rechazadas. Leí las once. Se lo merecían. |
+| success 3 (vale) | Super fast! | ¡Súper rápido! |
+| success 4 (rulo) | Four minutes. Fine. | Cuatro minutos. Está bien. |
+| failure | Vale sent me a screenshot. A helmet with two prices. She added a sad face. | Vale me mandó una captura. Un casco con dos precios. Le puso una carita triste. |
+
+**Goals**
+
+1. `land` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'each-reaches', from: ['source-sftp'], to: 'lake-storage' }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The price list reaches storage | La lista de precios llega al almacenamiento |
+| feedback | The supplier’s files do not reach storage, so there is nothing to work with. | Los archivos del proveedor no llegan al almacenamiento, así que no hay nada con qué trabajar. |
+| hint 1 | Start where Chapter 1 started. | Empezá por donde empezó el capítulo 1. |
+| hint 2 | The supplier leaves files, so they can go straight into storage. | El proveedor deja archivos, así que pueden ir directo al almacenamiento. |
+| hint 3 | Connect Supplier price list → Shop files. | Conectá Supplier price list → Shop files. |
+
+2. `new-files` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Read only the files that are new | Leé solo los archivos nuevos |
+| feedback | The raw table has to be loaded only from new files. Something has to remember which files were already read, every file has to go through it, and a step has to write the raw table from there. | La tabla cruda se tiene que cargar solo con los archivos nuevos. Algo tiene que recordar qué archivos ya se leyeron, todos los archivos tienen que pasar por ahí, y un paso tiene que escribir la tabla cruda a partir de eso. |
+| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingestion algo que lleve un registro de los archivos ya leídos. |
+| hint 2 | Auto Loader remembers which files it has read, and hands over each one once. It goes between storage and the first step. | Auto Loader recuerda qué archivos ya leyó y entrega cada uno una sola vez. Va entre el almacenamiento y el primer paso. |
+| hint 3 | Add Auto Loader, a Serverless Compute and a Delta Lake with Layer set to Bronze. Connect Shop files → Auto Loader → Serverless Compute → the Bronze table. | Agregá Auto Loader, un Serverless Compute y un Delta Lake con Layer en Bronze. Conectá Shop files → Auto Loader → Serverless Compute → la tabla Bronze. |
+
+3. `quarantine` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Impossible prices are set apart, and Marta can see them | Los precios imposibles se apartan, y Marta los puede ver |
+| feedback | A pipeline has to write the clean table, and its rules have to send bad rows to a table marked Quarantine. No data can reach the clean table or the margins without those rules, and the Quarantine table must not feed the margins directly. | Un pipeline tiene que escribir la tabla limpia, y sus reglas tienen que mandar las filas malas a una tabla marcada como Quarantine. Ningún dato puede llegar a la tabla limpia ni a los márgenes sin pasar por esas reglas, y la tabla Quarantine no puede alimentar los márgenes directamente. |
+| hint 1 | Remember levels 11 and 12: first a rule, then a place for what breaks it. | Acordate de los niveles 11 y 12: primero una regla, después un lugar para lo que no la cumple. |
+| hint 2 | Use Lakeflow Declarative Pipelines with two Delta Lake tables after it: Silver for good rows and Quarantine for rejected ones. | Usá Lakeflow Declarative Pipelines con dos tablas Delta Lake después: Silver para las filas buenas y Quarantine para las rechazadas. |
+| hint 3 | Connect the Bronze table → the pipeline → a Silver table, and the pipeline → a Quarantine table. Set “When a row breaks a rule” to Quarantine. | Conectá la tabla Bronze → el pipeline → una tabla Silver, y el pipeline → una tabla Quarantine. Poné “When a row breaks a rule” en Quarantine. |
+
+4. `merge` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Each product has one price, the latest | Cada producto tiene un solo precio, el último |
+| feedback | No step takes the raw data and updates the clean table with it, or another step adds rows to that table or overwrites it. If each new price is one more row, a helmet ends up with several prices. | Ningún paso toma los datos crudos y actualiza con ellos la tabla limpia, o hay otro paso que le agrega filas o la sobrescribe. Si cada precio nuevo es una fila más, un casco termina con varios precios. |
+| hint 1 | Remember level 13: order 5501 was in the table three times. | Acordate del nivel 13: el pedido 5501 estaba tres veces en la tabla. |
+| hint 2 | The step that writes the clean table has to update the products that are already in it. | El paso que escribe la tabla limpia tiene que actualizar los productos que ya están en ella. |
+| hint 3 | On the pipeline, set Write mode to Merge (AUTO CDC). | En el pipeline, poné Write mode en Merge (AUTO CDC). |
+
+5. `changed-rows` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Recalculate only what changed | Recalculá solo lo que cambió |
+| feedback | The clean table does not record which rows changed, or no step reads it to write the Gold table. Without that record, the results are recalculated from the first day on every run. | La tabla limpia no registra qué filas cambiaron, o ningún paso la lee para escribir la tabla Gold. Sin ese registro, los resultados se recalculan desde el primer día en cada corrida. |
+| hint 1 | The last step reads the clean table. How could it know which rows are different today? | El último paso lee la tabla limpia. ¿Cómo podría saber qué filas son distintas hoy? |
+| hint 2 | Delta Lake can record which rows were inserted, updated or deleted. The setting is “Change data feed”. | Delta Lake puede registrar qué filas se insertaron, se actualizaron o se borraron. La opción es “Change data feed”. |
+| hint 3 | Add a Serverless Compute and a Delta Lake with Layer set to Gold. Connect the Silver table → Serverless Compute → the Gold table, and turn on Change data feed on the Silver table. | Agregá un Serverless Compute y un Delta Lake con Layer en Gold. Conectá la tabla Silver → Serverless Compute → la tabla Gold, y activá Change data feed en la tabla Silver. |
+
+6. `runs-alone` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everything runs on its own, and running it twice leaves the same data | Todo corre solo, y correrlo dos veces deja los mismos datos |
+| feedback | The layers do not form one path, a step has nothing that starts it, or a step would add the same rows twice. | Las capas no forman un solo camino, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
+| hint 1 | Remember levels 8 and 9: who starts each step, and what happens when it runs again? | Acordate de los niveles 8 y 9: ¿quién arranca cada paso y qué pasa cuando vuelve a correr? |
+| hint 2 | Lakeflow Jobs starts the steps, including the pipeline. On a Serverless Compute, Append is only safe right after Auto Loader. | Lakeflow Jobs arranca los pasos, incluido el pipeline. En un Serverless Compute, Append solo es seguro justo después de Auto Loader. |
+| hint 3 | Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table. | Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Write mode en Merge en el paso que escribe la tabla Gold. |
+
+7. `keeps-rows` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | New data does not erase what was already there | Los datos nuevos no borran lo que ya estaba |
+| feedback | The step after Auto Loader or the step that writes the Gold table is missing, or one of them overwrites its table. When a step receives only new data, overwriting can erase the rows from earlier runs. | Falta el paso que sigue a Auto Loader o el que escribe la tabla Gold, o uno de los dos sobrescribe su tabla. Cuando un paso recibe solo datos nuevos, sobrescribir puede borrar las filas de las corridas anteriores. |
+| hint 1 | In level 9 Overwrite was safe because each run read everything again. Is that still the case? | En el nivel 9 Overwrite era seguro porque cada corrida volvía a leer todo. ¿Sigue siendo así? |
+| hint 2 | Behind Auto Loader each file arrives once, so Append no longer duplicates rows. The Gold table keeps the results of earlier runs, so its step has to update them. | Detrás de Auto Loader cada archivo llega una sola vez, así que Append ya no duplica filas. La tabla Gold guarda los resultados de las corridas anteriores, así que su paso tiene que actualizarlos. |
+| hint 3 | Set Write mode to Append on the step after Auto Loader, and to Merge on the step that writes the Gold table. | Poné Write mode en Append en el paso que sigue a Auto Loader, y en Merge en el paso que escribe la tabla Gold. |
+
+8. `one-job` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | One job runs the steps in order and retries failures | Un solo job corre los pasos en orden y reintenta si algo falla |
+| feedback | The steps are not all inside one job, or the job does not retry. | Los pasos no están todos dentro de un solo job, o el job no reintenta. |
+| hint 1 | Look at the settings of Lakeflow Jobs. | Mirá la configuración de Lakeflow Jobs. |
+| hint 2 | One job can hold every step, and the pipeline is one of them. | Un solo job puede tener todos los pasos, y el pipeline es uno de ellos. |
+| hint 3 | On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more. | En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más. |
+
+9. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `file-arrival`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'file-arrival' } }`
+  - EN: Make the job start when a new price file arrives.
+  - ES: Hacé que el job arranque cuando llegue un archivo de precios nuevo.
+- `clean-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Keep 30 days of history on the clean table, so Marta can see last week’s prices.
+  - ES: Guardá 30 días de historial en la tabla limpia, para que Marta pueda ver los precios de la semana pasada.
+
+**Start:** 4 components. .
+
+**Reference (S):** Supplier price list → Shop files; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Prices and margins; `databricks-workspace` → Summarise; `unity-catalog` → Prices and margins; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+**Failed fixture:** fails `quarantine`. Supplier price list → Shop files; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Prices and margins; `databricks-workspace` → Summarise; `unity-catalog` → Prices and margins; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+---
+
 ## Notes for review
 
 1. **No file-format setting exists.** L04 teaches formats as raw files in ADLS versus a typed Delta table, with no new setting. A story-only `fileFormat` setting on ADLS (CSV, JSON, Parquet) would let a level check the format directly. It would be an eighth catalogue addition, so it is not assumed here.
@@ -991,3 +1557,6 @@ Shared settings for the chapter:
 4. **Currency in dialogue.** Marta's line uses pesos in both languages, matching the Buenos Aires setting (Palermo, Belgrano).
 5. **Each step has its own compute box.** The canvas allows one connection between two components, so one compute cannot both read and write the same table on the diagram. L06 says so in a hint.
 6. **Bronze with Overwrite or Merge.** In practice bronze is often append-only, with a checkpointed reader such as Auto Loader that never loads a file twice. That arrives in Chapter 3; until then a plain append is not safe to run twice.
+7. **Overwrite before a streaming pipeline (L11 to L13).** Load still overwrites the raw table there, as Chapter 2 taught. A real streaming read of a Delta table fails when that table is overwritten. L14 fixes it with Auto Loader and Append; the earlier levels leave it as a known simplification.
+8. **Change data feed.** The level turns on the table setting. Recent Databricks runtimes can record changes automatically for some Unity Catalog tables, so the setting is not always needed.
+9. **Fail is not accepted in L11.** It keeps the bad row out, but it stops the run until a person fixes it, and Marta asks for the check to work every day without her.

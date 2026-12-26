@@ -23,6 +23,20 @@ const SEVERITY_RANK: Partial<Record<string, number>> = LEVEL_RANK;
 
 const matches = (n: GraphNode, m: NodeMatch) => m.types.includes(n.def.type) && (!m.where || evaluateCondition(m.where, n.props));
 
+/** Every node that data reaches from these ones, never entering a `blocked` node. */
+function downstream(graph: Evaluation['graph'], from: GraphNode[], blocked: (n: GraphNode) => boolean = () => false): GraphNode[] {
+  const seen = new Set<GraphNode>();
+  const queue = [...from];
+  for (let n = queue.pop(); n; n = queue.pop()) {
+    for (const next of graph.dataSuccessors(n.node.id)) {
+      if (seen.has(next) || blocked(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+  return [...seen];
+}
+
 export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolean {
   const { arch, evaluation } = ctx;
   const { graph } = evaluation;
@@ -53,8 +67,16 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
       // The nodes that can stand at each step, given a chain of direct data connections up to it.
       const [first, ...rest] = check.steps;
       let at = graph.nodes.filter((n) => matches(n, first));
-      for (const step of rest) at = [...new Set(at.flatMap((n) => graph.dataSuccessors(n.node.id)))].filter((n) => matches(n, step));
+      for (const step of rest) {
+        const next = check.loose ? downstream(graph, at) : at.flatMap((n) => graph.dataSuccessors(n.node.id));
+        at = [...new Set(next)].filter((n) => matches(n, step));
+      }
       return at.length > 0;
+    }
+    case 'no-path': {
+      const blocked = (n: GraphNode) => matches(n, check.except);
+      const from = graph.nodes.filter((n) => matches(n, check.from) && !blocked(n));
+      return !downstream(graph, from, blocked).some((n) => matches(n, check.to));
     }
     case 'each-linked': {
       const nodes = graph.nodes.filter((n) => check.types.includes(n.def.type));
@@ -62,6 +84,14 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
         (e) => (e.target === n && !!check.from?.includes(e.source.def.type)) || (e.source === n && !!check.to?.includes(e.target.def.type)),
       ));
     }
+    case 'idempotent':
+      return graph.ofType('serverless-compute')
+        .filter((n) => graph.dataSuccessors(n.node.id).some((s) => s.def.type === 'delta-lake'))
+        .every((n) => {
+          if (n.props.writeMode !== 'append') return true;
+          const inputs = graph.dataPredecessors(n.node.id);
+          return inputs.length > 0 && inputs.every((i) => i.def.type === 'auto-loader');
+        });
     case 'no-finding':
       return !evaluation.validation.findings.some(
         (f) =>

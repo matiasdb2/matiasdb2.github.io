@@ -232,6 +232,16 @@ export const processingComponents: ComponentDefinition[] = [
       ] },
       { key: 'streamingTables', label: 'Streaming tables', type: 'boolean', default: true, affects: ['validation'] },
       { key: 'expectations', label: 'Data-quality expectations', type: 'boolean', default: true, affects: ['validation', 'score'] },
+      { key: 'expectationAction', label: 'When a row breaks a rule', type: 'select', default: 'warn', scope: 'story', visibleWhen: { prop: 'expectations', eq: true }, options: [
+        { value: 'warn', label: 'Warn', hint: 'Counts the row and still writes it' },
+        { value: 'drop', label: 'Drop the row', hint: 'Counts the row and leaves it out' },
+        { value: 'fail', label: 'Fail', hint: 'Stops the run until someone fixes the problem' },
+        { value: 'quarantine', label: 'Quarantine', hint: 'Sends the row to a separate table' },
+      ], help: 'Warn, drop and fail are built into expectations. Quarantine is a pattern on top of them: valid rows go to one table, rejected rows to another.' },
+      { key: 'writeMode', label: 'Write mode', type: 'select', default: 'append', scope: 'story', options: [
+        { value: 'append', label: 'Append', hint: 'Adds the new rows, each one once' },
+        { value: 'merge', label: 'Merge (AUTO CDC)', hint: 'Updates rows that match a key, inserts the rest' },
+      ], help: 'How the pipeline writes its table. A pipeline remembers what it has already processed, so running it again does not add the same rows twice.' },
       { key: 'dbuPerHour', label: 'Estimated DBU per running hour', type: 'number', default: 10, min: 1, max: 500, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: true } },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 4, min: 0.25, max: 24, step: 0.25, affects: ['cost'], help: 'Ignored in continuous mode, which runs 24 hours a day.' },
       { key: 'workers', label: 'Workers (classic)', type: 'number', default: 4, min: 1, max: 100, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: false } },
