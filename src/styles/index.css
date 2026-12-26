@@ -24,9 +24,18 @@
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
+/* Served unmodified, as the OFL's Reserved Font Name requires. Downloaded only where used. */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 @theme static {
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: Menlo, ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  /* Story Mode headings and its menu button only (public/fonts, OFL; see CREDITS.md). */
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
 
   /* Arctic Blueprint (light, default) */
   --color-page: #f5f7fa;

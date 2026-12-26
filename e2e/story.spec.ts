@@ -1,0 +1,133 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Drag a connection from one canvas node's right handle to another's left handle. */
+async function connect(page: Page, from: string, to: string) {
+  const nodes = page.getByTestId('canvas-node');
+  const a = (await nodes.filter({ hasText: from }).locator('.react-flow__handle-right.source').boundingBox())!;
+  const b = (await nodes.filter({ hasText: to }).locator('.react-flow__handle-left.target').boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
+  await page.mouse.up();
+}
+
+/** Play L01 to the end with the given interface text. */
+async function playLevel1(page: Page, text: { play: RegExp; next: string; start: string; submit: string; passed: string; nextLevel: string }) {
+  await page.getByRole('link', { name: text.play }).click();
+  const dialogue = page.getByTestId('dialogue');
+  await expect(dialogue).toBeVisible();
+  await dialogue.getByRole('button', { name: text.next }).click();
+  await dialogue.getByRole('button', { name: text.next }).click();
+  await dialogue.getByRole('button', { name: text.start }).click();
+  await expect(dialogue).toBeHidden();
+
+  // Only the level's palette is offered.
+  const library = page.getByLabel('Component library');
+  await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(2);
+  await library.getByRole('button', { name: 'Add Azure Data Lake Storage Gen2' }).click();
+  await expect(page.getByTestId('canvas-node')).toHaveCount(2);
+  await page.waitForTimeout(500); // fit-view animation
+  await connect(page, 'Till export', 'ADLS');
+  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
+
+  await page.getByRole('button', { name: text.submit }).click();
+  const result = page.getByTestId('story-result');
+  await expect(result.getByRole('heading', { name: text.passed })).toBeVisible();
+  await expect(result).toContainText('100/100');
+  await result.getByRole('button', { name: text.nextLevel }).click();
+  await expect(page).toHaveURL(/level=L02/);
+}
+
+test('the homepage menu opens Free Mode and Story Mode', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  const menu = page.getByTestId('mode-menu');
+  await menu.getByRole('link', { name: 'Open a blank canvas' }).click();
+  await expect(page).toHaveURL(/\/studio$/);
+  await expect(page.getByLabel('Component library')).toBeVisible();
+  await page.goto('/');
+  await menu.getByRole('link', { name: 'Play Story Mode' }).click();
+  await expect(page.getByTestId('story-map').getByRole('heading', { level: 1 })).toHaveText('Story Mode');
+  // Only level 1 is open on a first visit.
+  await expect(page.getByRole('link', { name: /^Play: / })).toHaveCount(1);
+});
+
+test('Story Mode: level 1 end to end in English, and the progress is kept', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/story');
+  await playLevel1(page, { play: /Play: From here to there/, next: 'Next', start: 'Start', submit: 'Submit design', passed: 'Level passed', nextLevel: 'Next level' });
+  await expect(page.getByTestId('story-level').getByRole('heading', { level: 1 })).toHaveText('Two files, one direction');
+
+  // Free Mode's design is separate: the Studio did not receive the story diagram.
+  await page.goto('/studio');
+  await expect(page.getByTestId('canvas-node')).toHaveCount(0);
+
+  await page.goto('/story');
+  await expect(page.getByTestId('best-L01')).toHaveText('Best: S · 100/100');
+  await expect(page.getByRole('link', { name: /^Play: Two files/ })).toBeVisible();
+});
+
+test.describe('in Spanish', () => {
+  test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('as.lang', 'es')); });
+
+  test('Story Mode: level 1 end to end in Spanish', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/story');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.getByTestId('story-map').getByRole('heading', { level: 1 })).toHaveText('Modo Historia');
+    await playLevel1(page, { play: /Jugar: De acá para allá/, next: 'Siguiente', start: 'Empezar', submit: 'Entregar diseño', passed: 'Nivel superado', nextLevel: 'Siguiente nivel' });
+    // Leaving Story Mode puts the page language back to English.
+    await page.goto('/about');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});
+
+test('a failed submission explains the required goal, and hints come one at a time', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/story?level=L01');
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  const result = page.getByTestId('story-result');
+  await expect(result.getByRole('heading', { name: 'Not yet' })).toBeVisible();
+  await expect(result).toContainText('The files still have nowhere to go.');
+  await result.getByRole('button', { name: 'Keep editing' }).click();
+
+  const goals = page.getByTestId('story-goals');
+  await goals.getByRole('button', { name: 'Show a hint' }).click();
+  await expect(page.getByTestId('story-hint')).toContainText('Hint 1 of 3');
+  await goals.getByRole('button', { name: 'Show a hint' }).click();
+  await expect(page.getByTestId('story-hint')).toContainText('Hint 2 of 3');
+});
+
+test('a save can be exported and loaded back', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/story');
+  await page.getByRole('textbox', { name: 'Player name' }).fill('Rulo');
+  await page.getByRole('textbox', { name: 'Player name' }).blur();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export save' }).click();
+  const file = await (await download).path();
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('textbox', { name: 'Player name' }).fill('Someone else');
+  await page.getByRole('textbox', { name: 'Player name' }).blur();
+
+  await page.getByTestId('story-load-input').setInputFiles(file);
+  await expect(page.getByRole('status')).toHaveText('Save loaded.');
+  await expect(page.getByRole('textbox', { name: 'Player name' })).toHaveValue('Rulo');
+
+  // A file that is not a save is rejected with a reason, and progress is kept.
+  await page.getByTestId('story-load-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"nodes":[]}') });
+  await expect(page.getByRole('status')).toHaveText('This file is not a Story Mode save.');
+  await expect(page.getByRole('textbox', { name: 'Player name' })).toHaveValue('Rulo');
+});
+
+test('a level fits a phone: canvas, palette sheet and Submit @mobile', async ({ page }) => {
+  await page.goto('/story?level=L01');
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByRole('button', { name: 'Submit design' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Components' }).click();
+  await page.getByLabel('Component library').getByRole('button', { name: 'Add Azure Data Lake Storage Gen2' }).click();
+  await expect(page.getByTestId('canvas-node')).toHaveCount(2);
+});

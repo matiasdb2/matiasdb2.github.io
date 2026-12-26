@@ -4,6 +4,7 @@ import type { Level, Text } from '../../types/story';
 import { getComponent } from '../components';
 import { scoreLevel } from '../../engine/story/scoring';
 import { CHARACTERS } from './characters';
+import { STORY_LEVEL_COUNT } from './count';
 import { LEVELS, availableTypes, getLevel, nextLevel } from './index';
 
 /** Every Text in a value, found by shape: an object with string `en` and `es`. */
@@ -26,6 +27,10 @@ const designs = (level: Level): [string, Architecture][] => [
 describe('Story Mode levels', () => {
   it('are numbered L01, L02… in order, with unique ids', () => {
     expect(LEVELS.map((l) => l.id)).toEqual(LEVELS.map((_, i) => `L${String(i + 1).padStart(2, '0')}`));
+  });
+
+  it('match the count the homepage menu shows', () => {
+    expect(STORY_LEVEL_COUNT).toBe(LEVELS.length);
   });
 
   it('end each chapter with exactly one boss, last', () => {
