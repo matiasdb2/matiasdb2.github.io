@@ -7,7 +7,7 @@ import type { Severity } from '../../types';
 import { getComponent } from '../../data/components';
 import { nodeLabel } from '../../engine/architecture';
 import type { Evaluation } from '../../engine/evaluate';
-import { useArchitectureStore } from '../../store/architecture-store';
+import { useArch, useArchitectureApi } from '../../store/architecture-store';
 import { ComponentIcon, SEVERITY_STYLE } from '../ui';
 import { CATEGORY_GROUP, PALETTE, categoryColor, useTheme, type Palette } from '../../theme';
 import { ChevronDown, ChevronUp, CircleHelp, LayoutGrid, Search, SquareDashed, Type } from 'lucide-react';
@@ -128,7 +128,7 @@ function EdgeLegend({ palette }: { palette: Palette }) {
   );
 }
 
-function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect }: {
+function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect, allowedTypes }: {
   evaluation: Evaluation;
   status?: ReactNode;
   lessonStrip?: ReactNode;
@@ -136,26 +136,28 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
   connectFrom?: string | null;
   onNodeClick?: (id: string) => void;
   onCancelConnect?: () => void;
+  allowedTypes?: readonly string[];
 }) {
   const theme = useTheme();
+  const api = useArchitectureApi();
   const palette = PALETTE[theme];
   const edgeColor = (kind: string) => ({ data: palette.edge.data, control: palette.edge.control, deploy: palette.edge.deploy, source: palette.edge.deploy })[kind] ?? palette.edge.other;
-  const arch = useArchitectureStore((s) => s.arch);
-  const selectedNodeId = useArchitectureStore((s) => s.selectedNodeId);
-  const selectedEdgeId = useArchitectureStore((s) => s.selectedEdgeId);
-  const selectedAnnotationId = useArchitectureStore((s) => s.selectedAnnotationId);
+  const arch = useArch((s) => s.arch);
+  const selectedNodeId = useArch((s) => s.selectedNodeId);
+  const selectedEdgeId = useArch((s) => s.selectedEdgeId);
+  const selectedAnnotationId = useArch((s) => s.selectedAnnotationId);
   const wrapper = useRef<HTMLDivElement>(null);
   /** Boxes and labels inside a zone at drag start, so they move with it. */
   const carried = useRef<{ zone: string; start: { x: number; y: number }; nodes: Map<string, { x: number; y: number }>; notes: Map<string, { x: number; y: number }> } | null>(null);
   const { screenToFlowPosition, fitView } = useReactFlow();
   const alignAll = useCallback(() => {
-    const store = useArchitectureStore.getState();
+    const store = api.getState();
     const moves = alignLayout(store.arch.nodes, { width: NODE_W, height: NODE_H });
     if (!moves.length) return;
     store.moveNodes(moves, true); // one undo step
     setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: 250 }), 60);
-  }, [fitView]);
-  const nodeCount = useArchitectureStore((s) => s.arch.nodes.length);
+  }, [fitView, api]);
+  const nodeCount = useArch((s) => s.arch.nodes.length);
   const prevCount = useRef(nodeCount);
   // Keep newly added (or loaded) nodes in view; deletions don't move the camera.
   useEffect(() => {
@@ -196,11 +198,11 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     const r = wrapper.current?.getBoundingClientRect();
     const c = screenToFlowPosition({ x: (r?.left ?? 0) + (r?.width ?? 800) / 2, y: (r?.top ?? 0) + (r?.height ?? 600) / 2 });
     const [w, h] = kind === 'zone' ? [280, 360] : [200, 40];
-    useArchitectureStore.getState().addAnnotation(kind, { x: Math.round((c.x - w / 2) / GRID) * GRID, y: Math.round((c.y - h / 2) / GRID) * GRID });
-  }, [screenToFlowPosition]);
+    api.getState().addAnnotation(kind, { x: Math.round((c.x - w / 2) / GRID) * GRID, y: Math.round((c.y - h / 2) / GRID) * GRID });
+  }, [screenToFlowPosition, api]);
 
   const onNodeDragStart = useCallback((_: unknown, node: Node) => {
-    const store = useArchitectureStore.getState();
+    const store = api.getState();
     store.apply((a) => a, true); // one undo snapshot per drag
     const zone = (store.arch.annotations ?? []).find((a) => a.id === node.id && a.kind === 'zone');
     if (!zone) { carried.current = null; return; }
@@ -212,7 +214,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
       nodes: new Map(store.arch.nodes.filter((n) => inside(n.position, NODE_W, NODE_H)).map((n) => [n.id, n.position])),
       notes: new Map((store.arch.annotations ?? []).filter((a) => a.kind === 'text' && inside(a.position, a.width, a.height)).map((a) => [a.id, a.position])),
     };
-  }, []);
+  }, [api]);
 
   const selectedEdge = selectedEdgeId ? arch.edges.find((e) => e.id === selectedEdgeId) : undefined;
   const nodes: FlowNode[] = [...annotationNodes, ...arch.nodes.map((n): ArchFlowNode => ({
@@ -261,7 +263,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
   });
 
   const onNodesChange = useCallback((changes: NodeChangeset<FlowNode>) => {
-    const store = useArchitectureStore.getState();
+    const store = api.getState();
     const isNote = (id: string) => annotationIds.has(id);
     for (const d of changes.getByType('dimensions')) {
       if (!d.dimensions) continue;
@@ -287,24 +289,24 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     const removed = changes.getByType('remove').map((r) => r.id);
     if (removed.some(isNote)) store.removeAnnotations(removed.filter(isNote));
     if (removed.some((id) => !isNote(id))) store.removeNodes(removed.filter((id) => !isNote(id)));
-  }, [annotationIds]);
+  }, [annotationIds, api]);
 
   const onEdgesChange = useCallback((changes: EdgeChangeset) => {
-    const store = useArchitectureStore.getState();
+    const store = api.getState();
     for (const s of changes.getByType('select')) if (s.selected) store.select(null, s.id);
     const removed = changes.getByType('remove').map((r) => r.id);
     if (removed.length) store.removeEdges(removed);
-  }, []);
+  }, [api]);
 
-  const onConnect = useCallback((c: Connection) => useArchitectureStore.getState().connect(c.source, c.target), []);
+  const onConnect = useCallback((c: Connection) => api.getState().connect(c.source, c.target), [api]);
 
   const onDrop = useCallback((e: DragEvent) => {
     const type = e.dataTransfer.getData(DRAG_MIME);
-    if (!type || !getComponent(type)) return;
+    if (!type || !getComponent(type) || (allowedTypes && !allowedTypes.includes(type))) return;
     e.preventDefault();
     const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
-    useArchitectureStore.getState().addNode(type, { x: p.x - NODE_W / 2, y: p.y - NODE_H / 2 });
-  }, [screenToFlowPosition]);
+    api.getState().addNode(type, { x: p.x - NODE_W / 2, y: p.y - NODE_H / 2 });
+  }, [screenToFlowPosition, api, allowedTypes]);
 
   return (
     <div ref={wrapper} className="relative h-full w-full" onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={onDrop}>
@@ -321,7 +323,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
         elevateNodesOnSelect={false}
         snapToGrid
         snapGrid={[GRID, GRID]}
-        onPaneClick={() => useArchitectureStore.getState().select(null)}
+        onPaneClick={() => api.getState().select(null)}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={['Backspace', 'Delete']}
         forceColorMode={theme}
@@ -392,12 +394,13 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
 /** Finds a component by name or type, selects it and centres the view on it. */
 function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: string; x: number; y: number }[] }) {
   const { setCenter } = useReactFlow();
+  const api = useArchitectureApi();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const matches = nodes.filter((n) => !query || n.label.toLowerCase().includes(query) || n.type.toLowerCase().includes(query) || (getComponent(n.type)?.name.toLowerCase().includes(query) ?? false)).slice(0, 12);
   const go = (n: (typeof nodes)[number]) => {
-    useArchitectureStore.getState().select(n.id);
+    api.getState().select(n.id);
     setCenter(n.x + NODE_W / 2, n.y + NODE_H / 2, { zoom: 1.2, duration: 300 });
     setOpen(false);
     setQ('');
@@ -429,8 +432,12 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
   );
 }
 
-/** `status` is shown at the top right of the canvas, above the canvas tools. */
-export function ArchitectureCanvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect }: {
+/**
+ * `status` is shown at the top right of the canvas, above the canvas tools. The canvas edits the
+ * store from `ArchitectureStoreContext` (the global Free Mode store by default). `allowedTypes`,
+ * when given, refuses drops of any other component type.
+ */
+export function ArchitectureCanvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect, allowedTypes }: {
   evaluation: Evaluation;
   status?: ReactNode;
   lessonStrip?: ReactNode;
@@ -438,10 +445,11 @@ export function ArchitectureCanvas({ evaluation, status, lessonStrip, start, con
   connectFrom?: string | null;
   onNodeClick?: (id: string) => void;
   onCancelConnect?: () => void;
+  allowedTypes?: readonly string[];
 }) {
   return (
     <ReactFlowProvider>
-      <Canvas evaluation={evaluation} status={status} lessonStrip={lessonStrip} start={start} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={onCancelConnect} />
+      <Canvas evaluation={evaluation} status={status} lessonStrip={lessonStrip} start={start} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={onCancelConnect} allowedTypes={allowedTypes} />
     </ReactFlowProvider>
   );
 }

@@ -7,7 +7,7 @@ import { NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from '@
 import { Trash2 } from 'lucide-react';
 import type { Annotation, AnnotationColor, ZoneBoundary } from '../../types';
 import { ANNOTATION_COLORS, ZONE_BOUNDARIES, ZONE_BOUNDARY_LABEL } from '../../engine/architecture';
-import { useArchitectureStore } from '../../store/architecture-store';
+import { useArchitectureApi } from '../../store/architecture-store';
 
 /**
  * Zone colours. The stored names stay the same (saved designs keep working); the swatches are
@@ -62,7 +62,7 @@ function EditableText({ value, onCommit, className, style, multiline = false }: 
 }
 
 function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boolean }) {
-  const store = useArchitectureStore.getState;
+  const store = useArchitectureApi().getState;
   return (
     <NodeToolbar isVisible={visible} position={Position.Top} align="start" offset={8}>
       <div className="flex items-center gap-1 rounded-control border border-line bg-panel px-1.5 py-1 shadow-card" role="toolbar" aria-label={annotation.kind === 'zone' ? 'Zone options' : 'Label options'}>
@@ -107,11 +107,17 @@ function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boo
   );
 }
 
-const startResize = () => useArchitectureStore.getState().apply((a) => a, true);
+/** One undo snapshot per resize gesture, taken in the store the canvas is editing. */
+function useStartResize() {
+  const api = useArchitectureApi();
+  return () => api.getState().apply((a) => a, true);
+}
 
 export const ZoneNode = memo(function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   const a = data.annotation;
   const hex = ANNOTATION_HEX[a.color];
+  const api = useArchitectureApi();
+  const startResize = useStartResize();
   return (
     <>
       <Toolbar annotation={a} visible={!!selected} />
@@ -126,7 +132,7 @@ export const ZoneNode = memo(function ZoneNode({ data, selected }: NodeProps<Zon
       >
         <EditableText
           value={a.text}
-          onCommit={(text) => useArchitectureStore.getState().updateAnnotation(a.id, { text })}
+          onCommit={(text) => api.getState().updateAnnotation(a.id, { text })}
           className="px-3.5 pt-2.5 text-[12px] font-semibold uppercase tracking-wider"
           style={{ color: `color-mix(in srgb, ${hex} 75%, var(--color-fg))` }}
         />
@@ -144,6 +150,8 @@ const TEXT_SIZE = { sm: 'text-[12px]', md: 'text-[15px] font-medium', lg: 'text-
 
 export const TextNode = memo(function TextNode({ data, selected }: NodeProps<TextFlowNode>) {
   const a = data.annotation;
+  const api = useArchitectureApi();
+  const startResize = useStartResize();
   const color = a.color === 'slate' ? 'var(--color-fg)' : `color-mix(in srgb, ${ANNOTATION_HEX[a.color]} 80%, var(--color-fg))`;
   // Long notes never clip silently: the box scrolls and offers to grow to fit the text.
   const boxRef = useRef<HTMLDivElement>(null);
@@ -166,14 +174,14 @@ export const TextNode = memo(function TextNode({ data, selected }: NodeProps<Tex
         <EditableText
           value={a.text}
           multiline
-          onCommit={(text) => useArchitectureStore.getState().updateAnnotation(a.id, { text })}
+          onCommit={(text) => api.getState().updateAnnotation(a.id, { text })}
           className={`whitespace-pre-wrap leading-snug ${TEXT_SIZE[a.size ?? 'md']}`}
           style={{ color }}
         />
       </div>
       {overflowing && (
         <button type="button" data-testid="canvas-text-more" title="This note is longer than its box"
-          onClick={() => { const el = boxRef.current; if (el) useArchitectureStore.getState().updateAnnotation(a.id, { height: Math.ceil(el.scrollHeight + 4) }); }}
+          onClick={() => { const el = boxRef.current; if (el) api.getState().updateAnnotation(a.id, { height: Math.ceil(el.scrollHeight + 4) }); }}
           className="nodrag absolute -bottom-2.5 right-1 rounded-full border border-line bg-panel px-2 py-px text-[10.5px] text-soft shadow-card hover:text-fg">
           Show all ↓
         </button>
