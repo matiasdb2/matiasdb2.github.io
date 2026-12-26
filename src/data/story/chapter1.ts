@@ -3,33 +3,8 @@
  * Written from LEVELS.md, which is the source of truth for the text and the checks; change both
  * together. Designs here are shared constants: copy one (structuredClone) before editing it.
  */
-import type { Architecture, PropertyValue } from '../../types';
-import type { Goal, Level, StoryCheck, Text } from '../../types/story';
-import { createArchitecture, createEdge, createNode } from '../../engine/architecture';
-
-type NodeSpec = { id: string; type: string; x: number; y: number; label?: string; props?: Record<string, PropertyValue> };
-
-function build(name: string, nodes: NodeSpec[], links: [string, string][]): Architecture {
-  const a = createArchitecture({ mode: 'free', scenarioId: null, name, now: new Date(0) });
-  a.id = `story-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-  a.nodes = nodes.map(({ id, type, x, y, label, props }) => {
-    const n = createNode(type, { x, y }, id);
-    if (label) n.label = label;
-    Object.assign(n.props, props);
-    return n;
-  });
-  a.edges = links.map(([s, t]) => createEdge(s, t, `${s}->${t}`));
-  return a;
-}
-
-const t = (en: string, es: string): Text => ({ en, es });
-const hints = (h1: Text, h2: Text, h3: Text): [Text, Text, Text] => [h1, h2, h3];
-
-// Sources are preset so networking stays out of the chapter: file servers in the cloud, the shop on SaaS.
-const SFTP = { location: 'cloud', method: 'file-export', authentication: 'key-pair' };
-const SHOP = { location: 'saas', authentication: 'api-key' }; // method left at its default, custom code
-const SHOP_FETCHED = { ...SHOP, method: 'adf' };
-const ADF_DAILY = { pipelines: 1, runsPerDay: 1, activitiesPerRun: 2, dataMovementGBPerDay: 1 };
+import type { Level, StoryCheck } from '../../types/story';
+import { ADF_DAILY, ADF_ONCE, COMPUTE_SHORT, METHODS_MATCH, SFTP, SHOP, SHOP_FETCHED, SIMPLICITY, build, goal, hints, t, type NodeSpec } from './authoring';
 
 // Positions on the canvas, left to right in the direction data moves.
 const till: NodeSpec = { id: 'till', type: 'source-sftp', x: 0, y: 0, label: 'Till export', props: SFTP };
@@ -55,20 +30,13 @@ const FETCHED: StoryCheck = {
     { kind: 'lesson', check: { kind: 'path', from: ['adf'], to: ['adls'] } },
   ],
 };
-const TABLE_BUILT: StoryCheck = {
-  kind: 'all',
-  checks: [
-    { kind: 'lesson', check: { kind: 'edge', from: ['adls'], to: ['serverless-compute'] } },
-    { kind: 'lesson', check: { kind: 'edge', from: ['serverless-compute'], to: ['delta-lake'] } },
-  ],
-};
-const METHODS_MATCH: StoryCheck = { kind: 'no-finding', ruleId: 'sources', atLeast: 'warning' };
-const ADF_ONCE: StoryCheck = { kind: 'setting', types: ['adf'], condition: { prop: 'runsPerDay', lte: 1 }, every: true };
-const COMPUTE_SHORT: StoryCheck = { kind: 'setting', types: ['serverless-compute'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true };
+/** The files are read by the same step that writes the table, so two unrelated halves do not count. */
+const TABLE_BUILT: StoryCheck = { kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'] }] };
+/** Once compute is unlocked, custom code on it can call the API as well as Data Factory can. */
+const API_FETCHED: StoryCheck = { kind: 'each-linked', types: ['source-rest-api'], to: ['adf', 'serverless-compute'] };
+const ADF_ONCE_IF_USED: StoryCheck = { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, ADF_ONCE] };
 const LRS: StoryCheck = { kind: 'setting', types: ['adls'], condition: { prop: 'redundancy', eq: 'LRS' } };
 const MONTH_HISTORY: StoryCheck = { kind: 'setting', types: ['delta-lake'], condition: { prop: 'timeTravelDays', gte: 30 } };
-
-const SIMPLICITY = { accepted: [], penaltyPerExtra: 10 };
 
 // ── Designs ──────────────────────────────────────────────────────────────────
 
@@ -106,8 +74,6 @@ const L05_FIXTURE = build(
 
 // ── Levels ───────────────────────────────────────────────────────────────────
 
-const goal = (g: Goal) => g;
-
 const L01: Level = {
   id: 'L01',
   chapter: 1,
@@ -121,7 +87,7 @@ const L01: Level = {
       t('Problem is, the server throws away anything older than a week. Last month I lost the whole Black Friday.', 'El tema es que el servidor borra todo lo que tiene más de una semana. El mes pasado perdí todo el Black Friday.'),
       t('I just need those files to live somewhere they won’t disappear. Can you set that up?', 'Necesito que esos archivos vivan en algún lugar donde no desaparezcan. ¿Me lo armás?'),
     ],
-    success: [t('That’s it? They just go there now and stay? Ada, you’re a genius.', '¿Eso es todo? ¿Ahora van ahí y se quedan? Ada, sos una genia.')],
+    success: [t('That’s it? They just go there now and stay? Ada, you’re a genius.', '¿Eso es todo? ¿Ahora van ahí y se quedan? Ada, sos lo más.')],
     failure: [t('Hmm, I still don’t see where the files end up.', 'Mmm, todavía no veo dónde terminan los archivos.')],
   },
   unlocked: ['source-sftp', 'adls'],
@@ -136,7 +102,7 @@ const L01: Level = {
       label: t('Get the till files into storage', 'Llevá los archivos de la caja a un almacenamiento'),
       feedback: t(
         'The files still have nowhere to go. Until they reach storage, the server keeps deleting Nico’s history.',
-        'Los archivos todavía no tienen adónde ir. Hasta que lleguen a un almacenamiento, el servidor sigue borrando la historia de Nico.',
+        'Los archivos todavía no tienen adónde ir. Hasta que lleguen a un almacenamiento, el servidor sigue borrando el historial de Nico.',
       ),
       hints: hints(
         t('Nico needs a place where files stay. Look in the Storage category.', 'Nico necesita un lugar donde los archivos queden guardados. Mirá en la categoría Storage.'),
@@ -146,7 +112,7 @@ const L01: Level = {
     }),
   ],
   simplicity: SIMPLICITY,
-  bonus: [{ id: 'cheap-copy', check: LRS, label: t('Use the cheapest redundancy: the till can export any day again.', 'Usá la redundancia más barata: la caja puede volver a exportar cualquier día.') }],
+  bonus: [{ id: 'cheap-copy', check: LRS, label: t('Use the cheapest redundancy (LRS). It still keeps three copies, all in one datacenter: a trade-off a small shop can accept.', 'Usá la redundancia más barata (LRS). Igual guarda tres copias, todas en un mismo centro de datos: un riesgo que un local chico puede aceptar.') }],
   reference: L01_REF,
   failedFixture: { design: build('From here to there', [till, lake], []), failsGoal: 'connect' },
 };
@@ -179,7 +145,7 @@ const L02: Level = {
       label: t('Both exports reach storage', 'Las dos exportaciones llegan al almacenamiento'),
       feedback: t(
         'One of the exports does not reach storage yet, so its history is still being deleted every week.',
-        'Una de las exportaciones todavía no llega al almacenamiento, así que su historia se sigue borrando cada semana.',
+        'Una de las exportaciones todavía no llega al almacenamiento, así que su historial se sigue borrando cada semana.',
       ),
       hints: hints(
         t('Count the arrows that end at storage. There should be one per export.', 'Contá las flechas que terminan en el almacenamiento. Tiene que haber una por cada exportación.'),
@@ -217,7 +183,7 @@ const L03: Level = {
   boss: false,
   npc: 'nico',
   title: t('Someone has to go get it', 'Alguien tiene que ir a buscarlo'),
-  concept: t('Batch ingestion on a schedule', 'Ingesta batch con un horario'),
+  concept: t('Batch ingestion on a schedule', 'Ingesta batch programada'),
   dialogue: {
     intro: [
       t('Big news: the website sells more than the shop now. Don’t tell the shop.', 'Notición: la web ya vende más que el local. No le digas al local.'),
@@ -241,13 +207,30 @@ const L03: Level = {
       check: FETCHED,
       label: t('Fetch the online orders into storage', 'Traé los pedidos de la web al almacenamiento'),
       feedback: t(
-        'The orders are not reaching storage through something that fetches them. The platform never sends data by itself, so a direct arrow means nothing arrives.',
-        'Los pedidos no llegan al almacenamiento a través de algo que los vaya a buscar. La plataforma nunca manda datos sola, así que una flecha directa significa que no llega nada.',
+        'The orders are not reaching storage through something that fetches them. The platform never sends data by itself, so a direct arrow means nothing arrives. If the arrow goes from Data Factory to the API, reverse it: arrows follow the data.',
+        'Los pedidos no llegan al almacenamiento a través de algo que los vaya a buscar. La plataforma nunca manda datos sola, así que una flecha directa significa que no llega nada. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos.',
       ),
       hints: hints(
         t('The API only answers when asked. Look in Ingestion for a service that asks.', 'La API solo responde cuando le preguntan. Buscá en Ingestion un servicio que pregunte.'),
-        t('Azure Data Factory copies data from APIs and other systems into storage on a schedule.', 'Azure Data Factory copia datos de APIs y otros sistemas al almacenamiento con un horario.'),
+        t('Azure Data Factory copies data from APIs and other systems into storage on a schedule.', 'Azure Data Factory copia datos de APIs y otros sistemas al almacenamiento de forma programada.'),
         t('Connect Online shop API → Data Factory → storage account.', 'Conectá Online shop API → Data Factory → almacenamiento.'),
+      ),
+    }),
+    goal({
+      id: 'exports',
+      category: 'flow',
+      weight: 1,
+      mandatory: true,
+      check: { kind: 'each-reaches', from: ['source-sftp'], to: 'lake-storage' },
+      label: t('The till and stock exports still reach storage', 'Las exportaciones de la caja y del stock siguen llegando al almacenamiento'),
+      feedback: t(
+        'An export from the till or the warehouse no longer reaches storage. The online orders are an addition; they do not replace the files.',
+        'Una exportación de la caja o del depósito dejó de llegar al almacenamiento. Los pedidos de la web se suman a los archivos, no los reemplazan.',
+      ),
+      hints: hints(
+        t('This level started with two exports already connected.', 'Este nivel empezó con dos exportaciones ya conectadas.'),
+        t('Till export and Stock export each need their own arrow into storage.', 'Till export y Stock export necesitan cada una su propia flecha hacia el almacenamiento.'),
+        t('Connect Till export and Stock export to the storage account.', 'Conectá Till export y Stock export con el almacenamiento.'),
       ),
     }),
     goal({
@@ -275,8 +258,8 @@ const L03: Level = {
       check: ADF_ONCE,
       label: t('Run the copy once a day', 'Hacé la copia una vez por día'),
       feedback: t(
-        'The copy runs more often than Nico needs. Every extra run is billed, and yesterday’s orders do not change during the day.',
-        'La copia corre más seguido de lo que Nico necesita. Cada corrida extra se cobra, y los pedidos de ayer no cambian durante el día.',
+        'There is no copy set to run once a day. Every extra run is billed, and yesterday’s orders do not change during the day.',
+        'No hay una copia configurada para correr una vez por día. Cada corrida extra se cobra, y los pedidos de ayer no cambian durante el día.',
       ),
       hints: hints(
         t('Nico said once a day is plenty. Check how often the copy runs.', 'Nico dijo que con una vez por día le sobra. Fijate cada cuánto corre la copia.'),
@@ -311,8 +294,8 @@ const L04: Level = {
     intro: [
       t('You’re Ada. Nico said you’d fix my spreadsheet. It isn’t the spreadsheet.', 'Vos sos Ada. Nico dijo que me ibas a arreglar la planilla. El problema no es la planilla.'),
       t(
-        'Someone sold a “Bike, red, 26 inch”. That comma moved every column one place to the right. March is off by 41,000 pesos.',
-        'Alguien vendió una “Bici, roja, rodado 26”. Esa coma corrió todas las columnas un lugar. Marzo está desfasado 41.000 pesos.',
+        'Someone sold a “Bike, red, 26 inch”. Those commas moved every column two places to the right. March is off by 41,000 pesos.',
+        'Alguien vendió una “Bici, roja, rodado 26”. Esas comas corrieron todas las columnas dos lugares a la derecha. Marzo está desfasado 41.000 pesos.',
       ),
       t(
         'I want a table where a price is a number and a date is a date. And I want to keep the originals, in case I need to prove anything.',
@@ -354,8 +337,8 @@ const L04: Level = {
       check: { kind: 'each-reaches', from: ['source-sftp', 'source-rest-api'], to: 'lake-storage' },
       label: t('Keep every original file in storage', 'Conservá todos los archivos originales en el almacenamiento'),
       feedback: t(
-        'Some data goes straight into the table without landing in storage first. If the table is ever wrong, Marta has no original to rebuild it from.',
-        'Algunos datos van directo a la tabla sin pasar primero por el almacenamiento. Si alguna vez la tabla está mal, Marta no tiene un original para reconstruirla.',
+        'At least one source does not land in storage first. If the table is ever wrong, Marta has no original to rebuild it from.',
+        'Al menos un origen no pasa primero por el almacenamiento. Si alguna vez la tabla está mal, Marta no tiene un original para reconstruirla.',
       ),
       hints: hints(
         t('Follow each source. Does every one of them stop in storage before the table?', 'Seguí cada origen. ¿Todos pasan por el almacenamiento antes de la tabla?'),
@@ -374,8 +357,8 @@ const L04: Level = {
       check: COMPUTE_SHORT,
       label: t('One short run a day is enough', 'Con una corrida corta por día alcanza'),
       feedback: t(
-        'The compute is sized to run for hours, and a few small files take minutes. Serverless bills while it runs.',
-        'El cómputo está pensado para correr horas, y unos pocos archivos chicos tardan minutos. Serverless cobra mientras corre.',
+        'There is no compute step set to one short run a day. A few small files take minutes, and serverless bills while it runs.',
+        'No hay un paso de cómputo configurado para una corrida corta por día. Unos pocos archivos chicos tardan minutos, y serverless cobra mientras corre.',
       ),
       hints: hints(
         t('Look at how long the compute is expected to run each day.', 'Mirá cuánto se espera que corra el cómputo cada día.'),
@@ -390,8 +373,8 @@ const L04: Level = {
       id: 'month-close',
       check: MONTH_HISTORY,
       label: t(
-        'Keep 30 days of table history, so Marta can see the table as it was at the last month close.',
-        'Guardá 30 días de historia de la tabla, para que Marta pueda verla como estaba en el último cierre de mes.',
+        'Keep 30 days of table history, so Marta can see the table as it was at the last month-end close.',
+        'Guardá 30 días de historial de la tabla, para que Marta pueda verla como estaba en el último cierre de mes.',
       ),
     },
   ],
@@ -411,7 +394,7 @@ const L05: Level = {
   concept: t('Everything from Chapter 1, together', 'Todo el capítulo 1, junto'),
   dialogue: {
     intro: [
-      t('Ada. ADA. We opened a second shop in Belgrano! There’s cake.', 'Ada. ADA. ¡Abrimos otro local en Belgrano! Hay torta.'),
+      t('Ada. Ada! We opened a second shop in Belgrano! There’s cake.', 'Ada. ¡Ada! ¡Abrimos otro local en Belgrano! Hay torta.'),
       t(
         'So now there are two tills, the stock export and the website. Marta wants one table with all of it by Monday.',
         'Así que ahora hay dos cajas, el stock y la web. Marta quiere una tabla con todo para el lunes.',
@@ -420,7 +403,7 @@ const L05: Level = {
     ],
     success: [
       t('Two shops, one table, zero lost files. Ada, you’re officially on the team.', 'Dos locales, una tabla, cero archivos perdidos. Ada, ya sos oficialmente del equipo.'),
-      { ...t('It adds up.', 'Da.'), speaker: 'marta' },
+      { ...t('It adds up.', 'Cierra.'), speaker: 'marta' },
     ],
     failure: [t('Marta’s checking it now. She doesn’t look happy.', 'Marta lo está revisando. No parece contenta.')],
   },
@@ -437,8 +420,8 @@ const L05: Level = {
       feedback: t('At least one source never reaches storage, so its data is lost for both shops.', 'Al menos un origen nunca llega al almacenamiento, así que sus datos se pierden para los dos locales.'),
       hints: hints(
         t('Four sources, four routes into storage. Count them.', 'Cuatro orígenes, cuatro caminos al almacenamiento. Contalos.'),
-        t('The tills and the stock export push their files; they can connect straight to storage.', 'Las cajas y el stock empujan sus archivos; pueden conectarse directo al almacenamiento.'),
-        t('Connect each export to the storage account, and the online shop through Data Factory.', 'Conectá cada exportación al almacenamiento, y la tienda online a través de Data Factory.'),
+        t('The tills and the stock export push their files; they can connect straight to storage.', 'Las cajas y el sistema de stock mandan sus archivos por su cuenta; pueden conectarse directo al almacenamiento.'),
+        t('Add a storage account and Data Factory. Connect each export to the storage account, and the online shop through Data Factory.', 'Agregá un almacenamiento y Data Factory. Conectá cada exportación al almacenamiento, y la tienda online a través de Data Factory.'),
       ),
     }),
     goal({
@@ -446,11 +429,11 @@ const L05: Level = {
       category: 'flow',
       weight: 1,
       mandatory: true,
-      check: FETCHED,
+      check: API_FETCHED,
       label: t('Fetch the online orders', 'Traé los pedidos de la web'),
       feedback: t(
-        'The website’s orders are drawn as if the platform sent them. It doesn’t: something has to fetch them.',
-        'Los pedidos de la web están dibujados como si la plataforma los mandara. No lo hace: algo tiene que ir a buscarlos.',
+        'Nothing on the diagram fetches the website’s orders. The platform does not send them: something has to ask for them. If the arrow goes from Data Factory to the API, reverse it: arrows follow the data.',
+        'Nada en el diagrama va a buscar los pedidos de la web. La plataforma no los manda: algo los tiene que pedir. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos.',
       ),
       hints: hints(
         t('Remember level 3: the API only answers when asked.', 'Acordate del nivel 3: la API solo responde cuando le preguntan.'),
@@ -505,11 +488,11 @@ const L05: Level = {
       category: 'cost',
       weight: 2,
       mandatory: false,
-      check: { kind: 'all', checks: [{ kind: 'count', types: ['adls'], max: 1 }, ADF_ONCE, COMPUTE_SHORT] },
+      check: { kind: 'all', checks: [{ kind: 'count', types: ['adls'], max: 1 }, ADF_ONCE_IF_USED, COMPUTE_SHORT] },
       label: t('One storage account, one daily copy, one short run', 'Un almacenamiento, una copia diaria, una corrida corta'),
       feedback: t(
-        'The design pays for more than a two-shop business needs: an extra storage account, extra copies, or long-running compute.',
-        'El diseño paga más de lo que necesita un negocio de dos locales: un almacenamiento de más, copias de más o cómputo corriendo mucho tiempo.',
+        'The design should have one storage account, one daily copy and one short compute run. Something is missing, or set higher than two shops need.',
+        'El diseño tendría que tener un almacenamiento, una copia diaria y una corrida corta de cómputo. Falta algo, o está configurado por encima de lo que necesitan dos locales.',
       ),
       hints: hints(
         t('Look for duplicates and for settings left at their defaults.', 'Buscá duplicados y opciones que quedaron con el valor por defecto.'),
@@ -523,8 +506,8 @@ const L05: Level = {
   ],
   simplicity: SIMPLICITY,
   bonus: [
-    { id: 'cheap-copy', check: LRS, label: t('Pick the cheapest redundancy: every source can export again.', 'Elegí la redundancia más barata: todos los orígenes pueden volver a exportar.') },
-    { id: 'month-close', check: MONTH_HISTORY, label: t('Keep 30 days of table history for Marta’s month close.', 'Guardá 30 días de historia de la tabla para el cierre de mes de Marta.') },
+    { id: 'cheap-copy', check: LRS, label: t('Pick the cheapest redundancy (LRS): three copies in one datacenter are enough for two small shops.', 'Elegí la redundancia más barata (LRS): tres copias en un mismo centro de datos alcanzan para dos locales chicos.') },
+    { id: 'month-close', check: MONTH_HISTORY, label: t('Keep 30 days of table history for Marta’s month-end close.', 'Guardá 30 días de historial de la tabla para el cierre de mes de Marta.') },
   ],
   reference: L05_REF,
   failedFixture: { design: L05_FIXTURE, failsGoal: 'fetch' },

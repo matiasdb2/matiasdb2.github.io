@@ -70,7 +70,13 @@ export const storageComponents: ComponentDefinition[] = [
         { value: 'bronze-silver-gold', label: 'Bronze · Silver · Gold' },
         { value: 'bronze-gold', label: 'Bronze · Gold' },
         { value: 'single', label: 'Single layer' },
-      ], affects: ['validation'] },
+      ], affects: ['validation'], visibleWhen: { prop: 'layer', eq: 'all' } },
+      { key: 'layer', label: 'Layer', type: 'select', default: 'all', scope: 'story', options: [
+        { value: 'all', label: 'Not separated' },
+        { value: 'bronze', label: 'Bronze', hint: 'Raw data, as it arrived' },
+        { value: 'silver', label: 'Silver', hint: 'Cleaned, typed, no duplicates' },
+        { value: 'gold', label: 'Gold', hint: 'Ready to answer a business question' },
+      ], help: 'What this box holds. Each layer is built from the one before it. One box can stand for several tables of the same layer.' },
       { key: 'tableType', label: 'Table type', type: 'select', default: 'managed', affects: ['validation'], options: [
         { value: 'managed', label: 'Managed tables', hint: 'Unity Catalog owns layout and deletion' },
         { value: 'external', label: 'External tables', hint: 'You own the path; files stay when dropped' },

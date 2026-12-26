@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Line } from '../../types/story';
-import { CHARACTERS } from '../../data/story/characters';
+import { CHARACTERS, speakerName } from '../../data/story/characters';
 import { useLocale } from '../../i18n';
 import { useStory } from '../../store/story-store';
 import { PixelSprite } from './PixelSprite';
@@ -19,15 +19,16 @@ export function DialogueBox({ lines, npc, onDone, doneLabel }: { lines: Line[]; 
   const line = lines[i];
   if (!line) return null;
   const speaker = CHARACTERS[line.speaker ?? npc] ?? CHARACTERS[npc];
+  const name = speakerName(speaker, playerName);
   const last = i === lines.length - 1;
   return (
-    <section lang={locale} aria-label={speaker.name} aria-live="polite" data-testid="dialogue"
+    <section lang={locale} aria-label={name} aria-live="polite" data-testid="dialogue"
       className="flex w-[min(40rem,calc(100vw-1.5rem))] gap-4 rounded-card border-2 border-line-strong bg-panel p-4 shadow-float">
       <div className="self-start shrink-0 rounded-control border border-line bg-raised p-1.5">
         <PixelSprite id={speaker.id} size={64} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="font-pixel text-[11px] leading-relaxed text-accent-fg">{speaker.name}</div>
+        <div className="font-pixel text-[11px] leading-relaxed text-accent-fg">{name}</div>
         <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg">{say(line, locale, playerName)}</p>
         <div className="mt-3 flex items-center justify-end gap-2">
           <span className="mr-auto font-sans text-[12px] tabular-nums text-muted">{i + 1}/{lines.length}</span>

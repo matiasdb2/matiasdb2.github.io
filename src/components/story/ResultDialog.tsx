@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Check, Star, X } from 'lucide-react';
 import type { Level, LevelResult } from '../../types/story';
-import { CHARACTERS } from '../../data/story/characters';
+import { CHARACTERS, speakerName } from '../../data/story/characters';
 import { useLocale, type MessageKey } from '../../i18n';
 import { useStory } from '../../store/story-store';
 import { PixelSprite } from './PixelSprite';
@@ -49,7 +49,7 @@ export function ResultDialog({ level, result, rankNote, onKeepEditing, onNext, o
             return (
               <div key={i} className="flex items-start gap-3">
                 <div className="self-start shrink-0 rounded-control border border-line bg-raised p-1"><PixelSprite id={who.id} size={40} /></div>
-                <p className="text-[14px] leading-relaxed text-fg"><span className="font-semibold">{who.name}: </span>{say(line, locale, playerName)}</p>
+                <p className="text-[14px] leading-relaxed text-fg"><span className="font-semibold">{speakerName(who, playerName)}: </span>{say(line, locale, playerName)}</p>
               </div>
             );
           })}

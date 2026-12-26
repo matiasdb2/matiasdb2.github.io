@@ -71,7 +71,9 @@ type Text = { en: string; es: string };
 type StoryCheck =
   | { kind: 'requirement'; check: RequirementCheck }   // capability, path, property, every-property, environments, budget, all, any
   | { kind: 'lesson'; check: LessonCheck }             // node, edge, path by component type
-  | { kind: 'idempotent' }                             // every load into a table is idempotent (section 4, row 3)
+  | { kind: 'flow'; steps: NodeMatch[] }               // directly connected steps in order, by type and setting (e.g. bronze → compute → silver)
+  | { kind: 'each-linked'; types: string[]; from?: string[]; to?: string[] } // every node of these types is connected from / to one of the others
+  | { kind: 'idempotent' }                             // planned for Chapter 3; Chapter 2 checks `writeMode` with `setting`. Every load into a table is idempotent (section 4, row 3)
   | { kind: 'each-reaches'; from: string[]; to: Capability } // every node of these types has a data path to a provider of `to`
   | { kind: 'count'; types: string[]; min?: number; max?: number } // how many nodes of these types are on the canvas
   | { kind: 'setting'; types: string[]; condition: PropertyCondition; every?: boolean } // a setting on a component type (some, or every)
@@ -223,7 +225,7 @@ Each release is one or more short-lived branches with the same gate, and starts 
 
 | Release | Content | Catalogue work it needs |
 |---|---|---|
-| R2 | Chapter 2, Rookie, levels 6–10 | `scope: 'story'` field; `layer` on Delta Lake; `writeMode` (idempotent loads); the `idempotent` check |
+| R2 | Chapter 2, Rookie, levels 6–10 | `scope: 'story'` field; `layer` on Delta Lake; `writeMode` on Serverless Compute (idempotent loads); the `flow` and `each-linked` checks |
 | R3 | Chapter 3, Trainee, levels 11–15 | `expectationAction` (quarantine); MERGE via `writeMode`; Auto Loader unlocked |
 | R4 | Chapter 4, Apprentice, levels 16–20 | `dataLayout` (liquid clustering vs bucketing); budget checks |
 | R5 | Chapter 5, Engineer, levels 21–25 | none (existing DevOps and bundle settings) |

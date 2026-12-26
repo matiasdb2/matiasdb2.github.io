@@ -131,3 +131,54 @@ test('a level fits a phone: canvas, palette sheet and Submit @mobile', async ({ 
   await page.getByLabel('Component library').getByRole('button', { name: 'Add Azure Data Lake Storage Gen2' }).click();
   await expect(page.getByTestId('canvas-node')).toHaveCount(2);
 });
+
+test('Chapter 2: the Layer setting appears in Story Mode, shows on the canvas, and level 6 can be won', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  // A player who has cleared Chapter 1.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('as.story.save')) return;
+    const best = { score: 100, grade: 'S' };
+    const levels = Object.fromEntries(['L01', 'L02', 'L03', 'L04', 'L05'].map((id) => [id, { best }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L05', levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await expect(page.getByTestId('story-rank')).toHaveText('Rookie');
+  await page.getByRole('link', { name: /^Play: What the till really sent/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+
+  const nodes = page.getByTestId('canvas-node');
+  const configure = async (layer: string | null, hours: string | null) => {
+    if (layer) await page.getByLabel('Layer', { exact: true }).selectOption(layer);
+    if (hours) await page.getByLabel(/^Running hours per day/).fill(hours);
+  };
+  await nodes.filter({ hasText: 'Sales table' }).click();
+  await configure('bronze', null);
+  await expect(nodes.filter({ hasText: 'Sales table' })).toContainText('bronze');
+
+  // Adding a component selects it, so it can be named, configured and connected from the Inspector.
+  const library = page.getByLabel('Component library');
+  await library.getByRole('button', { name: 'Add Databricks Serverless Compute' }).click();
+  await page.getByLabel('Display name').fill('Clean step');
+  await configure(null, '1');
+  await library.getByRole('button', { name: 'Add Delta Lake' }).click();
+  await page.getByLabel('Display name').fill('Clean table');
+  await configure('silver', null);
+  const connectTo = async (from: string, to: string) => {
+    await nodes.filter({ hasText: from }).click();
+    await page.getByRole('button', { name: 'Connect to…' }).click();
+    await nodes.filter({ hasText: to }).click();
+  };
+  await connectTo('Sales table', 'Clean step');
+  await connectTo('Clean step', 'Clean table');
+
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  const result = page.getByTestId('story-result');
+  await expect(result.getByRole('heading', { name: 'Level passed' })).toBeVisible();
+  await expect(result).toContainText('Grade S');
+
+  // Free Mode does not offer the story-only setting.
+  await page.goto('/studio');
+  await library.getByRole('button', { name: 'Add Delta Lake' }).click();
+  await expect(page.getByLabel(/^Medallion layers/)).toBeVisible();
+  await expect(page.getByLabel('Layer', { exact: true })).toHaveCount(0);
+});

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, Layers, ListChecks, RotateCcw, Send, SlidersHorizontal, X } from 'lucide-react';
 import type { Architecture } from '../../types';
 import type { Level, LevelResult } from '../../types/story';
-import { availableTypes, nextLevel } from '../../data/story';
+import { availableSettings, availableTypes, nextLevel } from '../../data/story';
 import { createArchitecture } from '../../engine/architecture';
 import { evaluateArchitecture } from '../../engine/evaluate';
 import { evaluateStoryCheck } from '../../engine/story/checks';
@@ -55,6 +55,13 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   const selectedEdgeId = useArch((s) => s.selectedEdgeId);
   const evaluation = useMemo(() => evaluateArchitecture(arch), [arch]);
   const palette = useMemo(() => availableTypes(level.id), [level.id]);
+  const storySettings = useMemo(() => availableSettings(level.id), [level.id]);
+  // The canvas and the Inspector show only errors here: milder Free Mode findings can ask for things
+  // the level has not taught or unlocked yet, or that cost points. Goals still read every finding.
+  const shown = useMemo(() => ({
+    ...evaluation,
+    validation: { ...evaluation.validation, findings: evaluation.validation.findings.filter((f) => f.severity === 'error') },
+  }), [evaluation]);
   const desktop = useMediaQuery('(min-width: 1024px)');
   const [panel, setPanel] = useState<Panel>('goals');
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -117,7 +124,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
 
   const panelBody = (p: Panel) => p === 'goals'
     ? <GoalsPanel level={level} result={result} firstUnmet={firstUnmet} />
-    : <Inspector evaluation={evaluation} onStartConnect={(id) => setConnectFrom(id)} />;
+    : <Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => setConnectFrom(id)} />;
   const library = <ComponentLibrary allowedTypes={palette} onAdded={() => setSheet(null)} />;
   const submitButton = (cls: string) => (
     <button type="button" onClick={submit} className={`inline-flex items-center justify-center gap-1.5 rounded-control border border-primary bg-primary font-medium text-on-primary hover:bg-primary-hover ${cls}`}>
@@ -145,7 +152,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
       <div className="relative flex min-h-0 flex-1">
         {desktop && <aside className="w-60 shrink-0 border-r border-line bg-panel" aria-label={t('story.components')}>{library}</aside>}
         <section className="relative min-w-0 flex-1" aria-label="Canvas">
-          <ArchitectureCanvas evaluation={evaluation} allowedTypes={palette} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
+          <ArchitectureCanvas evaluation={shown} allowedTypes={palette} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
           {intro && (
             <div className="absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
               <DialogueBox lines={level.dialogue.intro} npc={level.npc} onDone={() => setIntro(false)} />

@@ -177,7 +177,8 @@ function Outline({ evaluation }: { evaluation: Evaluation }) {
   );
 }
 
-export function Inspector({ evaluation, onStartConnect }: { evaluation: Evaluation; onStartConnect?: (id: string) => void }) {
+/** `storySettings`: the story-only settings to show (none in Free Mode). */
+export function Inspector({ evaluation, onStartConnect, storySettings = [] }: { evaluation: Evaluation; onStartConnect?: (id: string) => void; storySettings?: readonly string[] }) {
   const arch = useArch((s) => s.arch);
   const nodeId = useArch((s) => s.selectedNodeId);
   const edgeId = useArch((s) => s.selectedEdgeId);
@@ -237,7 +238,7 @@ export function Inspector({ evaluation, onStartConnect }: { evaluation: Evaluati
   const props = resolveProps(def, node.props);
   const cost = evaluation.cost.components.find((c) => c.nodeId === node.id);
   const findings = evaluation.validation.findings.filter((f) => f.severity !== 'passed' && f.nodeIds?.includes(node.id));
-  const visible = def.properties.filter((p) => !p.visibleWhen || evaluateCondition(p.visibleWhen, props));
+  const visible = def.properties.filter((p) => (p.scope !== 'story' || storySettings.includes(p.key)) && (!p.visibleWhen || evaluateCondition(p.visibleWhen, props)));
   const links = evaluation.graph.edges.filter((e) => e.edge.source === node.id || e.edge.target === node.id);
   const names = (xs: string[]) => [...new Set(xs)].join(', ');
   const dataIn = links.filter((e) => e.edge.target === node.id && e.kind === 'data').map((e) => e.source.label);

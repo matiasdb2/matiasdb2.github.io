@@ -7,7 +7,7 @@ Components are pure data in `src/data/components/<category>.ts`. In scope are Az
    - `vendor`: `'azure'` or `'databricks'`. `category` and optional `secondaryCategories` decide where it appears in the library.
    - `icon`: a [lucide](https://lucide.dev) icon name. Add it to the map in `src/components/ui/index.tsx` if it isn't there yet.
    - `capabilities`: what the component provides, e.g. `'lake-storage'`. A capability can be granted conditionally with `{ capability, when: { prop, eq | gte | lte | in } }`. Add new capabilities to `Capability` in `src/types/architecture.ts` and to `CAPABILITY_LABELS` in `src/data/capabilities.ts`.
-   - `properties`: the configurable fields (`number`, `select`, `boolean`) with defaults. `affects: ['cost' | 'validation']` shows effect markers in the inspector.
+   - `properties`: the configurable fields (`number`, `select`, `boolean`) with defaults. `affects: ['cost' | 'validation']` shows effect markers in the inspector. A property with `scope: 'story'` belongs to Story Mode: Free Mode never shows it, and no Free Mode rule may read it.
    - `dependencies`: required capabilities, e.g. `{ capability: 'databricks-workspace', severity: 'error', reason: '...' }`.
    - `graph`: whether the component `acceptsData` or `emitsData`, or acts as a `control` / `secrets` / `identity` / ... provider. Edge classification uses this.
    - `environmentScoped`: true if every non-production environment runs another copy, which multiplies its cost.

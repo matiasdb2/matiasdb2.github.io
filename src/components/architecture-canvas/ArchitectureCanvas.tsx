@@ -20,7 +20,7 @@ export const NODE_W = 196;
 export const NODE_H = 58;
 
 /** `endpoint`: this node is one end of the selected connection. */
-type ArchNodeData = { label: string; type: string; severity: Severity | null; issues: number; endpoint?: 'from' | 'to' };
+type ArchNodeData = { label: string; type: string; layer?: string; severity: Severity | null; issues: number; endpoint?: 'from' | 'to' };
 type ArchFlowNode = Node<ArchNodeData, 'arch'>;
 
 const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNode>) {
@@ -61,7 +61,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
       <ComponentIcon def={def} size={18} />
       <div className="min-w-0">
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
-        <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{def.category}</div>
+        <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{def.category}{data.layer && <b className="font-semibold text-fg"> · {data.layer}</b>}</div>
       </div>
       {data.endpoint && (
         // Text as well as colour: which end of the selected connection this is.
@@ -227,7 +227,8 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     // selected component's z to its edges: -1 + 20 = 19), components 20.
     zIndex: 20,
     measured: measured.current.get(n.id),
-    data: { label: nodeLabel(n), type: n.type, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0, endpoint: n.id === selectedEdge?.source ? 'from' : n.id === selectedEdge?.target ? 'to' : undefined },
+    // `layer` is a story-only setting, so Free Mode nodes never carry one.
+    data: { label: nodeLabel(n), type: n.type, layer: typeof n.props.layer === 'string' && n.props.layer !== 'all' ? n.props.layer : undefined, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0, endpoint: n.id === selectedEdge?.source ? 'from' : n.id === selectedEdge?.target ? 'to' : undefined },
     ariaLabel: `${nodeLabel(n)} component`,
   }))];
 

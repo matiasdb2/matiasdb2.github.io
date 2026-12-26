@@ -106,7 +106,9 @@ export function parseArchitectureJSON(text: string): ParseResult {
     for (const key of Object.keys(stored)) if (!def.properties.some((p) => p.key === key)) unknownProps.push(`${name}: ${key}`);
     for (const p of def.properties) {
       const v = stored[p.key];
-      if (v === undefined) {
+      if (v === undefined && p.scope === 'story') {
+        delete props[p.key]; // not a Free Mode setting: neither filled in nor reported
+      } else if (v === undefined) {
         if (!(p.type === 'number' && p.optional)) defaultsApplied++;
       } else if (props[p.key] !== v && !(p.type === 'number' && typeof v === 'number')) {
         invalidValues.push(`${name}: ${p.label} (${JSON.stringify(v)})`);

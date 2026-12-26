@@ -131,6 +131,11 @@ interface PropertyBase {
   affects?: PropertyEffect[];
   /** Hide the property unless the condition holds (e.g. min workers only when autoscaling). */
   visibleWhen?: PropertyCondition;
+  /**
+   * `story`: only Story Mode shows and reads this setting, on the levels that teach it. Free Mode
+   * never shows it, no Free Mode rule may read it, and it is not written into Free Mode designs.
+   */
+  scope?: 'story';
 }
 
 export interface NumberProperty extends PropertyBase {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Architecture } from '../../types';
 import type { Goal, Level, LevelResult, StoryCheck } from '../../types/story';
+import { parseArchitectureJSON } from '../../utils/exporters';
 import { evaluateArchitecture } from '../evaluate';
 import { design } from '../test-support/design';
 import { evaluateStoryCheck } from './checks';
@@ -21,6 +22,37 @@ const twoFiles = (stockLinked: boolean, reversed = false) =>
     ],
     [['till', 'lake'], ...(stockLinked ? [(reversed ? ['lake', 'stock'] : ['stock', 'lake']) as [string, string]] : [])],
   );
+
+describe('story-only settings stay out of Free Mode', () => {
+  const plain = () => design([['lake', 'adls'], ['step', 'serverless-compute'], ['table', 'delta-lake']], [['lake', 'step'], ['step', 'table']]);
+
+  it('are not written into new designs, nor filled in or reported on import', () => {
+    const a = plain();
+    expect(a.nodes.flatMap((n) => Object.keys(n.props)).filter((k) => k === 'layer' || k === 'writeMode')).toEqual([]);
+    const parsed = parseArchitectureJSON(JSON.stringify(a));
+    if (!parsed.ok) throw new Error('import failed');
+    expect(parsed.report.defaultsApplied).toBe(0);
+    expect(parsed.architecture.nodes.map((n) => n.props)).toEqual(a.nodes.map((n) => n.props));
+  });
+
+  it('survive a save and load once Story Mode sets them', () => {
+    const a = plain();
+    a.nodes[2].props.layer = 'silver';
+    const parsed = parseArchitectureJSON(JSON.stringify(a));
+    expect(parsed.ok && parsed.architecture.nodes[2].props.layer).toBe('silver');
+  });
+
+  it('do not change any finding, cost or score', () => {
+    const a = plain();
+    const b = plain();
+    b.nodes[1].props.writeMode = 'merge';
+    b.nodes[2].props.layer = 'gold';
+    const [x, y] = [evaluateArchitecture(a), evaluateArchitecture(b)];
+    expect(y.validation).toEqual(x.validation);
+    expect(y.cost.total).toBe(x.cost.total);
+    expect(y.score).toEqual(x.score);
+  });
+});
 
 describe('story checks', () => {
   it('requirement checks reuse the Free Mode evaluator', () => {
@@ -50,6 +82,27 @@ describe('story checks', () => {
     expect(check(reaches, twoFiles(false))).toBe(false);
     expect(check(reaches, twoFiles(true))).toBe(true);
     expect(check({ kind: 'each-reaches', from: ['source-rest-api'], to: 'lake-storage' }, twoFiles(true))).toBe(false);
+  });
+
+  it('flow needs every step in order, connected directly, with its setting', () => {
+    const layered = (links: [string, string][], silver = 'silver') =>
+      design([['raw', 'delta-lake', { layer: 'bronze' }], ['step', 'serverless-compute'], ['clean', 'delta-lake', { layer: silver }]], links);
+    const table = (layer: string) => ({ types: ['delta-lake'], where: { prop: 'layer', eq: layer } });
+    const flow: StoryCheck = { kind: 'flow', steps: [table('bronze'), { types: ['serverless-compute'] }, table('silver')] };
+    expect(check(flow, layered([['raw', 'step'], ['step', 'clean']]))).toBe(true);
+    expect(check(flow, layered([['raw', 'step'], ['step', 'clean']], 'gold'))).toBe(false);
+    expect(check(flow, layered([['raw', 'clean']]))).toBe(false);
+    expect(check(flow, layered([['clean', 'step'], ['step', 'raw']]))).toBe(false);
+  });
+
+  it('each-linked needs a connection for every node, in the direction drawn', () => {
+    const jobs = (links: [string, string][]) => design([['job', 'lakeflow-jobs'], ['a', 'serverless-compute'], ['b', 'serverless-compute']], links);
+    const started: StoryCheck = { kind: 'each-linked', types: ['serverless-compute'], from: ['lakeflow-jobs'] };
+    expect(check(started, jobs([['job', 'a'], ['job', 'b']]))).toBe(true);
+    expect(check(started, jobs([['job', 'a']]))).toBe(false);
+    expect(check(started, jobs([['job', 'a'], ['b', 'job']]))).toBe(false);
+    expect(check({ kind: 'each-linked', types: ['source-sftp'], to: ['adls'] }, twoFiles(true))).toBe(true);
+    expect(check({ kind: 'each-linked', types: ['source-rest-api'], to: ['adf'] }, twoFiles(true))).toBe(false);
   });
 
   it('count respects min and max', () => {

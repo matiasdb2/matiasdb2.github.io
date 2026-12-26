@@ -45,7 +45,10 @@ export function createArchitecture(options: {
 
 export function createNode(type: string, position: { x: number; y: number }, id?: string): ArchitectureNode {
   const def = requireComponent(type);
-  return { id: id ?? newId('n'), type, position, props: defaultProps(def) };
+  const props = defaultProps(def);
+  // Story-only settings are stored once Story Mode sets them; until then every reader falls back to the default.
+  for (const p of def.properties) if (p.scope === 'story') delete props[p.key];
+  return { id: id ?? newId('n'), type, position, props };
 }
 
 export function createEdge(source: string, target: string, id?: string): ArchitectureEdge {
