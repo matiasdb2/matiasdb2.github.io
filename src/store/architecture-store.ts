@@ -194,12 +194,25 @@ export function useArch<T>(selector: (s: ArchitectureState) => T): T {
   return useStore(useContext(ArchitectureStoreContext), selector);
 }
 
-// Autosave the working draft (debounced).
-let timer: ReturnType<typeof setTimeout> | undefined;
-globalArchitectureStore.subscribe((s, prev) => {
-  if (s.arch === prev.arch) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => persistence.saveDraft(s.arch), 300);
-});
+/** Saves the design shortly after each change. Returns a function that saves a pending change now. */
+export function autosave(store: ArchitectureStore, save: (arch: Architecture) => void, delay = 300): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    timer = undefined;
+    save(store.getState().arch);
+  };
+  store.subscribe((s, prev) => {
+    if (s.arch === prev.arch) return;
+    clearTimeout(timer);
+    timer = setTimeout(flush, delay);
+  });
+  return flush;
+}
+
+const flushDraft = autosave(globalArchitectureStore, (arch) => persistence.saveDraft(arch));
+// A reload or a closed tab must not lose the last change.
+if (typeof window !== 'undefined') window.addEventListener('pagehide', flushDraft);
 
 export { persistence };
