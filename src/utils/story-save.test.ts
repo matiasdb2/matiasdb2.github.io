@@ -177,6 +177,20 @@ describe('story store', () => {
     expect(stored()).toMatchObject({ playerName: 'Rulo', currentLevel: 'L01', levels: {}, settings: { locale: 'es' } });
   });
 
+  it('writes results at once and debounces diagram edits until flushed', () => {
+    const kv = memory();
+    const store = createStoryStore(createStorySaveStorage(kv), { autosaveMs: 10_000, now: () => NOW });
+    const stored = () => (kv.data[STORY_SAVE_KEY] ? (JSON.parse(kv.data[STORY_SAVE_KEY]) as StorySave) : undefined);
+    store.getState().keepDiagram('L01', lake());
+    expect(stored()).toBeUndefined();
+    store.getState().recordResult(result('L01', 90), lake());
+    expect(stored()?.levels.L01?.best).toEqual({ score: 90, grade: 'A' });
+    store.getState().keepDiagram('L02', lake());
+    expect(stored()?.levels.L02).toBeUndefined();
+    store.flush();
+    expect(stored()?.levels.L02?.diagram).toBeDefined();
+  });
+
   it('does not overwrite a corrupt stored save until the player changes something', () => {
     const { kv, store } = setup({ [STORY_SAVE_KEY]: '{corrupt' });
     expect(store.getState().save.levels).toEqual({});
