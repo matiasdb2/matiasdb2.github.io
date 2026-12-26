@@ -33,6 +33,10 @@
       try { m = localStorage.getItem('as.theme'); } catch (e) {}
       var t = m === 'light' || m === 'dark' ? m : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.dataset.theme = t;
+      // Reduced motion chosen in Settings (see src/motion.ts); otherwise CSS follows the system.
+      var mo = null;
+      try { mo = localStorage.getItem('as.motion'); } catch (e) {}
+      if (mo === 'reduce') document.documentElement.dataset.motion = 'reduce';
     })();
   </script>
   <script type="module" src="/src/main.tsx"></script>

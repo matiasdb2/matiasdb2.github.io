@@ -3,6 +3,7 @@ import { Link } from '../router';
 import { CATEGORY_LABELS, CATEGORY_ORDER, COMPONENTS, componentsInCategory } from '../data/components';
 import { SCENARIOS, SCENARIO_DIFFICULTIES } from '../data/scenarios';
 import { ComponentIcon, ScoreRing } from '../components/ui';
+import { SettingsButton } from '../components/ui/SettingsDialog';
 import { formatUSD } from '../engine/requirements';
 import { evaluateArchitecture } from '../engine/evaluate';
 import { DIMENSIONS } from '../engine/scoring-engine';
@@ -88,6 +89,7 @@ export default function LandingPage() {
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link to="/scenarios" className="btn-pill btn-pill-primary">Start a scenario <ArrowRight size={16} aria-hidden /></Link>
               <Link to="/studio?mode=free" className="btn-pill btn-pill-outline">Open a blank canvas</Link>
+              <SettingsButton className="inline-flex items-center gap-2 rounded-control px-2 py-2 text-[15px] font-medium text-soft transition-colors duration-300 hover:text-primary" />
             </div>
           </div>
 
