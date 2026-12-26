@@ -38,7 +38,8 @@ function hasPath(arch: Architecture, from: string[], to: string[]): boolean {
   return false;
 }
 
-function checkDone(check: LessonCheck, arch: Architecture, selectedNodeId: string | null): boolean {
+/** Whether one lesson check holds for the design. Also used by Story Mode goals. */
+export function checkDone(check: LessonCheck, arch: Architecture, selectedNodeId: string | null): boolean {
   switch (check.kind) {
     case 'manual':
       return false;
