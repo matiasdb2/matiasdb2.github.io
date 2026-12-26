@@ -40,6 +40,10 @@ const adf: NodeSpec = { id: 'adf', type: 'adf', x: 300, y: 280, props: ADF_DAILY
 const lake: NodeSpec = { id: 'lake', type: 'adls', x: 600, y: 140 };
 const compute: NodeSpec = { id: 'compute', type: 'serverless-compute', x: 900, y: 140, props: { hoursPerDay: 1 } };
 const table: NodeSpec = { id: 'table', type: 'delta-lake', x: 1200, y: 140 };
+// The Databricks platform Serverless Compute runs in, pre-placed from L04 on so the Free Mode dependency checks pass.
+const workspace: NodeSpec = { id: 'workspace', type: 'databricks-workspace', x: 900, y: 0 };
+const catalog: NodeSpec = { id: 'catalog', type: 'unity-catalog', x: 1200, y: 0 };
+const PLATFORM_LINKS: [string, string][] = [['workspace', 'compute'], ['catalog', 'table']];
 
 // ── Checks shared by several levels ──────────────────────────────────────────
 
@@ -74,11 +78,11 @@ const L02_REF = build('Two files, one direction', [till, stock, lake], [['till',
 const L03_START = build('Someone has to go get it', [till, stock, shop, lake], [['till', 'lake'], ['stock', 'lake']]);
 const L03_LINKS: [string, string][] = [['till', 'lake'], ['stock', 'lake'], ['shop', 'adf'], ['adf', 'lake']];
 const L03_REF = build('Someone has to go get it', [till, stock, shopFetched, adf, lake], L03_LINKS);
-const L04_START = build('The spreadsheet that broke', [till, stock, shopFetched, adf, lake], L03_LINKS);
+const L04_START = build('The spreadsheet that broke', [till, stock, shopFetched, adf, lake, workspace, catalog], L03_LINKS);
 const L04_REF = build(
   'The spreadsheet that broke',
-  [till, stock, shopFetched, adf, lake, compute, table],
-  [...L03_LINKS, ['lake', 'compute'], ['compute', 'table']],
+  [till, stock, shopFetched, adf, lake, workspace, catalog, compute, table],
+  [...L03_LINKS, ['lake', 'compute'], ['compute', 'table'], ...PLATFORM_LINKS],
 );
 
 // Level 5: two tills, stock and the shop; the rest of the flow sits a row lower to make room.
@@ -87,17 +91,17 @@ const tillBelgrano: NodeSpec = { ...till, id: 'till-belgrano', y: 140, label: 'T
 const stock5: NodeSpec = { ...stock, y: 280 };
 const shop5: NodeSpec = { ...shop, y: 420 };
 const lower = (n: NodeSpec): NodeSpec => ({ ...n, y: n.y + 70 });
-const L05_START = build('Opening day', [tillPalermo, tillBelgrano, stock5, shop5], []);
+const L05_START = build('Opening day', [tillPalermo, tillBelgrano, stock5, shop5, lower(workspace), lower(catalog)], []);
 const L05_EXPORTS: [string, string][] = [['till-palermo', 'lake'], ['till-belgrano', 'lake'], ['stock', 'lake']];
 const L05_REF = build(
   'Opening day',
-  [tillPalermo, tillBelgrano, stock5, { ...shop5, props: SHOP_FETCHED }, { ...adf, y: 420 }, lower(lake), lower(compute), lower(table)],
-  [...L05_EXPORTS, ['shop', 'adf'], ['adf', 'lake'], ['lake', 'compute'], ['compute', 'table']],
+  [tillPalermo, tillBelgrano, stock5, { ...shop5, props: SHOP_FETCHED }, { ...adf, y: 420 }, lower(lake), lower(workspace), lower(catalog), lower(compute), lower(table)],
+  [...L05_EXPORTS, ['shop', 'adf'], ['adf', 'lake'], ['lake', 'compute'], ['compute', 'table'], ...PLATFORM_LINKS],
 );
 const L05_FIXTURE = build(
   'Opening day',
-  [tillPalermo, tillBelgrano, stock5, shop5, lower(lake), lower(compute), lower(table)],
-  [...L05_EXPORTS, ['shop', 'lake'], ['lake', 'compute'], ['compute', 'table']],
+  [tillPalermo, tillBelgrano, stock5, shop5, lower(lake), lower(workspace), lower(catalog), lower(compute), lower(table)],
+  [...L05_EXPORTS, ['shop', 'lake'], ['lake', 'compute'], ['compute', 'table'], ...PLATFORM_LINKS],
 );
 
 // ── Levels ───────────────────────────────────────────────────────────────────
@@ -314,11 +318,15 @@ const L04: Level = {
         'I want a table where a price is a number and a date is a date. And I want to keep the originals, in case I need to prove anything.',
         'Quiero una tabla donde un precio sea un número y una fecha sea una fecha. Y quiero conservar los originales, por si tengo que demostrar algo.',
       ),
+      t(
+        'The Databricks workspace and Unity Catalog are already set up on your canvas. Leave them be: what I need is the table.',
+        'El workspace de Databricks y Unity Catalog ya están armados en tu lienzo. Dejalos como están: lo que necesito es la tabla.',
+      ),
     ],
     success: [t('March matches to the cent. I checked twice. Fine. Good work.', 'Marzo da al centavo. Lo revisé dos veces. Bien. Buen trabajo.')],
     failure: [t('There’s still no table I can trust, or the originals are gone.', 'Todavía no hay una tabla en la que pueda confiar, o los originales desaparecieron.')],
   },
-  unlocked: ['serverless-compute', 'delta-lake'],
+  unlocked: ['serverless-compute', 'delta-lake', 'databricks-workspace', 'unity-catalog'],
   start: L04_START,
   goals: [
     goal({
@@ -389,7 +397,7 @@ const L04: Level = {
   ],
   reference: L04_REF,
   failedFixture: {
-    design: build('The spreadsheet that broke', [till, stock, shopFetched, adf, lake, table], [['till', 'lake'], ['stock', 'lake'], ['shop', 'adf'], ['adf', 'lake'], ['adf', 'table']]),
+    design: build('The spreadsheet that broke', [till, stock, shopFetched, adf, lake, workspace, catalog, table], [...L03_LINKS, ['adf', 'table'], ['catalog', 'table']]),
     failsGoal: 'table',
   },
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Architecture } from '../../types';
 import type { Level, Text } from '../../types/story';
 import { getComponent } from '../components';
+import { evaluateArchitecture } from '../../engine/evaluate';
 import { scoreLevel } from '../../engine/story/scoring';
 import { CHARACTERS } from './characters';
 import { STORY_LEVEL_COUNT } from './count';
@@ -42,7 +43,9 @@ describe('Story Mode levels', () => {
 
   it('link the palette and the next level', () => {
     expect(availableTypes('L01')).toEqual(['source-sftp', 'adls']);
-    expect(availableTypes('L04')).toEqual(['source-sftp', 'adls', 'adf', 'source-rest-api', 'serverless-compute', 'delta-lake']);
+    expect(availableTypes('L04')).toEqual([
+      'source-sftp', 'adls', 'adf', 'source-rest-api', 'serverless-compute', 'delta-lake', 'databricks-workspace', 'unity-catalog',
+    ]);
     expect(availableTypes('L99')).toEqual([]);
     expect(nextLevel('L01')?.id).toBe('L02');
     expect(nextLevel('L05')).toBeUndefined();
@@ -57,6 +60,11 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('%s', (_id, level) => {
     expect(r.goals.filter((g) => !g.met).map((g) => g.id)).toEqual([]);
     expect(r).toMatchObject({ status: 'passed', grade: 'S', score: 100 });
     expect(r.extras.nodeIds).toEqual([]);
+  });
+
+  it('the reference design has no Free Mode errors, so the canvas shows none the player cannot fix', () => {
+    const errors = evaluateArchitecture(level.reference).validation.findings.filter((f) => f.severity === 'error');
+    expect(errors.map((f) => f.id)).toEqual([]);
   });
 
   it('the failed fixture fails on its named goal and no other mandatory goal', () => {
