@@ -28,8 +28,8 @@ Unlocks, cumulative:
 | L01 | `source-sftp`, `adls` | 2 |
 | L02 | none (the new idea is direction, not a component) | 2 |
 | L03 | `adf`, `source-rest-api` | 4 |
-| L04 | `serverless-compute`, `delta-lake` | 6 |
-| L05 (boss) | none | 6 |
+| L04 | `serverless-compute`, `delta-lake`, plus `databricks-workspace` and `unity-catalog` pre-placed | 8 |
+| L05 (boss) | none | 8 |
 
 ---
 
@@ -247,8 +247,8 @@ Unlocks, cumulative:
 |---|---|
 | NPC | Marta |
 | Concept | Formats: CSV is text with no enforced types; Delta Lake stores data as typed columns (Parquet files) with a transaction log, so a table can be queried and trusted. Raw files stay as they arrived. |
-| Unlocked | `serverless-compute`, `delta-lake` |
-| Start | L03 reference |
+| Unlocked | `serverless-compute`, `delta-lake`, `databricks-workspace`, `unity-catalog` |
+| Start | L03 reference, plus `databricks-workspace` and `unity-catalog` (defaults), pre-placed and not connected. Serverless Compute needs both, or Free Mode shows an error on it. No goal checks them: the platform gets its own level later. |
 | Accepted extras | none |
 
 **Brief.** Marta opens the CSV exports in a spreadsheet. Prices come out as text, a comma in a product name shifts the columns, and the monthly totals never match. She wants one sales table with proper types, built from the original files, which must be kept unchanged.
@@ -264,6 +264,7 @@ Unlocks, cumulative:
 | intro 1 | You're Ada. Nico said you'd fix my spreadsheet. It isn't the spreadsheet. | Vos sos Ada. Nico dijo que me ibas a arreglar la planilla. El problema no es la planilla. |
 | intro 2 | Someone sold a "Bike, red, 26 inch". That comma moved every column one place to the right. March is off by 41,000 pesos. | Alguien vendió una "Bici, roja, rodado 26". Esa coma corrió todas las columnas un lugar. Marzo está desfasado 41.000 pesos. |
 | intro 3 | I want a table where a price is a number and a date is a date. And I want to keep the originals, in case I need to prove anything. | Quiero una tabla donde un precio sea un número y una fecha sea una fecha. Y quiero conservar los originales, por si tengo que demostrar algo. |
+| intro 4 | The Databricks workspace and Unity Catalog are already set up on your canvas. Leave them be: what I need is the table. | El workspace de Databricks y Unity Catalog ya están armados en tu lienzo. Dejalos como están: lo que necesito es la tabla. |
 | success | March matches to the cent. I checked twice. Fine. Good work. | Marzo da al centavo. Lo revisé dos veces. Bien. Buen trabajo. |
 | failure | There's still no table I can trust, or the originals are gone. | Todavía no hay una tabla en la que pueda confiar, o los originales desaparecieron. |
 
@@ -320,9 +321,9 @@ Unlocks, cumulative:
   - EN: Keep 30 days of table history, so Marta can see the table as it was at the last month close.
   - ES: Guardá 30 días de historia de la tabla, para que Marta pueda verla como estaba en el último cierre de mes.
 
-**Reference (S):** L03 reference, plus `adls` → `serverless-compute` (`hoursPerDay: 1`) → `delta-lake` (defaults).
+**Reference (S):** L03 reference, plus `adls` → `serverless-compute` (`hoursPerDay: 1`) → `delta-lake` (defaults), with `databricks-workspace` → `serverless-compute` and `unity-catalog` → `delta-lake`.
 
-**Failed fixture:** L03 reference, plus `adf` → `delta-lake` directly and no compute. Fails `table`.
+**Failed fixture:** L03 reference and the platform, plus `adf` → `delta-lake` directly and no compute. Fails `table`.
 
 ---
 
@@ -333,10 +334,10 @@ Unlocks, cumulative:
 | NPC | Nico, with Marta |
 | Concept | Combines the chapter: sources, one destination, correct direction, batch ingestion, and a typed table built from kept originals. |
 | Unlocked | none new |
-| Start | Four sources only, no other components: "Till export · Palermo" and "Till export · Belgrano" (`source-sftp`, `method: 'file-export'`), "Stock export" (`source-sftp`, `method: 'file-export'`), "Online shop API" (`source-rest-api`, `method: 'custom-code'`, `authentication: 'api-key'`) |
+| Start | Four sources plus the pre-placed `databricks-workspace` and `unity-catalog` from L04, no other components: "Till export · Palermo" and "Till export · Belgrano" (`source-sftp`, `method: 'file-export'`), "Stock export" (`source-sftp`, `method: 'file-export'`), "Online shop API" (`source-rest-api`, `method: 'custom-code'`, `authentication: 'api-key'`) |
 | Accepted extras | none |
 
-**Brief.** Nico opens a second shop. Starting from a blank canvas with only the four sources, build the whole flow: every source kept in one storage account, the online orders fetched once a day, and a daily sales table Marta can trust.
+**Brief.** Nico opens a second shop. Starting from the four sources and the Databricks platform, build the whole flow: every source kept in one storage account, the online orders fetched once a day, and a daily sales table Marta can trust.
 
 **Title:** Opening day · Día de inauguración
 
@@ -458,7 +459,7 @@ Unlocks, cumulative:
   - EN: Keep 30 days of table history for Marta's month close.
   - ES: Guardá 30 días de historia de la tabla para el cierre de mes de Marta.
 
-**Reference (S):** The three exports → `adls`; Online shop API (`method: 'adf'`) → `adf` (`runsPerDay: 1`, `pipelines: 1`, `activitiesPerRun: 2`, `dataMovementGBPerDay: 1`) → `adls`; `adls` → `serverless-compute` (`hoursPerDay: 1`) → `delta-lake`. One storage account, seven connections.
+**Reference (S):** The three exports → `adls`; Online shop API (`method: 'adf'`) → `adf` (`runsPerDay: 1`, `pipelines: 1`, `activitiesPerRun: 2`, `dataMovementGBPerDay: 1`) → `adls`; `adls` → `serverless-compute` (`hoursPerDay: 1`) → `delta-lake`; `databricks-workspace` → `serverless-compute` and `unity-catalog` → `delta-lake`. One storage account, nine connections.
 
 **Failed fixture:** As the reference, but Online shop API connected straight to `adls` and no Data Factory. Fails `fetch` only: `all-land` passes because a direct arrow still counts as a data path.
 
