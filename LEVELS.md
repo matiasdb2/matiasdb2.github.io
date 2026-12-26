@@ -2,7 +2,7 @@
 
 The level content for Story Mode, written to the schema in `PLAN.md` section 5a. Every player-facing line is given in English and in Rioplatense Spanish with voseo. Component types, capabilities and settings are the ids in `src/data/components/`. Product names stay in English in both languages.
 
-Status: Chapters 1 to 3 written. Chapters 4 to 7 follow one at a time.
+Status: Chapters 1 to 4 written. Chapters 5 to 7 follow one at a time.
 
 ## Cast
 
@@ -517,7 +517,7 @@ Shared settings for the chapter:
 1. `bronze` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }
 ```
 
 | | English | Español |
@@ -531,7 +531,7 @@ Shared settings for the chapter:
 2. `silver` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
 ```
 
 | | English | Español |
@@ -598,7 +598,7 @@ Shared settings for the chapter:
 1. `gold` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
 ```
 
 | | English | Español |
@@ -612,7 +612,7 @@ Shared settings for the chapter:
 2. `clean-kept` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }
 ```
 
 | | English | Español |
@@ -679,7 +679,7 @@ Shared settings for the chapter:
 1. `scheduled` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
+{ kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
 ```
 
 | | English | Español |
@@ -693,7 +693,7 @@ Shared settings for the chapter:
 2. `layers` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -707,7 +707,7 @@ Shared settings for the chapter:
 3. `one-job` · practice · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }
 ```
 
 | | English | Español |
@@ -788,7 +788,7 @@ Shared settings for the chapter:
 2. `still-runs` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }] }
 ```
 
 | | English | Español |
@@ -829,7 +829,7 @@ Shared settings for the chapter:
 
 **Bonus**
 
-- `merge-clean`: `{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }`
+- `merge-clean`: `{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }`
   - EN: Use Merge for the clean table, so a corrected sale updates its row.
   - ES: Usá Merge para la tabla limpia, así una venta corregida actualiza su fila.
 
@@ -886,7 +886,7 @@ Shared settings for the chapter:
 2. `layers` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -900,7 +900,7 @@ Shared settings for the chapter:
 3. `scheduled` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
+{ kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }
 ```
 
 | | English | Español |
@@ -928,7 +928,7 @@ Shared settings for the chapter:
 5. `one-job` · practice · weight 2 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
 ```
 
 | | English | Español |
@@ -1038,7 +1038,7 @@ Shared settings for the chapter:
 2. `runs-alone` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
 ```
 
 | | English | Español |
@@ -1052,7 +1052,7 @@ Shared settings for the chapter:
 3. `short-runs` · cost · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
 ```
 
 | | English | Español |
@@ -1065,7 +1065,7 @@ Shared settings for the chapter:
 
 **Bonus**
 
-- `right-size`: `{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true }`
+- `right-size`: `{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true }`
   - EN: Size every step for two small shops (Estimated DBU per running hour: 4 at most).
   - ES: Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho).
 
@@ -1120,7 +1120,7 @@ Shared settings for the chapter:
 2. `runs-alone` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
 ```
 
 | | English | Español |
@@ -1134,7 +1134,7 @@ Shared settings for the chapter:
 3. `short-runs` · cost · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
 ```
 
 | | English | Español |
@@ -1187,7 +1187,7 @@ Shared settings for the chapter:
 1. `merge` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
 ```
 
 | | English | Español |
@@ -1215,7 +1215,7 @@ Shared settings for the chapter:
 3. `runs-alone` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
 ```
 
 | | English | Español |
@@ -1229,7 +1229,7 @@ Shared settings for the chapter:
 4. `short-runs` · cost · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
 ```
 
 | | English | Español |
@@ -1282,7 +1282,7 @@ Shared settings for the chapter:
 1. `new-files` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
 ```
 
 | | English | Español |
@@ -1296,7 +1296,7 @@ Shared settings for the chapter:
 2. `changed-rows` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -1310,7 +1310,7 @@ Shared settings for the chapter:
 3. `runs-alone` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
 ```
 
 | | English | Español |
@@ -1338,7 +1338,7 @@ Shared settings for the chapter:
 5. `keeps-rows` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
 ```
 
 | | English | Español |
@@ -1352,7 +1352,7 @@ Shared settings for the chapter:
 6. `short-runs` · cost · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
 ```
 
 | | English | Español |
@@ -1423,7 +1423,7 @@ Shared settings for the chapter:
 2. `new-files` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['adls'] }, { types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, except: { types: ['auto-loader'] } }] }
 ```
 
 | | English | Español |
@@ -1451,7 +1451,7 @@ Shared settings for the chapter:
 4. `merge` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'writeMode', in: ['append', 'overwrite'] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }] } }] }
 ```
 
 | | English | Español |
@@ -1465,7 +1465,7 @@ Shared settings for the chapter:
 5. `changed-rows` · flow · weight 2 · mandatory
 
 ```ts
-{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
+{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }
 ```
 
 | | English | Español |
@@ -1479,7 +1479,7 @@ Shared settings for the chapter:
 6. `runs-alone` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
 ```
 
 | | English | Español |
@@ -1493,7 +1493,7 @@ Shared settings for the chapter:
 7. `keeps-rows` · flow · weight 1 · mandatory
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['auto-loader'] }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] } }] }
 ```
 
 | | English | Español |
@@ -1507,7 +1507,7 @@ Shared settings for the chapter:
 8. `one-job` · practice · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs'] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['adf'] }] }, { kind: 'count', types: ['lakeflow-jobs'], max: 1 }, { kind: 'count', types: ['adf'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'jobs', lte: 1 }, every: true }] }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'retries', gte: 1 }, every: true }] }] }
 ```
 
 | | English | Español |
@@ -1521,7 +1521,7 @@ Shared settings for the chapter:
 9. `short-runs` · cost · weight 1 · optional
 
 ```ts
-{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
 ```
 
 | | English | Español |
@@ -1549,6 +1549,533 @@ Shared settings for the chapter:
 
 ---
 
+## Chapter 4: Apprentice
+
+Concepts: serving, table layout and maintenance, streaming, compute and cost. Levels 16 to 19 introduce one idea each; level 20 combines them.
+
+Shared settings for the chapter:
+- Story-only settings: `dataLayout` on Delta Lake, shown from L17, and `writeMode` on Classic Compute.
+- New components: `dbsql-warehouse` and `aibi-dashboards` at L16, `event-hubs` at L18, `databricks-compute` at L19.
+- L19 and L20 have a budget. The goals panel then shows the current estimated cost next to it.
+- "Live" means that every pipeline between Event Hubs and the dashboard never stops: its own Continuous mode, or a continuous job with 24 running hours. A scheduled job that starts it does not count. Daily steps may read the same tables on the side.
+
+---
+
+### L16 · Monday’s spreadsheet
+
+| Field | Value |
+|---|---|
+| NPC | Marta |
+| Unlocked | `dbsql-warehouse`, `aibi-dashboards` |
+| Story-only settings shown | none new |
+| Accepted extras | `adf` |
+
+**Title:** Monday’s spreadsheet · La planilla del lunes
+
+**Concept:** Serving: everyone reads the same table · Servir los datos: todos leen la misma tabla
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Every morning someone copies the totals into a spreadsheet and emails it to me. To me, to Nico and to Rulo. | Todas las mañanas alguien copia los totales en una planilla y me la manda por mail. A mí, a Nico y a Rulo. |
+| intro 2 | Yesterday Nico and I argued for twenty minutes about two numbers. Both were right. His was from Monday. | Ayer discutí veinte minutos con Nico por dos números. Los dos estaban bien. El de él era del lunes. |
+| intro 3 | I want one place to look, with today’s number, for the three of us. And no attachments. | Quiero un solo lugar donde mirar, con el número de hoy, para los tres. Y sin adjuntos. |
+| success | We opened it at the same time. We saw the same number. Nico looked disappointed. | Lo abrimos al mismo tiempo. Vimos el mismo número. Nico parecía decepcionado. |
+| failure | I have received another attachment. It is called “final_final_2”. | Me llegó otro adjunto. Se llama “final_final_2”. |
+
+**Goals**
+
+1. `serve` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everyone sees the daily totals on one dashboard | Todos ven los totales diarios en un mismo dashboard |
+| feedback | The totals do not reach a dashboard through a SQL Warehouse, or the dashboard also shows data that is not finished yet. | Los totales no llegan a un dashboard a través de un SQL Warehouse, o el dashboard también muestra datos que todavía no están terminados. |
+| hint 1 | Look in Analytics for something people can open and read. | Buscá en Analytics algo que la gente pueda abrir y leer. |
+| hint 2 | A dashboard does not read tables by itself. A SQL Warehouse runs its queries. | Un dashboard no lee las tablas por su cuenta. Un SQL Warehouse ejecuta sus consultas. |
+| hint 3 | Add a SQL Warehouse and AI/BI. Connect Daily totals → SQL Warehouse → AI/BI. | Agregá un SQL Warehouse y AI/BI. Conectá Daily totals → SQL Warehouse → AI/BI. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'all', checks: [{ kind: 'not', check: { kind: 'setting', types: ['serverless-compute', 'databricks-compute'], condition: { prop: 'daysPerMonth', lte: 27 } } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { all: [{ prop: 'mode', neq: 'continuous' }, { prop: 'hoursPerDay', lte: 23.75 }] }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } } }] } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still builds the three layers | El job sigue armando las tres capas |
+| feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Summarise. Dejá Days per month en 30 en Load y Summarise, y Primary trigger en Schedule (cron) en el job. |
+
+3. `small-warehouse` · cost · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['dbsql-warehouse'], condition: { all: [{ prop: 'size', in: ['2XS', 'XS'] }, { prop: 'minClusters', lte: 1 }, { prop: 'maxClusters', lte: 1 }] }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The SQL Warehouse is sized for three people | El SQL Warehouse tiene el tamaño justo para tres personas |
+| feedback | There is no SQL Warehouse yet, or it is larger than three people need. It bills by size for every hour it runs. | Todavía no hay un SQL Warehouse, o es más grande de lo que necesitan tres personas. Cobra según su tamaño por cada hora que corre. |
+| hint 1 | Look at the settings of the SQL Warehouse. | Mirá la configuración del SQL Warehouse. |
+| hint 2 | Cluster size is for heavy queries. Max clusters is for many people at the same time. | Cluster size sirve para consultas pesadas. Max clusters sirve para mucha gente al mismo tiempo. |
+| hint 3 | Set Cluster size to 2X-Small, and Min clusters and Max clusters to 1. | Poné Cluster size en 2X-Small, y Min clusters y Max clusters en 1. |
+
+4. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `questions`: `{ kind: 'setting', types: ['aibi-dashboards'], condition: { prop: 'genie', eq: true } }`
+  - EN: Let Nico ask the data questions in his own words (Genie).
+  - ES: Dejá que Nico le haga preguntas a los datos con sus propias palabras (Genie).
+
+**Start:** 12 components. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+**Reference (S):** Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Shop dashboard; `databricks-workspace` → SQL Warehouse.
+
+**Failed fixture:** fails `serve`. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Clean data → SQL Warehouse; SQL Warehouse → Shop dashboard; `databricks-workspace` → SQL Warehouse.
+
+---
+
+### L17 · Forty seconds
+
+| Field | Value |
+|---|---|
+| NPC | Vale |
+| Unlocked | none |
+| Story-only settings shown | `dataLayout` |
+| Accepted extras | `adf` |
+
+**Title:** Forty seconds · Cuarenta segundos
+
+**Concept:** Table layout: rows that are searched together are stored together · Organización de la tabla: las filas que se buscan juntas se guardan juntas
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Hi again! We save every visit to the website. Every single one! Nine hundred million rows, super complete. | ¡Hola de nuevo! Guardamos cada visita a la web. ¡Todas! Novecientos millones de filas, súper completo. |
+| intro 2 | But when I search one product, it takes forty seconds. The SQL Warehouse reads almost the whole table to find one helmet. | Pero cuando busco un producto, tarda cuarenta segundos. El SQL Warehouse lee casi toda la tabla para encontrar un casco. |
+| intro 3 | Rulo’s cousin says: one folder per product! We have ninety thousand products. That’s… super many folders? | El primo de Rulo dice: ¡una carpeta por producto! Tenemos noventa mil productos. Son… ¿súper muchas carpetas? |
+| success | One second! I searched every helmet we have, just because I could. Super fun! | ¡Un segundo! Busqué todos los cascos que tenemos, nada más porque podía. ¡Súper divertido! |
+| failure | Still loading… still loading… oh, wait. No. Still loading. | Sigue cargando… sigue cargando… ¡ah, pará! No. Sigue cargando. |
+
+**Goals**
+
+1. `layout` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', in: ['clustering', 'zorder'] }] } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', in: ['none', 'partitioned'] }] } }, { types: ['dbsql-warehouse'] }] } }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | A search reads only a small part of the table | Una búsqueda lee solo una parte chica de la tabla |
+| feedback | A table that the SQL Warehouse reads has no layout chosen or is split into one folder per value, no Gold table reaches the dashboard through the SQL Warehouse, or the dashboard also shows data that is not finished yet. | Una tabla que lee el SQL Warehouse no tiene una organización elegida o está dividida en una carpeta por valor, ninguna tabla Gold llega al dashboard a través del SQL Warehouse, o el dashboard también muestra datos que todavía no están terminados. |
+| hint 1 | Look at the table that the warehouse reads. | Mirá la tabla que lee el warehouse. |
+| hint 2 | The “Data layout” setting decides which rows are stored close together. Partitioning creates one folder per value: with ninety thousand products, that means a huge number of tiny files. It is only worth it for tables of 100 terabytes or more. | La opción “Data layout” decide qué filas se guardan cerca unas de otras. Particionar crea una carpeta por valor: con noventa mil productos, eso da una cantidad enorme de archivos diminutos. Solo vale la pena en tablas de 100 terabytes o más. |
+| hint 3 | Select Visits by product and set Data layout to Liquid clustering. | Seleccioná Visits by product y poné Data layout en Liquid clustering. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'all', checks: [{ kind: 'not', check: { kind: 'setting', types: ['serverless-compute', 'databricks-compute'], condition: { prop: 'daysPerMonth', lte: 27 } } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { all: [{ prop: 'mode', neq: 'continuous' }, { prop: 'hoursPerDay', lte: 23.75 }] }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } } }] } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still builds the three layers | El job sigue armando las tres capas |
+| feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Website files → Auto Loader → Load → Raw data → Check and clean → Clean data → Prepare → Visits by product, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Prepare. Keep Days per month on 30 on Load and Prepare, and Primary trigger on Schedule (cron) on the job. | Revisá Website files → Auto Loader → Load → Raw data → Check and clean → Clean data → Prepare → Visits by product, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Prepare. Dejá Days per month en 30 en Load y Prepare, y Primary trigger en Schedule (cron) en el job. |
+
+3. `upkeep` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'predictiveOptimization', eq: true }, { prop: 'tableType', eq: 'managed' }] }, every: true }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', eq: 'clustering' }] } }, { types: ['dbsql-warehouse'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The tables stay in order without anyone looking after them | Las tablas se mantienen en orden sin que nadie se ocupe |
+| feedback | Every night new rows arrive out of order. Predictive optimization is off on some table, some table is not a managed table, or the table that the SQL Warehouse reads does not use Liquid clustering, the only layout that automatic maintenance keeps in order. | Todas las noches llegan filas nuevas desordenadas. Predictive optimization está desactivado en alguna tabla, alguna tabla no es administrada (Managed tables), o la tabla que lee el SQL Warehouse no usa Liquid clustering, la única organización que el mantenimiento automático conserva. |
+| hint 1 | New rows arrive every night. Who puts them in their place? | Todas las noches llegan filas nuevas. ¿Quién las pone en su lugar? |
+| hint 2 | Predictive optimization runs the maintenance of managed tables by itself: it reorganizes the files and deletes the ones that are no longer used. | Predictive optimization hace solo el mantenimiento de las tablas administradas: reorganiza los archivos y borra los que ya no se usan. |
+| hint 3 | On Visits by product, turn on Predictive optimization and use Liquid clustering. Keep Table type on Managed tables. | En Visits by product, activá Predictive optimization y usá Liquid clustering. Dejá Table type en Managed tables. |
+
+4. `short-runs` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } }, { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
+| feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
+| hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+
+**Bonus**
+
+- `short-history`: `{ kind: 'not', check: { kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 8 }] } } }`
+  - EN: Keep 7 days of history or less on the visits. Old versions of a large table take up storage.
+  - ES: Guardá 7 días de historial o menos en la tabla de visitas. Las versiones viejas de una tabla grande ocupan almacenamiento.
+
+**Start:** 14 components. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Prepare; Prepare → Visits by product; `databricks-workspace` → Prepare; `unity-catalog` → Visits by product; Daily job → Load; Daily job → Check and clean; Daily job → Prepare; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Website files → Auto Loader; Auto Loader → Load; Visits by product → SQL Warehouse; SQL Warehouse → Product search; `databricks-workspace` → SQL Warehouse.
+
+**Reference (S):** Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Prepare; Prepare → Visits by product; `databricks-workspace` → Prepare; `unity-catalog` → Visits by product; Daily job → Load; Daily job → Check and clean; Daily job → Prepare; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Website files → Auto Loader; Auto Loader → Load; Visits by product → SQL Warehouse; SQL Warehouse → Product search; `databricks-workspace` → SQL Warehouse.
+
+**Failed fixture:** fails `layout`. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Prepare; Prepare → Visits by product; `databricks-workspace` → Prepare; `unity-catalog` → Visits by product; Daily job → Load; Daily job → Check and clean; Daily job → Prepare; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Website files → Auto Loader; Auto Loader → Load; Visits by product → SQL Warehouse; SQL Warehouse → Product search; `databricks-workspace` → SQL Warehouse.
+
+---
+
+### L18 · The nine o’clock order
+
+| Field | Value |
+|---|---|
+| NPC | Rulo |
+| Unlocked | `event-hubs` |
+| Story-only settings shown | none new |
+| Accepted extras | `lakeflow-jobs` |
+
+**Title:** The nine o’clock order · El pedido de las nueve
+
+**Concept:** Streaming: process each event when it happens · Streaming: procesar cada evento en el momento en que ocurre
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Someone bought a bell at nine. They came to pick it up at ten. My screen said: no orders. | Alguien compró un timbre a las nueve. Vino a buscarlo a las diez. Mi pantalla decía: sin pedidos. |
+| intro 2 | My screen fills up at six in the morning. With yesterday. | Mi pantalla se llena a las seis de la mañana. Con lo de ayer. |
+| intro 3 (vale) | News! Until now you had to ask my site for the orders. Now it can send each one by itself, the moment it comes in! Super easy! It just needs something on the other side to receive it. | ¡Novedades! Hasta ahora había que pedirle los pedidos a mi web. ¡Ahora puede mandar cada uno sola, apenas entra! ¡Súper fácil! Solo necesita algo del otro lado que lo reciba. |
+| intro 4 (marta) | Only the orders. My totals can stay daily. I look at them once a day, and I am not paying for the other twenty-three hours. | Solo los pedidos. Mis totales pueden seguir siendo diarios. Los miro una vez por día, y no voy a pagar las otras veintitrés horas. |
+| success 1 (ada) | I also set the screen to refresh by itself. Otherwise it would keep showing old orders. | También configuré la pantalla para que se actualice sola. Si no, seguiría mostrando pedidos viejos. |
+| success 2 | They paid. I packed it. They arrived. I said: here. They jumped. | Pagó. Lo preparé. Llegó. Le dije: tomá. Se asustó. |
+| failure | There’s a man at the door. The screen says he doesn’t exist. | Hay un señor en la puerta. La pantalla dice que no existe. |
+
+**Goals**
+
+1. `live` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['source-rest-api', 'source-sftp'] }, { types: ['event-hubs'] }, [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }]] }, { kind: 'flow', loose: true, through: [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['delta-lake'] }], steps: [{ types: ['event-hubs'] }, [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }], { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | An order reaches the screen a few minutes after it is placed | Un pedido llega a la pantalla pocos minutos después de la compra |
+| feedback | The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to the screen. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. | Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta la pantalla. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. |
+| hint 1 | The shop knows about each order immediately. Look at everything that waits after that. | La tienda se entera de cada pedido en el momento. Mirá todo lo que espera después. |
+| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Pipeline mode en Continuous, o arrancalo desde un job con Primary trigger en Continuous y poné Running hours per day en 24 en el pipeline. |
+| hint 3 | Remove Data Factory and the Daily job. Add Event Hubs and connect Online shop → Event Hubs → Receive orders. On Receive orders, set Pipeline mode to Continuous. | Sacá Data Factory y el Daily job. Agregá Event Hubs y conectá Online shop → Event Hubs → Receive orders. En Receive orders, poné Pipeline mode en Continuous. |
+
+2. `raw-events` · practice · weight 1 · optional
+
+```ts
+{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['event-hubs'], where: { prop: 'captureEnabled', eq: true } }, { types: ['adls'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Every order event is kept as it arrived | Cada evento de pedido se guarda como llegó |
+| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Capture to ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
+| hint 1 | Remember level 6: raw data and finished data are kept apart. | Acordate del nivel 6: los datos crudos y los terminados se guardan por separado. |
+| hint 2 | One pipeline can write several tables. One of them can hold the events as they arrived. | Un pipeline puede escribir varias tablas. Una de ellas puede guardar los eventos como llegaron. |
+| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Layer en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
+
+3. `live-size` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['lakeflow-pipelines'], condition: { all: [{ prop: 'serverless', eq: true }, { prop: 'dbuPerHour', lte: 2 }] }, every: true }, { kind: 'setting', types: ['event-hubs'], condition: { all: [{ prop: 'tier', eq: 'standard' }, { prop: 'throughputUnits', lte: 1 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | What runs all day is sized for one online shop | Lo que corre todo el día tiene el tamaño justo para una tienda online |
+| feedback | Event Hubs or the pipeline is missing, the pipeline is not serverless, or one of them is larger than the online shop needs. What never stops is billed for every hour of the month. | Falta Event Hubs o el pipeline, el pipeline no es serverless, o alguno de los dos es más grande de lo que necesita la tienda online. Lo que no para nunca se paga por cada hora del mes. |
+| hint 1 | Look at the size of the components that never stop. | Mirá el tamaño de los componentes que no paran nunca. |
+| hint 2 | Event Hubs is paid by throughput units. A serverless pipeline adjusts its own size, and you enter an estimate of what it uses. Very little is enough for a few orders a minute. | Event Hubs se paga por throughput units. Un pipeline serverless ajusta solo su tamaño, y vos cargás una estimación de lo que usa. Para unos pocos pedidos por minuto alcanza con muy poco. |
+| hint 3 | On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2. | En Event Hubs, dejá Tier en Standard y poné Throughput / processing units en 1. En Receive orders, dejá Serverless activado y poné Estimated DBU per running hour en 2. |
+
+**Bonus**
+
+- `one-row-each`: `{ kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }`
+  - EN: Show each order once, with its latest status (Write mode on the pipeline).
+  - ES: Mostrá cada pedido una sola vez, con su último estado (Write mode en el pipeline).
+
+**Start:** 10 components. Online shop → `adf`; `adf` → Shop files; Shop files → Receive orders; Daily job → Receive orders; Receive orders → Orders to pack; Orders to pack → SQL Warehouse; SQL Warehouse → Warehouse screen; `databricks-workspace` → Receive orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Orders to pack.
+
+**Reference (S):** Online shop → Order events; Order events → Receive orders; Receive orders → Raw orders; `unity-catalog` → Raw orders; Receive orders → Orders to pack; Orders to pack → SQL Warehouse; SQL Warehouse → Warehouse screen; `databricks-workspace` → Receive orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Orders to pack.
+
+**Failed fixture:** fails `live`. Online shop → Order events; Order events → Receive orders; Receive orders → Raw orders; `unity-catalog` → Raw orders; Receive orders → Orders to pack; Orders to pack → SQL Warehouse; SQL Warehouse → Warehouse screen; `databricks-workspace` → Receive orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Orders to pack.
+
+---
+
+### L19 · Eleven thousand dollars
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | `databricks-compute` |
+| Story-only settings shown | none new |
+| Accepted extras | `adf`, `serverless-compute` |
+
+**Title:** Eleven thousand dollars · Once mil dólares
+
+**Concept:** Compute and cost: pay for what you use · Cómputo y costo: pagar solo por lo que se usa
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Ada. The cloud bill came. I sat down to read it and then I had to sit down again. | Ada. Llegó la cuenta de la nube. Me senté a leerla y después me tuve que volver a sentar. |
+| intro 2 | I tried to help! One night the job was slow, so I moved it to a shared cluster and left it on. And the SQL Warehouse too. So they’d be ready! | ¡Quise ayudar! Una noche el job andaba lento, así que lo pasé a un cluster compartido y lo dejé prendido. Y el SQL Warehouse también. ¡Para que estuvieran listos! |
+| intro 3 (marta) | Eleven thousand dollars a month. The job works one hour a day. We look at the dashboard in the morning. The rest of the day we pay to heat an empty room. | Once mil dólares por mes. El job trabaja una hora por día. El dashboard lo miramos a la mañana. El resto del día pagamos la calefacción de un cuarto vacío. |
+| intro 4 (marta) | One thousand. That is the budget. Everything must keep working. | Mil. Ese es el presupuesto. Y todo tiene que seguir funcionando. |
+| success 1 | Same dashboard, same numbers, less than a tenth of the bill. I’m not touching anything ever again! | El mismo dashboard, los mismos números, menos de la décima parte de la cuenta. ¡No toco nada nunca más! |
+| success 2 (marta) | I have that in writing. | Lo tengo por escrito. |
+| failure | Marta printed the bill and stuck it on my bicycle. | Marta imprimió la cuenta y me la pegó en la bicicleta. |
+
+**Goals**
+
+1. `budget` · cost · weight 1 · mandatory
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$1,000 a month or less | La plataforma cuesta US$1.000 por mes o menos |
+| feedback | The estimated cost is still over the budget. Something runs for more hours than it is used, or is larger than it needs to be. | El costo estimado todavía supera el presupuesto. Algo corre más horas de las necesarias, o es más grande de lo que hace falta. |
+| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspect muestra su costo mensual. Empezá por el más caro. |
+| hint 2 | This level starts with three components running 24 hours a day: Load, Summarise and the SQL Warehouse. The steps need one hour a day, and the dashboard is read for a few hours in the morning. | Este nivel empieza con tres componentes que corren las 24 horas: Load, Summarise y el SQL Warehouse. Los pasos necesitan una hora por día, y el dashboard se lee unas pocas horas a la mañana. |
+| hint 3 | On Load and Summarise, set Compute type to Jobs compute and Running hours per day to 1. On SQL Warehouse, set Cluster size to 2X-Small, Active hours per day to 4 and Auto stop after to 10. | En Load y Summarise, poné Compute type en Jobs compute y Running hours per day en 1. En SQL Warehouse, poné Cluster size en 2X-Small, Active hours per day en 4 y Auto stop after en 10. |
+
+2. `serve` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }] }, { kind: 'not', check: { kind: 'setting', types: ['dbsql-warehouse'], condition: { prop: 'daysPerMonth', lte: 19 } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everyone still sees the daily totals | Todos siguen viendo los totales diarios |
+| feedback | The totals no longer reach the dashboard through the SQL Warehouse, the dashboard also shows data that is not finished yet, or the SQL Warehouse is active fewer than 20 days a month. | Los totales ya no llegan al dashboard a través del SQL Warehouse, el dashboard también muestra datos que todavía no están terminados, o el SQL Warehouse está activo menos de 20 días por mes. |
+| hint 1 | The budget has to be met with the dashboard still working. | Hay que cumplir con el presupuesto y que el dashboard siga funcionando. |
+| hint 2 | The dashboard needs a warehouse, and the warehouse needs the Gold table. | El dashboard necesita un warehouse, y el warehouse necesita la tabla Gold. |
+| hint 3 | Connect Daily totals → SQL Warehouse → Shop dashboard, and keep Active days per month on 20 or more. | Conectá Daily totals → SQL Warehouse → Shop dashboard, y dejá Active days per month en 20 o más. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'all', checks: [{ kind: 'not', check: { kind: 'setting', types: ['serverless-compute', 'databricks-compute'], condition: { prop: 'daysPerMonth', lte: 27 } } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { all: [{ prop: 'mode', neq: 'continuous' }, { prop: 'hoursPerDay', lte: 23.75 }] }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } } }] } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job still builds the three layers | El job sigue armando las tres capas |
+| feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
+| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Summarise. Dejá Days per month en 30 en Load y Summarise, y Primary trigger en Schedule (cron) en el job. |
+
+4. `job-compute` · practice · weight 1 · optional
+
+```ts
+{ kind: 'not', check: { kind: 'setting', types: ['databricks-compute'], condition: { prop: 'computeType', eq: 'all-purpose' } } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Scheduled work runs on compute made for jobs | El trabajo programado corre en cómputo hecho para jobs |
+| feedback | At least one step runs on an all-purpose cluster. Those are for people who write code interactively, and each hour costs more than the same hour of jobs compute. | Al menos un paso corre en un cluster all-purpose. Esos son para gente que escribe código de forma interactiva, y cada hora cuesta más que la misma hora de jobs compute. |
+| hint 1 | Look at what kind of compute each step uses. | Mirá qué tipo de cómputo usa cada paso. |
+| hint 2 | Jobs compute starts for a run and stops at the end. Serverless Compute does the same, with no cluster to size. | Jobs compute arranca para una corrida y se apaga al final. Serverless Compute hace lo mismo, sin que haya que elegir el tamaño de un cluster. |
+| hint 3 | On Load and Summarise, set Compute type to Jobs compute. | En Load y Summarise, poné Compute type en Jobs compute. |
+
+5. `auto-stop` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['dbsql-warehouse'], condition: { all: [{ prop: 'autoStopMinutes', gte: 1 }, { prop: 'autoStopMinutes', lte: 15 }] }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The SQL Warehouse stops when nobody is using it | El SQL Warehouse se apaga cuando nadie lo usa |
+| feedback | There is no SQL Warehouse, or it keeps running for a long time, or forever, after the last question. | No hay un SQL Warehouse, o queda prendido mucho tiempo, o para siempre, después de la última consulta. |
+| hint 1 | Think about what the warehouse does after the last person closes the dashboard. | Pensá qué hace el warehouse cuando la última persona cierra el dashboard. |
+| hint 2 | A SQL Warehouse can stop by itself after some idle minutes. A value of 0 means never. | Un SQL Warehouse puede apagarse solo después de unos minutos sin uso. El valor 0 significa nunca. |
+| hint 3 | Select the SQL Warehouse and set Auto stop after to 10. | Seleccioná el SQL Warehouse y poné Auto stop after en 10. |
+
+**Bonus**
+
+- `serverless`: `{ kind: 'all', checks: [{ kind: 'absent', types: ['databricks-compute'] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }] }`
+  - EN: Run every step on serverless, so nobody can leave a cluster on.
+  - ES: Corré todos los pasos en serverless, para que nadie pueda dejar un cluster prendido.
+
+**Start:** 14 components. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Shop dashboard; `databricks-workspace` → SQL Warehouse.
+
+**Reference (S):** Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Shop dashboard; `databricks-workspace` → SQL Warehouse.
+
+**Failed fixture:** fails `budget`. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Shop dashboard; `databricks-workspace` → SQL Warehouse.
+
+---
+
+### L20 · Hot Sale (boss)
+
+| Field | Value |
+|---|---|
+| NPC | Vale |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | `databricks-compute`, `adf` |
+
+**Title:** Hot Sale · Hot Sale
+
+**Concept:** Everything from Chapter 4, together · Todo el capítulo 4, junto
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | It’s Hot Sale week! Three days of discounts, super intense! Rulo’s screen was a small test. Now my site sends every order to the big platform, and nothing there receives them yet! | ¡Es la semana del Hot Sale! Tres días de descuentos, ¡súper intenso! Lo de la pantalla de Rulo fue una prueba chiquita. Ahora mi web manda cada pedido a la plataforma grande, ¡y ahí todavía no los recibe nadie! |
+| intro 2 (rulo) | The test worked. For the sale I need all the orders on the screen. Right away. Not at six in the morning. | La prueba anduvo. Para el Hot Sale necesito todos los pedidos en la pantalla. En el momento. No a las seis de la mañana. |
+| intro 3 | And people write “where is my order?” all day. I search one order number at a time, in all the orders since we opened. It can’t take forty seconds! | Y la gente escribe “¿dónde está mi pedido?” todo el día. Busco un número de pedido por vez, en todos los pedidos desde que abrimos. ¡No puede tardar cuarenta segundos! |
+| intro 4 (marta) | I want my daily totals on the same dashboard. Three thousand dollars a month, everything included. Somebody left a cluster on again. | Quiero mis totales diarios en el mismo dashboard. Tres mil dólares por mes, todo incluido. Alguien volvió a dejar un cluster prendido. |
+| intro 5 (nico) | It wasn’t me! …It was me. | ¡Yo no fui! …Fui yo. |
+| success 1 | Four thousand orders in three days, and I answered every “where is my order?” in one second. Super proud! | Cuatro mil pedidos en tres días, y contesté cada “¿dónde está mi pedido?” en un segundo. ¡Súper orgullosa! |
+| success 2 (rulo) | I packed them all. My back knows the number. | Los preparé todos. Mi espalda sabe el número. |
+| success 3 (marta) | Under budget. I checked it three times, because I didn’t believe it. | Por debajo del presupuesto. Lo revisé tres veces, porque no lo creía. |
+| success 4 (nico) | Ada, we sold the second tandem! | ¡Ada, vendimos el segundo tándem! |
+| failure | There are two hundred people asking where their order is. I’m answering “super soon”. | Hay doscientas personas preguntando dónde está su pedido. Les contesto “súper pronto”. |
+
+**Goals**
+
+1. `live` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['source-rest-api', 'source-sftp'] }, { types: ['event-hubs'] }, [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }]] }, { kind: 'flow', loose: true, through: [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['delta-lake'] }], steps: [{ types: ['event-hubs'] }, [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }], { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | An order reaches the dashboard a few minutes after it is placed | Un pedido llega al dashboard pocos minutos después de la compra |
+| feedback | The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to a dashboard. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. | Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. |
+| hint 1 | Remember level 18: the shop sends each order, and something has to receive it. | Acordate del nivel 18: la tienda manda cada pedido, y algo lo tiene que recibir. |
+| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Pipeline mode en Continuous, o arrancalo desde un job con Primary trigger en Continuous y poné Running hours per day en 24 en el pipeline. |
+| hint 3 | Connect Online shop → Event Hubs → a new Declarative Pipelines → a new Delta Lake with Layer set to Gold → SQL Warehouse → AI/BI. On the new pipeline, set Pipeline mode to Continuous, and do not connect Daily job to it. | Conectá Online shop → Event Hubs → un Declarative Pipelines nuevo → un Delta Lake nuevo con Layer en Gold → SQL Warehouse → AI/BI. En el pipeline nuevo, poné Pipeline mode en Continuous, y no lo conectes con Daily job. |
+
+2. `find-order` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, through: [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['delta-lake'] }], steps: [{ types: ['event-hubs'] }, { types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', in: ['clustering', 'zorder'] }] } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'not', check: { kind: 'flow', loose: true, through: [{ types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } }, notLinkedFrom: { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } } }, { types: ['delta-lake'] }], steps: [{ types: ['event-hubs'] }, { types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', in: ['none', 'partitioned'] }] } }, { types: ['dbsql-warehouse'] }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | One order is found without reading all of them | Un pedido se encuentra sin leer todos los demás |
+| feedback | The orders have to go from Event Hubs to a Gold table through pipelines that never stop, and from there to a dashboard through a SQL Warehouse. Every table with live orders that the SQL Warehouse reads needs a layout that helps to find one order. | Los pedidos tienen que ir de Event Hubs a una tabla Gold por pipelines que no paren nunca, y de ahí a un dashboard a través de un SQL Warehouse. Cada tabla con pedidos en vivo que lee el SQL Warehouse necesita una organización que ayude a encontrar un pedido. |
+| hint 1 | Remember level 17: the search was slow because of how the table was stored. | Acordate del nivel 17: la búsqueda era lenta por cómo estaba guardada la tabla. |
+| hint 2 | Only the table with every order needs it. The daily totals are small. | Solo lo necesita la tabla que tiene todos los pedidos. Los totales diarios ocupan poco. |
+| hint 3 | On the Gold table with the live orders, set Data layout to Liquid clustering. | En la tabla Gold con los pedidos en vivo, poné Data layout en Liquid clustering. |
+
+3. `totals` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'idempotent' }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { prop: 'mode', neq: 'continuous' }, from: ['lakeflow-jobs', 'adf'] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['aibi-dashboards'] }, except: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } } }] }, { kind: 'all', checks: [{ kind: 'not', check: { kind: 'setting', types: ['serverless-compute', 'databricks-compute'], condition: { prop: 'daysPerMonth', lte: 27 } } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], where: { all: [{ prop: 'mode', neq: 'continuous' }, { prop: 'hoursPerDay', lte: 23.75 }] }, linkedFrom: { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } } }] } }] }, { kind: 'not', check: { kind: 'setting', types: ['dbsql-warehouse'], condition: { prop: 'daysPerMonth', lte: 19 } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Marta sees her daily totals on the dashboard | Marta ve sus totales diarios en el dashboard |
+| feedback | The data has to go from the files through the three layers to a dashboard, through a SQL Warehouse that is active at least 20 days a month. The dashboard must not show unfinished data. Every step except a Continuous pipeline needs a job that starts it every day and stops when the work ends. No step can add the same rows twice. | Los datos tienen que ir de los archivos, por las tres capas, hasta un dashboard, a través de un SQL Warehouse que esté activo al menos 20 días por mes. El dashboard no tiene que mostrar datos sin terminar. Todos los pasos, salvo un pipeline Continuous, necesitan un job que los arranque todos los días y que pare cuando termina el trabajo. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | Remember level 16: the totals are ready, but nobody can open them. | Acordate del nivel 16: los totales están listos, pero nadie los puede abrir. |
+| hint 2 | The same SQL Warehouse can read both Gold tables. | El mismo SQL Warehouse puede leer las dos tablas Gold. |
+| hint 3 | Connect Daily totals → SQL Warehouse → AI/BI, and Daily job → Load, Check and clean and Summarise. On Daily job, set Primary trigger to Schedule (cron). Set Write mode to Append on Load and to Merge on Summarise, and Days per month to 30 on both. On SQL Warehouse, keep Active days per month on 20 or more. On the new pipeline, set Pipeline mode to Continuous. | Conectá Daily totals → SQL Warehouse → AI/BI, y Daily job → Load, Check and clean y Summarise. En Daily job, poné Primary trigger en Schedule (cron). Poné Write mode en Append en Load y en Merge en Summarise, y Days per month en 30 en los dos. En SQL Warehouse, dejá Active days per month en 20 o más. En el pipeline nuevo, poné Pipeline mode en Continuous. |
+
+4. `budget` · cost · weight 1 · mandatory
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$3,000 a month or less | La plataforma cuesta US$3.000 por mes o menos |
+| feedback | The estimated cost is over the budget. Something runs for more hours than it is used, or is larger than it needs to be. | El costo estimado supera el presupuesto. Algo corre más horas de las necesarias, o es más grande de lo que hace falta. |
+| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspect muestra su costo mensual. Empezá por el más caro. |
+| hint 2 | This level starts with Load on a cluster that never stops. The new pipeline has to run all day, so how much it uses matters most. Very little is enough for a few orders a minute. | Este nivel empieza con Load en un cluster que no para nunca. El pipeline nuevo tiene que correr todo el día, así que lo que más importa es cuánto usa. Para unos pocos pedidos por minuto alcanza con muy poco. |
+| hint 3 | On Load, set Compute type to Jobs compute and Running hours per day to 1. On the new pipeline, set Estimated DBU per running hour to 2. On SQL Warehouse, set Cluster size to 2X-Small and Max clusters to 1. | En Load, poné Compute type en Jobs compute y Running hours per day en 1. En el pipeline nuevo, poné Estimated DBU per running hour en 2. En SQL Warehouse, poné Cluster size en 2X-Small y Max clusters en 1. |
+
+5. `raw-events` · practice · weight 1 · optional
+
+```ts
+{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'bronze' } }] }, { kind: 'flow', steps: [{ types: ['event-hubs'], where: { prop: 'captureEnabled', eq: true } }, { types: ['adls'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Every order event is kept as it arrived | Cada evento de pedido se guarda como llegó |
+| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Capture to ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
+| hint 1 | Remember level 6: raw data and finished data are kept apart. | Acordate del nivel 6: los datos crudos y los terminados se guardan por separado. |
+| hint 2 | One pipeline can write several tables. One of them can hold the events as they arrived. | Un pipeline puede escribir varias tablas. Una de ellas puede guardar los eventos como llegaron. |
+| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Layer en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
+
+6. `nothing-idle` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'not', check: { kind: 'setting', types: ['databricks-compute'], condition: { prop: 'computeType', eq: 'all-purpose' } } }, { kind: 'setting', types: ['dbsql-warehouse'], condition: { all: [{ prop: 'autoStopMinutes', gte: 1 }, { prop: 'autoStopMinutes', lte: 15 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Nothing stays on without being used | Nada queda prendido sin que se use |
+| feedback | A daily step still runs on an all-purpose cluster, there is no SQL Warehouse, or the SQL Warehouse takes more than 15 idle minutes to stop, or never stops. | Un paso diario todavía corre en un cluster all-purpose, no hay un SQL Warehouse, o el SQL Warehouse tarda más de 15 minutos sin uso en apagarse, o no se apaga nunca. |
+| hint 1 | Remember level 19: Nico left the clusters and the SQL Warehouse on. | Acordate del nivel 19: Nico dejó prendidos los clusters y el SQL Warehouse. |
+| hint 2 | Use jobs compute or serverless for the daily steps, and let the warehouse stop by itself. | Usá jobs compute o serverless para los pasos diarios, y dejá que el warehouse se apague solo. |
+| hint 3 | On Load, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10. | En Load, poné Compute type en Jobs compute. En SQL Warehouse, poné Auto stop after en 10. |
+
+**Bonus**
+
+- `one-row-each`: `{ kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }`
+  - EN: Show each order once, with its latest status (Write mode on the pipeline).
+  - ES: Mostrá cada pedido una sola vez, con su último estado (Write mode en el pipeline).
+- `upkeep`: `{ kind: 'all', checks: [{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'predictiveOptimization', eq: true }, { prop: 'tableType', eq: 'managed' }] }, every: true }, { kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', eq: 'clustering' }] } }] }] }`
+  - EN: Let the orders table keep itself in order (Liquid clustering and Predictive optimization).
+  - ES: Dejá que la tabla de pedidos se mantenga sola en orden (Liquid clustering y Predictive optimization).
+
+**Start:** 13 components. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load.
+
+**Reference (S):** Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Sale dashboard; `databricks-workspace` → SQL Warehouse; Online shop → Order events; Order events → Receive orders; Receive orders → Raw orders; Receive orders → All orders; All orders → SQL Warehouse; `databricks-workspace` → Receive orders; `unity-catalog` → Raw orders; `unity-catalog` → All orders.
+
+**Failed fixture:** fails `find-order`. Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Check and clean; Check and clean → Clean data; `databricks-workspace` → Check and clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Check and clean; Daily job → Summarise; Check and clean → Rejected rows; `unity-catalog` → Rejected rows; Shop files → Auto Loader; Auto Loader → Load; Daily totals → SQL Warehouse; SQL Warehouse → Sale dashboard; `databricks-workspace` → SQL Warehouse; Online shop → Order events; Order events → Receive orders; Receive orders → Raw orders; Receive orders → All orders; All orders → SQL Warehouse; `databricks-workspace` → Receive orders; `unity-catalog` → Raw orders; `unity-catalog` → All orders.
+
+---
+
 ## Notes for review
 
 1. **No file-format setting exists.** L04 teaches formats as raw files in ADLS versus a typed Delta table, with no new setting. A story-only `fileFormat` setting on ADLS (CSV, JSON, Parquet) would let a level check the format directly. It would be an eighth catalogue addition, so it is not assumed here.
@@ -1560,3 +2087,7 @@ Shared settings for the chapter:
 7. **Overwrite before a streaming pipeline (L11 to L13).** Load still overwrites the raw table there, as Chapter 2 taught. A real streaming read of a Delta table fails when that table is overwritten. L14 fixes it with Auto Loader and Append; the earlier levels leave it as a known simplification.
 8. **Change data feed.** The level turns on the table setting. Recent Databricks runtimes can record changes automatically for some Unity Catalog tables, so the setting is not always needed.
 9. **Fail is not accepted in L11.** It keeps the bad row out, but it stops the run until a person fixes it, and Marta asks for the check to work every day without her.
+10. **The shop and Event Hubs (L18, L20).** The REST API source has no "sends events" ingestion method in the catalogue, so its Inspector keeps showing the old method after it is connected to Event Hubs. Adding one changes Free Mode, so it is left for a separate decision.
+11. **Pipeline mode.** Databricks recommends a continuous job over the pipeline's own Continuous mode for new pipelines. The hints use the pipeline setting first because the cost estimate follows it; both pass.
+12. **Bucketing is not offered** as a data layout. The Delta documentation does not describe it as an option.
+13. **Quality rules in Chapter 4.** The daily path keeps the rules from Chapter 3, but no goal checks them again.

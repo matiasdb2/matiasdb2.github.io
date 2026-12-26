@@ -80,6 +80,16 @@ test.describe('in Spanish', () => {
     await page.goto('/about');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
+
+  test('the budget uses the Spanish number format', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.addInitScript(() => {
+      const levels = Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+      localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L18', levels, settings: { locale: 'es' }, savedAt: new Date(0).toISOString() }));
+    });
+    await page.goto('/story?level=L19');
+    await expect(page.getByTestId('story-budget')).toContainText('Presupuesto: US$1.000 por mes');
+  });
 });
 
 test('a failed submission explains the required goal, and hints come one at a time', async ({ page }, info) => {
@@ -208,6 +218,34 @@ test('Chapter 3: a pipeline with a quality rule replaces the Clean step and leve
     await page.getByRole('button', { name: 'Connect to…' }).click();
     await named(to).click();
   }
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  await expect(page.getByTestId('story-result')).toContainText('Grade S');
+});
+
+test('Chapter 4: a level with a budget shows the current cost, and level 19 can be won', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('as.story.save')) return;
+    const levels = Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L18', levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await page.getByRole('link', { name: /^Play: Eleven thousand dollars/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+  const budget = page.getByTestId('story-budget');
+  await expect(budget).toContainText('Budget: US$1,000 a month');
+  await expect(budget).toContainText(/Estimated cost: US\$11,\d{3} a month/);
+
+  const node = (name: string) => page.getByTestId('canvas-node').filter({ has: page.getByText(name, { exact: true }) });
+  for (const step of ['Load', 'Summarise']) {
+    await node(step).click();
+    await page.getByLabel('Compute type').selectOption('jobs');
+    await page.getByLabel(/^Running hours per day/).fill('1');
+  }
+  await node('SQL Warehouse').click();
+  await page.getByLabel('Cluster size').selectOption('2XS');
+  await page.getByLabel(/^Active hours per day/).fill('4');
+  await page.getByLabel(/^Auto stop after/).fill('10');
   await page.getByRole('button', { name: 'Submit design' }).click();
   await expect(page.getByTestId('story-result')).toContainText('Grade S');
 });

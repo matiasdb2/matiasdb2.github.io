@@ -187,6 +187,102 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     }
   });
 
+  it('Chapter 4: the dashboard shows only finished tables, through a warehouse', () => {
+    expect(score('L16', (a) => link(a, 'cleaned', 'warehouse')).failedGoals).toEqual(['serve']);
+    expect(score('L16', (a) => link(a, 'rejected', 'board')).failedGoals).toEqual(['serve']);
+    expect(score('L16', (a) => { a.edges = a.edges.filter((e) => e.target !== 'warehouse' || e.source !== 'totals'); link(a, 'totals', 'board'); }).failedGoals).toEqual(['serve']);
+  });
+
+  it('Chapter 4: Z-order finds rows but needs upkeep, so it passes below S', () => {
+    const r = score('L17', (a) => { node(a, 'totals').props.dataLayout = 'zorder'; });
+    expect(r.status).toBe('passed');
+    expect(r.grade).not.toBe('S');
+  });
+
+  it('Chapter 4: a continuous job can keep the pipeline running instead of its own mode', () => {
+    const byJob = (hours: number, trigger: string) => score('L18', (a) => {
+      const job = { ...structuredClone(getLevel('L18')!.start!.nodes.find((n) => n.id === 'job')!) };
+      a.nodes.push({ ...job, props: { ...job.props, trigger } });
+      Object.assign(node(a, 'receive').props, { mode: 'triggered', hoursPerDay: hours });
+      link(a, 'job', 'receive');
+    });
+    expect(byJob(24, 'continuous')).toMatchObject({ status: 'passed', grade: 'S' });
+    expect(byJob(24, 'schedule').failedGoals).toEqual(['live']);
+    expect(byJob(4, 'continuous').failedGoals).toEqual(['live']);
+  });
+
+  it('Chapter 4: orders that still wait for a daily step are not live', () => {
+    for (const id of ['L18', 'L20']) {
+      const r = score(id, (a) => {
+        a.edges = a.edges.filter((e) => !(e.source === 'receive' && e.target === 'orders'));
+        a.nodes.push({ ...structuredClone(getLevel('L14')!.reference.nodes.find((n) => n.id === 'summarise')!), id: 'daily' });
+        link(a, 'raw-orders', 'daily');
+        link(a, 'daily', 'orders');
+      });
+      expect(r.failedGoals, id).toContain('live');
+    }
+  });
+
+  it('Chapter 4: a scheduled job makes a continuous pipeline run once, and an unrelated continuous job does not help', () => {
+    const dailyJob = structuredClone(getLevel('L18')!.start!.nodes.find((n) => n.id === 'job')!);
+    expect(score('L18', (a) => { a.nodes.push(dailyJob); link(a, 'job', 'receive'); }).failedGoals).toEqual(['live']);
+    expect(score('L20', (a) => link(a, 'job', 'receive')).failedGoals).toContain('live');
+    expect(score('L18', (a) => {
+      a.nodes.push(dailyJob, { ...dailyJob, id: 'other', props: { ...dailyJob.props, trigger: 'continuous' } });
+      Object.assign(node(a, 'receive').props, { mode: 'triggered', hoursPerDay: 24 });
+      link(a, 'job', 'receive');
+    }).failedGoals).toEqual(['live']);
+    for (const id of ['L19', 'L20']) expect(score(id, (a) => { node(a, 'job').props.trigger = 'continuous'; }).status, id).toBe('failed');
+  });
+
+  it('Chapter 4: daily steps may also read the live orders', () => {
+    expect(score('L20', (a) => link(a, 'raw-orders', 'check'))).toMatchObject({ status: 'passed', grade: 'S' });
+    expect(score('L20', (a) => link(a, 'orders', 'summarise'))).toMatchObject({ status: 'passed', grade: 'S' });
+  });
+
+  it('Chapter 4: a daily copy before Event Hubs is not live, and Capture keeps the raw events', () => {
+    expect(score('L18', (a) => {
+      a.edges = a.edges.filter((e) => e.source !== 'shop');
+      link(a, 'shop', 'lake');
+      link(a, 'lake', 'hub');
+    }).failedGoals).toEqual(['live']);
+    expect(score('L18', (a) => {
+      a.nodes = a.nodes.filter((n) => n.id !== 'raw-orders');
+      a.edges = a.edges.filter((e) => e.source !== 'raw-orders' && e.target !== 'raw-orders');
+      node(a, 'hub').props.captureEnabled = true;
+      link(a, 'hub', 'lake');
+    })).toMatchObject({ grade: 'S' });
+  });
+
+  it('Chapter 4: running one day a month does not count as saving', () => {
+    expect(score('L19', (a) => { node(a, 'load').props.daysPerMonth = 1; }).failedGoals).toEqual(['still-runs']);
+    expect(score('L19', (a) => { node(a, 'warehouse').props.daysPerMonth = 1; }).failedGoals).toEqual(['serve']);
+    expect(score('L20', (a) => { node(a, 'load').props.daysPerMonth = 1; }).failedGoals).toEqual(['totals']);
+  });
+
+  it('level 20 checks the layout of the table that is searched, not of another one', () => {
+    expect(score('L20', (a) => {
+      node(a, 'orders').props.dataLayout = 'none';
+      node(a, 'totals').props.dataLayout = 'clustering';
+      a.nodes.push({ ...structuredClone(node(a, 'orders')), id: 'spare', props: { layer: 'gold', dataLayout: 'clustering' } });
+      link(a, 'receive', 'spare');
+    }).failedGoals).toEqual(['find-order']);
+  });
+
+  it('Chapter 4: the budget cannot be met by removing the dashboard or the daily work', () => {
+    expect(score('L19', (a) => { a.nodes = a.nodes.filter((n) => n.id !== 'warehouse'); a.edges = a.edges.filter((e) => e.source !== 'warehouse' && e.target !== 'warehouse'); }).failedGoals).toEqual(['serve']);
+    expect(score('L20', (a) => { a.edges = a.edges.filter((e) => e.source !== 'load'); }).failedGoals).toEqual(['totals']);
+    expect(score('L20', (a) => { node(a, 'receive').props.dbuPerHour = 10; }).failedGoals).toEqual(['budget']);
+  });
+
+  it('level 19 accepts serverless instead of clusters', () => {
+    const r = score('L19', (a) => {
+      for (const id of ['load', 'summarise']) Object.assign(node(a, id), structuredClone(getLevel('L14')!.reference.nodes.find((n) => n.id === id)!));
+    });
+    expect(r).toMatchObject({ grade: 'S' });
+    expect(r.bonus).toContainEqual({ id: 'serverless', met: true });
+  });
+
   it('level 3 needs the file exports to stay connected', () => {
     expect(score('L03', (a) => { a.edges = a.edges.filter((e) => e.source !== 'till'); }).failedGoals).toEqual(['exports']);
   });
@@ -243,7 +339,7 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 });
 
-describe('Chapters 2 and 3 can be won in the editor by doing what the last hints say', () => {
+describe('Chapters 2 to 4 can be won in the editor by doing what the last hints say', () => {
   /** Plays a level through the store the canvas uses. New components keep their default settings until set. */
   const play = (id: string) => {
     const store = createArchitectureStore(structuredClone(getLevel(id)!.start!));
@@ -374,6 +470,65 @@ describe('Chapters 2 and 3 can be won in the editor by doing what the last hints
     const job = g.add('lakeflow-jobs');
     g.set(job, 'jobs', 1);
     for (const step of [load, pipe, sum]) { g.connect(job, step); g.set(step, 'hoursPerDay', 1); }
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L16', () => {
+    const g = play('L16');
+    const [warehouse, board] = [g.add('dbsql-warehouse'), g.add('aibi-dashboards')];
+    g.connect('totals', warehouse, board);
+    g.set(warehouse, 'size', '2XS');
+    g.set(warehouse, 'maxClusters', 1);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L17', () => {
+    const g = play('L17');
+    g.set('totals', 'dataLayout', 'clustering');
+    g.set('totals', 'predictiveOptimization', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L18', () => {
+    const g = play('L18');
+    g.remove('adf');
+    g.remove('job');
+    const hub = g.add('event-hubs');
+    g.connect('shop', hub, 'receive');
+    g.set('receive', 'mode', 'continuous');
+    const events = g.add('delta-lake');
+    g.set(events, 'layer', 'bronze');
+    g.connect('receive', events);
+    g.set(hub, 'throughputUnits', 1);
+    g.set('receive', 'dbuPerHour', 2);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L19', () => {
+    const g = play('L19');
+    for (const step of ['load', 'summarise']) { g.set(step, 'computeType', 'jobs'); g.set(step, 'hoursPerDay', 1); }
+    g.set('warehouse', 'size', '2XS');
+    g.set('warehouse', 'hoursPerDay', 4);
+    g.set('warehouse', 'autoStopMinutes', 10);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L20', () => {
+    const g = play('L20');
+    const [hub, pipe, orders] = [g.add('event-hubs'), g.add('lakeflow-pipelines'), g.add('delta-lake')];
+    const [warehouse, board, events] = [g.add('dbsql-warehouse'), g.add('aibi-dashboards'), g.add('delta-lake')];
+    g.set(orders, 'layer', 'gold');
+    g.connect('shop', hub, pipe, orders, warehouse, board);
+    g.set(pipe, 'mode', 'continuous');
+    g.set(orders, 'dataLayout', 'clustering');
+    g.connect('totals', warehouse);
+    g.set('load', 'computeType', 'jobs');
+    g.set('load', 'hoursPerDay', 1);
+    g.set(pipe, 'dbuPerHour', 2);
+    g.set(warehouse, 'size', '2XS');
+    g.set(warehouse, 'maxClusters', 1);
+    g.set(events, 'layer', 'bronze');
+    g.connect(pipe, events);
     expect(g.result()).toMatchObject(top);
   });
 });

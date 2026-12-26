@@ -1,6 +1,13 @@
-import type { ComponentDefinition } from '../../types';
+import type { ComponentDefinition, PropertyDefinition } from '../../types';
 import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
 import { EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP, AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
+
+/** Story Mode only: how a compute step writes its table. */
+const WRITE_MODE_PROP: PropertyDefinition = { key: 'writeMode', label: 'Write mode', type: 'select', default: 'append', scope: 'story', options: [
+  { value: 'append', label: 'Append', hint: 'Adds the rows again on every run' },
+  { value: 'overwrite', label: 'Overwrite', hint: 'Replaces the data this run covers' },
+  { value: 'merge', label: 'Merge', hint: 'Updates rows that match a key, inserts the rest' },
+], help: 'How this step writes its table. It decides what happens when the same run is executed twice.' };
 
 export const processingComponents: ComponentDefinition[] = [
   {
@@ -118,6 +125,7 @@ export const processingComponents: ComponentDefinition[] = [
       ] },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 6, min: 0.5, max: 24, step: 0.5, affects: ['cost', 'validation'] },
       { key: 'daysPerMonth', label: 'Days per month', type: 'number', default: 30, min: 1, max: 31, step: 1, affects: ['cost'] },
+      WRITE_MODE_PROP,
     ],
     dependencies: [
       { capability: 'databricks-workspace', severity: 'error', reason: 'Clusters run inside an Azure Databricks workspace.' },
@@ -167,11 +175,7 @@ export const processingComponents: ComponentDefinition[] = [
       { key: 'dbuPerHour', label: 'Estimated DBU per running hour', type: 'number', default: 12, min: 1, max: 500, step: 1, affects: ['cost'], help: 'Workload-dependent. Check system.billing.usage after a pilot run.' },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 3, min: 0.25, max: 24, step: 0.25, affects: ['cost'] },
       { key: 'daysPerMonth', label: 'Days per month', type: 'number', default: 30, min: 1, max: 31, step: 1, affects: ['cost'] },
-      { key: 'writeMode', label: 'Write mode', type: 'select', default: 'append', scope: 'story', options: [
-        { value: 'append', label: 'Append', hint: 'Adds the rows again on every run' },
-        { value: 'overwrite', label: 'Overwrite', hint: 'Replaces the data this run covers' },
-        { value: 'merge', label: 'Merge', hint: 'Updates rows that match a key, inserts the rest' },
-      ], help: 'How this step writes its table. It decides what happens when the same run is executed twice.' },
+      WRITE_MODE_PROP,
       ...AI_FUNCTION_PROPS,
     ],
     dependencies: [

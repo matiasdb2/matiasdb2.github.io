@@ -15,7 +15,7 @@ import {
 
 const LOADER: NodeMatch = { types: ['auto-loader'] };
 /** Data that no rule has checked yet: the sources, their files and the raw table. */
-const FILES: NodeMatch = { types: ['source-sftp', 'source-rest-api', 'adls'] };
+export const FILES: NodeMatch = { types: ['source-sftp', 'source-rest-api', 'adls'] };
 const RESULTS: NodeMatch = { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } };
 /** A pipeline whose rules do something about a bad row. Classic compute needs the edition that has rules. */
 const gate = (...actions: string[]): NodeMatch => ({
@@ -53,8 +53,8 @@ const MERGED: StoryCheck = {
   ],
 };
 /** The three layers in one unbroken path. Other components may sit in between, such as Auto Loader or a working table. */
-const LAYERS: StoryCheck = { kind: 'flow', loose: true, steps: [LAKE, STEP, layer('bronze'), STEP, layer('silver'), STEP, layer('gold')] };
-const RUNS_ALONE: StoryCheck = { kind: 'all', checks: [LAYERS, SCHEDULED, { kind: 'idempotent' }] };
+export const LAYERS: StoryCheck = { kind: 'flow', loose: true, steps: [LAKE, STEP, layer('bronze'), STEP, layer('silver'), STEP, layer('gold')] };
+export const RUNS_ALONE: StoryCheck = { kind: 'all', checks: [LAYERS, SCHEDULED, { kind: 'idempotent' }] };
 const NEW_FILES: StoryCheck = {
   kind: 'all',
   checks: [{ kind: 'flow', steps: [LAKE, LOADER, STEP, layer('bronze')] }, { kind: 'no-path', from: FILES, to: layer('bronze'), except: LOADER }],
@@ -64,7 +64,7 @@ const CHANGED_ROWS: StoryCheck = {
   steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, STEP, layer('gold')],
 };
 /** A step that receives only new data must not replace its table with it. Pipelines have no overwrite. */
-const OVERWRITES: NodeMatch = { types: ['serverless-compute'], where: { prop: 'writeMode', eq: 'overwrite' } };
+const OVERWRITES: NodeMatch = { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } };
 const KEEPS_ROWS: StoryCheck = {
   kind: 'all',
   checks: [
@@ -75,12 +75,12 @@ const KEEPS_ROWS: StoryCheck = {
   ],
 };
 const FILE_ARRIVAL: StoryCheck = { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'file-arrival' } };
-const RIGHT_SIZE: StoryCheck = { kind: 'setting', types: STEP_TYPES, condition: { prop: 'dbuPerHour', lte: 4 }, every: true };
+export const RIGHT_SIZE: StoryCheck = { kind: 'setting', types: STEP_TYPES, condition: { prop: 'dbuPerHour', lte: 4 }, every: true };
 
 // ── Designs ──────────────────────────────────────────────────────────────────
 
-const withProps = (n: NodeSpec, props: Record<string, PropertyValue>): NodeSpec => ({ ...n, props: { ...n.props, ...props } });
-const swap = (nodes: NodeSpec[], ...changed: NodeSpec[]) => nodes.map((n) => changed.find((c) => c.id === n.id) ?? n);
+export const withProps = (n: NodeSpec, props: Record<string, PropertyValue>): NodeSpec => ({ ...n, props: { ...n.props, ...props } });
+export const swap = (nodes: NodeSpec[], ...changed: NodeSpec[]) => nodes.map((n) => changed.find((c) => c.id === n.id) ?? n);
 
 // Same layout as Chapter 2; the pipeline takes the place of the Clean step.
 const oldClean: NodeSpec = { id: 'clean', type: 'serverless-compute', x: 720, y: 280, label: 'Clean', props: { hoursPerDay: 1, writeMode: 'overwrite' } };
@@ -116,8 +116,8 @@ const SLOW = swap(MERGING, withProps(safe(load), { hoursPerDay: 1.5 }), withProp
 const L14_START = build('Ten in the morning', SLOW, QUARANTINE_LINKS);
 const loadNew = withProps(load, { writeMode: 'append' });
 const cleanedFeed = withProps(cleaned, { changeDataFeed: true });
-const INCREMENTAL = [...swap(MERGING, loadNew, cleanedFeed, withProps(summarise, { writeMode: 'merge' })), loader];
-const INCREMENTAL_LINKS: Links = [...QUARANTINE_LINKS.filter(([s, d]) => !(s === 'lake' && d === 'load')), ['lake', 'loader'], ['loader', 'load']];
+export const INCREMENTAL = [...swap(MERGING, loadNew, cleanedFeed, withProps(summarise, { writeMode: 'merge' })), loader];
+export const INCREMENTAL_LINKS: Links = [...QUARANTINE_LINKS.filter(([s, d]) => !(s === 'lake' && d === 'load')), ['lake', 'loader'], ['loader', 'load']];
 const L14_REF = build('Ten in the morning', INCREMENTAL, INCREMENTAL_LINKS);
 const L14_FIXTURE = build('Ten in the morning', swap(INCREMENTAL, cleaned), INCREMENTAL_LINKS);
 
@@ -130,7 +130,7 @@ const L15_FIXTURE = build('The price list', swap(L15_NODES, withProps(checkMerge
 
 // ── Goals shared by several levels ───────────────────────────────────────────
 
-const shortRuns = goal({
+export const shortRuns = goal({
   id: 'short-runs',
   category: 'cost',
   weight: 1,

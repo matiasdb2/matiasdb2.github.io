@@ -49,7 +49,7 @@ A new `scope?: 'story'` field on `PropertyDefinition` (`src/types/architecture.t
 | 1 | Quarantine | Lakeflow Declarative Pipelines | `expectationAction`, shown when Data-quality expectations is on | **warn**, drop, fail, quarantine | Pass needs quarantine (or fail where the brief says stop). Drop is the "bad rows silently dropped" anti-pattern. |
 | 2 | MERGE / upserts | Serverless Compute, Classic Compute, Lakeflow Declarative Pipelines | `writeMode` | **append**, overwrite, merge | Upsert levels need merge on the step that writes the target table. |
 | 3 | Idempotent loads | none | Derived in `src/engine/story/checks.ts` | | Idempotent when the write mode is merge or overwrite, or when it appends from an incremental, checkpointed reader (Auto Loader, streaming tables, Structured Streaming with checkpoints on the lake). A plain append fails. |
-| 4 | Data layout | Delta Lake | `dataLayout` | **none**, partitioning, Z-order, liquid clustering, bucketing | Layout levels need liquid clustering. Bucketing is the anti-pattern. Heavy partitioning of small tables loses best-practice points. |
+| 4 | Data layout | Delta Lake | `dataLayout` | **none**, partitioning, Z-order, liquid clustering | Layout levels need liquid clustering for full points; Z-order passes. Partitioning is the anti-pattern below many terabytes. Bucketing is left out: the Delta documentation does not offer it. |
 | 5 | Secret scopes | Serverless Compute, Classic Compute | `secretStore`, shown when "Calls other systems with a stored credential" is Yes | **Key Vault-backed scope**, Databricks-backed scope, Unity Catalog connection, in code | "In code" fails a mandatory check. A Key Vault-backed scope needs a Key Vault on the canvas. |
 | 6 | Cost attribution | Classic Compute, Serverless Compute, Lakeflow Declarative Pipelines, SQL Warehouse | `costAttribution` | **none**, tags, serverless usage policy (serverless only, Public Preview) | Levels 31–35 need tags or a usage policy on every compute. The text says these attribute spend and do not limit it. |
 | 7 | Separate bronze, silver and gold boxes | Delta Lake | `layer` | **all layers**, bronze, silver, gold | With a layer chosen, the Medallion setting is hidden. Levels 6–10 need a path bronze → silver → gold through processing (existing path check). |
@@ -71,9 +71,9 @@ type Text = { en: string; es: string };
 type StoryCheck =
   | { kind: 'requirement'; check: RequirementCheck }   // capability, path, property, every-property, environments, budget, all, any
   | { kind: 'lesson'; check: LessonCheck }             // node, edge, path by component type
-  | { kind: 'flow'; steps: NodeMatch[]; loose?: boolean } // directly connected steps in order, by type and setting (e.g. bronze → compute → silver); `loose` allows other components in between
+  | { kind: 'flow'; steps: (NodeMatch | NodeMatch[])[]; loose?: boolean; through?: NodeMatch[] } // `through` limits what may sit in between; directly connected steps in order, by type and setting (e.g. bronze → compute → silver); `loose` allows other components in between
   | { kind: 'no-path'; from: NodeMatch; to: NodeMatch; except: NodeMatch } // no data route from one to the other avoids `except`
-  | { kind: 'each-linked'; types: string[]; from?: string[]; to?: string[] } // every node of these types is connected from / to one of the others
+  | { kind: 'each-linked'; types: string[]; where?: PropertyCondition; from?: string[]; to?: string[] } // every node of these types is connected from / to one of the others
   | { kind: 'idempotent' }                             // every compute step that writes a table overwrites or merges, or appends only what Auto Loader hands over (section 4, row 3)
   | { kind: 'each-reaches'; from: string[]; to: Capability } // every node of these types has a data path to a provider of `to`
   | { kind: 'count'; types: string[]; min?: number; max?: number } // how many nodes of these types are on the canvas
@@ -228,7 +228,7 @@ Each release is one or more short-lived branches with the same gate, and starts 
 |---|---|---|
 | R2 | Chapter 2, Rookie, levels 6–10 | `scope: 'story'` field; `layer` on Delta Lake; `writeMode` on Serverless Compute (idempotent loads); the `flow` and `each-linked` checks |
 | R3 | Chapter 3, Trainee, levels 11–15 | `expectationAction` (quarantine); MERGE via `writeMode`; Auto Loader unlocked; the `idempotent` and `no-path` checks |
-| R4 | Chapter 4, Apprentice, levels 16–20 | `dataLayout` (liquid clustering vs bucketing); budget checks |
+| R4 | Chapter 4, Apprentice, levels 16–20 | `dataLayout` (liquid clustering vs partitioning); `writeMode` on Classic Compute; budget checks, with the current cost shown in the goals panel |
 | R5 | Chapter 5, Engineer, levels 21–25 | none (existing DevOps and bundle settings) |
 | R6 | Chapter 6, Senior, levels 26–30 | `secretStore`; environment checks |
 | R7 | Chapter 7, Architect, levels 31–35 (Victor Ledger, Principal Architect) | `costAttribution` |

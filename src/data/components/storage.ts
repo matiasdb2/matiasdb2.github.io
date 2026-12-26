@@ -84,6 +84,12 @@ export const storageComponents: ComponentDefinition[] = [
         { value: 'mixed', label: 'Both' },
       ], help: 'Managed tables live in Unity Catalog managed storage: it handles optimisation and deletes the files 7 days after a DROP. External tables point at a path you own: DROP removes only the metadata, and layout and clean-up are yours.' },
       { key: 'predictiveOptimization', label: 'Predictive optimization', type: 'boolean', default: true, help: 'Automatic OPTIMIZE / VACUUM / statistics for Unity Catalog managed tables.', affects: ['validation'] },
+      { key: 'dataLayout', label: 'Data layout', type: 'select', default: 'none', scope: 'story', options: [
+        { value: 'none', label: 'Not chosen', hint: 'Rows stay in the order they arrived' },
+        { value: 'partitioned', label: 'Partitioned by a column', hint: 'One folder per value; only for tables of 100 terabytes or more' },
+        { value: 'zorder', label: 'Z-order', hint: 'Groups similar rows together, but needs a scheduled OPTIMIZE' },
+        { value: 'clustering', label: 'Liquid clustering', hint: 'Keeps rows with similar values of the chosen columns together' },
+      ], help: 'How the rows are arranged in files. A search reads less data when the rows it looks for are close together. After choosing Liquid clustering, run OPTIMIZE FULL once to rearrange the rows that are already in the table.' },
       { key: 'changeDataFeed', label: 'Change data feed', type: 'boolean', default: false, help: 'Row-level change tracking for incremental downstream processing.' },
       { key: 'timeTravelDays', label: 'Time-travel window', type: 'number', default: 7, min: 0, max: 365, step: 1, unit: 'days', affects: ['validation'], help: 'Controlled by deleted-file and log retention. Not a substitute for archival.' },
       { key: 'rawLayerAccess', label: 'Who can read the raw (bronze) layer', type: 'select', default: 'unknown', affects: ['validation'], options: [
