@@ -123,7 +123,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   };
 
   const panelBody = (p: Panel) => p === 'goals'
-    ? <GoalsPanel level={level} result={result} firstUnmet={firstUnmet} />
+    ? <GoalsPanel level={level} result={result} firstUnmet={firstUnmet} cost={evaluation.cost.total} />
     : <Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => setConnectFrom(id)} />;
   const library = <ComponentLibrary allowedTypes={palette} onAdded={() => setSheet(null)} />;
   const submitButton = (cls: string) => (

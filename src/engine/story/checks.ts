@@ -21,10 +21,20 @@ export interface CheckContext {
 const LEVEL_RANK: Record<FindingLevel, number> = { recommendation: 0, warning: 1, error: 2 };
 const SEVERITY_RANK: Partial<Record<string, number>> = LEVEL_RANK;
 
-const matches = (n: GraphNode, m: NodeMatch) => m.types.includes(n.def.type) && (!m.where || evaluateCondition(m.where, n.props));
+type Graph = Evaluation['graph'];
+
+const linked = (graph: Graph, n: GraphNode, m: NodeMatch) => graph.edges.some((e) => e.target === n && matches(graph, e.source, m));
+
+function matches(graph: Graph, n: GraphNode, m: NodeMatch | NodeMatch[]): boolean {
+  if (Array.isArray(m)) return m.some((x) => matches(graph, n, x));
+  return m.types.includes(n.def.type)
+    && (!m.where || evaluateCondition(m.where, n.props))
+    && (!m.linkedFrom || linked(graph, n, m.linkedFrom))
+    && (!m.notLinkedFrom || !linked(graph, n, m.notLinkedFrom));
+}
 
 /** Every node that data reaches from these ones, never entering a `blocked` node. */
-function downstream(graph: Evaluation['graph'], from: GraphNode[], blocked: (n: GraphNode) => boolean = () => false): GraphNode[] {
+function downstream(graph: Graph, from: GraphNode[], blocked: (n: GraphNode) => boolean = () => false): GraphNode[] {
   const seen = new Set<GraphNode>();
   const queue = [...from];
   for (let n = queue.pop(); n; n = queue.pop()) {
@@ -66,26 +76,28 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
     case 'flow': {
       // The nodes that can stand at each step, given a chain of direct data connections up to it.
       const [first, ...rest] = check.steps;
-      let at = graph.nodes.filter((n) => matches(n, first));
+      let at = graph.nodes.filter((n) => matches(graph, n, first));
       for (const step of rest) {
-        const next = check.loose ? downstream(graph, at) : at.flatMap((n) => graph.dataSuccessors(n.node.id));
-        at = [...new Set(next)].filter((n) => matches(n, step));
+        const { through } = check;
+        const outside = through && ((n: GraphNode) => !matches(graph, n, through) && !matches(graph, n, step));
+        const next = check.loose ? downstream(graph, at, outside) : at.flatMap((n) => graph.dataSuccessors(n.node.id));
+        at = [...new Set(next)].filter((n) => matches(graph, n, step));
       }
       return at.length > 0;
     }
     case 'no-path': {
-      const blocked = (n: GraphNode) => matches(n, check.except);
-      const from = graph.nodes.filter((n) => matches(n, check.from) && !blocked(n));
-      return !downstream(graph, from, blocked).some((n) => matches(n, check.to));
+      const blocked = (n: GraphNode) => matches(graph, n, check.except);
+      const from = graph.nodes.filter((n) => matches(graph, n, check.from) && !blocked(n));
+      return !downstream(graph, from, blocked).some((n) => matches(graph, n, check.to));
     }
     case 'each-linked': {
-      const nodes = graph.nodes.filter((n) => check.types.includes(n.def.type));
+      const nodes = graph.nodes.filter((n) => matches(graph, n, check));
       return nodes.length > 0 && nodes.every((n) => graph.edges.some(
         (e) => (e.target === n && !!check.from?.includes(e.source.def.type)) || (e.source === n && !!check.to?.includes(e.target.def.type)),
       ));
     }
     case 'idempotent':
-      return graph.ofType('serverless-compute')
+      return [...graph.ofType('serverless-compute'), ...graph.ofType('databricks-compute')]
         .filter((n) => graph.dataSuccessors(n.node.id).some((s) => s.def.type === 'delta-lake'))
         .every((n) => {
           if (n.props.writeMode !== 'append') return true;

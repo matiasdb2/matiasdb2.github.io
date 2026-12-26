@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { Check, Lightbulb, Star, X } from 'lucide-react';
 import type { Level, LevelResult } from '../../types/story';
-import { useLocale, type MessageKey } from '../../i18n';
+import { useLocale, type Locale, type MessageKey } from '../../i18n';
 import { say } from './text';
+
+/** US$1,000 in English and US$1.000 in Spanish, as the level texts write it. */
+const dollars = (n: number, locale: Locale) => `US$${Math.round(n).toLocaleString(locale === 'es' ? 'es-AR' : 'en-US')}`;
 
 /**
  * The level's goals and bonus objectives. Goals show met or not met only after a submission;
  * until then the list is a checklist to work from. Hints are per goal, one tier at a time, for
- * the first goal the current design does not meet (`firstUnmet`, checked live).
+ * the first goal the current design does not meet (`firstUnmet`, checked live). A level with a budget
+ * also shows the current estimated cost (`cost`, US$ a month).
  */
-export function GoalsPanel({ level, result, firstUnmet }: { level: Level; result: LevelResult | null; firstUnmet: string | null }) {
+export function GoalsPanel({ level, result, firstUnmet, cost }: { level: Level; result: LevelResult | null; firstUnmet: string | null; cost: number }) {
   const { locale, t } = useLocale();
   const [tiers, setTiers] = useState<Record<string, number>>({});
   // `none`: a hint was asked for while every goal looked met.
@@ -29,6 +33,12 @@ export function GoalsPanel({ level, result, firstUnmet }: { level: Level; result
     <div lang={locale} className="p-4" data-testid="story-goals">
       <h2 className="font-pixel text-[11px] leading-relaxed text-heading">{t('story.goals')}</h2>
       <p className="mt-1 text-[12.5px] text-muted">{t('story.goalsNote')}</p>
+      {level.budgetUSD !== undefined && (
+        <div className="mt-3 rounded-control border border-line bg-raised px-3 py-2 text-[13px] tabular-nums" data-testid="story-budget">
+          <p className="font-medium text-fg">{t('story.cost', { cost: dollars(cost, locale) })}</p>
+          <p className="mt-0.5 text-soft">{t('story.budget', { budget: dollars(level.budgetUSD, locale) })}</p>
+        </div>
+      )}
       <ul className="mt-3 space-y-2">
         {level.goals.map((g) => {
           const met = status(g.id);

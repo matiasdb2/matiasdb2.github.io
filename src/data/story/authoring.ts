@@ -34,7 +34,7 @@ export const ADF_ONCE: StoryCheck = { kind: 'setting', types: ['adf'], condition
 export const COMPUTE_SHORT: StoryCheck = { kind: 'setting', types: ['serverless-compute'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true };
 
 /** Components that read one table and write the next. */
-export const STEP_TYPES = ['serverless-compute', 'lakeflow-pipelines'];
+export const STEP_TYPES = ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'];
 /** Continuous mode ignores the hours and runs all day. */
 export const STEPS_SHORT: StoryCheck = {
   kind: 'all',

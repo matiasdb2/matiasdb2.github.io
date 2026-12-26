@@ -113,6 +113,7 @@ describe('story checks', () => {
     expect(check(safe, loads('append', [['lake', 'step']]))).toBe(false);
     expect(check(safe, loads('append', [['lake', 'loader'], ['loader', 'step']]))).toBe(true);
     expect(check(safe, loads('append', [['lake', 'loader'], ['loader', 'step'], ['lake', 'step']]))).toBe(false);
+    expect(check(safe, design([['lake', 'adls'], ['step', 'databricks-compute', { writeMode: 'append' }], ['table', 'delta-lake']], [['lake', 'step'], ['step', 'table']]))).toBe(false);
   });
 
   it('flow can allow other components in between, and no-path finds a route that avoids one', () => {

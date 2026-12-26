@@ -22,6 +22,10 @@ export type FindingLevel = 'recommendation' | 'warning' | 'error';
 export interface NodeMatch {
   types: string[];
   where?: PropertyCondition;
+  /** Some arrow, as drawn, comes from a node like this one (a job that starts it, for example). */
+  linkedFrom?: NodeMatch;
+  /** No arrow, as drawn, comes from a node like this one. */
+  notLinkedFrom?: NodeMatch;
 }
 
 /** What a goal checks. Reuses the Free Mode check formats, plus a few story-only kinds. */
@@ -36,14 +40,17 @@ export type StoryCheck =
   | { kind: 'count'; types: string[]; min?: number; max?: number }
   /** A setting on a component type: on some node of these types, or on every one (`every`). Fails when none exist. */
   | { kind: 'setting'; types: string[]; condition: PropertyCondition; every?: boolean }
-  /** Data flows through these steps in this order, each one connected directly to the next, or with other components in between (`loose`). */
-  | { kind: 'flow'; steps: NodeMatch[]; loose?: boolean }
+  /**
+   * Data flows through these steps in this order, each one connected directly to the next, or with other
+   * components in between (`loose`; `through` limits which ones). A step given as a list accepts any of them.
+   */
+  | { kind: 'flow'; steps: (NodeMatch | NodeMatch[])[]; loose?: boolean; through?: NodeMatch[] }
   /** No data path leads from `from` to `to` without going through `except`. Passes when there is no path at all. */
   | { kind: 'no-path'; from: NodeMatch; to: NodeMatch; except: NodeMatch }
-  /** Every node of these types has a connection, as drawn, from one of `from` or to one of `to`. Fails when none exist. */
-  | { kind: 'each-linked'; types: string[]; from?: string[]; to?: string[] }
+  /** Every node of these types (that meets `where`) has a connection, as drawn, from one of `from` or to one of `to`. Fails when none exist. */
+  | { kind: 'each-linked'; types: string[]; where?: PropertyCondition; from?: string[]; to?: string[] }
   /**
-   * Every Serverless Compute step that writes a Delta table can run twice: it overwrites or merges, or
+   * Every compute step, serverless or classic, that writes a Delta table can run twice: it overwrites or merges, or
    * it appends only what Auto Loader hands over (each file once). Pipelines keep track by themselves.
    */
   | { kind: 'idempotent' }
