@@ -43,7 +43,7 @@ export const en = {
   'story.play': 'Play',
   'story.replay': 'Play again',
   'story.best': 'Best: {grade} · {score}/100',
-  'story.notYet': 'Chapters 3 to 7 are not available yet.',
+  'story.notYet': 'Chapters 4 to 7 are not available yet.',
   'story.rank': 'Rank',
   'story.player': 'Player name',
   'story.export': 'Export save',

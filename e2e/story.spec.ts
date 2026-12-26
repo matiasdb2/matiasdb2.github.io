@@ -182,3 +182,32 @@ test('Chapter 2: the Layer setting appears in Story Mode, shows on the canvas, a
   await expect(page.getByLabel(/^Medallion layers/)).toBeVisible();
   await expect(page.getByLabel('Layer', { exact: true })).toHaveCount(0);
 });
+
+test('Chapter 3: a pipeline with a quality rule replaces the Clean step and level 11 can be won', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('as.story.save')) return;
+    const levels = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L10', levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await expect(page.getByTestId('story-rank')).toHaveText('Trainee');
+  await page.getByRole('link', { name: /^Play: Minus three hundred thousand/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+
+  const nodes = page.getByTestId('canvas-node');
+  const named = (name: string) => nodes.filter({ has: page.getByText(name, { exact: true }) });
+  await named('Clean').click();
+  await page.getByRole('button', { name: 'Remove component' }).click();
+  await page.getByLabel('Component library').getByRole('button', { name: 'Add Lakeflow Declarative Pipelines' }).click();
+  await page.getByLabel('Display name').fill('Checker');
+  await page.getByLabel('When a row breaks a rule').selectOption('drop');
+  await page.getByLabel(/^Running hours per day/).fill('1');
+  for (const [from, to] of [['Raw data', 'Checker'], ['Checker', 'Clean data'], ['Daily job', 'Checker']]) {
+    await named(from).click();
+    await page.getByRole('button', { name: 'Connect to…' }).click();
+    await named(to).click();
+  }
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  await expect(page.getByTestId('story-result')).toContainText('Grade S');
+});

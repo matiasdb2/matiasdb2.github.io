@@ -76,7 +76,8 @@ export const storageComponents: ComponentDefinition[] = [
         { value: 'bronze', label: 'Bronze', hint: 'Raw data, as it arrived' },
         { value: 'silver', label: 'Silver', hint: 'Cleaned, typed, no duplicates' },
         { value: 'gold', label: 'Gold', hint: 'Ready to answer a business question' },
-      ], help: 'What this box holds. Each layer is built from the one before it. One box can stand for several tables of the same layer.' },
+        { value: 'quarantine', label: 'Quarantine', hint: 'Rows that broke a rule, kept for review' },
+      ], help: 'What this box holds. Silver is built from Bronze, and Gold from Silver. Quarantine holds the rows that a rule rejected. One box can stand for several tables of the same layer.' },
       { key: 'tableType', label: 'Table type', type: 'select', default: 'managed', affects: ['validation'], options: [
         { value: 'managed', label: 'Managed tables', hint: 'Unity Catalog owns layout and deletion' },
         { value: 'external', label: 'External tables', hint: 'You own the path; files stay when dropped' },

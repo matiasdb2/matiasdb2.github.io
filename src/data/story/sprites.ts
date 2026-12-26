@@ -100,6 +100,28 @@ export const SPRITES: Record<string, Sprite> = {
       '..uvvvuupwwwwp..',
     ],
   },
+  // Long copper hair, headset with a microphone, green hoodie, phone in hand.
+  vale: {
+    palette: { ...FACE, s: '#f0c8a0', d: '#d3a077', h: '#b5532a', H: '#8f3d1c', o: '#2f3640', c: '#4c9a5b', C: '#377544', w: '#f4f4f4', p: '#22303c', q: '#7fd0ff' },
+    rows: [
+      '................',
+      '.....oooooo.....',
+      '....ohhhhhho....',
+      '...ohhhhhhhho...',
+      '...hhhssssshhh..',
+      '..ohhsssssssho..',
+      '..ohsesssesshoo.',
+      '..ohsssssssshoo.',
+      '..hhsssmmmssoh..',
+      '..hHhdsssssoHh..',
+      '..hHh.dddd.hHh..',
+      '..hccccwwcccch..',
+      '..ccccCwwCcccc..',
+      '..cccccCCccppp..',
+      '..cccccccccpqp..',
+      '..cccccccccpqp..',
+    ],
+  },
 };
 
 export interface SpriteRect {

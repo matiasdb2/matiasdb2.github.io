@@ -71,7 +71,7 @@ function LevelMap() {
     <main id="main" lang={locale} className="mx-auto max-w-4xl px-5 py-10 sm:py-14" data-testid="story-map">
       <div className="flex flex-wrap items-end gap-5">
         <div className="flex -space-x-2" aria-hidden>
-          {['ada', 'nico', 'marta', 'rulo'].map((c) => <div key={c} className="rounded-control border border-line bg-raised p-1"><PixelSprite id={c} size={44} /></div>)}
+          {['ada', 'nico', 'marta', 'rulo', 'vale'].map((c) => <div key={c} className="rounded-control border border-line bg-raised p-1"><PixelSprite id={c} size={44} /></div>)}
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="font-pixel text-[20px] leading-relaxed text-heading sm:text-[24px]">{t('story.title')}</h1>

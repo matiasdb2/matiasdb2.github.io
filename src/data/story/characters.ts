@@ -11,6 +11,7 @@ export const CHARACTERS: Record<string, StoryCharacter> = {
   ada: { id: 'ada', name: 'Ada Delta', role: { en: 'Data engineer', es: 'Ingeniera de datos' } },
   nico: { id: 'nico', name: 'Nico', role: { en: "Owner, Nico's Bikes", es: "Dueño de Nico's Bikes" } },
   marta: { id: 'marta', name: 'Marta Ríos', role: { en: 'Accountant', es: 'Contadora' } },
+  vale: { id: 'vale', name: 'Vale', role: { en: 'Runs the online shop', es: 'Maneja la tienda online' } },
   rulo: { id: 'rulo', name: 'Rulo', role: { en: 'Warehouse keeper', es: 'Encargado del depósito' } },
 };
 

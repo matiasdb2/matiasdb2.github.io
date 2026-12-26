@@ -41,7 +41,7 @@ export const es: Record<MessageKey, string> = {
   'story.play': 'Jugar',
   'story.replay': 'Jugar de nuevo',
   'story.best': 'Mejor: {grade} · {score}/100',
-  'story.notYet': 'Los capítulos 3 a 7 todavía no están disponibles.',
+  'story.notYet': 'Los capítulos 4 a 7 todavía no están disponibles.',
   'story.rank': 'Rango',
   'story.player': 'Nombre',
   'story.export': 'Exportar partida',

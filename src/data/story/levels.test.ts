@@ -99,6 +99,94 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     expect(score('L07', (a) => link(a, 'raw', 'summarise')).failedGoals).toEqual(['gold']);
   });
 
+  it('Chapter 3: a rule that only warns, or a second way in, does not stop bad rows', () => {
+    expect(score('L11', (a) => { node(a, 'check').props.expectations = false; }).failedGoals).toEqual(['gate']);
+    expect(score('L11', (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'load')), id: 'side' });
+      for (const [x, y] of [['raw', 'side'], ['side', 'cleaned'], ['job', 'side']]) link(a, x, y);
+    }).failedGoals).toEqual(['gate']);
+    expect(score('L11', (a) => { node(a, 'check').props.expectationAction = 'fail'; }).failedGoals).toEqual(['gate']);
+    expect(score('L11', (a) => Object.assign(node(a, 'check').props, { serverless: false, edition: 'core' })).failedGoals).toEqual(['gate']);
+  });
+
+  const extra = (a: Architecture, id: string, like: string, props: Record<string, string | number | boolean> = {}) => {
+    const copy = structuredClone(node(a, like));
+    a.nodes.push({ ...copy, id, props: { ...copy.props, ...props } });
+  };
+  const links = (a: Architecture, ...pairs: [string, string][]) => pairs.forEach(([x, y]) => link(a, x, y));
+
+  it('Chapter 3: no route around the rules passes', () => {
+    const routes: Record<string, (a: Architecture) => void> = {
+      'the totals also read raw data': (a) => links(a, ['raw', 'summarise']),
+      'a second pipeline that only warns': (a) => { extra(a, 'side', 'check', { expectationAction: 'warn' }); links(a, ['raw', 'side'], ['side', 'cleaned'], ['job', 'side']); },
+      'files straight into the clean table': (a) => { extra(a, 'side', 'load', { writeMode: 'merge' }); links(a, ['lake', 'side'], ['side', 'cleaned'], ['job', 'side']); },
+      'through a table with no layer': (a) => { extra(a, 'side', 'load', { writeMode: 'overwrite' }); extra(a, 'loose', 'raw', { layer: 'all' }); links(a, ['raw', 'side'], ['side', 'loose'], ['loose', 'summarise'], ['job', 'side']); },
+      'table to table': (a) => links(a, ['raw', 'cleaned']),
+    };
+    for (const id of ['L11', 'L12', 'L13', 'L14', 'L15']) {
+      for (const [name, route] of Object.entries(routes)) expect(score(id, route).status, `${id}: ${name}`).toBe('failed');
+    }
+  });
+
+  it('Chapter 3: cleaning in one more step is accepted', () => {
+    const before = (a: Architecture) => {
+      extra(a, 'tidy', 'summarise', { writeMode: 'overwrite' });
+      extra(a, 'working', 'raw', { layer: 'all' });
+      a.edges = a.edges.filter((e) => !(e.source === 'raw' && e.target === 'check'));
+      links(a, ['raw', 'tidy'], ['tidy', 'working'], ['working', 'check'], ['job', 'tidy']);
+    };
+    for (const id of ['L11', 'L12', 'L13']) expect(score(id, before), id).toMatchObject({ grade: 'S' });
+  });
+
+  it('Chapter 3: every step that writes the clean table has to merge', () => {
+    const r = score('L13', (a) => { extra(a, 'side', 'check', { writeMode: 'append' }); links(a, ['raw', 'side'], ['side', 'cleaned'], ['job', 'side']); });
+    expect(r.failedGoals).toEqual(['merge']);
+  });
+
+  it('Chapter 3: overwriting with only the new data fails, and so does a way into the raw table that avoids Auto Loader', () => {
+    for (const id of ['L14', 'L15']) {
+      for (const step of ['load', 'summarise']) expect(score(id, (a) => { node(a, step).props.writeMode = 'overwrite'; }).failedGoals, id).toEqual(['keeps-rows']);
+      expect(score(id, (a) => link(a, 'lake', 'raw')).failedGoals, id).toEqual(['new-files']);
+    }
+  });
+
+  it('Chapter 3: running without stopping is not a short run', () => {
+    expect(score('L11', (a) => { node(a, 'job').props.trigger = 'continuous'; }).grade).not.toBe('S');
+    expect(score('L11', (a) => { node(a, 'check').props.mode = 'continuous'; }).grade).not.toBe('S');
+  });
+
+  it('level 15 accepts Data Factory for the fetch', () => {
+    const r = score('L15', (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'lake')), id: 'copy', type: 'adf', props: {} });
+      a.edges = a.edges.filter((e) => e.source !== 'supplier');
+      links(a, ['supplier', 'copy'], ['copy', 'lake']);
+    });
+    expect(r).toMatchObject({ grade: 'S' });
+  });
+
+  it('Chapter 3: rejected rows must not feed the totals', () => {
+    expect(score('L12', (a) => link(a, 'rejected', 'totals')).failedGoals).toEqual(['quarantine']);
+    expect(score('L12', (a) => link(a, 'rejected', 'summarise')).failedGoals).toEqual(['quarantine']);
+  });
+
+  it('Chapter 3: Append without Auto Loader is not safe, and reading all the files as well is not incremental', () => {
+    expect(score('L13', (a) => { node(a, 'load').props.writeMode = 'append'; }).failedGoals).toEqual(['runs-alone']);
+    expect(score('L14', (a) => link(a, 'lake', 'load')).failedGoals).toContain('new-files');
+  });
+
+  it('Chapter 3: pipelines may do every step', () => {
+    for (const id of ['L13', 'L14', 'L15']) {
+      const r = score(id, (a) => {
+        for (const step of ['load', 'summarise']) {
+          const n = node(a, step);
+          n.type = 'lakeflow-pipelines';
+          n.props = { ...structuredClone(node(a, 'check').props), writeMode: 'append' };
+        }
+      });
+      expect(r, id).toMatchObject({ status: 'passed', grade: 'S' });
+    }
+  });
+
   it('level 3 needs the file exports to stay connected', () => {
     expect(score('L03', (a) => { a.edges = a.edges.filter((e) => e.source !== 'till'); }).failedGoals).toEqual(['exports']);
   });
@@ -155,7 +243,7 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 });
 
-describe('Chapter 2 can be won in the editor by doing what the last hints say', () => {
+describe('Chapters 2 and 3 can be won in the editor by doing what the last hints say', () => {
   /** Plays a level through the store the canvas uses. New components keep their default settings until set. */
   const play = (id: string) => {
     const store = createArchitectureStore(structuredClone(getLevel(id)!.start!));
@@ -167,7 +255,9 @@ describe('Chapter 2 can be won in the editor by doing what the last hints say', 
         return s().arch.nodes.find((n) => !before.has(n.id))!.id;
       },
       connect: (...path: string[]) => path.slice(1).forEach((to, i) => s().connect(path[i], to)),
-      set: (node: string, key: string, value: string | number) => s().setNodeProp(node, key, value),
+      remove: (node: string) => s().removeNodes([node]),
+      disconnect: (from: string, to: string) => s().removeEdges(s().arch.edges.filter((e) => e.source === from && e.target === to).map((e) => e.id)),
+      set: (node: string, key: string, value: string | number | boolean) => s().setNodeProp(node, key, value),
       result: () => scoreLevel(getLevel(id)!, s().arch),
     };
   };
@@ -222,6 +312,68 @@ describe('Chapter 2 can be won in the editor by doing what the last hints say', 
       g.set(step, 'hoursPerDay', 1);
       from = table;
     }
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L11', () => {
+    const g = play('L11');
+    g.remove('clean');
+    const pipe = g.add('lakeflow-pipelines');
+    g.connect('raw', pipe, 'cleaned');
+    g.set(pipe, 'expectationAction', 'drop');
+    g.connect('job', pipe);
+    g.set(pipe, 'hoursPerDay', 1);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L12', () => {
+    const g = play('L12');
+    g.set('check', 'expectationAction', 'quarantine');
+    const table = g.add('delta-lake');
+    g.set(table, 'layer', 'quarantine');
+    g.connect('check', table);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L13', () => {
+    const g = play('L13');
+    g.set('check', 'writeMode', 'merge');
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L14', () => {
+    const g = play('L14');
+    g.disconnect('lake', 'load');
+    const loader = g.add('auto-loader');
+    g.connect('lake', loader, 'load');
+    g.set('cleaned', 'changeDataFeed', true);
+    g.set('load', 'writeMode', 'append');
+    g.set('summarise', 'writeMode', 'merge');
+    for (const step of ['load', 'summarise']) g.set(step, 'hoursPerDay', 1);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L15', () => {
+    const g = play('L15');
+    g.connect('supplier', 'lake');
+    const [loader, load, bronze] = [g.add('auto-loader'), g.add('serverless-compute'), g.add('delta-lake')];
+    g.set(bronze, 'layer', 'bronze');
+    g.connect('lake', loader, load, bronze);
+    const [pipe, silver, rejected] = [g.add('lakeflow-pipelines'), g.add('delta-lake'), g.add('delta-lake')];
+    g.set(silver, 'layer', 'silver');
+    g.set(rejected, 'layer', 'quarantine');
+    g.connect(bronze, pipe, silver);
+    g.connect(pipe, rejected);
+    g.set(pipe, 'expectationAction', 'quarantine');
+    g.set(pipe, 'writeMode', 'merge');
+    const [sum, gold] = [g.add('serverless-compute'), g.add('delta-lake')];
+    g.set(gold, 'layer', 'gold');
+    g.connect(silver, sum, gold);
+    g.set(silver, 'changeDataFeed', true);
+    g.set(sum, 'writeMode', 'merge');
+    const job = g.add('lakeflow-jobs');
+    g.set(job, 'jobs', 1);
+    for (const step of [load, pipe, sum]) { g.connect(job, step); g.set(step, 'hoursPerDay', 1); }
     expect(g.result()).toMatchObject(top);
   });
 });

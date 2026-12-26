@@ -105,6 +105,27 @@ describe('story checks', () => {
     expect(check({ kind: 'each-linked', types: ['source-rest-api'], to: ['adf'] }, twoFiles(true))).toBe(false);
   });
 
+  it('idempotent allows Append only when every input is Auto Loader', () => {
+    const loads = (writeMode: string, links: [string, string][]) =>
+      design([['lake', 'adls'], ['loader', 'auto-loader'], ['step', 'serverless-compute', { writeMode }], ['table', 'delta-lake']], [...links, ['step', 'table']]);
+    const safe: StoryCheck = { kind: 'idempotent' };
+    expect(check(safe, loads('overwrite', [['lake', 'step']]))).toBe(true);
+    expect(check(safe, loads('append', [['lake', 'step']]))).toBe(false);
+    expect(check(safe, loads('append', [['lake', 'loader'], ['loader', 'step']]))).toBe(true);
+    expect(check(safe, loads('append', [['lake', 'loader'], ['loader', 'step'], ['lake', 'step']]))).toBe(false);
+  });
+
+  it('flow can allow other components in between, and no-path finds a route that avoids one', () => {
+    const t = (...types: string[]) => ({ types });
+    const through = design([['lake', 'adls'], ['loader', 'auto-loader'], ['step', 'serverless-compute'], ['table', 'delta-lake']], [['lake', 'loader'], ['loader', 'step'], ['step', 'table']]);
+    const around = design([['lake', 'adls'], ['loader', 'auto-loader'], ['step', 'serverless-compute'], ['table', 'delta-lake']], [['lake', 'loader'], ['loader', 'step'], ['step', 'table'], ['lake', 'step']]);
+    expect(check({ kind: 'flow', steps: [t('adls'), t('delta-lake')] }, through)).toBe(false);
+    expect(check({ kind: 'flow', loose: true, steps: [t('adls'), t('delta-lake')] }, through)).toBe(true);
+    const only: StoryCheck = { kind: 'no-path', from: t('adls'), to: t('delta-lake'), except: t('auto-loader') };
+    expect(check(only, through)).toBe(true);
+    expect(check(only, around)).toBe(false);
+  });
+
   it('count respects min and max', () => {
     const a = twoFiles(true);
     expect(check({ kind: 'count', types: ['source-sftp'], min: 2, max: 2 }, a)).toBe(true);
