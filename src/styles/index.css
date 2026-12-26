@@ -164,6 +164,13 @@ footer {
     transition: none !important;
   }
 }
+/* The same, when Reduce is chosen in Settings (src/motion.ts). */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
 
 /* React Flow theming */
 .react-flow {
@@ -261,6 +268,10 @@ dialog.snake .pad {
     opacity: 1;
     transform: none;
   }
+}
+[data-motion='reduce'] .reveal.reveal-pending:not(.is-visible) {
+  opacity: 1;
+  transform: none;
 }
 
 /* Slow drift for the floating cards next to the hero diagram. */
