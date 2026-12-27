@@ -450,6 +450,101 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     expect(met(change({ ingestGBPerDay: 5, retentionDays: 90 }), 'budget')).toBe(false);
   });
 
+  const setOn = (id: string, on: string, props: Record<string, string | number | boolean>) => score(id, (a) => { Object.assign(node(a, on).props, props); });
+
+  it('level 31: tags do not reach serverless compute, and the cluster is over the budget even with a tag', () => {
+    expect(setOn('L31', 'daily', { costAttribution: 'none' }).failedGoals).toEqual(['whose-cost']);
+    const kept = (costAttribution: string) => {
+      const a = structuredClone(getLevel('L31')!.start!);
+      for (const id of ['daily', 'orders']) node(a, id).props.costAttribution = 'usage-policy';
+      for (const id of ['warehouse', 'mystery']) node(a, id).props.costAttribution = 'tags';
+      node(a, 'mystery').props.costAttribution = costAttribution;
+      return scoreLevel(getLevel('L31')!, a);
+    };
+    expect(kept('none').failedGoals).toEqual(['whose-cost']);
+    expect(kept('tags').status).toBe('passed');
+    expect(met(kept('tags'), 'budget')).toBe(false);
+  });
+
+  it('level 31: a pipeline on classic compute takes custom tags, not a usage policy', () => {
+    const classic = (costAttribution: string) => score('L31', (a) => {
+      Object.assign(node(a, 'daily').props, { serverless: false, costAttribution });
+    });
+    expect(classic('tags').failedGoals).toEqual([]);
+    expect(classic('usage-policy').failedGoals).toEqual(['whose-cost']);
+  });
+
+  it('level 32: ABAC policies hide columns too, and deleting a table or the screen is no way out', () => {
+    expect(score('L32', (a) => { Object.assign(node(a, 'catalog').props, { columnMasks: false, abacPolicies: true }); })).toMatchObject({ status: 'passed', grade: 'S' });
+    expect(setOn('L32', 'catalog', { columnMasks: false }).failedGoals).toEqual(['masked']);
+    expect(score('L32', (a) => unlink(a, 'catalog', 'customers')).failedGoals).toContain('masked');
+    expect(setOn('L32', 'lake', { directAccess: 'broad' }).failedGoals).toEqual(['side-door']);
+    for (const id of ['customers', 'screen', 'warehouse']) expect(score('L32', (a) => drop(a, id)).failedGoals, id).toContain('still-runs');
+  });
+
+  it('level 33: zone copies and an untested or missing second region are not enough, and two active regions cost points', () => {
+    expect(setOn('L33', 'lake', { redundancy: 'RA-GRS' })).toMatchObject({ status: 'passed', grade: 'S' });
+    expect(setOn('L33', 'workspace', { drPattern: 'none' }).failedGoals).toEqual(['second-region']);
+    expect(setOn('L33', 'lake', { softDelete: false }).failedGoals).toEqual(['undo']);
+    for (const id of ['totals', 'rejected']) expect(setOn('L33', id, { timeTravelDays: 0 }).failedGoals, id).toEqual(['undo']);
+    // Time travel does not work on a table with column masks, so Customers is not asked for it.
+    expect(setOn('L33', 'customers', { timeTravelDays: 0 })).toMatchObject({ status: 'passed', grade: 'S' });
+    expect(met(setOn('L33', 'workspace', { failoverTested: false }), 'rehearsed')).toBe(false);
+    const active = setOn('L33', 'workspace', { drPattern: 'active' });
+    expect(active.status).toBe('passed');
+    expect(met(active, 'one-at-a-time')).toBe(false);
+  });
+
+  it('level 34: every part of the private path is needed, and the default sizes are over the budget', () => {
+    expect(setOn('L34', 'lake', { storagePublicAccess: 'enabled' }).failedGoals).toEqual(['closed']);
+    const gaps: Record<string, string | number | boolean>[] = [{ status: 'pending' }, { privateDns: false }, { storageSubresources: 'dfs' }, { endpoints: 1 }];
+    for (const props of gaps) expect(setOn('L34', 'door', props).failedGoals, JSON.stringify(props)).toEqual(['closed']);
+    expect(score('L34', (a) => unlink(a, 'door', 'lake')).failedGoals).toEqual(['closed']);
+    expect(setOn('L34', 'ncc', { privateEndpoints: 1 }).failedGoals).toEqual(['serverless-inside']);
+    expect(met(setOn('L34', 'ncc', { egressPolicy: 'full' }), 'known-addresses')).toBe(false);
+    expect(met(setOn('L34', 'door', { endpoints: 6, dataProcessedTB: 10 }), 'budget')).toBe(false);
+  });
+
+  it('levels 32 to 34: the fixes of the earlier levels cannot be undone', () => {
+    const undone: [string, string, Record<string, string | number | boolean>][] = [
+      ['L32', 'daily', { costAttribution: 'none' }],
+      ['L33', 'warehouse', { costAttribution: 'none' }],
+      ['L33', 'catalog', { columnMasks: false }],
+      ['L33', 'screen', { sharing: 'publisher' }],
+      ['L33', 'lake', { directAccess: 'broad' }],
+      ['L34', 'catalog', { columnMasks: false }],
+      ['L34', 'lake', { softDelete: false }],
+      ['L34', 'lake', { redundancy: 'LRS' }],
+      ['L34', 'workspace', { drPattern: 'none' }],
+    ];
+    for (const [id, on, props] of undone) expect(setOn(id, on, props).failedGoals, `${id} ${on} ${JSON.stringify(props)}`).toEqual(['still-runs']);
+    for (const id of ['L31', 'L32', 'L33', 'L34', 'L35']) {
+      for (const gone of ['workspace', 'catalog', 'rejected']) expect(score(id, (a) => drop(a, gone)).failedGoals, `${id} ${gone}`).toContain('still-runs');
+    }
+  });
+
+  it('chapter 7: rows that break a rule still go to their own table', () => {
+    for (const id of ['L31', 'L32', 'L33', 'L34', 'L35']) for (const expectationAction of ['warn', 'drop']) expect(setOn(id, 'daily', { expectationAction }).failedGoals, `${id} ${expectationAction}`).toEqual(['still-runs']);
+  });
+
+  it('level 34: another service may have its own private endpoint, and two active regions cost points', () => {
+    const second = (to: string) => score('L34', (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'door')), id: 'door-2' });
+      Object.assign(node(a, 'door-2').props, { endpoints: 1 });
+      link(a, 'door-2', to);
+    });
+    expect(second('vault').failedGoals).toEqual([]);
+    expect(second('lake').failedGoals).toEqual(['closed']);
+    expect(met(setOn('L34', 'workspace', { drPattern: 'active' }), 'budget')).toBe(false);
+  });
+
+  it('level 35: a warehouse that never stops, or a second active region, costs points', () => {
+    expect(met(setOn('L35', 'warehouse', { autoStopMinutes: 0 }), 'budget')).toBe(false);
+    expect(met(setOn('L35', 'workspace', { drPattern: 'active' }), 'budget')).toBe(false);
+    expect(met(setOn('L35', 'warehouse', { hoursPerDay: 24, daysPerMonth: 30, autoStopMinutes: 0 }), 'budget')).toBe(false);
+    expect(setOn('L35', 'catalog', { columnMasks: false }).failedGoals).toEqual(['customers-hidden']);
+  });
+
   it('level 3 needs the file exports to stay connected', () => {
     expect(score('L03', (a) => { a.edges = a.edges.filter((e) => e.source !== 'till'); }).failedGoals).toEqual(['exports']);
   });
@@ -506,7 +601,7 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 });
 
-describe('Chapters 2 to 6 can be won in the editor by doing what the last hints say', () => {
+describe('Chapters 2 to 7 can be won in the editor by doing what the last hints say', () => {
   /** Plays a level through the store the canvas uses. New components keep their default settings until set. */
   const play = (id: string) => {
     const store = createArchitectureStore(structuredClone(getLevel(id)!.start!));
@@ -794,6 +889,75 @@ describe('Chapters 2 to 6 can be won in the editor by doing what the last hints 
     g.set(monitor, 'ingestGBPerDay', 0.5);
     g.set(monitor, 'retentionDays', 31);
     g.set('catalog', 'dataQualityMonitoring', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  /** Chapter 7: the settings the last hints ask for, one group per goal. */
+  type Play = ReturnType<typeof play>;
+  const nameCosts = (g: Play) => {
+    g.set('daily', 'costAttribution', 'usage-policy');
+    g.set('orders', 'costAttribution', 'usage-policy');
+    g.set('warehouse', 'costAttribution', 'tags');
+  };
+  const hideCustomers = (g: Play) => {
+    g.set('catalog', 'columnMasks', true);
+    g.set('screen', 'sharing', 'viewer');
+    g.set('lake', 'directAccess', 'uc-only');
+    g.set('catalog', 'groupBasedGrants', true);
+    g.connect(g.add('entra-id'), 'workspace');
+  };
+  const makeRecoverable = (g: Play) => {
+    g.set('lake', 'softDelete', true);
+    g.set('totals', 'timeTravelDays', 7);
+    g.set('lake', 'redundancy', 'GRS');
+    g.set('workspace', 'drPattern', 'passive');
+  };
+  const closeTheDoor = (g: Play) => {
+    const [door, ncc] = [g.add('private-link'), g.add('databricks-ncc')];
+    g.connect(door, 'lake');
+    g.set('lake', 'storagePublicAccess', 'disabled');
+    g.connect(ncc, 'workspace');
+    g.set(door, 'endpoints', 2);
+    g.set(door, 'dataProcessedTB', 1);
+    g.set(ncc, 'dataProcessedTB', 1);
+    return ncc;
+  };
+
+  it('L31', () => {
+    const g = play('L31');
+    nameCosts(g);
+    g.remove('mystery');
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L32', () => {
+    const g = play('L32');
+    hideCustomers(g);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L33', () => {
+    const g = play('L33');
+    makeRecoverable(g);
+    g.set('workspace', 'failoverTested', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L34', () => {
+    const g = play('L34');
+    g.set(closeTheDoor(g), 'egressPolicy', 'restricted');
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L35', () => {
+    const g = play('L35');
+    nameCosts(g);
+    hideCustomers(g);
+    makeRecoverable(g);
+    closeTheDoor(g);
+    g.set('warehouse', 'autoStopMinutes', 10);
+    g.set('warehouse', 'hoursPerDay', 4);
+    g.set('warehouse', 'daysPerMonth', 22);
     expect(g.result()).toMatchObject(top);
   });
 });

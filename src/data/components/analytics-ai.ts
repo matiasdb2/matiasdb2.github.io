@@ -1,5 +1,5 @@
 import type { ComponentDefinition } from '../../types';
-import { AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
+import { costAttributionProp, AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
 import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
 
 export const analyticsComponents: ComponentDefinition[] = [
@@ -34,6 +34,7 @@ export const analyticsComponents: ComponentDefinition[] = [
       { key: 'hoursPerDay', label: 'Active hours per day', type: 'number', default: 10, min: 0.5, max: 24, step: 0.5, affects: ['cost'] },
       { key: 'daysPerMonth', label: 'Active days per month', type: 'number', default: 22, min: 1, max: 31, step: 1, affects: ['cost'] },
       { key: 'autoStopMinutes', label: 'Auto stop after', type: 'number', default: 10, min: 0, max: 120, step: 5, unit: 'min', affects: ['validation'], help: '0 = never stop.' },
+      costAttributionProp('tags'),
       ...AI_FUNCTION_PROPS,
     ],
     dependencies: [

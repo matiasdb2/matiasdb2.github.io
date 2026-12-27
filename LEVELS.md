@@ -2,7 +2,7 @@
 
 The level content for Story Mode, written to the schema in `PLAN.md` section 5a. Every player-facing line is given in English and in Rioplatense Spanish with voseo. Component types, capabilities and settings are the ids in `src/data/components/`. Product names stay in English in both languages.
 
-Status: Chapters 1 to 6 written. Chapter 7 follows.
+Status: All seven chapters written.
 
 ## Cast
 
@@ -13,6 +13,7 @@ Status: Chapters 1 to 6 written. Chapter 7 follows.
 | `marta` | Marta Ríos | Nico's accountant | Dry, precise, patient. Asks in numbers ("Does it add up to the cent?"). Distrusts anything she cannot check against the original. | Glasses on a chain, grey bob, cardigan, calculator |
 | `rulo` | Rulo | Runs the warehouse | Few words, practical, deadpan. Reads diagrams like comics. The nickname means "curl"; he is bald. | Shaved head, full beard, hi-vis vest, clipboard |
 | `vale` | Vale | Runs the online shop | Quick, friendly, everything is "super". Describes the shop's API as if everyone knew it. | Long red hair, headset, green top, phone |
+| `victor` | Victor Ledger | Principal Architect, retiring | Calm, short sentences. Asks one question a day and carries a folder. First named in Chapter 6. | White hair combed back, white moustache, dark suit, burgundy tie, folder under one arm |
 
 ## Chapter 1: Novice
 
@@ -3220,6 +3221,628 @@ Shared settings for the chapter:
 
 **Failed fixture:** fails `not-in-code`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`; `databricks-workspace` → `azure-monitor`; `adf` → `azure-monitor`; `terraform` → `azure-monitor`.
 
+## Chapter 7: Architect
+
+Concepts: cost attribution, access to customer data, recovery and private networking. Levels 31 to 34 introduce one idea each; level 35 combines them and ends Story Mode.
+
+Shared settings for the chapter:
+- Story-only settings: `costAttribution` ("Cost attributed with") on Serverless Compute, Classic Compute, Lakeflow Declarative Pipelines and SQL Warehouse, shown from L31; `storagePublicAccess` ("Public network access") on ADLS Gen2, shown from L34.
+- New components: `entra-id` at L32, `private-link` and `databricks-ncc` at L34.
+- The platform is the one from Chapter 6 with a Customers table and a shop screen. The code and monitoring side is not drawn; Ada says so in L31.
+- Every level has the three environments. L31, L34 and L35 have a budget, with every environment included.
+- Finishing L35 gives the Principal Architect rank, and the level map shows a closing line with a link to Free Mode.
+
+---
+
+### L31 · A man called Compute
+
+| Field | Value |
+|---|---|
+| NPC | Victor |
+| Unlocked | none |
+| Story-only settings shown | `costAttribution` |
+| Accepted extras | none |
+
+**Title:** A man called Compute · Un tal Compute
+
+**Concept:** Cost attribution: every cost has an owner · Atribución de costos: cada gasto tiene dueño
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Good morning, Ada. On the first day I ask eleven questions. After that, one a day. Today’s question: who spent this? | Buen día, Ada. El primer día hago once preguntas. Después, una por día. La de hoy: ¿quién gastó esto? |
+| intro 2 (marta) | The bill says “Compute”. I don’t know anyone called Compute. | La factura dice “Compute”. No conozco a ningún Compute. |
+| intro 3 (nico) | Maybe he works in Rosario! I haven’t met everyone yet! | ¡Capaz que trabaja en Rosario! ¡Todavía no los conozco a todos! |
+| intro 4 | There is also a cluster that reads every file, every day, and writes nothing. I would like to know what it is for. | También hay un cluster que lee todos los archivos, todos los días, y no escribe nada. Me gustaría saber para qué está. |
+| intro 5 (ada) | To make room, I left the code and the monitoring out of the drawing. They are still there. The shop screen is used Monday to Friday. The limit is US$750 a month. | Para hacer lugar, no dibujé el código ni el monitoreo. Siguen estando. La pantalla del local se usa de lunes a viernes. El límite es US$750 por mes. |
+| success 1 (rulo) | The cluster was my cousin’s. | El cluster era de mi primo. |
+| success 2 (marta) | I have sent him the bill. By registered post. | Le mandé la factura. Por carta documento. |
+| success 3 | Good. Until tomorrow. | Bien. Hasta mañana. |
+| failure (marta) | The new bill is here. Mr. Compute has been busy. | Llegó la factura nueva. El señor Compute anduvo ocupado. |
+
+**Goals**
+
+1. `whose-cost` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'not', check: { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'dbsql-warehouse', 'lakeflow-pipelines'], where: { prop: 'costAttribution', eq: 'none' } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: true }, { prop: 'costAttribution', eq: 'tags' }] } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: false }, { prop: 'costAttribution', eq: 'usage-policy' }] } }] }] } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The bill says who each compute cost belongs to | La factura dice de quién es cada gasto de cómputo |
+| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Daily pipeline y Send orders son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
+| hint 1 | Look for every component that runs code or queries, and look at its settings. | Buscá todos los componentes que corren código o consultas, y mirá su configuración. |
+| hint 2 | A tag is a label that appears on the bill next to a cost, such as “team: online shop”. It shows who spends. It does not limit how much. | Una etiqueta aparece en la factura al lado de un gasto, por ejemplo “equipo: tienda online”. Muestra quién gasta. No limita cuánto. |
+| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. Do the same on Cluster (2), or delete it. | Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse. Hacé lo mismo en Cluster (2), o borralo. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'flow', steps: [{ types: ['databricks-workspace'] }] }, { kind: 'flow', steps: [{ types: ['unity-catalog'] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
+
+3. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$750 a month or less | La plataforma cuesta US$750 por mes o menos |
+| feedback | The estimated cost has to be US$750 a month or less, with every environment included. | El costo estimado tiene que ser de US$750 por mes o menos, con todos los entornos incluidos. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | A component that reads data and writes nothing costs money and changes nothing. | Un componente que lee datos y no escribe nada cuesta plata y no cambia nada. |
+| hint 3 | Delete Cluster (2). | Borrá Cluster (2). |
+
+**Bonus**
+
+
+**Start:** 15 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; Shop files → Cluster (2); `databricks-workspace` → Cluster (2); Daily job → Cluster (2).
+
+**Reference (S):** Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Failed fixture:** fails `whose-cost`. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
+
+---
+
+### L32 · Happy birthday
+
+| Field | Value |
+|---|---|
+| NPC | Vale |
+| Unlocked | `entra-id` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Happy birthday · Feliz cumpleaños
+
+**Concept:** Access: each person sees only what their work needs · Acceso: cada persona ve solo lo que necesita para su trabajo
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | A customer called me, super confused. Rulo had phoned her to wish her a happy birthday. She doesn’t know Rulo! | Me llamó una clienta, súper confundida. Rulo la había llamado para desearle feliz cumpleaños. ¡Ella no conoce a Rulo! |
+| intro 2 (rulo) | It was on the shop screen. The date and the phone number. We talked for twenty minutes. | Estaba en la pantalla del local. La fecha y el teléfono. Hablamos veinte minutos. |
+| intro 3 (victor) | Today’s question: who else can see that screen? | La pregunta de hoy: ¿quién más puede ver esa pantalla? |
+| intro 4 (nico) | Everyone! It’s next to the coffee machine! | ¡Todos! ¡Está al lado de la máquina de café! |
+| success 1 (rulo) | Now I see little stars where the phone number was. | Ahora veo estrellitas donde estaba el teléfono. |
+| success 2 (victor) | Good. Until tomorrow. | Bien. Hasta mañana. |
+| success 3 (rulo) | She called me back. | Después me llamó ella. |
+| failure (rulo) | Tomorrow is Victor’s birthday. I have his number. | Mañana cumple años Victor. Tengo su número. |
+
+**Goals**
+
+1. `masked` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'columnMasks', eq: true }, { prop: 'abacPolicies', eq: true }] }, every: true }, { kind: 'each-linked', types: ['delta-lake'], from: ['unity-catalog'], to: ['unity-catalog'] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Phone numbers and birthdays are hidden from people who do not need them | Los teléfonos y los cumpleaños están ocultos para quien no los necesita |
+| feedback | Unity Catalog has to hide those columns with column masks, which change what a person sees in a column. ABAC policies, which apply masks by tag, also work. Unity Catalog has to be connected to every table. | Unity Catalog tiene que ocultar esas columnas con column masks, que cambian lo que una persona ve en una columna. También sirven las ABAC policies, que aplican máscaras según una etiqueta. Unity Catalog tiene que estar conectado con todas las tablas. |
+| hint 1 | Look at the component that holds the permissions of the tables. | Mirá el componente que tiene los permisos de las tablas. |
+| hint 2 | A column mask changes what a person sees in a column. The data in the table stays the same. | Una column mask cambia lo que una persona ve en una columna. Los datos de la tabla no cambian. |
+| hint 3 | On Unity Catalog, turn on Column masks. Keep its arrows to Daily totals, Customers and Rejected rows. | En Unity Catalog, activá Column masks. Dejá sus flechas hacia Daily totals, Customers y Rejected rows. |
+
+2. `own-eyes` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'setting', types: ['aibi-dashboards'], condition: { prop: 'sharing', eq: 'viewer' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The shop screen applies the permissions of the person who looks at it | La pantalla del local aplica los permisos de quien la mira |
+| feedback | Shop screen has to query the data with each viewer’s own permissions. With the publisher’s permissions, everyone sees what the person who published the screen can see, even the columns that should be hidden from them. | Shop screen tiene que consultar los datos con los permisos de cada persona que mira. Con los permisos de quien la publicó, todos ven lo mismo que puede ver esa persona, incluso las columnas que deberían estar ocultas para ellos. |
+| hint 1 | A mask depends on who asks for the data. Look at who asks when someone opens the screen. | Una máscara depende de quién pide los datos. Mirá quién los pide cuando alguien abre la pantalla. |
+| hint 2 | A dashboard can ask for the data as the person who published it, or as the person who is looking. On a shared screen, the permissions are those of the account that is signed in. | Un dashboard puede pedir los datos como la persona que lo publicó, o como la persona que lo está mirando. En una pantalla compartida, valen los permisos de la cuenta que inició sesión. |
+| hint 3 | On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions. |
+
+3. `side-door` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'setting', types: ['adls'], condition: { prop: 'directAccess', eq: 'uc-only' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Nobody can read the files without going through Unity Catalog | Nadie puede leer los archivos sin pasar por Unity Catalog |
+| feedback | Only Unity Catalog and Data Factory may have direct access to the storage. Data Factory needs it to write the supplier’s files. A person who has it can open the files and see the customers’ data without any mask. | Solo Unity Catalog y Data Factory pueden tener acceso directo al almacenamiento. Data Factory lo necesita para escribir los archivos del proveedor. Una persona que lo tenga puede abrir los archivos y ver los datos de los clientes sin ninguna máscara. |
+| hint 1 | The tables are made of files. Look at who can open those files. | Las tablas están hechas de archivos. Mirá quién puede abrir esos archivos. |
+| hint 2 | Unity Catalog’s rules work for whoever asks Databricks. They do not work for whoever opens the storage directly. | Las reglas de Unity Catalog valen para quien le pide los datos a Databricks. No valen para quien abre el almacenamiento directamente. |
+| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Shop files, poné Direct data access to the storage account en Only the Unity Catalog access connector. |
+
+4. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'flow', steps: [{ types: ['databricks-workspace'] }] }, { kind: 'flow', steps: [{ types: ['unity-catalog'] }] }] }, { kind: 'not', check: { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'dbsql-warehouse', 'lakeflow-pipelines'], where: { prop: 'costAttribution', eq: 'none' } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: true }, { prop: 'costAttribution', eq: 'tags' }] } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: false }, { prop: 'costAttribution', eq: 'usage-policy' }] } }] }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. |
+
+5. `groups` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { prop: 'groupBasedGrants', eq: true }, every: true }, { kind: 'setting', types: ['entra-id'], condition: { prop: 'scimProvisioning', eq: true }, every: true }, { kind: 'each-linked', types: ['entra-id'], from: ['databricks-workspace', 'unity-catalog'], to: ['databricks-workspace', 'unity-catalog'] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Permissions go to groups, not to people | Los permisos se dan a grupos, no a personas |
+| feedback | Unity Catalog has to give permissions only to groups. Microsoft Entra ID, the service that knows who works here, has to be connected to Databricks Workspace or to Unity Catalog and send it those groups. | Unity Catalog tiene que dar permisos solo a grupos. Microsoft Entra ID, el servicio que sabe quién trabaja acá, tiene que estar conectado con Databricks Workspace o con Unity Catalog y mandarle esos grupos. |
+| hint 1 | Think about what happens to the permissions when someone leaves the shop. | Pensá qué pasa con los permisos cuando alguien deja de trabajar en el local. |
+| hint 2 | With groups, a person who changes jobs changes group, and nobody has to edit the permissions of each table. Entra ID keeps the list of people and groups. | Con grupos, una persona que cambia de puesto cambia de grupo, y nadie tiene que cambiar los permisos de cada tabla. Entra ID guarda la lista de personas y grupos. |
+| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Grants to groups only. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Automatic group provisioning into Databricks. |
+
+**Bonus**
+
+- `rows-by-shop`: `{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'abacPolicies', eq: true }] } }`
+  - EN: Each shop sees only its own customers (Row filters).
+  - ES: Cada local ve solo sus propios clientes (Row filters).
+
+**Start:** 14 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Reference (S):** Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+**Failed fixture:** fails `own-eyes`. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+---
+
+### L33 · The Sunday question
+
+| Field | Value |
+|---|---|
+| NPC | Victor |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** The Sunday question · La pregunta del domingo
+
+**Concept:** Recovery: after a mistake or an outage, the data comes back · Recuperación: después de un error o de una caída, los datos vuelven
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Today’s question is an old one. Someone deletes everything on a Sunday. What happens on Monday? | La pregunta de hoy es vieja. Alguien borra todo un domingo. ¿Qué pasa el lunes? |
+| intro 2 (nico) | The platform comes back from the code! We did that already! | ¡La plataforma se vuelve a armar desde el código! ¡Eso ya lo hicimos! |
+| intro 3 | The platform, yes. And three years of sales? | La plataforma, sí. ¿Y los tres años de ventas? |
+| intro 4 (nico) | … | … |
+| intro 5 (marta) | I can do one day by hand, not two. That goes for a mistake, and also if the whole region goes down. But I am not paying for two platforms that run at the same time. | Puedo hacer un día a mano, dos no. Eso vale para un error, y también si se cae la región entera. Pero no voy a pagar dos plataformas funcionando al mismo tiempo. |
+| success 1 | I deleted a table on Sunday. Just to see. | El domingo borré una tabla. Para ver. |
+| success 2 (nico) | That was you?! | ¡¿Fuiste vos?! |
+| success 3 | It was back in four minutes. I wrote it down. | En cuatro minutos estaba de vuelta. Lo anoté. |
+| failure (nico) | It’s Monday. Marta has started counting by hand. Don’t talk to her. | Es lunes. Marta empezó a contar a mano. No le hables. |
+
+**Goals**
+
+1. `undo` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'softDelete', eq: true }, every: true }, { kind: 'setting', types: ['delta-lake'], condition: { any: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 7 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | What someone deletes by mistake can be brought back | Lo que alguien borra por error se puede recuperar |
+| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Shop files tiene que guardar los archivos borrados durante un tiempo. Daily totals y Rejected rows tienen que guardar al menos siete días de historial. Customers no lo necesita, porque Daily pipeline la puede armar de nuevo desde Shop files. |
+| hint 1 | There are two things to bring back: the files and the tables. Each one has its own setting. | Hay dos cosas para recuperar: los archivos y las tablas. Cada una tiene su propia opción. |
+| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Customers. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
+| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Shop files, activá Soft delete for blobs and containers. En Daily totals, poné Time-travel window en 7, y dejalo en 7 o más en Rejected rows. |
+
+2. `second-region` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'redundancy', in: ['GRS', 'RA-GRS'] }, every: true }, { kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'none' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform can start again in another region | La plataforma puede volver a arrancar en otra región |
+| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Shop files tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
+| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Shop files y de Databricks Workspace. |
+| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Customers, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
+| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Shop files, poné Redundancy en “GRS — replicated to paired region”. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'flow', steps: [{ types: ['databricks-workspace'] }] }, { kind: 'flow', steps: [{ types: ['unity-catalog'] }] }] }, { kind: 'not', check: { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'dbsql-warehouse', 'lakeflow-pipelines'], where: { prop: 'costAttribution', eq: 'none' } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: true }, { prop: 'costAttribution', eq: 'tags' }] } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: false }, { prop: 'costAttribution', eq: 'usage-policy' }] } }] }] } }, { kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'columnMasks', eq: true }, { prop: 'abacPolicies', eq: true }] }, every: true }, { kind: 'each-linked', types: ['delta-lake'], from: ['unity-catalog'], to: ['unity-catalog'] }] }, { kind: 'setting', types: ['aibi-dashboards'], condition: { prop: 'sharing', eq: 'viewer' }, every: true }, { kind: 'setting', types: ['adls'], condition: { prop: 'directAccess', eq: 'uc-only' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Shop screen, y nada de acceso directo a los archivos. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. Dejá Column masks activado, “Viewers query data with” en Each viewer’s own permissions, y Direct data access to the storage account en Only the Unity Catalog access connector. |
+
+4. `rehearsed` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['databricks-workspace'], condition: { all: [{ prop: 'drPattern', neq: 'none' }, { prop: 'failoverTested', eq: true }] }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Someone has already practised the move to the other region | Alguien ya practicó el paso a la otra región |
+| feedback | The move to the second region has to exist and be tested. A plan that nobody has tried usually fails because of something small, such as a password that was not copied. | El paso a la segunda región tiene que existir y estar probado. Un plan que nadie probó suele fallar por algo chico, como una contraseña que no se copió. |
+| hint 1 | Look at Databricks Workspace, after you choose how it recovers. | Mirá Databricks Workspace, después de elegir cómo se recupera. |
+| hint 2 | Moving the work to the other region is called a failover. | Pasar el trabajo a la otra región se llama failover. |
+| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)” and turn on Failover tested. | En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)” y activá Failover tested. |
+
+5. `one-at-a-time` · cost · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'active' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Only one of the two platforms runs at a time | Solo una de las dos plataformas funciona a la vez |
+| feedback | The second region has to wait until it is needed. Two active regions recover faster, but the shops can wait one day, and two platforms cost about twice as much. | La segunda región tiene que esperar hasta que haga falta. Dos regiones activas se recuperan más rápido, pero los locales pueden esperar un día, y dos plataformas cuestan más o menos el doble. |
+| hint 1 | Read again how long Marta can work by hand. | Volvé a leer cuánto tiempo puede trabajar a mano Marta. |
+| hint 2 | A passive region is ready but does not run. An active one runs all the time. | Una región pasiva está lista pero no funciona. Una activa funciona todo el tiempo. |
+| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+
+**Bonus**
+
+- `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+
+**Start:** 15 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+**Reference (S):** Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+**Failed fixture:** fails `second-region`. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+---
+
+### L34 · The door to the street
+
+| Field | Value |
+|---|---|
+| NPC | Victor |
+| Unlocked | `private-link`, `databricks-ncc` |
+| Story-only settings shown | `storagePublicAccess` |
+| Accepted extras | none |
+
+**Title:** The door to the street · La puerta de calle
+
+**Concept:** Private networking: the data has no public address · Red privada: los datos no tienen dirección pública
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | I am in a café two streets away. From here I can reach your storage. It asks for a password, but it answers. Today’s question: who else does it answer? | Estoy en un café a dos cuadras. Desde acá llego a tu almacenamiento. Me pide una contraseña, pero me responde. La pregunta de hoy: ¿a quién más le responde? |
+| intro 2 (nico) | Is the coffee good? | ¿Es rico el café? |
+| intro 3 (rulo) | My warehouse has one door. It doesn’t face the street. | Mi depósito tiene una sola puerta. No da a la calle. |
+| intro 4 (ada) | If I turn off the public address, our own serverless compute stays outside too. It doesn’t run in our network. In the drawing, Private Link also stands for the private connection of Data Factory. The limit is now US$800 a month. | Si apago la dirección pública, nuestro propio cómputo serverless también queda afuera. No corre en nuestra red. En el dibujo, Private Link también representa la conexión privada de Data Factory. Ahora el límite es US$800 por mes. |
+| success 1 | I went back to the café. Nothing answered. I had a second coffee. | Volví al café. No me respondió nadie. Me tomé otro café. |
+| success 2 (rulo) | Good door. | Buena puerta. |
+| failure (nico) | I asked Victor how it’s going. He ordered another coffee. | Le pregunté a Victor cómo va. Pidió otro café. |
+
+**Goals**
+
+1. `closed` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'storagePublicAccess', eq: 'disabled' }, every: true }, { kind: 'each-linked', types: ['adls'], from: ['private-link'], to: ['private-link'] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['adls'], linkedFrom: { types: ['private-link'], where: { any: [{ prop: 'status', neq: 'approved' }, { prop: 'privateDns', neq: true }, { prop: 'endpoints', lte: 1 }, { prop: 'storageSubresources', neq: 'dfs-blob' }] } } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['private-link'], where: { any: [{ prop: 'status', neq: 'approved' }, { prop: 'privateDns', neq: true }, { prop: 'endpoints', lte: 1 }, { prop: 'storageSubresources', neq: 'dfs-blob' }] }, linkedFrom: { types: ['adls'] } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The storage does not answer from the internet | El almacenamiento no responde desde internet |
+| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Shop files tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
+| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Shop files. Después buscá en Network algo que le dé una dirección privada. |
+| hint 2 | A private endpoint gives a service an address inside your own network. Then its public address can be turned off. | Un private endpoint le da a un servicio una dirección adentro de tu propia red. Después se puede apagar su dirección pública. |
+| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Shop files. Poné Private endpoints en 2. Dejá Connection status en Approved, Private DNS zones configured activado, y Storage sub-resources en dfs and blob. En Shop files, poné Public network access en Disabled. |
+
+2. `serverless-inside` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'each-linked', types: ['databricks-workspace'], from: ['databricks-ncc'], to: ['databricks-ncc'] }, { kind: 'setting', types: ['databricks-ncc'], condition: { prop: 'privateEndpoints', gte: 2 }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Serverless compute can still reach the storage | El cómputo serverless puede seguir llegando al almacenamiento |
+| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Daily pipeline, Send orders y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
+| hint 1 | Think about which of our own components are left outside once the public address is off. | Pensá cuáles de nuestros propios componentes quedan afuera cuando se apaga la dirección pública. |
+| hint 2 | Serverless compute runs in Databricks’ network, so the private endpoints of your network do not help it. It needs its own, and a Network Connectivity Configuration (NCC) creates them. | El cómputo serverless corre en la red de Databricks, así que los private endpoints de tu red no le sirven. Necesita los suyos, y los crea una Network Connectivity Configuration (NCC). |
+| hint 3 | Add Serverless NCC and connect Serverless NCC → Databricks Workspace. Keep Private endpoints at 2. | Agregá Serverless NCC y conectá Serverless NCC → Databricks Workspace. Dejá Private endpoints en 2. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'flow', steps: [{ types: ['databricks-workspace'] }] }, { kind: 'flow', steps: [{ types: ['unity-catalog'] }] }] }, { kind: 'not', check: { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'dbsql-warehouse', 'lakeflow-pipelines'], where: { prop: 'costAttribution', eq: 'none' } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: true }, { prop: 'costAttribution', eq: 'tags' }] } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: false }, { prop: 'costAttribution', eq: 'usage-policy' }] } }] }] } }, { kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'columnMasks', eq: true }, { prop: 'abacPolicies', eq: true }] }, every: true }, { kind: 'each-linked', types: ['delta-lake'], from: ['unity-catalog'], to: ['unity-catalog'] }] }, { kind: 'setting', types: ['aibi-dashboards'], condition: { prop: 'sharing', eq: 'viewer' }, every: true }, { kind: 'setting', types: ['adls'], condition: { prop: 'directAccess', eq: 'uc-only' }, every: true }, { kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'softDelete', eq: true }, every: true }, { kind: 'setting', types: ['delta-lake'], condition: { any: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 7 }] }, every: true }] }, { kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'redundancy', in: ['GRS', 'RA-GRS'] }, every: true }, { kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'none' }, every: true }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. Soft delete, the table history and the second region have to stay as they were (level 33). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Shop screen, y nada de acceso directo a los archivos. Soft delete, el historial de las tablas y la segunda región tienen que quedar como estaban (nivel 33). |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. Keep Soft delete for blobs and containers turned on, Time-travel window at 7 or more on Daily totals and Rejected rows, Redundancy on GRS, and Disaster recovery on “Passive secondary region (customer-managed)”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. Dejá Column masks activado, “Viewers query data with” en Each viewer’s own permissions, y Direct data access to the storage account en Only the Unity Catalog access connector. Dejá Soft delete for blobs and containers activado, Time-travel window en 7 o más en Daily totals y Rejected rows, Redundancy en GRS, y Disaster recovery en “Passive secondary region (customer-managed)”. |
+
+4. `known-addresses` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['databricks-ncc'], condition: { prop: 'egressPolicy', eq: 'restricted' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code can only connect to addresses that someone approved | El código solo se puede conectar con direcciones que alguien aprobó |
+| feedback | Serverless NCC has to restrict where serverless compute can connect. Without that, code that should not be there can send the customers’ data anywhere on the internet. | Serverless NCC tiene que limitar con qué se puede conectar el cómputo serverless. Sin eso, código que no debería estar ahí puede mandar los datos de los clientes a cualquier lugar de internet. |
+| hint 1 | Private endpoints control how the storage is reached. Now think about where the code can send data. Look at the settings of Serverless NCC. | Los private endpoints controlan cómo se llega al almacenamiento. Ahora pensá a dónde puede mandar datos el código. Mirá la configuración de Serverless NCC. |
+| hint 2 | A network policy is a list of the destinations that serverless compute may use, such as the supplier’s address. | Una network policy es una lista de los destinos que puede usar el cómputo serverless, como la dirección del proveedor. |
+| hint 3 | On Serverless NCC, set Serverless network policy to Restricted to approved destinations. | En Serverless NCC, poné Serverless network policy en Restricted to approved destinations. |
+
+5. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'requirement', check: { type: 'budget' } }, { kind: 'any', checks: [{ kind: 'absent', types: ['databricks-workspace'] }, { kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'active' }, every: true }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['dbsql-warehouse'] }, { kind: 'setting', types: ['dbsql-warehouse'], condition: { prop: 'autoStopMinutes', gte: 1 }, every: true }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$800 a month or less, and nothing runs when it is not needed | La plataforma cuesta US$800 por mes o menos, y nada queda prendido cuando no hace falta |
+| feedback | The estimated cost has to be US$800 a month or less, with every environment included. SQL Warehouse has to stop by itself when nobody uses it. The second region must not run all the time: the estimate does not show it, but two active regions cost about twice as much. | El costo estimado tiene que ser de US$800 por mes o menos, con todos los entornos incluidos. SQL Warehouse tiene que apagarse solo cuando nadie lo usa. La segunda región no puede funcionar todo el tiempo: la estimación no lo muestra, pero dos regiones activas cuestan más o menos el doble. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | Private endpoints are charged by the hour, and the data that goes through them by the gigabyte. | Los private endpoints se cobran por hora, y los datos que pasan por ellos, por gigabyte. |
+| hint 3 | On Private Link, set Private endpoints to 2 and Data processed per month to 1. On Serverless NCC, set Data processed per month to 1 and keep Private endpoints at 2. Keep Auto stop after at 10 on SQL Warehouse, and Disaster recovery on “Passive secondary region (customer-managed)”. | En Private Link, poné Private endpoints en 2 y Data processed per month en 1. En Serverless NCC, poné Data processed per month en 1 y dejá Private endpoints en 2. Dejá Auto stop after en 10 en SQL Warehouse, y Disaster recovery en “Passive secondary region (customer-managed)”. |
+
+**Bonus**
+
+
+**Start:** 15 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
+
+**Reference (S):** Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`; `private-link` → Shop files; `databricks-ncc` → `databricks-workspace`.
+
+**Failed fixture:** fails `serverless-inside`. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`; `private-link` → Shop files.
+
+---
+
+### L35 · The folder (boss)
+
+| Field | Value |
+|---|---|
+| NPC | Victor |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** The folder · La carpeta
+
+**Concept:** Everything from Chapter 7, together · Todo el capítulo 7, junto
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | I have no question today. I have decided. I am putting in the money: thirty shops, all on what you built. | Hoy no tengo pregunta. Ya decidí. Pongo la plata: treinta locales, todos sobre lo que armaste. |
+| intro 2 (nico) | Thirty! We have four! | ¡Treinta! ¡Tenemos cuatro! |
+| intro 3 (vale) | The next one is in Montevideo. I looked at its platform. Nobody knows who spends, everyone sees the customers, there are no copies, and it answers from the internet. It’s super complete! | El próximo está en Montevideo. Miré su plataforma. Nadie sabe quién gasta, todos ven los clientes, no hay copias y responde desde internet. ¡Es súper completa! |
+| intro 4 (rulo) | A cousin? | ¿Un primo? |
+| intro 5 (vale) | A consulting firm. | Una consultora. |
+| intro 6 (marta) | US$800 a month. The shop screen is used four hours a day, Monday to Friday. I counted. | US$800 por mes. La pantalla del local la miran cuatro horas por día, de lunes a viernes. Las conté. |
+| success 1 (marta) | I checked the numbers. It adds up. To the cent. | Revisé los números. Cierra. Al centavo. |
+| success 2 | Then I can retire. The card I left you was not mine, Ada. Look at the back. | Entonces me puedo jubilar. La tarjeta que te dejé no era mía, Ada. Mirá el dorso. |
+| success 3 (nico) | It has your name on it! Ada, Principal Architect! | ¡Tiene tu nombre! ¡Ada, Principal Architect! |
+| success 4 | And in the folder there is one page. A file server, an arrow and a storage account. It is the first thing you drew. Nico sent it to me. | Y en la carpeta hay una sola hoja. Un servidor de archivos, una flecha y un almacenamiento. Es lo primero que dibujaste. Me la mandó Nico. |
+| success 5 (nico) | I kept it! The first thing we never lost! | ¡La guardé! ¡Lo primero que no perdimos nunca! |
+| success 6 (ada) | So. What do we build next? | Bueno. ¿Qué armamos ahora? |
+| failure | Take your time. I have not closed the folder. | Tomate tu tiempo. Todavía no cerré la carpeta. |
+
+**Goals**
+
+1. `whose-cost` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'not', check: { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'dbsql-warehouse', 'lakeflow-pipelines'], where: { prop: 'costAttribution', eq: 'none' } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: true }, { prop: 'costAttribution', eq: 'tags' }] } }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'serverless', eq: false }, { prop: 'costAttribution', eq: 'usage-policy' }] } }] }] } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The bill says who each compute cost belongs to | La factura dice de quién es cada gasto de cómputo |
+| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Daily pipeline y Send orders son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
+| hint 1 | Remember level 31. Three components run code or queries. | Acordate del nivel 31. Hay tres componentes que corren código o consultas. |
+| hint 2 | A tag is a label that appears on the bill next to a cost, such as “team: online shop”. It shows who spends. It does not limit how much. | Una etiqueta aparece en la factura al lado de un gasto, por ejemplo “equipo: tienda online”. Muestra quién gasta. No limita cuánto. |
+| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. | Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse. |
+
+2. `customers-hidden` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'columnMasks', eq: true }, { prop: 'abacPolicies', eq: true }] }, every: true }, { kind: 'each-linked', types: ['delta-lake'], from: ['unity-catalog'], to: ['unity-catalog'] }] }, { kind: 'setting', types: ['aibi-dashboards'], condition: { prop: 'sharing', eq: 'viewer' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Each person sees only the customer data they need | Cada persona ve solo los datos de clientes que necesita |
+| feedback | Unity Catalog has to hide the private columns with column masks, or with ABAC policies, which apply masks by tag, and be connected to every table. Shop screen has to query the data with each viewer’s own permissions. | Unity Catalog tiene que ocultar las columnas privadas con column masks, o con ABAC policies, que aplican máscaras según una etiqueta, y estar conectado con todas las tablas. Shop screen tiene que consultar los datos con los permisos de cada persona que mira. |
+| hint 1 | Remember level 32. There are two settings, in two components. | Acordate del nivel 32. Son dos opciones, en dos componentes. |
+| hint 2 | A mask depends on who asks for the data, so the screen has to ask as the person who is looking. | Una máscara depende de quién pide los datos, así que la pantalla los tiene que pedir como la persona que está mirando. |
+| hint 3 | On Unity Catalog, turn on Column masks and keep its arrows to the three tables. On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Unity Catalog, activá Column masks y dejá sus flechas hacia las tres tablas. En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions. |
+
+3. `side-door` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'setting', types: ['adls'], condition: { prop: 'directAccess', eq: 'uc-only' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Nobody can read the files without going through Unity Catalog | Nadie puede leer los archivos sin pasar por Unity Catalog |
+| feedback | Only Unity Catalog and Data Factory may have direct access to the storage. Data Factory needs it to write the supplier’s files. A person who has it can open the files and see the customers’ data without any mask. | Solo Unity Catalog y Data Factory pueden tener acceso directo al almacenamiento. Data Factory lo necesita para escribir los archivos del proveedor. Una persona que lo tenga puede abrir los archivos y ver los datos de los clientes sin ninguna máscara. |
+| hint 1 | The tables are made of files. Look at who can open those files. | Las tablas están hechas de archivos. Mirá quién puede abrir esos archivos. |
+| hint 2 | Unity Catalog’s rules work for whoever asks Databricks. They do not work for whoever opens the storage directly. | Las reglas de Unity Catalog valen para quien le pide los datos a Databricks. No valen para quien abre el almacenamiento directamente. |
+| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Shop files, poné Direct data access to the storage account en Only the Unity Catalog access connector. |
+
+4. `undo` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'softDelete', eq: true }, every: true }, { kind: 'setting', types: ['delta-lake'], condition: { any: [{ prop: 'layer', eq: 'silver' }, { prop: 'timeTravelDays', gte: 7 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | What someone deletes by mistake can be brought back | Lo que alguien borra por error se puede recuperar |
+| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Shop files tiene que guardar los archivos borrados durante un tiempo. Daily totals y Rejected rows tienen que guardar al menos siete días de historial. Customers no lo necesita, porque Daily pipeline la puede armar de nuevo desde Shop files. |
+| hint 1 | There are two things to bring back: the files and the tables. Each one has its own setting. | Hay dos cosas para recuperar: los archivos y las tablas. Cada una tiene su propia opción. |
+| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Customers. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
+| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Shop files, activá Soft delete for blobs and containers. En Daily totals, poné Time-travel window en 7, y dejalo en 7 o más en Rejected rows. |
+
+5. `second-region` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'redundancy', in: ['GRS', 'RA-GRS'] }, every: true }, { kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'none' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform can start again in another region | La plataforma puede volver a arrancar en otra región |
+| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Shop files tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
+| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Shop files y de Databricks Workspace. |
+| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Customers, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
+| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Shop files, poné Redundancy en “GRS — replicated to paired region”. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+
+6. `closed` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['adls'], condition: { prop: 'storagePublicAccess', eq: 'disabled' }, every: true }, { kind: 'each-linked', types: ['adls'], from: ['private-link'], to: ['private-link'] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['adls'], linkedFrom: { types: ['private-link'], where: { any: [{ prop: 'status', neq: 'approved' }, { prop: 'privateDns', neq: true }, { prop: 'endpoints', lte: 1 }, { prop: 'storageSubresources', neq: 'dfs-blob' }] } } }] } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['private-link'], where: { any: [{ prop: 'status', neq: 'approved' }, { prop: 'privateDns', neq: true }, { prop: 'endpoints', lte: 1 }, { prop: 'storageSubresources', neq: 'dfs-blob' }] }, linkedFrom: { types: ['adls'] } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The storage does not answer from the internet | El almacenamiento no responde desde internet |
+| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Shop files tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
+| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Shop files. Después buscá en Network algo que le dé una dirección privada. |
+| hint 2 | A private endpoint gives a service an address inside your own network. Then its public address can be turned off. | Un private endpoint le da a un servicio una dirección adentro de tu propia red. Después se puede apagar su dirección pública. |
+| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Shop files. Poné Private endpoints en 2. Dejá Connection status en Approved, Private DNS zones configured activado, y Storage sub-resources en dfs and blob. En Shop files, poné Public network access en Disabled. |
+
+7. `serverless-inside` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'each-linked', types: ['databricks-workspace'], from: ['databricks-ncc'], to: ['databricks-ncc'] }, { kind: 'setting', types: ['databricks-ncc'], condition: { prop: 'privateEndpoints', gte: 2 }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Serverless compute can still reach the storage | El cómputo serverless puede seguir llegando al almacenamiento |
+| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Daily pipeline, Send orders y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
+| hint 1 | Think about which of our own components are left outside once the public address is off. | Pensá cuáles de nuestros propios componentes quedan afuera cuando se apaga la dirección pública. |
+| hint 2 | Serverless compute runs in Databricks’ network, so the private endpoints of your network do not help it. It needs its own, and a Network Connectivity Configuration (NCC) creates them. | El cómputo serverless corre en la red de Databricks, así que los private endpoints de tu red no le sirven. Necesita los suyos, y los crea una Network Connectivity Configuration (NCC). |
+| hint 3 | Add Serverless NCC and connect Serverless NCC → Databricks Workspace. Keep Private endpoints at 2. | Agregá Serverless NCC y conectá Serverless NCC → Databricks Workspace. Dejá Private endpoints en 2. |
+
+8. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }, { kind: 'flow', steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'silver' } }, { types: ['dbsql-warehouse'] }, { types: ['aibi-dashboards'] }] }, { kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'flow', steps: [{ types: ['databricks-workspace'] }] }, { kind: 'flow', steps: [{ types: ['unity-catalog'] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
+
+9. `groups` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['unity-catalog'], condition: { prop: 'groupBasedGrants', eq: true }, every: true }, { kind: 'setting', types: ['entra-id'], condition: { prop: 'scimProvisioning', eq: true }, every: true }, { kind: 'each-linked', types: ['entra-id'], from: ['databricks-workspace', 'unity-catalog'], to: ['databricks-workspace', 'unity-catalog'] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Permissions go to groups, not to people | Los permisos se dan a grupos, no a personas |
+| feedback | Unity Catalog has to give permissions only to groups. Microsoft Entra ID, the service that knows who works here, has to be connected to Databricks Workspace or to Unity Catalog and send it those groups. | Unity Catalog tiene que dar permisos solo a grupos. Microsoft Entra ID, el servicio que sabe quién trabaja acá, tiene que estar conectado con Databricks Workspace o con Unity Catalog y mandarle esos grupos. |
+| hint 1 | Think about what happens to the permissions when someone leaves the shop. | Pensá qué pasa con los permisos cuando alguien deja de trabajar en el local. |
+| hint 2 | With groups, a person who changes jobs changes group, and nobody has to edit the permissions of each table. Entra ID keeps the list of people and groups. | Con grupos, una persona que cambia de puesto cambia de grupo, y nadie tiene que cambiar los permisos de cada tabla. Entra ID guarda la lista de personas y grupos. |
+| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Grants to groups only. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Automatic group provisioning into Databricks. |
+
+10. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'requirement', check: { type: 'budget' } }, { kind: 'any', checks: [{ kind: 'absent', types: ['databricks-workspace'] }, { kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'drPattern', neq: 'active' }, every: true }] }, { kind: 'any', checks: [{ kind: 'absent', types: ['dbsql-warehouse'] }, { kind: 'setting', types: ['dbsql-warehouse'], condition: { prop: 'autoStopMinutes', gte: 1 }, every: true }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$800 a month or less, and nothing runs when it is not needed | La plataforma cuesta US$800 por mes o menos, y nada queda prendido cuando no hace falta |
+| feedback | The estimated cost has to be US$800 a month or less, with every environment included. SQL Warehouse has to stop by itself when nobody uses it. The second region must not run all the time: the estimate does not show it, but two active regions cost about twice as much. | El costo estimado tiene que ser de US$800 por mes o menos, con todos los entornos incluidos. SQL Warehouse tiene que apagarse solo cuando nadie lo usa. La segunda región no puede funcionar todo el tiempo: la estimación no lo muestra, pero dos regiones activas cuestan más o menos el doble. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | A SQL Warehouse that never stops costs money all night. Private endpoints also cost by the hour. | Un SQL Warehouse que no para nunca cuesta plata toda la noche. Los private endpoints también se cobran por hora. |
+| hint 3 | On SQL Warehouse, set Auto stop after to 10, Active hours per day to 4 and Active days per month to 22. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. On Private Link, set Private endpoints to 2. On Private Link and Serverless NCC, set Data processed per month to 1. | En SQL Warehouse, poné Auto stop after en 10, Active hours per day en 4 y Active days per month en 22. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. En Private Link, poné Private endpoints en 2. En Private Link y Serverless NCC, poné Data processed per month en 1. |
+
+**Bonus**
+
+- `rows-by-shop`: `{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'abacPolicies', eq: true }] } }`
+  - EN: Each shop sees only its own customers (Row filters).
+  - ES: Cada local ve solo sus propios clientes (Row filters).
+- `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+- `rehearsed`: `{ kind: 'setting', types: ['databricks-workspace'], condition: { all: [{ prop: 'drPattern', neq: 'none' }, { prop: 'failoverTested', eq: true }] }, every: true }`
+  - EN: Practise the move to the other region before you need it (Failover tested).
+  - ES: Practicá el paso a la otra región antes de necesitarlo (Failover tested).
+- `known-addresses`: `{ kind: 'setting', types: ['databricks-ncc'], condition: { prop: 'egressPolicy', eq: 'restricted' }, every: true }`
+  - EN: Let serverless code connect only to approved addresses (Serverless network policy).
+  - ES: Dejá que el código serverless se conecte solo a direcciones aprobadas (Serverless network policy).
+
+**Start:** 14 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Reference (S):** Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`; `private-link` → Shop files; `databricks-ncc` → `databricks-workspace`.
+
+**Failed fixture:** fails `customers-hidden`. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`; `private-link` → Shop files; `databricks-ncc` → `databricks-workspace`.
+
 ## Notes for review
 
 1. **No file-format setting exists.** L04 teaches formats as raw files in ADLS versus a typed Delta table, with no new setting. A story-only `fileFormat` setting on ADLS (CSV, JSON, Parquet) would let a level check the format directly. It would be an eighth catalogue addition, so it is not assumed here.
@@ -3248,3 +3871,13 @@ Shared settings for the chapter:
 24. **Data quality monitoring.** It is billed as serverless usage that the estimate does not include, and it sends messages only when its alerts are turned on.
 25. **Settings Chapter 6 changes at the start.** L26 begins with one shared workspace, one catalog and one bundle target, while Chapter 5 left those settings at their defaults. No Chapter 5 text or goal mentions them.
 26. **Backups.** L30 shows that the platform can be rebuilt from code. The copy of the data is left for Chapter 7, and Marta says so at the end.
+27. **Tags on serverless compute (L31).** Serverless jobs and pipelines get their tags only through a serverless usage policy, which is in Public Preview. Neither tags nor these policies limit spending; the hints say so.
+28. **Cost of the second region (L33 to L35).** The estimate does not include the second workspace or the work that copies the tables to it. The goal about two active regions says it in words.
+29. **Files and tables (L33).** GRS copies the files of the storage account. For Databricks tables, the recommended ways are managed disaster recovery or deep clones, because an asynchronous copy of the files can leave a table incomplete. The Disaster recovery setting stands for that copy. GZRS, which also keeps copies in three zones of the main region, is the better choice in a real project; the catalogue does not offer it.
+30. **One box for the private connections (L34).** Private Link also stands for the managed private endpoint that Data Factory uses. Ada says so in the intro.
+31. **What stays public (L34).** Key Vault and the workspace address are not part of the goal. In a real project they get private endpoints too.
+32. **Tables, screen and people (L32).** The canvas does not say which columns are private or which groups can see them. The goals check that masks exist and that the screen asks as the person who is looking.
+33. **Masks and recovery (L33, L35).** Time travel does not work on a table with column masks, and support with ABAC policies is in Beta. That is why Customers is not asked for history. Managed disaster recovery is accepted as an answer, but it does not copy pipelines or tables with masks, so the customer-managed option in the hints fits this platform better.
+34. **Who may reach the files (L32).** The option "Only the Unity Catalog access connector" is about people and tools that read the data. Data Factory keeps its own permission to write.
+35. **Publishing with a limited account (L32).** A dashboard published by a service principal that sees only masked data also hides the columns, for everyone. The canvas has no setting for that, so the level asks for each viewer's permissions.
+36. **Costs that are not compute (L31).** Storage, Data Factory and Key Vault take Azure resource tags. The canvas has no setting for them, and the goal is only about compute.
