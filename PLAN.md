@@ -40,7 +40,7 @@ Phase 0 deliverable for `STORY_MODE_SPEC.md`, now delivered in releases (section
 | Library rows and the Inspector show English catalogue text. | An optional per-level text override (`{ en, es }` name hint and description) supplied by Story Mode. |
 | `StudioPage` owns layout, tour, lesson and URL handling. | Not extracted. Story Mode gets its own page and reuses the canvas and panels, not the page. |
 
-## 4. Story-only settings for the seven gaps
+## 4. Story-only settings
 
 A new `scope?: 'story'` field on `PropertyDefinition` (`src/types/architecture.ts`) hides a setting in Free Mode. Defaults are in bold.
 
@@ -53,6 +53,7 @@ A new `scope?: 'story'` field on `PropertyDefinition` (`src/types/architecture.t
 | 5 | Secret scopes | Serverless Compute, Classic Compute | `secretStore`, shown when "Calls other systems with a stored credential" is Yes | **Key Vault-backed scope**, Databricks-backed scope, Unity Catalog connection, in code | "In code" fails a mandatory check. A Key Vault-backed scope needs a Key Vault on the canvas. |
 | 6 | Cost attribution | Classic Compute, Serverless Compute, Lakeflow Declarative Pipelines, SQL Warehouse | `costAttribution` | **none**, tags, serverless usage policy (serverless only, Public Preview) | Levels 31–35 need tags or a usage policy on every compute. The text says these attribute spend and do not limit it. |
 | 7 | Separate bronze, silver and gold boxes | Delta Lake | `layer` | **all layers**, bronze, silver, gold | With a layer chosen, the Medallion setting is hidden. Levels 6–10 need a path bronze → silver → gold through processing (existing path check). |
+| 8 | Private storage | ADLS Gen2 | `storagePublicAccess` | **enabled**, disabled | Level 34 needs it disabled, with an approved private endpoint connected to the storage. Added with Chapter 7. |
 
 Concepts already modelled, no change: medallion layers, Change Data Feed, predictive optimization and time travel, expectations and data quality monitoring, triggered/continuous and streaming tables, Structured Streaming triggers, Auto Loader, Lakeflow Jobs triggers and retries, jobs vs all-purpose compute, branch policies (pull requests), automated tests and approval gates, bundle targets, Terraform remote state and plan approval, environments, Azure Monitor alerting, Unity Catalog lineage, audit, row filters, column masks and ABAC.
 
@@ -232,7 +233,7 @@ Each release is one or more short-lived branches with the same gate, and starts 
 | R4 | Chapter 4, Apprentice, levels 16–20 | `dataLayout` (liquid clustering vs partitioning); `writeMode` on Classic Compute; budget checks, with the current cost shown in the goals panel |
 | R5 | Chapter 5, Engineer, levels 21–25 | none (existing DevOps and bundle settings) |
 | R6 | Chapter 6, Senior, levels 26–30 | `secretStore`; environment checks, with a control in the goals panel to choose them |
-| R7 | Chapter 7, Architect, levels 31–35 (Victor Ledger, Principal Architect) | `costAttribution` |
+| R7 | Chapter 7, Architect, levels 31–35 (Victor Ledger, Principal Architect) | `costAttribution`; `storagePublicAccess` on ADLS Gen2; the ending on the level map |
 | R8 | Polish | Sound with mute, animation pass, accessibility pass in both languages, split React Flow and Recharts into separate chunks, `README.md` and docs |
 
 "Done" (from the spec) is reached at the end of R8: 35 levels passing tests, Free Mode unchanged, no console errors, deployed on the custom domain.

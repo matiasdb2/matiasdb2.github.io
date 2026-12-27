@@ -245,7 +245,7 @@ export const alerts = {
   check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true } as StoryCheck,
   label: t('Send a message when the daily job fails (Failure notifications).', 'Mandá un aviso cuando falle el job diario (Failure notifications).'),
 };
-const dataHistory = {
+export const dataHistory = {
   id: 'data-history',
   check: { kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } } as StoryCheck,
   label: t(

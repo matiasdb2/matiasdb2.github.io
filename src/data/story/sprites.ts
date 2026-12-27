@@ -122,6 +122,28 @@ export const SPRITES: Record<string, Sprite> = {
       '..cccccccccpqp..',
     ],
   },
+  // White hair combed back, white moustache, dark suit with a burgundy tie, folder under one arm.
+  victor: {
+    palette: { ...FACE, s: '#e8bf98', d: '#c99b72', h: '#e6e6ea', H: '#c3c5cc', u: '#2b3448', U: '#1d2433', w: '#f4f4f4', t: '#8c2f39', f: '#c79a5b', F: '#a67c3f' },
+    rows: [
+      '................',
+      '.....hhhhhh.....',
+      '....hhhhhhhh....',
+      '...hhhhhhhhhh...',
+      '...hHssssssHh...',
+      '...hssssssssh...',
+      '...ssHssssHss...',
+      '...ssesssesss...',
+      '...ssssddssss...',
+      '....shhhhhhs....',
+      '.....ssmmss.....',
+      '......dddd......',
+      '...uuuwttwuuu...',
+      '..uuuUwttwUfffff',
+      '..uuuuUttUufffff',
+      '..uuuuuUUuuFFFFF',
+    ],
+  },
 };
 
 export interface SpriteRect {

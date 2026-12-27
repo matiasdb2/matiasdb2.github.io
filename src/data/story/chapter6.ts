@@ -12,10 +12,10 @@ import { BUNDLED, BUNDLE_LINKS, DAILY_WORK, ROBOT, alerts, all, any, bundle, cat
 
 // ── Checks shared by several levels ──────────────────────────────────────────
 
-const COMPUTE = ['serverless-compute', 'databricks-compute'];
+export const COMPUTE = ['serverless-compute', 'databricks-compute'];
 const SIGNS_IN = { prop: 'externalCredentials', eq: 'secret' };
 /** The step that sends the orders still signs in to the supplier, and its password is not in the code. */
-const NOT_IN_CODE = all(
+export const NOT_IN_CODE = all(
   exists({ types: COMPUTE, where: SIGNS_IN }),
   { kind: 'not', check: exists({ types: COMPUTE, where: { all: [SIGNS_IN, { prop: 'secretStore', eq: 'code' }] } }) },
   // A scope backed by Key Vault needs a Key Vault. The canvas accepts the arrow in both directions.
@@ -32,7 +32,7 @@ const ONE_PLACE = all(
   any({ kind: 'absent', types: ['adf'] }, { kind: 'each-linked', types: ['adf'], from: ['key-vault'], to: ['key-vault'] }),
 );
 /** The supplier's prices arrive, the daily totals are built, and the orders to the supplier are sent from them. */
-const DAILY_AND_ORDERS = all({ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, LAKE] }, DAILY_WORK, { kind: 'flow', loose: true, steps: [layer('gold'), { types: COMPUTE, where: SIGNS_IN }] });
+export const DAILY_AND_ORDERS = all({ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, LAKE] }, DAILY_WORK, { kind: 'flow', loose: true, steps: [layer('gold'), { types: COMPUTE, where: SIGNS_IN }] });
 
 const THREE_ENVIRONMENTS: StoryCheck = { kind: 'requirement', check: { type: 'environments', min: 3 } };
 const OWN_CATALOGS: StoryCheck = { kind: 'setting', types: ['unity-catalog'], condition: { prop: 'catalogStrategy', eq: 'per-environment' }, every: true };
@@ -62,25 +62,25 @@ const WITHIN_BUDGET: StoryCheck = { kind: 'requirement', check: { type: 'budget'
 // ── Designs ──────────────────────────────────────────────────────────────────
 
 /** Columns 230 px apart instead of 300: this chapter needs six, and the boxes have to stay readable. */
-const inEnvironments = (a: Architecture, ...environments: string[]): Architecture => ({
+export const inEnvironments = (a: Architecture, ...environments: string[]): Architecture => ({
   ...a,
   nodes: a.nodes.map((n) => ({ ...n, position: { ...n.position, x: Math.round((n.position.x * 230) / 300) } })),
   settings: { ...a.settings, environments },
 });
-const ALL_THREE = ['dev', 'test', 'prod'];
+export const ALL_THREE = ['dev', 'test', 'prod'];
 
 // The platform of Chapter 5, plus the parts supplier: its prices come in on the left, the orders go out on the right.
-const supplier: NodeSpec = { id: 'supplier', type: 'source-rest-api', x: -600, y: 420, label: 'Supplier API', props: SHOP_FETCHED };
-const adf: NodeSpec = { id: 'adf', type: 'adf', x: -300, y: 420, props: ADF_DAILY };
-const orders: NodeSpec = { id: 'orders', type: 'serverless-compute', x: 900, y: 420, label: 'Send orders', props: { hoursPerDay: 0.25, dbuPerHour: 4, externalCredentials: 'secret', secretStore: 'key-vault' } };
-const vault: NodeSpec = { id: 'vault', type: 'key-vault', x: 0, y: 700 };
+export const supplier: NodeSpec = { id: 'supplier', type: 'source-rest-api', x: -600, y: 420, label: 'Supplier API', props: SHOP_FETCHED };
+export const adf: NodeSpec = { id: 'adf', type: 'adf', x: -300, y: 420, props: ADF_DAILY };
+export const orders: NodeSpec = { id: 'orders', type: 'serverless-compute', x: 900, y: 420, label: 'Send orders', props: { hoursPerDay: 0.25, dbuPerHour: 4, externalCredentials: 'secret', secretStore: 'key-vault' } };
+export const vault: NodeSpec = { id: 'vault', type: 'key-vault', x: 0, y: 700 };
 const terraform: NodeSpec = { id: 'terraform', type: 'terraform', x: 0, y: 280 };
 const monitor: NodeSpec = { id: 'monitor', type: 'azure-monitor', x: -300, y: 280, props: { ingestGBPerDay: 0.5, retentionDays: 31 } };
 
-const dailyJob: NodeSpec = { ...withProps(job, { runAsServicePrincipal: true }), x: 600, y: 700 };
+export const dailyJob: NodeSpec = { ...withProps(job, { runAsServicePrincipal: true }), x: 600, y: 700 };
 // The workspace and the catalog are on different rows: the arrow to Send orders passes between them and the tables.
-const host: NodeSpec = { ...workspace, y: 280 };
-const governed: NodeSpec = { ...catalog, y: 140 };
+export const host: NodeSpec = { ...workspace, y: 280 };
+export const governed: NodeSpec = { ...catalog, y: 140 };
 const PLATFORM = [supplier, adf, ...swap(ROBOT, dailyJob, host, governed), orders, repo, ci, bundle];
 const PLATFORM_LINKS: Links = [...BUNDLE_LINKS, ['supplier', 'adf'], ['adf', 'lake'], ['totals', 'orders'], ['job', 'orders'], ['workspace', 'orders']];
 
@@ -365,7 +365,7 @@ const freshness: Goal = goal({
   ),
 });
 
-const withinBudget = (amount: { en: string; es: string }, h2: Goal['hints'][1], h3: Goal['hints'][2]): Goal => goal({
+export const withinBudget = (amount: { en: string; es: string }, h2: Goal['hints'][1], h3: Goal['hints'][2]): Goal => goal({
   id: 'budget',
   category: 'cost',
   weight: 1,

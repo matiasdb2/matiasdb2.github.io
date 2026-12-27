@@ -31,7 +31,7 @@ export const en = {
   'menu.free.scenario': 'Start a scenario',
   'menu.free.blank': 'Open a blank canvas',
   'menu.story.title': 'Story Mode',
-  'menu.story.text': 'Learn the basics one level at a time by building the data platform of a bike shop. {count} levels so far.',
+  'menu.story.text': 'Learn the basics one level at a time by building the data platform of a bike shop. {count} levels.',
   'menu.story.play': 'Play Story Mode',
 
   'story.title': 'Story Mode',
@@ -43,7 +43,8 @@ export const en = {
   'story.play': 'Play',
   'story.replay': 'Play again',
   'story.best': 'Best: {grade} · {score}/100',
-  'story.notYet': 'Chapter 7 is not available yet.',
+  'story.finished': 'You finished Story Mode. In Free Mode you can design any architecture, with every component.',
+  'story.openFree': 'Open Free Mode',
   'story.rank': 'Rank',
   'story.player': 'Player name',
   'story.export': 'Export save',

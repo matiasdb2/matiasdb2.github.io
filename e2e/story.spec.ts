@@ -316,3 +316,47 @@ test('Chapter 6: the player chooses the environments, and level 27 can be won', 
   await page.getByRole('button', { name: 'Submit design' }).click();
   await expect(page.getByTestId('story-result')).toContainText('Grade S');
 });
+
+test('Chapter 7: every cost gets an owner and level 31 can be won; the ending shows after level 35', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const seed = (count: number) => page.evaluate((n) => {
+    const levels = Object.fromEntries(Array.from({ length: n }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: `L${n}`, levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  }, count);
+  await page.goto('/');
+  await seed(30);
+  await page.goto('/story');
+  await expect(page.getByTestId('story-finished')).toHaveCount(0);
+  await page.getByRole('link', { name: /^Play: A man called Compute/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+
+  const node = (name: string) => page.getByTestId('canvas-node').filter({ has: page.getByText(name, { exact: true }) });
+  for (const [name, value] of [['Daily pipeline', 'usage-policy'], ['Send orders', 'usage-policy'], ['SQL Warehouse', 'tags']]) {
+    await node(name).click();
+    await page.getByLabel('Cost attributed with').selectOption(value);
+  }
+  await node('Cluster (2)').click();
+  await page.keyboard.press('Delete');
+  await expect(node('Cluster (2)')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  await expect(page.getByTestId('story-result')).toContainText('Grade S');
+
+  await page.goto('/');
+  await seed(35);
+  await page.goto('/story');
+  await expect(page.getByTestId('story-rank')).toHaveText('Principal Architect');
+  await page.getByTestId('story-finished').getByRole('link', { name: 'Open Free Mode' }).click();
+  await expect(page).toHaveURL(/\/studio/);
+});
+
+test('the level map fits a phone in Spanish, with the ending at the bottom @mobile', async ({ page }) => {
+  await page.addInitScript(() => {
+    const levels = Object.fromEntries(Array.from({ length: 35 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.lang', 'es');
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L35', levels, settings: { locale: 'es' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await expect(page.getByRole('heading', { name: 'Modo Historia' })).toBeVisible();
+  await expect(page.getByTestId('story-finished')).toContainText('Terminaste el Modo Historia');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});

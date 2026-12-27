@@ -29,7 +29,7 @@ export const es: Record<MessageKey, string> = {
   'menu.free.scenario': 'Empezar un escenario',
   'menu.free.blank': 'Abrir un lienzo en blanco',
   'menu.story.title': 'Modo Historia',
-  'menu.story.text': 'Aprendé lo básico nivel por nivel, armando la plataforma de datos de una bicicletería. Por ahora, {count} niveles.',
+  'menu.story.text': 'Aprendé lo básico nivel por nivel, armando la plataforma de datos de una bicicletería. {count} niveles.',
   'menu.story.play': 'Jugar al Modo Historia',
 
   'story.title': 'Modo Historia',
@@ -41,7 +41,8 @@ export const es: Record<MessageKey, string> = {
   'story.play': 'Jugar',
   'story.replay': 'Jugar de nuevo',
   'story.best': 'Mejor: {grade} · {score}/100',
-  'story.notYet': 'El capítulo 7 todavía no está disponible.',
+  'story.finished': 'Terminaste el Modo Historia. En el Modo Libre podés diseñar cualquier arquitectura, con todos los componentes. Está en inglés.',
+  'story.openFree': 'Abrir el Modo Libre',
   'story.rank': 'Rango',
   'story.player': 'Nombre',
   'story.export': 'Exportar partida',
@@ -97,5 +98,5 @@ export const es: Record<MessageKey, string> = {
   'rank.engineer': 'Ingeniero/a',
   'rank.senior': 'Senior',
   'rank.architect': 'Arquitecto/a',
-  'rank.principal': 'Arquitecto/a principal',
+  'rank.principal': 'Principal Architect',
 };

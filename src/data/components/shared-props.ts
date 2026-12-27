@@ -29,6 +29,18 @@ export const EXTERNAL_CREDENTIALS_PROP: PropertyDefinition = {
   help: 'Source systems drawn on the canvas declare their own authentication. Use this for anything else the code calls: an external API, a webhook, a partner system.',
 };
 
+const ATTRIBUTION = {
+  none: { value: 'none', label: 'Not attributed', hint: 'The bill shows the cost without a team' },
+  tags: { value: 'tags', label: 'Custom tags', hint: 'For compute that is not serverless, and for SQL warehouses' },
+  policy: { value: 'usage-policy', label: 'Serverless usage policy', hint: 'Adds the tags to serverless usage (Public Preview)' },
+};
+/** Story Mode only: who the bill says this compute belongs to. */
+export const costAttributionProp = (...ways: ('tags' | 'policy')[]): PropertyDefinition => ({
+  key: 'costAttribution', label: 'Cost attributed with', type: 'select', default: 'none', scope: 'story',
+  options: [ATTRIBUTION.none, ...ways.map((w) => ATTRIBUTION[w])],
+  help: 'In the billing data, tags show who spends. They do not limit what is spent.',
+});
+
 /** How a processing step protects sensitive fields before data moves downstream. */
 export const PII_PROTECTION_PROP: PropertyDefinition = {
   key: 'piiProtection', label: 'Sensitive-field protection in this step', type: 'select', default: 'none', affects: ['validation'],

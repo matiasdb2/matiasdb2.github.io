@@ -73,7 +73,7 @@ function LevelMap() {
         <div className="flex -space-x-2" aria-hidden>
           {['ada', 'nico', 'marta', 'rulo', 'vale'].map((c) => <div key={c} className="rounded-control border border-line bg-raised p-1"><PixelSprite id={c} size={44} /></div>)}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-60">
           <h1 className="font-pixel text-[20px] leading-relaxed text-heading sm:text-[24px]">{t('story.title')}</h1>
           <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-soft">{t('story.intro')}</p>
         </div>
@@ -129,7 +129,11 @@ function LevelMap() {
           </ol>
         </section>
       ))}
-      <p className="mt-6 text-[13px] text-muted">{t('story.notYet')}</p>
+      {rank === 'principal' && (
+        <p className="mt-6 text-[14px] text-soft" data-testid="story-finished">
+          {t('story.finished')} <Link to="/studio" className="text-accent-fg underline underline-offset-2">{t('story.openFree')}</Link>
+        </p>
+      )}
       <button type="button" onClick={reset} className="mt-6 inline-flex items-center gap-1.5 text-[12.5px] text-muted underline-offset-2 hover:text-err hover:underline">
         <RotateCcw size={12} aria-hidden /> {t('story.reset')}
       </button>

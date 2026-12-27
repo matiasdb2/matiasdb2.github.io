@@ -1,6 +1,6 @@
 import type { ComponentDefinition, PropertyDefinition } from '../../types';
 import { FEDERATION_SOURCE_OPTIONS } from '../source-catalog';
-import { EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP, AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
+import { costAttributionProp, EXTERNAL_CREDENTIALS_PROP, PII_PROTECTION_GRANT, PII_PROTECTION_PROP, AI_FUNCTION_PROPS, AI_FUNCTIONS_GRANT, AI_QUERY_DEPENDENCY } from './shared-props';
 
 /** Story Mode only: how a compute step writes its table. */
 const WRITE_MODE_PROP: PropertyDefinition = { key: 'writeMode', label: 'Write mode', type: 'select', default: 'append', scope: 'story', options: [
@@ -135,6 +135,7 @@ export const processingComponents: ComponentDefinition[] = [
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 6, min: 0.5, max: 24, step: 0.5, affects: ['cost', 'validation'] },
       { key: 'daysPerMonth', label: 'Days per month', type: 'number', default: 30, min: 1, max: 31, step: 1, affects: ['cost'] },
       WRITE_MODE_PROP,
+      costAttributionProp('tags'),
     ],
     dependencies: [
       { capability: 'databricks-workspace', severity: 'error', reason: 'Clusters run inside an Azure Databricks workspace.' },
@@ -186,6 +187,7 @@ export const processingComponents: ComponentDefinition[] = [
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 3, min: 0.25, max: 24, step: 0.25, affects: ['cost'] },
       { key: 'daysPerMonth', label: 'Days per month', type: 'number', default: 30, min: 1, max: 31, step: 1, affects: ['cost'] },
       WRITE_MODE_PROP,
+      costAttributionProp('policy'),
       ...AI_FUNCTION_PROPS,
     ],
     dependencies: [
@@ -258,6 +260,7 @@ export const processingComponents: ComponentDefinition[] = [
       ], help: 'How the pipeline writes its table. A pipeline remembers what it has already processed, so running it again does not add the same rows twice.' },
       { key: 'dbuPerHour', label: 'Estimated DBU per running hour', type: 'number', default: 10, min: 1, max: 500, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: true } },
       { key: 'hoursPerDay', label: 'Running hours per day', type: 'number', default: 4, min: 0.25, max: 24, step: 0.25, affects: ['cost'], help: 'Ignored in continuous mode, which runs 24 hours a day.' },
+      costAttributionProp('policy', 'tags'),
       { key: 'workers', label: 'Workers (classic)', type: 'number', default: 4, min: 1, max: 100, step: 1, affects: ['cost'], visibleWhen: { prop: 'serverless', eq: false } },
       ...AI_FUNCTION_PROPS,
     ],

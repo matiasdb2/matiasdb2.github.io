@@ -25,6 +25,10 @@ export const storageComponents: ComponentDefinition[] = [
       { key: 'lifecyclePolicy', label: 'Lifecycle tiering (Hot → Cool → Cold)', type: 'boolean', default: false, affects: ['cost', 'validation'], help: 'Moves aging data to cheaper tiers automatically.' },
       { key: 'immutability', label: 'Immutability policy (WORM)', type: 'boolean', default: false, affects: ['validation'], help: 'Time-based retention or legal hold for regulated records. With a hierarchical namespace, immutability policies apply per container, not per blob version.' },
       { key: 'transactionsMillions', label: 'Operations per month', type: 'number', default: 100, min: 0, max: 100000, step: 10, unit: 'million', affects: ['cost'], help: 'Streaming and small files drive operation counts up.' },
+      { key: 'storagePublicAccess', label: 'Public network access', type: 'select', default: 'enabled', scope: 'story', options: [
+        { value: 'enabled', label: 'Enabled', hint: 'The address answers from any network; a sign-in is still needed' },
+        { value: 'disabled', label: 'Disabled', hint: 'Only private endpoints reach the storage account' },
+      ], help: 'When it is disabled, everything that reads or writes the storage account needs a private endpoint.' },
       { key: 'directAccess', label: 'Direct data access to the storage account', type: 'select', default: 'unknown', affects: ['validation'], options: [
         { value: 'uc-only', label: 'Only the Unity Catalog access connector', hint: 'Users reach data through Unity Catalog' },
         { value: 'broad', label: 'Users or other identities also hold Storage Blob Data roles', hint: 'Bypasses Unity Catalog' },
