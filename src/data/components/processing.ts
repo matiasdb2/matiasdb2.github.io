@@ -9,6 +9,14 @@ const WRITE_MODE_PROP: PropertyDefinition = { key: 'writeMode', label: 'Write mo
   { value: 'merge', label: 'Merge', hint: 'Updates rows that match a key, inserts the rest' },
 ], help: 'How this step writes its table. It decides what happens when the same run is executed twice.' };
 
+/** Story Mode only: where the credential of `externalCredentials` lives. */
+const SECRET_STORE_PROP: PropertyDefinition = { key: 'secretStore', label: 'Where the credential is kept', type: 'select', default: 'key-vault', scope: 'story', visibleWhen: { prop: 'externalCredentials', eq: 'secret' }, options: [
+  { value: 'key-vault', label: 'Key Vault-backed secret scope', hint: 'Needs a Key Vault connected to this compute' },
+  { value: 'databricks', label: 'Databricks-backed secret scope', hint: 'Made for code that runs in Databricks' },
+  { value: 'uc-connection', label: 'Unity Catalog connection', hint: 'Made for code that runs in Databricks. It can take the secret from a Key Vault' },
+  { value: 'code', label: 'In the code', hint: 'Everyone who can read the code can read it' },
+], help: 'Git keeps every version of the code, so a credential that was ever in the code has to be changed at the other system too.' };
+
 export const processingComponents: ComponentDefinition[] = [
   {
     type: 'databricks-workspace',
@@ -89,6 +97,7 @@ export const processingComponents: ComponentDefinition[] = [
     properties: [
       PII_PROTECTION_PROP,
       EXTERNAL_CREDENTIALS_PROP,
+      SECRET_STORE_PROP,
       { key: 'workloadType', label: 'Workload type', type: 'select', default: 'batch', affects: ['validation', 'score'], options: [
         { value: 'batch', label: 'Batch ETL' },
         { value: 'streaming', label: 'Streaming' },
@@ -168,6 +177,7 @@ export const processingComponents: ComponentDefinition[] = [
     properties: [
       PII_PROTECTION_PROP,
       EXTERNAL_CREDENTIALS_PROP,
+      SECRET_STORE_PROP,
       { key: 'performanceMode', label: 'Performance mode', type: 'select', default: 'standard', affects: ['cost'], options: [
         { value: 'standard', label: 'Standard (cost-optimised)', hint: 'Lower cost, slightly longer start-up' },
         { value: 'performance', label: 'Performance optimised', hint: 'Fast start-up and execution' },
