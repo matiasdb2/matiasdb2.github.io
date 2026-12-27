@@ -2,7 +2,7 @@
 
 The level content for Story Mode, written to the schema in `PLAN.md` section 5a. Every player-facing line is given in English and in Rioplatense Spanish with voseo. Component types, capabilities and settings are the ids in `src/data/components/`. Product names stay in English in both languages.
 
-Status: Chapters 1 to 4 written. Chapters 5 to 7 follow one at a time.
+Status: Chapters 1 to 5 written. Chapters 6 and 7 follow one at a time.
 
 ## Cast
 
@@ -2076,6 +2076,561 @@ Shared settings for the chapter:
 
 ---
 
+## Chapter 5: Engineer
+
+Concepts: Git, pull requests, automated tests, deployment and bundles. Levels 21 to 24 introduce one idea each; level 25 combines them.
+
+Shared settings for the chapter:
+- No new story-only settings. New components: `devops-repos` at L21, `devops-pipelines` at L22, `asset-bundles` at L24.
+- The daily work is drawn as one pipeline (Shop files → Daily pipeline → Daily totals and Rejected rows) so that the code side fits on the canvas.
+- Arrows on the code side are checked in the direction they are drawn: repository → DevOps Pipelines → bundle → workspace. The workspace has to host a job or a step.
+- One DevOps Pipelines may run the tests and another may deploy. The approval is needed on every one that deploys, not on one that only runs tests.
+- From L23 on, the workspace runs a separate copy of the code, so the repository has no arrow to it.
+
+---
+
+### L21 · Two in the morning
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | `devops-repos` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Two in the morning · Las dos de la mañana
+
+**Concept:** Git: every version of the code is kept · Git: se guarda cada versión del código
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Last night at two I had an idea for the totals. So I opened the pipeline and improved it. A little. | Anoche a las dos se me ocurrió una idea para los totales. Así que abrí el pipeline y lo mejoré. Un poquito. |
+| intro 2 | Now the totals are wrong and I don’t remember what I changed. I tried to put it back, and now it’s wrong in a different way! | Ahora los totales están mal y no me acuerdo de qué cambié. Traté de dejarlo como estaba, ¡y ahora está mal de otra manera! |
+| intro 3 (marta) | I want to know what changed, when, and who did it. Although I have a theory about who. | Quiero saber qué cambió, cuándo y quién fue. Aunque sobre quién fue tengo una teoría. |
+| intro 4 (ada) | To leave room for the code, I drew all the daily steps as one pipeline. It does the same work as before. | Para dejarle lugar al código, dibujé todos los pasos diarios como un solo pipeline. Hace el mismo trabajo que antes. |
+| success 1 | I did it again last night! And it’s all there: two seventeen in the morning, one line, my name. I put it back with one click! | ¡Anoche lo hice de nuevo! Y está todo: dos y diecisiete de la mañana, una línea, mi nombre. ¡Lo volví atrás con un clic! |
+| success 2 (marta) | The theory was correct. | La teoría era correcta. |
+| failure | I found a file called “pipeline_good_THIS_ONE”. There are three of them. | Encontré un archivo que se llama “pipeline_bueno_ESTE”. Hay tres. |
+
+**Goals**
+
+1. `in-git` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-repos'] } } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code that runs comes from a repository | El código que corre sale de un repositorio |
+| feedback | The code needs a repository that keeps every version, and an arrow from that repository to the workspace that runs Daily pipeline. | El código necesita un repositorio que guarde cada versión, y una flecha desde ese repositorio hasta el workspace que corre Daily pipeline. |
+| hint 1 | Look in DevOps for a place to keep code. | Buscá en DevOps un lugar para guardar código. |
+| hint 2 | A Git repository keeps every version of the code, with its date and its author. Databricks can read the code from there. | Un repositorio de Git guarda cada versión del código, con su fecha y su autor. Databricks puede leer el código desde ahí. |
+| hint 3 | Add DevOps Repos and connect DevOps Repos → Databricks Workspace. | Agregá DevOps Repos y conectá DevOps Repos → Databricks Workspace. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+
+3. `free-plan` · cost · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'users', lte: 5 }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code tools stay in the free plan | Las herramientas de código quedan dentro del plan gratis |
+| feedback | The design needs a repository with five Basic users or fewer. Every user after the fifth is paid. | El diseño necesita un repositorio con cinco usuarios Basic o menos. Cada usuario después del quinto se paga. |
+| hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
+| hint 2 | Azure DevOps includes five Basic users for free. | Azure DevOps incluye gratis cinco usuarios Basic. |
+| hint 3 | On DevOps Repos, set Basic users to 5. | En DevOps Repos, poné Basic users en 5. |
+
+**Bonus**
+
+- `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+
+**Start:** 7 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → `databricks-workspace`.
+
+**Failed fixture:** fails `in-git`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows.
+
+---
+
+### L22 · Forty-one million in bells
+
+| Field | Value |
+|---|---|
+| NPC | Marta |
+| Unlocked | `devops-pipelines` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Forty-one million in bells · Cuarenta y un millones en timbres
+
+**Concept:** Pull requests: a change is reviewed and tested before it reaches the main version · Pull requests: un cambio se revisa y se prueba antes de llegar a la versión principal
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Yesterday we sold forty-one million pesos in bells. We sold nine bells. | Ayer vendimos cuarenta y un millones de pesos en timbres. Vendimos nueve timbres. |
+| intro 2 (vale) | It was one line! I moved a decimal point! It looked super fine on my screen, so I saved it straight to the main version. | ¡Fue una línea! ¡Corrí una coma! En mi pantalla se veía súper bien, así que la guardé directo en la versión principal. |
+| intro 3 | Nobody saw that line before it reached my totals. I want a second person to read every change. And I want something to check that nine bells do not cost forty-one million. | Nadie vio esa línea antes de que llegara a mis totales. Quiero que otra persona lea cada cambio. Y quiero que algo revise que nueve timbres no cuesten cuarenta y un millones. |
+| success 1 | Vale moved another decimal point. The test stopped it in two minutes. I didn’t find out until today. | Vale corrió otra coma. La prueba la frenó en dos minutos. Yo me enteré recién hoy. |
+| success 2 (vale) | And Rulo reviewed my change! He wrote “ok”. Super detailed! | ¡Y Rulo revisó mi cambio! Escribió “ok”. ¡Súper detallado! |
+| failure | Today the bells are free. I would like to know since when. | Hoy los timbres son gratis. Me gustaría saber desde cuándo. |
+
+**Goals**
+
+1. `review` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-repos'] } } }] }] }, { kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }] }] }, { kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }] }] }] }] }, { kind: 'setting', types: ['devops-repos'], condition: { prop: 'branchPolicies', eq: true }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Another person approves each change | Otra persona aprueba cada cambio |
+| feedback | The repository has to require a review before a change reaches the main version. Its code has to reach the workspace that runs Daily pipeline, directly or through DevOps Pipelines. | El repositorio tiene que exigir una revisión antes de que un cambio llegue a la versión principal. Su código tiene que llegar al workspace que corre Daily pipeline, directamente o a través de DevOps Pipelines. |
+| hint 1 | Look at the settings of the repository. | Mirá la configuración del repositorio. |
+| hint 2 | In a pull request, someone proposes a change and another person reviews it. Branch policies make that mandatory. | En un pull request, alguien propone un cambio y otra persona lo revisa. Las branch policies hacen que eso sea obligatorio. |
+| hint 3 | On Shop code, turn on Branch policies (PR review required). Keep Shop code → Databricks Workspace → Daily pipeline. | En Shop code, activá Branch policies (PR review required). Dejá Shop code → Databricks Workspace → Daily pipeline. |
+
+2. `tests` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'each-linked', types: ['devops-repos'], to: ['devops-pipelines'] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Tests run on each change without anyone starting them | Las pruebas corren en cada cambio sin que nadie las arranque |
+| feedback | DevOps Pipelines has to receive the code from the repository and have its automated tests turned on. | DevOps Pipelines tiene que recibir el código del repositorio y tener activadas las pruebas automáticas. |
+| hint 1 | Look in DevOps for something that acts when the code changes. | Buscá en DevOps algo que actúe cuando cambia el código. |
+| hint 2 | DevOps Pipelines is not a data pipeline like Daily pipeline: it does not move data. It runs tasks on the code, such as tests, each time someone proposes a change. The branch policies can block the change until the tests pass. | DevOps Pipelines no es un pipeline de datos como Daily pipeline: no mueve datos. Corre tareas sobre el código, como las pruebas, cada vez que alguien propone un cambio. Las branch policies pueden frenar el cambio hasta que las pruebas den bien. |
+| hint 3 | Add DevOps Pipelines, connect Shop code → DevOps Pipelines and keep Automated tests in CI turned on. | Agregá DevOps Pipelines, conectá Shop code → DevOps Pipelines y dejá activado Automated tests in CI. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+
+4. `free-plan` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'users', lte: 5 }, every: true }, { kind: 'setting', types: ['devops-pipelines'], condition: { all: [{ prop: 'hostedParallelJobs', lte: 1 }, { prop: 'selfHostedParallelJobs', lte: 1 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code tools stay in the free plan | Las herramientas de código quedan dentro del plan gratis |
+| feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
+| hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
+| hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+
+**Bonus**
+
+- `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+
+**Start:** 8 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → `databricks-workspace`.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → `databricks-workspace`; Shop code → Test and deploy.
+
+**Failed fixture:** fails `tests`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → `databricks-workspace`; Shop code → Test and deploy.
+
+---
+
+### L23 · Three files out of four
+
+| Field | Value |
+|---|---|
+| NPC | Rulo |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Three files out of four · Tres archivos de cuatro
+
+**Concept:** Automatic deployment: what was tested is what runs · Despliegue automático: lo que se probó es lo que corre
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Friday, seven in the evening. Vale copied the new version to the workspace by hand. Three files. | Viernes, siete de la tarde. Vale copió a mano la versión nueva al workspace. Tres archivos. |
+| intro 2 | There were four. | Eran cuatro. |
+| intro 3 (vale) | The tests passed! Everything was super green! I just… didn’t copy everything. | ¡Las pruebas habían pasado! ¡Estaba todo súper verde! Es que… no copié todo. |
+| intro 4 | Saturday, no totals. I want nobody to copy anything. And someone to say yes first. And never on a Friday. | Sábado, sin totales. Quiero que nadie copie nada. Y que alguien diga que sí antes. Y nunca un viernes. |
+| intro 5 (ada) | The workspace now runs a separate copy of the code, so nothing changes in the shops while we work. Until now we made that copy by hand. That is why the repository has no arrow to the workspace. | Ahora el workspace corre una copia aparte del código, así nada cambia en los locales mientras trabajamos. Hasta ahora esa copia la hacíamos a mano. Por eso el repositorio no tiene una flecha hacia el workspace. |
+| success | Four files. They went in by themselves. Marta said yes. It was Tuesday. | Cuatro archivos. Entraron solos. Marta dijo que sí. Era martes. |
+| failure | Vale is copying files. It’s Friday. | Vale está copiando archivos. Es viernes. |
+
+**Goals**
+
+1. `deploy` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }] }] }, { kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Tested code reaches the workspace without anyone copying it | El código probado llega al workspace sin que nadie lo copie |
+| feedback | The code has to go from the repository to DevOps Pipelines, and from there to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, y de ahí al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| hint 1 | The tests already run by themselves. Look at what happens after they pass. | Las pruebas ya corren solas. Mirá qué pasa después de que dan bien. |
+| hint 2 | The same DevOps Pipelines that runs the tests can put each new version in the workspace, with all its files. This is called deploying. | El mismo DevOps Pipelines que corre las pruebas puede poner cada versión nueva en el workspace, con todos sus archivos. A eso se le dice desplegar. |
+| hint 3 | Connect Tests → Databricks Workspace. | Conectá Tests → Databricks Workspace. |
+
+2. `checked-changes` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'branchPolicies', eq: true }, every: true }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'each-linked', types: ['devops-repos'], to: ['devops-pipelines'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Every change is reviewed and tested first | Cada cambio se revisa y se prueba antes |
+| feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. |
+| hint 1 | This level started with the review and the tests working. | Este nivel empezó con la revisión y las pruebas funcionando. |
+| hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
+| hint 3 | Connect Shop code → Tests. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Tests. | Conectá Shop code → Tests. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en Tests. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+
+4. `approval` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-pipelines'], condition: { prop: 'approvalGates', eq: true } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['databricks-workspace', 'asset-bundles', 'serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], where: { prop: 'approvalGates', eq: false } } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Someone approves each new version before it goes in | Alguien aprueba cada versión nueva antes de que entre |
+| feedback | DevOps Pipelines has to be on the canvas. The one that deploys has to have its approval gates turned on, so that a person approves each new version before it goes in. | DevOps Pipelines tiene que estar en el lienzo. El que despliega tiene que tener activados los approval gates, para que una persona apruebe cada versión nueva antes de que entre. |
+| hint 1 | Rulo wants someone to say yes first. | Rulo quiere que alguien diga que sí antes. |
+| hint 2 | The review approves a change in the code. With an approval gate, a person decides when that change goes to production, which is what the shops really use. | La revisión aprueba un cambio en el código. Con un approval gate, una persona decide cuándo ese cambio pasa a producción, que es lo que los locales usan de verdad. |
+| hint 3 | On the DevOps Pipelines that deploys (Tests, unless you added another one), turn on Production approval gates. | En el DevOps Pipelines que despliega (Tests, salvo que hayas agregado otro), activá Production approval gates. |
+
+5. `free-plan` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'users', lte: 5 }, every: true }, { kind: 'setting', types: ['devops-pipelines'], condition: { all: [{ prop: 'hostedParallelJobs', lte: 1 }, { prop: 'selfHostedParallelJobs', lte: 1 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code tools stay in the free plan | Las herramientas de código quedan dentro del plan gratis |
+| feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
+| hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
+| hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+
+**Bonus**
+
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 9 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Tests.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → `databricks-workspace`.
+
+**Failed fixture:** fails `deploy`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy.
+
+---
+
+### L24 · The cousin’s job
+
+| Field | Value |
+|---|---|
+| NPC | Marta |
+| Unlocked | `asset-bundles` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** The cousin’s job · El job del primo
+
+**Concept:** Bundles: jobs and pipelines are defined in code too · Bundles: los jobs y los pipelines también se definen en código
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | The daily job used to start at six. Now it starts at nine. I asked who changed it. Nobody. I asked again, slowly. Nobody. | El job diario arrancaba a las seis. Ahora arranca a las nueve. Pregunté quién lo cambió. Nadie. Volví a preguntar, despacio. Nadie. |
+| intro 2 | The code is in the repository. The start time, the retries and everything else about the job are not. Someone sets them by clicking on a screen. | El código está en el repositorio. La hora de arranque, los reintentos y todo lo demás del job, no. Alguien lo configura haciendo clic en una pantalla. |
+| intro 3 (rulo) | The job is in my cousin’s name. He said he would improve it. He doesn’t work here anymore. | El job está a nombre de mi primo. Dijo que lo iba a mejorar. Ya no trabaja acá. |
+| intro 4 | So on the day we close his account, there will be no totals. I would like to fix that before that day. | O sea que el día que cerremos su cuenta, no va a haber totales. Me gustaría arreglarlo antes de ese día. |
+| success 1 | Someone wanted to move the job to nine. They had to ask for it in writing. I said no. | Alguien quiso pasar el job a las nueve. Lo tuvo que pedir por escrito. Dije que no. |
+| success 2 (nico) | It was me. I like to sleep. | Fui yo. Me gusta dormir. |
+| failure | Now it starts at eleven. Nobody did it. Again. | Ahora arranca a las once. No fue nadie. Otra vez. |
+
+**Goals**
+
+1. `bundle` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] } }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job and the pipeline are deployed from code | El job y el pipeline se despliegan desde el código |
+| feedback | The settings of the job and the pipeline have to be in a bundle. DevOps Pipelines has to receive the code from the repository and deploy that bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | La configuración del job y del pipeline tiene que estar en un bundle. DevOps Pipelines tiene que recibir el código del repositorio y desplegar ese bundle en el workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| hint 1 | Look in DevOps for something that packs jobs and pipelines together with their code. | Buscá en DevOps algo que empaquete los jobs y los pipelines junto con su código. |
+| hint 2 | A bundle describes the job, its schedule and its pipeline in a file. That file is kept in the repository, so it is reviewed like any other change. | Un bundle describe en un archivo el job, su horario y su pipeline. Ese archivo se guarda en el repositorio, así que se revisa como cualquier otro cambio. |
+| hint 3 | Add Automation Bundles and connect Test and deploy → Automation Bundles → Databricks Workspace. You can delete Test and deploy → Databricks Workspace. | Agregá Automation Bundles y conectá Test and deploy → Automation Bundles → Databricks Workspace. Podés borrar Test and deploy → Databricks Workspace. |
+
+2. `checked-changes` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'branchPolicies', eq: true }, every: true }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'each-linked', types: ['devops-repos'], to: ['devops-pipelines'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Every change is reviewed and tested first | Cada cambio se revisa y se prueba antes |
+| feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. |
+| hint 1 | This level started with the review and the tests working. | Este nivel empezó con la revisión y las pruebas funcionando. |
+| hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
+| hint 3 | Connect Shop code → Test and deploy. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Test and deploy. | Conectá Shop code → Test and deploy. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en Test and deploy. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+
+4. `no-person` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'runAsServicePrincipal', eq: true }, every: true }] }, { kind: 'setting', types: ['asset-bundles'], condition: { prop: 'runAsServicePrincipal', eq: true }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job does not depend on anyone’s account | El job no depende de la cuenta de ninguna persona |
+| feedback | Both the job and the bundle have to use a service principal, an account that does not belong to a person. The bundle’s setting covers the pipeline too. A job that runs as a person can fail when that person’s account is closed. | Tanto el job como el bundle tienen que usar un service principal, una cuenta que no es de ninguna persona. La opción del bundle también vale para el pipeline. Un job que corre a nombre de una persona puede fallar cuando se cierra la cuenta de esa persona. |
+| hint 1 | Look at whose name the daily job runs under. | Mirá a nombre de quién corre el job diario. |
+| hint 2 | A service principal is an account for a program, not for a person. It does not go on holiday or leave. | Un service principal es una cuenta para un programa, no para una persona. No se toma vacaciones ni renuncia. |
+| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Run as service principal en Daily job, y Production run-as service principal en Automation Bundles. |
+
+5. `free-plan` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'users', lte: 5 }, every: true }, { kind: 'setting', types: ['devops-pipelines'], condition: { all: [{ prop: 'hostedParallelJobs', lte: 1 }, { prop: 'selfHostedParallelJobs', lte: 1 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code tools stay in the free plan | Las herramientas de código quedan dentro del plan gratis |
+| feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
+| hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
+| hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+
+**Bonus**
+
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 9 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → `databricks-workspace`.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`.
+
+**Failed fixture:** fails `bundle`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Shop bundle → `databricks-workspace`.
+
+---
+
+### L25 · Tomi’s first day (boss)
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Tomi’s first day · El primer día de Tomi
+
+**Concept:** Everything from Chapter 5, together · Todo el capítulo 5, junto
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | We’re opening in Córdoba, Ada! Third shop! And we moved all three shops to a new platform. I also hired a developer. His name is Tomi. He’s nineteen and he types very fast. I gave up my place in the code tools for him. Marta was very happy about that. | ¡Abrimos en Córdoba, Ada! ¡Tercer local! Y pasamos los tres locales a una plataforma nueva. También contraté a un programador. Se llama Tomi. Tiene diecinueve años y escribe rapidísimo. Le dejé mi lugar en las herramientas de código. Marta se puso muy contenta. |
+| intro 2 (marta) | On his first day he saw a lot of rejected rows. He set the quality rules to “Warn”. Now nothing is rejected. Not even a lock for minus eight hundred pesos. | En su primer día vio muchas filas rechazadas. Puso las reglas de calidad en “Warn”. Ahora no se rechaza nada. Ni siquiera un candado a menos ochocientos pesos. |
+| intro 3 (vale) | He’s super nice! But he changes things straight in production. Nobody reviews, nothing is tested, and I can’t see what he did. | ¡Es súper buena onda! Pero cambia todo directo en producción. Nadie revisa, no se prueba nada, y no puedo ver qué hizo. |
+| intro 4 (rulo) | Córdoba’s till isn’t connected. And nothing should go in without a yes. | La caja de Córdoba no está conectada. Y que no entre nada sin que alguien diga que sí. |
+| success 1 | Tomi proposed eleven changes this week, and nothing broke! He says he feels calmer. Me too! | ¡Tomi propuso once cambios esta semana y no se rompió nada! Dice que está más tranquilo. ¡Yo también! |
+| success 2 (marta) | I rejected four. He thanked me. I didn’t know what to say. | Rechacé cuatro. Me dio las gracias. No supe qué decir. |
+| success 3 (rulo) | I reviewed six. Ok, ok, ok, ok, no, ok. | Revisé seis. Ok, ok, ok, ok, no, ok. |
+| failure | Tomi says he fixed it. He said it very fast. | Tomi dice que ya lo arregló. Lo dijo muy rápido. |
+
+**Goals**
+
+1. `all-shops` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'count', types: ['source-sftp'], min: 3 }, { kind: 'each-reaches', from: ['source-sftp'], to: 'lake-storage' }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The daily totals include the three shops | Los totales diarios incluyen los tres locales |
+| feedback | The files of the three tills have to reach storage. From there, Daily pipeline has to build Daily totals, the Gold table, and a job has to start it. No step may add the same rows twice. | Los archivos de las tres cajas tienen que llegar al almacenamiento. Desde ahí, Daily pipeline tiene que armar Daily totals, la tabla Gold, y un job lo tiene que arrancar. Ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | Look for a till that is not connected to anything. | Buscá una caja que no esté conectada con nada. |
+| hint 2 | Each till leaves files, so they can go straight into storage. | Cada caja deja archivos, así que pueden ir directo al almacenamiento. |
+| hint 3 | Connect Till export · Córdoba → Shop files. Keep Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Till export · Córdoba → Shop files. Dejá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+
+2. `rules-on` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }] }, { kind: 'no-path', from: { types: ['source-sftp', 'source-rest-api', 'adls'] }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }, { kind: 'no-path', from: { types: ['delta-lake'], where: { prop: 'layer', eq: 'quarantine' } }, to: { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, except: { types: ['lakeflow-pipelines'], where: { all: [{ prop: 'expectations', eq: true }, { prop: 'expectationAction', in: ['quarantine'] }, { any: [{ prop: 'serverless', eq: true }, { prop: 'edition', eq: 'advanced' }] }] } } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Bad rows go to the rejected table again | Las filas malas vuelven a ir a la tabla de rechazadas |
+| feedback | The pipeline has to check all the data before it reaches the totals, and send the bad rows to Rejected rows, the table whose Layer is Quarantine. Rejected rows must not feed the totals unless its rows go through the rules again. | El pipeline tiene que revisar todos los datos antes de que lleguen a los totales, y mandar las filas malas a Rejected rows, la tabla que tiene Layer en Quarantine. Rejected rows no puede alimentar los totales, salvo que sus filas vuelvan a pasar por las reglas. |
+| hint 1 | Remember levels 11 and 12. What does the pipeline do now when a row breaks a rule? | Acordate de los niveles 11 y 12. ¿Qué hace ahora el pipeline cuando una fila no cumple una regla? |
+| hint 2 | A rule that only warns still lets the row into the totals. | Una regla que solo avisa igual deja pasar la fila a los totales. |
+| hint 3 | On Daily pipeline, keep Data-quality expectations turned on and set “When a row breaks a rule” to Quarantine. Keep Daily pipeline → Rejected rows. | En Daily pipeline, dejá activado Data-quality expectations y poné “When a row breaks a rule” en Quarantine. Dejá Daily pipeline → Rejected rows. |
+
+3. `checked-changes` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'branchPolicies', eq: true }, every: true }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: { types: ['devops-repos'] } }] }, { kind: 'each-linked', types: ['devops-repos'], to: ['devops-pipelines'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Every change is reviewed and tested first | Cada cambio se revisa y se prueba antes |
+| feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. |
+| hint 1 | Remember levels 21 and 22: first a place for the code, then a review and tests. | Acordate de los niveles 21 y 22: primero un lugar para el código, después una revisión y pruebas. |
+| hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
+| hint 3 | Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second. | Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (PR review required) en el primero y Automated tests in CI en el segundo. |
+
+4. `bundle` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] } }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everything that runs is deployed from code | Todo lo que corre se despliega desde el código |
+| feedback | The code has to go from the repository to DevOps Pipelines, from there to a bundle, and from the bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, de ahí a un bundle, y del bundle al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| hint 1 | Remember levels 23 and 24: nobody copies files, and nobody sets up jobs by clicking. | Acordate de los niveles 23 y 24: nadie copia archivos y nadie configura los jobs haciendo clic. |
+| hint 2 | You need three components from DevOps, one after the other: the repository, the one that tests and deploys, and the bundle. | Necesitás tres componentes de DevOps, uno después del otro: el repositorio, el que prueba y despliega, y el bundle. |
+| hint 3 | Add the three and connect DevOps Repos → DevOps Pipelines → Automation Bundles → Databricks Workspace. | Agregá los tres y conectá DevOps Repos → DevOps Pipelines → Automation Bundles → Databricks Workspace. |
+
+5. `approval` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-pipelines'], condition: { prop: 'approvalGates', eq: true } }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['databricks-workspace', 'asset-bundles', 'serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['devops-pipelines'], where: { prop: 'approvalGates', eq: false } } }] } }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Nothing goes to production without an approval | Nada pasa a producción sin una aprobación |
+| feedback | DevOps Pipelines has to be on the canvas. The one that deploys has to have its approval gates turned on, so that a person approves each new version before it goes in. | DevOps Pipelines tiene que estar en el lienzo. El que despliega tiene que tener activados los approval gates, para que una persona apruebe cada versión nueva antes de que entre. |
+| hint 1 | Remember what Rulo asked for in level 23. | Acordate de lo que pidió Rulo en el nivel 23. |
+| hint 2 | It is a setting of the component that deploys. | Es una opción del componente que despliega. |
+| hint 3 | On the DevOps Pipelines that deploys, turn on Production approval gates. | En el DevOps Pipelines que despliega, activá Production approval gates. |
+
+6. `no-person` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'absent', types: ['lakeflow-jobs'] }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'runAsServicePrincipal', eq: true }, every: true }] }, { kind: 'setting', types: ['asset-bundles'], condition: { prop: 'runAsServicePrincipal', eq: true }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The job does not depend on anyone’s account | El job no depende de la cuenta de ninguna persona |
+| feedback | Both the job and the bundle have to use a service principal, an account that does not belong to a person. The bundle’s setting covers the pipeline too. A job that runs as a person can fail when that person’s account is closed. | Tanto el job como el bundle tienen que usar un service principal, una cuenta que no es de ninguna persona. La opción del bundle también vale para el pipeline. Un job que corre a nombre de una persona puede fallar cuando se cierra la cuenta de esa persona. |
+| hint 1 | Look at whose name the daily job runs under. | Mirá a nombre de quién corre el job diario. |
+| hint 2 | A service principal is an account for a program, not for a person. It does not go on holiday or leave. | Un service principal es una cuenta para un programa, no para una persona. No se toma vacaciones ni renuncia. |
+| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Run as service principal en Daily job, y Production run-as service principal en Automation Bundles. |
+
+7. `free-plan` · cost · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'setting', types: ['devops-repos'], condition: { prop: 'users', lte: 5 }, every: true }, { kind: 'setting', types: ['devops-pipelines'], condition: { all: [{ prop: 'hostedParallelJobs', lte: 1 }, { prop: 'selfHostedParallelJobs', lte: 1 }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The code tools stay in the free plan | Las herramientas de código quedan dentro del plan gratis |
+| feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
+| hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
+| hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+
+**Bonus**
+
+- `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
+  - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 10 components. Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows.
+
+**Reference (S):** Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Till export · Córdoba → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`.
+
+**Failed fixture:** fails `approval`. Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Till export · Córdoba → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`.
+
 ## Notes for review
 
 1. **No file-format setting exists.** L04 teaches formats as raw files in ADLS versus a typed Delta table, with no new setting. A story-only `fileFormat` setting on ADLS (CSV, JSON, Parquet) would let a level check the format directly. It would be an eighth catalogue addition, so it is not assumed here.
@@ -2091,3 +2646,8 @@ Shared settings for the chapter:
 11. **Pipeline mode.** Databricks recommends a continuous job over the pipeline's own Continuous mode for new pipelines. The hints use the pipeline setting first because the cost estimate follows it; both pass.
 12. **Bucketing is not offered** as a data layout. The Delta documentation does not describe it as an option.
 13. **Quality rules in Chapter 4.** The daily path keeps the rules from Chapter 3, but no goal checks them again.
+14. **One pipeline for the daily work (Chapter 5).** Chapters 2 to 4 draw each step. Chapter 5 merges them into Daily pipeline to make room for the code side; Ada says so in L21.
+15. **History on Daily totals (bonus in L21, L22 and L25).** Time travel works on the streaming tables of a declarative pipeline, not on its materialized views. The box is set to Merge, which implies a streaming table, but a real daily total is often a materialized view.
+16. **Service principal (L24, L25).** In a real bundle, its run-as setting also applies to the jobs it deploys. The goal still asks for the setting on the job, because the bundle's default would otherwise meet the goal without the player doing anything.
+17. **Azure DevOps free plan.** The free Microsoft-hosted job has a monthly limit of minutes, applies to private projects and needs a linked Azure subscription. The hints leave this out.
+18. **Tests on a pull request.** In Azure Repos, a build validation policy on the branch is what runs the tests on a pull request and can block it. The canvas shows it as an arrow plus two settings.

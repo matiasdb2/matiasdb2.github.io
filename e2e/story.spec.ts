@@ -249,3 +249,37 @@ test('Chapter 4: a level with a budget shows the current cost, and level 19 can 
   await page.getByRole('button', { name: 'Submit design' }).click();
   await expect(page.getByTestId('story-result')).toContainText('Grade S');
 });
+
+test('Chapter 5: code goes from a repository through tests and a bundle, and level 25 can be won', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('as.story.save')) return;
+    const levels = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L24', levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await page.getByRole('link', { name: /^Play: Tomi’s first day/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+
+  const node = (name: string) => page.getByTestId('canvas-node').filter({ has: page.getByText(name, { exact: true }) });
+  const connect = async (from: string, to: string) => {
+    await node(from).click();
+    await page.getByRole('button', { name: 'Connect to…' }).click();
+    await node(to).click();
+  };
+  for (const [component, name] of [['Azure DevOps Repos', 'Code'], ['Azure DevOps Pipelines', 'Deploy'], ['Declarative Automation Bundles', 'Bundle']]) {
+    await page.getByLabel('Component library').getByRole('button', { name: `Add ${component}` }).click();
+    await page.getByLabel('Display name').fill(name);
+    if (name === 'Code') await page.getByLabel(/^Basic users/).fill('5');
+  }
+  await connect('Code', 'Deploy');
+  await connect('Deploy', 'Bundle');
+  await connect('Bundle', 'Databricks Workspace');
+  await connect('Till export · Córdoba', 'Shop files');
+  await node('Daily pipeline').click();
+  await page.getByLabel('When a row breaks a rule').selectOption('quarantine');
+  await node('Daily job').click();
+  await page.getByLabel(/^Run as service principal/).click();
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  await expect(page.getByTestId('story-result')).toContainText('Grade S');
+});

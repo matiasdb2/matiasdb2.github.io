@@ -1,11 +1,12 @@
-/** Story Mode levels, in play order. Chapters 1 to 4 are written (L01–L20). */
+/** Story Mode levels, in play order. Chapters 1 to 5 are written (L01–L25). */
 import type { Level } from '../../types/story';
 import { CHAPTER_1 } from './chapter1';
 import { CHAPTER_2 } from './chapter2';
 import { CHAPTER_3 } from './chapter3';
 import { CHAPTER_4 } from './chapter4';
+import { CHAPTER_5 } from './chapter5';
 
-export const LEVELS: Level[] = [...CHAPTER_1, ...CHAPTER_2, ...CHAPTER_3, ...CHAPTER_4];
+export const LEVELS: Level[] = [...CHAPTER_1, ...CHAPTER_2, ...CHAPTER_3, ...CHAPTER_4, ...CHAPTER_5];
 
 export function getLevel(id: string): Level | undefined {
   return LEVELS.find((l) => l.id === id);

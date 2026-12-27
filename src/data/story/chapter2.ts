@@ -30,7 +30,7 @@ export const LAYERS: StoryCheck = { kind: 'flow', steps: [...RAW_TO_CLEAN, STEP,
 /** Data Factory can run Databricks jobs too, so either orchestrator counts. */
 const ORCHESTRATORS = ['lakeflow-jobs', 'adf'];
 export const SCHEDULED: StoryCheck = { kind: 'each-linked', types: STEP_TYPES, from: ORCHESTRATORS };
-const NO_JOBS: StoryCheck = { kind: 'absent', types: ['lakeflow-jobs'] };
+export const NO_JOBS: StoryCheck = { kind: 'absent', types: ['lakeflow-jobs'] };
 export const ONE_JOB: StoryCheck = {
   kind: 'all',
   checks: [

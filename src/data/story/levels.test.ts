@@ -283,6 +283,95 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     expect(r.bonus).toContainEqual({ id: 'serverless', met: true });
   });
 
+  it('Chapter 5: arrows have to follow the code, from the repository to what runs', () => {
+    const flip = (id: string, from: string, to: string) => score(id, (a) => {
+      const e = a.edges.find((x) => x.source === from && x.target === to)!;
+      [e.source, e.target] = [to, from];
+    }).failedGoals;
+    expect(flip('L21', 'repo', 'workspace')).toEqual(['in-git']);
+    expect(flip('L22', 'repo', 'ci')).toEqual(['tests']);
+    expect(flip('L23', 'ci', 'workspace')).toEqual(['deploy']);
+    expect(flip('L24', 'bundle', 'workspace')).toEqual(['bundle']);
+  });
+
+  it('Chapter 5: a bundle may point at each job and pipeline, but not at only one of them', () => {
+    const to = (...ids: string[]) => score('L24', (a) => {
+      a.edges = a.edges.filter((e) => e.source !== 'bundle');
+      for (const id of ids) link(a, 'bundle', id);
+    });
+    expect(to('job', 'daily')).toMatchObject({ grade: 'S' });
+    expect(to('job').failedGoals).toEqual(['bundle']);
+  });
+
+  /** Adds a second DevOps Pipelines, fed by `from`, that takes over everything the first one deployed. */
+  const splitDeploy = (a: Architecture, from: string, tests: boolean) => {
+    const ci = node(a, 'ci');
+    a.nodes.push({ ...structuredClone(ci), id: 'cd', props: { ...ci.props, automatedTests: tests, approvalGates: true } });
+    ci.props.approvalGates = false;
+    for (const e of a.edges) if (e.source === 'ci') e.source = 'cd';
+    link(a, from, 'cd');
+  };
+
+  it.each(['L23', 'L24', 'L25'])('%s: one DevOps Pipelines may test and another one deploy', (id) => {
+    for (const from of ['repo', 'ci']) for (const tests of [true, false]) {
+      expect(score(id, (a) => splitDeploy(a, from, tests)), `${from}, tests ${tests}`).toMatchObject({ status: 'passed', grade: 'S' });
+    }
+  });
+
+  it('Chapter 5: the DevOps Pipelines that deploys needs the approval, not the one that tests', () => {
+    const r = score('L25', (a) => { splitDeploy(a, 'ci', false); node(a, 'ci').props.approvalGates = true; node(a, 'cd').props.approvalGates = false; });
+    expect(r.failedGoals).toEqual(['approval']);
+  });
+
+  it('level 22 accepts code that is already deployed by DevOps Pipelines', () => {
+    const r = score('L22', (a) => { a.edges = a.edges.filter((e) => !(e.source === 'repo' && e.target === 'workspace')); link(a, 'ci', 'workspace'); });
+    expect(r).toMatchObject({ status: 'passed', grade: 'S' });
+  });
+
+  it('level 25: no route to the totals avoids the rules', () => {
+    expect(score('L25', (a) => link(a, 'rejected', 'totals')).failedGoals).toEqual(['rules-on']);
+    expect(score('L25', (a) => link(a, 'till-cordoba', 'totals')).failedGoals).toContain('rules-on');
+    expect(score('L25', (a) => { Object.assign(node(a, 'daily').props, { serverless: false, edition: 'core' }); }).failedGoals).toEqual(['rules-on']);
+  });
+
+  it('Chapter 5: a workspace that runs nothing does not count', () => {
+    const spare = (id: string, from: string) => score(id, (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'workspace')), id: 'spare' });
+      a.edges.find((e) => e.source === from && e.target === 'workspace')!.target = 'spare';
+    }).failedGoals;
+    expect(spare('L21', 'repo')).toEqual(['in-git']);
+    expect(spare('L23', 'ci')).toEqual(['deploy']);
+    expect(spare('L24', 'bundle')).toEqual(['bundle']);
+  });
+
+  it('level 24: a bundle that no DevOps Pipelines deploys does not count', () => {
+    const r = score('L24', (a) => {
+      a.edges = a.edges.filter((e) => e.source !== 'bundle');
+      a.nodes.push({ ...structuredClone(node(a, 'bundle')), id: 'orphan' });
+      for (const id of ['job', 'daily']) link(a, 'orphan', id);
+    });
+    expect(r.failedGoals).toEqual(['bundle']);
+  });
+
+  it('Chapter 5: a second repository that nobody tests does not pass', () => {
+    const r = score('L24', (a) => { a.nodes.push({ ...structuredClone(node(a, 'repo')), id: 'other' }); link(a, 'other', 'workspace'); });
+    expect(r.failedGoals).toEqual(['checked-changes']);
+  });
+
+  it('level 24: Data Factory may start the pipeline, with no job to run as anyone', () => {
+    const r = score('L24', (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'job')), id: 'adf', type: 'adf', props: {} });
+      drop(a, 'job');
+      link(a, 'adf', 'daily');
+    });
+    expect(r.goals.find((g) => g.id === 'no-person')?.met).toBe(true);
+  });
+
+  it('Chapter 5: a second repository without reviews does not pass', () => {
+    const r = score('L25', (a) => { a.nodes.push({ ...structuredClone(node(a, 'repo')), id: 'other', props: { users: 5, branchPolicies: false } }); });
+    expect(r.failedGoals).toEqual(['checked-changes']);
+  });
+
   it('level 3 needs the file exports to stay connected', () => {
     expect(score('L03', (a) => { a.edges = a.edges.filter((e) => e.source !== 'till'); }).failedGoals).toEqual(['exports']);
   });
@@ -339,7 +428,7 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 });
 
-describe('Chapters 2 to 4 can be won in the editor by doing what the last hints say', () => {
+describe('Chapters 2 to 5 can be won in the editor by doing what the last hints say', () => {
   /** Plays a level through the store the canvas uses. New components keep their default settings until set. */
   const play = (id: string) => {
     const store = createArchitectureStore(structuredClone(getLevel(id)!.start!));
@@ -529,6 +618,46 @@ describe('Chapters 2 to 4 can be won in the editor by doing what the last hints 
     g.set(warehouse, 'maxClusters', 1);
     g.set(events, 'layer', 'bronze');
     g.connect(pipe, events);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L21', () => {
+    const g = play('L21');
+    const repo = g.add('devops-repos');
+    g.connect(repo, 'workspace');
+    g.set(repo, 'users', 5);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L22', () => {
+    const g = play('L22');
+    g.set('repo', 'branchPolicies', true);
+    g.connect('repo', g.add('devops-pipelines'));
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L23', () => {
+    const g = play('L23');
+    g.connect('ci', 'workspace');
+    g.set('ci', 'approvalGates', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L24', () => {
+    const g = play('L24');
+    g.connect('ci', g.add('asset-bundles'), 'workspace');
+    g.set('job', 'runAsServicePrincipal', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L25', () => {
+    const g = play('L25');
+    g.connect('till-cordoba', 'lake');
+    g.set('daily', 'expectationAction', 'quarantine');
+    const [repo, ci, bundle] = [g.add('devops-repos'), g.add('devops-pipelines'), g.add('asset-bundles')];
+    g.connect(repo, ci, bundle, 'workspace');
+    g.set('job', 'runAsServicePrincipal', true);
+    g.set(repo, 'users', 5);
     expect(g.result()).toMatchObject(top);
   });
 });

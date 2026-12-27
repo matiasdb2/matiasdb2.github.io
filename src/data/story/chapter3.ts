@@ -18,7 +18,7 @@ const LOADER: NodeMatch = { types: ['auto-loader'] };
 export const FILES: NodeMatch = { types: ['source-sftp', 'source-rest-api', 'adls'] };
 const RESULTS: NodeMatch = { types: ['delta-lake'], where: { prop: 'layer', in: ['silver', 'gold'] } };
 /** A pipeline whose rules do something about a bad row. Classic compute needs the edition that has rules. */
-const gate = (...actions: string[]): NodeMatch => ({
+export const gate = (...actions: string[]): NodeMatch => ({
   types: ['lakeflow-pipelines'],
   where: {
     all: [
