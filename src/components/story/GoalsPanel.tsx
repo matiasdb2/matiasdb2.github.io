@@ -96,7 +96,7 @@ export function GoalsPanel({ level, result, firstUnmet, cost }: { level: Level; 
         </button>
         <div aria-live="polite">
           {shown && shown !== 'none' && hintGoal && (
-            <div className="mt-2 rounded-control border border-accent/50 bg-accent/5 px-3 py-2" data-testid="story-hint">
+            <div key={`${shown.goal}-${shown.tier}`} className="animate-pop-in mt-2 rounded-control border border-accent/50 bg-accent/5 px-3 py-2" data-testid="story-hint">
               <p className="text-[11.5px] font-semibold text-accent-fg">{t('story.hintFor', { n: shown.tier, goal: say(hintGoal.label, locale) })}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-fg">{say(hintGoal.hints[shown.tier - 1], locale)}</p>
               {shown.tier === 3 && <p className="mt-1 text-[11.5px] text-muted">{t('story.hintsUsed')}</p>}

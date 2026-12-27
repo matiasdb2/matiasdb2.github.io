@@ -17,4 +17,4 @@ Third-party fonts and assets used on the site, with their licences. Code depende
 
 ## Story Mode art
 
-The character portraits (Ada Delta, Nico, Marta Ríos) are original pixel art drawn for this site. They are stored as data in `src/data/story/sprites.ts`. Story Mode has no sound files.
+The character portraits are original pixel art drawn for this site. They are stored as data in `src/data/story/sprites.ts`. Story Mode has no sound files: its sounds are generated in the browser from the notes in `src/sound.ts`.

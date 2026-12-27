@@ -9,6 +9,7 @@ import { evaluateStoryCheck } from '../../engine/story/checks';
 import { levelNumber, rankFor } from '../../engine/story/progress';
 import { scoreLevel } from '../../engine/story/scoring';
 import { useLocale, type MessageKey } from '../../i18n';
+import { play } from '../../sound';
 import { navigate } from '../../router';
 import { ArchitectureStoreContext, createArchitectureStore, useArch } from '../../store/architecture-store';
 import { getStoryStore } from '../../store/story-store';
@@ -19,6 +20,7 @@ import { Inspector } from '../properties-panel/Inspector';
 import { DialogueBox } from './DialogueBox';
 import { GoalsPanel } from './GoalsPanel';
 import { ResultDialog } from './ResultDialog';
+import { SoundButton } from './SoundButton';
 import { say } from './text';
 
 type Panel = 'goals' | 'inspect';
@@ -75,7 +77,13 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   // Keep the design in the save as the player works, and remember where they are.
   useEffect(() => {
     getStoryStore().getState().goToLevel(level.id);
-    return api.subscribe((s, prev) => { if (s.arch !== prev.arch) getStoryStore().getState().keepDiagram(level.id, s.arch); });
+    return api.subscribe((s, prev) => {
+      if (s.arch === prev.arch) return;
+      getStoryStore().getState().keepDiagram(level.id, s.arch);
+      // One more connection or component. A restart changes many at once and stays silent.
+      if (s.arch.edges.length === prev.arch.edges.length + 1) play('connect');
+      else if (s.arch.nodes.length === prev.arch.nodes.length + 1) play('place');
+    });
   }, [api, level.id]);
 
   useEffect(() => {
@@ -105,6 +113,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
     story.getState().recordResult(r, arch);
     const after = rankFor(bestResults(story.getState().save));
     setRankNote(after !== before ? t('story.chapterDone', { n: level.chapter, rank: t(`rank.${after}` as MessageKey) }) : undefined);
+    play(r.status !== 'passed' ? 'fail' : after !== before ? 'rank' : 'pass');
     setResult(r);
     setShowResult(true);
     setSheet(null);
@@ -136,12 +145,13 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
     <main id="main" lang={locale} className="flex h-[calc(100dvh-3.5rem)] flex-col" data-testid="story-level">
       <header className="flex items-center gap-3 border-b border-line bg-panel px-3 py-2">
         <button type="button" onClick={() => navigate('/story')} className="inline-flex items-center gap-1 rounded-control px-2 py-1.5 text-[13px] text-soft hover:bg-raised hover:text-fg">
-          <ArrowLeft size={14} aria-hidden /> {t('story.levels')}
+          <ArrowLeft size={14} aria-hidden /> <span className="sr-only sm:not-sr-only">{t('story.levels')}</span>
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] text-muted">{t('story.chapter', { n: level.chapter })} · {t('story.level', { n: levelNumber(level.id) })}{level.boss ? ` · ${t('story.boss')}` : ''}</div>
           <h1 className="truncate font-pixel text-[12px] leading-relaxed text-heading sm:text-[13px]">{say(level.title, locale)}</h1>
         </div>
+        <SoundButton className="inline-flex items-center rounded-control border border-line px-2.5 py-2 text-soft hover:border-line-strong hover:text-fg" />
         <button type="button" onClick={restart} title={t('story.restart')} aria-label={t('story.restart')}
           className="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-[13px] text-soft hover:border-line-strong hover:text-fg">
           <RotateCcw size={14} aria-hidden /><span className="hidden sm:inline">{t('story.restart')}</span>
