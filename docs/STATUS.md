@@ -1,10 +1,10 @@
 # Architecture Studio: implementation status
 
-Last updated 2026-12-22. Deployed from `main` to GitHub Pages by `.github/workflows/deploy.yml`.
+Last updated 2026-12-26. Deployed from `main` to GitHub Pages by `.github/workflows/deploy.yml`.
 
 ## Site
 
-- **Pages:** landing (live evaluation of the reference design, with its estimated monthly cost highlighted), scenario library with collapsible levels, scenario briefs, Studio, About (the portfolio content, with experience, certifications and technologies as tabs), and 404. The snake easter egg is still in the footer.
+- **Pages:** landing (live evaluation of the reference design, with its estimated monthly cost highlighted), scenario library with collapsible levels, scenario briefs, Studio, Story Mode, About (the portfolio content, with experience, certifications and technologies as tabs), and 404. The snake easter egg is still in the footer.
 - **Routing:** a custom history router. `404.html` is a copy of `index.html`, so deep links work on Pages. `CNAME` is copied into the build.
 - **Theme:** System, Light and Dark. Light is "Arctic Blueprint", dark is "Midnight Observatory"; both come from the tokens in `src/styles/index.css`, mirrored in `PALETTE` in `src/theme.ts`. The choice is saved and applied before first paint; in System mode the page follows the system setting and reacts to changes to it. A theme change never remounts the diagram. Two tokens differ from the design palette, for contrast: light `muted` is #5c6f86 (4.6:1 on raised surfaces), and `line-strong` uses the palette's interactive border (#687e99 / #7189a9) because the strong border fell below 3:1 on the page (light) and on raised surfaces (dark). Both are noted in `src/styles/index.css`.
 
@@ -24,6 +24,13 @@ Last updated 2026-12-22. Deployed from `main` to GitHub Pages by `.github/workfl
 - **Tour:** an eight-step guided tour opens on the first visit (remembered in localStorage) and can be replayed from the Tour button. It works on desktop and on the mobile layout.
 - **Toolbar:** undo and redo (also Ctrl/Cmd+Z), a real save state ("Unsaved changes" or the time of the last save to this browser), save, open, and import with a preview dialog. Exports: JSON, PNG, Mermaid, a Markdown summary and a bill of materials (CSV). The theme control sits next to the side-panel toggle.
 - **Saving and layout:** an autosaved draft. Below 1024px the side panels are replaced by a bottom sheet. Between 1024px and 1280px the side panel starts collapsed, so the canvas keeps enough room.
+
+## Story Mode
+
+- **Content:** 35 levels in seven chapters, in English and Rioplatense Spanish, with six characters and an ending. See [story-mode.md](story-mode.md).
+- **Level screen:** dialogue, goals, three hints per goal, the level's own components, and a result with points by category. Below 1024px the panels open as sheets.
+- **Saving:** progress and each level's design stay in the browser, and can be exported and loaded as a file.
+- **Settings:** language, theme, sound and motion.
 
 ## Engine
 
@@ -51,19 +58,19 @@ There are 15 guided scenarios, five per level:
 
 ## Tests
 
-- **Unit:** 214 Vitest tests, including catalogue integrity and a reference design for each of the 12 scenarios added with the levels and for Meridian Bank (three Private Banking approaches). `src/engine/lesson.test.ts` covers the lesson checks (selection, path, deletion, the explanatory step), `src/theme.test.ts` covers theme-mode resolution, and `src/engine/connection-explainer.test.ts` covers connection explanations and free-slot placement.
-- **End-to-end:** 21 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, the Studio tour, the Meridian data-boundary table, and the workload presets with the AZ-104 notes. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it. `e2e/lesson.spec.ts` walks the whole lesson and the starting point; `e2e/theme.spec.ts` covers the saved choice, System mode following `prefers-color-scheme`, and the diagram surviving a theme change. `e2e/outline.spec.ts` covers the outline, the connection explanation and its endpoints, the add announcement and non-overlapping placement, and Resume.
+- **Unit:** 713 Vitest tests. They cover the Story Mode levels (the reference design of each one scores 100, and levels 6 to 35 are also played by following their last hints), catalogue integrity, and a reference design for each of the 12 scenarios added with the levels and for Meridian Bank (three Private Banking approaches). `src/engine/lesson.test.ts` covers the lesson checks (selection, path, deletion, the explanatory step), `src/theme.test.ts` covers theme-mode resolution, and `src/engine/connection-explainer.test.ts` covers connection explanations and free-slot placement.
+- **End-to-end:** 46 Playwright runs (desktop and mobile). They cover the guided journey, the reference sample and deep links, the About tabs, canvas selection and Find, import, the legend with the side panel open, the collapsible scenario levels, the Studio tour, the Meridian data-boundary table, and the workload presets with the AZ-104 notes. Tests start with the tour marked as seen (`playwright.config.ts`); `e2e/tour.spec.ts` starts without it. `e2e/lesson.spec.ts` walks the whole lesson and the starting point; `e2e/theme.spec.ts` covers the saved choice, System mode following `prefers-color-scheme`, and the diagram surviving a theme change. `e2e/story.spec.ts` wins at least one level in every chapter, and `e2e/accessibility.spec.ts` wins level 1 with only the keyboard. `e2e/outline.spec.ts` covers the outline, the connection explanation and its endpoints, the add announcement and non-overlapping placement, and Resume.
 
 ## Known gaps
 
 - Retail and Manufacturing have no reference design in the tests yet.
 - On a phone, the starting point covers part of the Zone and Text buttons on an empty canvas until it is dismissed.
 - Library rows show the short product name (for example "Data Factory"); the full name is in "Learn more" and the accessible label.
-- Contrast was checked from token values against every surface they sit on, and visually in screenshots at 1440, 1280, 1024, 768 and 390 px wide in both themes. It was not measured with an automated audit tool.
-- The outline, connection view and lesson use native buttons, so they are keyboard reachable, but no keyboard-only or screen-reader session has been run; e2e drives them with clicks.
-- The main bundle and the Studio chunk are each about 730 kB (about 220 kB gzip). The Studio is already lazy-loaded.
+- Contrast was checked from token values against every surface they sit on, and visually in screenshots at 1440, 1280, 1024, 768 and 390 px wide in both themes. An axe-core audit on 2026-12-26 found no issues on the pages, the Studio and a Story Mode level; it is not part of the test suite.
+- No screen-reader session has been run. The outline and the lesson are driven with clicks in the tests.
+- The app's own code on the homepage is about 585 kB (168 kB compressed), because the homepage evaluates the reference design and needs the whole catalogue.
+- In Spanish, Story Mode keeps the component names, the library and the Inspect panel in English.
 
 ## Ideas for later
 
 - Implement `ArchitectureAssistant` against a real model behind a server-side proxy.
-- Split Recharts and React Flow into smaller chunks.

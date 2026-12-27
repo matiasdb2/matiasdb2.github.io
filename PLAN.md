@@ -1,6 +1,6 @@
 # Story Mode refactor: plan
 
-Phase 0 deliverable for `STORY_MODE_SPEC.md`, now delivered in releases (section 7): Release 1 ships levels 1–5 to production. Nothing in this plan has been implemented yet. The repository is the source of truth; where the spec and the repository disagree, this plan says so and records the decision.
+Phase 0 deliverable for `STORY_MODE_SPEC.md`, delivered in releases (section 7). Status on 2026-12-26: Releases 1 to 8 are done, with all 35 levels in production. Section 1 describes the site before Story Mode. The repository is the source of truth; where the spec and the repository disagree, this plan says so and records the decision.
 
 ## 1. Current state
 

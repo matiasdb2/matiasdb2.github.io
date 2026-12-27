@@ -4,7 +4,7 @@
 src/
   types/            Domain types (components, architecture, scenarios, evaluation)
   data/             Pure data: component catalogue (search aliases in components/aliases.ts), scenarios,
-                    lessons, glossary, illustrative prices, sample
+                    lessons, glossary, illustrative prices, sample; Story Mode levels and characters (story/)
   engine/           Pure TypeScript, no React — fully unit-tested
     conditions.ts          Declarative property conditions → capabilities
     dependency-engine.ts   ArchitectureGraph: edge classification, data paths, dependencies
@@ -15,12 +15,15 @@ src/
     evaluate.ts            evaluateArchitecture(arch) → { graph, cost, validation, score }
     lesson.ts              evaluateLesson(lesson, arch, selection): each step checked against the design
     connection-explainer.ts  Plain-language meaning of a classified edge (what moves, what keeps the data)
+    story/                 Story Mode checks, scoring and progress (see story-mode.md)
     assistant/             Interface boundary for a future AI assistant (no implementation)
   store/            Zustand stores: architecture, selection, undo/redo, autosave draft; lesson progress
-                    (UI state only, never saved with a design)
+                    (UI state only, never saved with a design); the Story Mode game
   utils/            Persistence (localStorage) and exporters (JSON, Mermaid, Markdown, CSV, PNG)
-  components/       UI: canvas (React Flow), library, inspector, validation, budget, scorecard
-  pages/            Landing, Scenarios, Studio (lazy-loaded), About (portfolio)
+  components/       UI: canvas (React Flow), library, inspector, validation, budget, scorecard, Story Mode
+  pages/            Landing, Scenarios, Studio and Story Mode (lazy-loaded), About (portfolio)
+  i18n/             English and Spanish text for the mode menu, Settings and Story Mode
+  motion.ts, sound.ts   The reduced-motion and sound choices
   router.tsx        Tiny history router (no dependency)
   theme.ts          System / Light / Dark mode; PALETTE mirrors the CSS tokens for React Flow, charts and PNG export
 ```
@@ -32,6 +35,12 @@ src/
 3. The engine reasons on **capabilities**, not component names. A component grants capabilities, possibly conditioned on its configuration: for example, Data Factory grants `onprem-connectivity` only when `selfHostedIR` is on. Rules and scenario requirements ask questions like "is there a data path from `stream-ingestion` to `lake-storage`?". Alternative services can therefore satisfy the same requirement.
 4. Edges are classified by meaning (data, control, secrets, identity, governance, network, telemetry, deploy, source). An edge is flagged as reversed when it was drawn against the data flow. The Inspect panel explains an edge from its kind and its endpoints' categories only; it does not infer formats, schedules or credentials.
 5. Lessons and themes never touch the `Architecture` document. A lesson opens its own example through `loadArchitecture` (so the previous design stays in undo history), and a theme change re-renders colours without remounting the canvas.
+
+6. A Story Mode level has its own architecture store, passed through `ArchitectureStoreContext`, so it never touches the Free Mode design. The canvas, the library and the Inspector read whichever store the context gives them.
+
+## Files the browser loads
+
+The homepage loads React and the app. React Flow loads with the Studio or a Story Mode level, and Recharts when the Cost tab opens. `vite.config.ts` keeps React and React Flow in files of their own, so browsers can reuse them when only the app changes.
 
 ## Canvas layers
 
