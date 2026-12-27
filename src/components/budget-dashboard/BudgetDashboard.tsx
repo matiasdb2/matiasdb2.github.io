@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Suspense, lazy, useState } from 'react';
 import { CATEGORY_LABELS } from '../../data/components';
 import { ILLUSTRATIVE_PRICES, PRICE_SOURCES, PRICING_DISCLAIMER, type PriceKey } from '../../data/pricing/illustrative-prices';
 import { DOCS } from '../../data/docs';
@@ -10,6 +9,8 @@ import { useArchitectureStore } from '../../store/architecture-store';
 import { Button, SectionLabel } from '../ui';
 import { CATEGORY_GROUP, usePalette } from '../../theme';
 
+// A page left open across a deploy can ask for a chunk that is gone; the tables below hold the same numbers.
+const CategoryChart = lazy(() => import('./CategoryChart').catch(() => ({ default: () => <p className="text-[12.5px] text-muted">The chart could not be loaded. Reload the page to see it.</p> })));
 
 function Assumptions() {
   const a = useArchitectureStore((s) => s.arch.assumptions);
@@ -153,14 +154,7 @@ export function BudgetDashboard({ evaluation }: { evaluation: Evaluation }) {
         <section>
           <SectionLabel>By category</SectionLabel>
           <div style={{ height: data.length * 26 + 16 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data} layout="vertical" margin={{ left: 4, right: 12 }}>
-                <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={110} interval={0} tick={{ fill: palette.soft, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: palette.raised }} contentStyle={{ background: palette.panel, border: `1px solid ${palette.line}`, color: palette.fg, fontSize: 12 }} formatter={(v) => formatUSD(Number(v))} />
-                <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={false}>{data.map((d) => <Cell key={d.name} fill={d.fill} />)}</Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><CategoryChart data={data} /></Suspense>
           </div>
         </section>
       )}

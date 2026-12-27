@@ -41,7 +41,19 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app, so browsers can keep them across deploys.
+        // Scripts only: the entry imports React Flow's stylesheet, and must not load the library with it.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|zustand|use-sync-external-store)[\\/]/, priority: 2 },
+            { name: 'react-flow', test: /node_modules[\\/](@xyflow|d3-(drag|zoom|selection|interpolate|transition|dispatch|timer|ease|color))[\\/].*\.m?js$/, priority: 1 },
+          ],
+        },
+      },
+    },
   },
   test: {
     include: ['src/**/*.test.ts'],
