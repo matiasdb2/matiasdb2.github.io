@@ -33,6 +33,9 @@ export const METHODS_MATCH: StoryCheck = { kind: 'no-finding', ruleId: 'sources'
 export const ADF_ONCE: StoryCheck = { kind: 'setting', types: ['adf'], condition: { prop: 'runsPerDay', lte: 1 }, every: true };
 export const COMPUTE_SHORT: StoryCheck = { kind: 'setting', types: ['serverless-compute'], condition: { prop: 'hoursPerDay', lte: 1 }, every: true };
 
+/** A continuous job starts again as soon as it ends, and its tasks cannot depend on one another. */
+export const JOB_STOPS: StoryCheck = { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } };
+
 /** Components that read one table and write the next. */
 export const STEP_TYPES = ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'];
 /** Continuous mode ignores the hours and runs all day. */
@@ -41,7 +44,7 @@ export const STEPS_SHORT: StoryCheck = {
   checks: [
     { kind: 'setting', types: STEP_TYPES, condition: { prop: 'hoursPerDay', lte: 1 }, every: true },
     { kind: 'not', check: { kind: 'setting', types: ['lakeflow-pipelines'], condition: { prop: 'mode', eq: 'continuous' } } },
-    { kind: 'not', check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'continuous' } } },
+    JOB_STOPS,
   ],
 };
 

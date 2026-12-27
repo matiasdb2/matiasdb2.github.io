@@ -61,7 +61,10 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
     case 'each-reaches': {
       const starts = graph.nodes.filter((n) => check.from.includes(n.def.type));
       if (!starts.length) return false;
-      return starts.every((s) => graph.findDataPath((n) => n.node.id === s.node.id, check.to) !== null);
+      const { to } = check;
+      if (typeof to === 'string') return starts.every((s) => graph.findDataPath((n) => n.node.id === s.node.id, to) !== null);
+      const reached = starts.map((s) => downstream(graph, [s]));
+      return graph.nodes.some((n) => matches(graph, n, to) && reached.every((r) => r.includes(n)));
     }
     case 'count': {
       const n = arch.nodes.filter((x) => check.types.includes(x.type)).length;
@@ -102,7 +105,11 @@ export function evaluateStoryCheck(check: StoryCheck, ctx: CheckContext): boolea
         .every((n) => {
           if (n.props.writeMode !== 'append') return true;
           const inputs = graph.dataPredecessors(n.node.id);
-          return inputs.length > 0 && inputs.every((i) => i.def.type === 'auto-loader');
+          // A stream keeps its place in Event Hubs and in a raw table, so it reads each row once.
+          const stream = ['streaming', 'mixed'].includes(String(n.props.workloadType));
+          const once = (i: GraphNode) => i.def.type === 'auto-loader'
+            || (stream && (i.def.type === 'event-hubs' || (i.def.type === 'delta-lake' && i.props.layer === 'bronze')));
+          return inputs.length > 0 && inputs.every(once);
         });
     case 'no-finding':
       return !evaluation.validation.findings.some(

@@ -34,8 +34,11 @@ export type StoryCheck =
   | { kind: 'requirement'; check: RequirementCheck }
   /** A lesson-style check on component types and connections as drawn. */
   | { kind: 'lesson'; check: LessonCheck }
-  /** Every node of these types has a data path (following data flow) to a provider of `to`. */
-  | { kind: 'each-reaches'; from: string[]; to: Capability }
+  /**
+   * Every node of these types has a data path (following data flow) to a provider of `to`. When `to` describes a
+   * component, they all reach the same one.
+   */
+  | { kind: 'each-reaches'; from: string[]; to: Capability | NodeMatch }
   /** How many nodes of these types are on the canvas. */
   | { kind: 'count'; types: string[]; min?: number; max?: number }
   /** A setting on a component type: on some node of these types, or on every one (`every`). Fails when none exist. */
@@ -51,7 +54,7 @@ export type StoryCheck =
   | { kind: 'each-linked'; types: string[]; where?: PropertyCondition; from?: string[]; to?: string[] }
   /**
    * Every compute step, serverless or classic, that writes a Delta table can run twice: it overwrites or merges, or
-   * it appends only what Auto Loader hands over (each file once). Pipelines keep track by themselves.
+   * it appends only what Auto Loader hands over (each file once) or, in a stream, what Event Hubs or a Bronze table does. Pipelines keep track by themselves.
    */
   | { kind: 'idempotent' }
   /** Passes when a Free Mode rule raises no finding at `atLeast` severity or worse (optionally only findings whose id, after `ruleId:`, starts with `idPrefix`). */

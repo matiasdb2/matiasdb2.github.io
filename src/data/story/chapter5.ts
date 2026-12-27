@@ -31,7 +31,19 @@ const TESTED = all(
   exists({ types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: REPO }),
   { kind: 'each-linked', types: ['devops-repos'], to: ['devops-pipelines'] },
 );
-const REVIEWED_AND_TESTED = all(REVIEWED, TESTED);
+/** Nothing is deployed by a DevOps Pipelines that neither runs the tests nor comes after the one that does. */
+const DEPLOYS_TESTED: StoryCheck = {
+  kind: 'not',
+  check: exists({
+    types: ['databricks-workspace', 'asset-bundles', ...RUNNERS],
+    linkedFrom: {
+      types: ['devops-pipelines'],
+      where: { prop: 'automatedTests', eq: false },
+      notLinkedFrom: { types: ['devops-pipelines'], where: { prop: 'automatedTests', eq: true }, linkedFrom: REPO },
+    },
+  }),
+};
+const REVIEWED_AND_TESTED = all(REVIEWED, TESTED, DEPLOYS_TESTED);
 /** The pipeline puts the code in place, alone or through a bundle. */
 const DEPLOYED = viaCi((ci) => any(codeRuns(ci), codeRuns({ types: ['asset-bundles'], linkedFrom: ci })));
 /** Every DevOps Pipelines that puts something in place waits for a person. One that only runs tests does not have to. */
@@ -200,8 +212,8 @@ const checkedChanges = (h1: Goal['hints'][0], h3: Goal['hints'][2]): Goal => goa
   check: REVIEWED_AND_TESTED,
   label: t('Every change is reviewed and tested first', 'Cada cambio se revisa y se prueba antes'),
   feedback: t(
-    'The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository.',
-    'El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio.',
+    'The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. If another DevOps Pipelines deploys, it has to run the tests too, or come after the one that runs them.',
+    'El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. Si despliega otro DevOps Pipelines, también tiene que correr las pruebas, o ir después del que las corre.',
   ),
   hints: hints(
     h1,
@@ -214,8 +226,8 @@ const checkedChanges = (h1: Goal['hints'][0], h3: Goal['hints'][2]): Goal => goa
 const keptChecks = (ciName: string): Goal => checkedChanges(
   t('This level started with the review and the tests working.', 'Este nivel empezó con la revisión y las pruebas funcionando.'),
   t(
-    `Connect Shop code → ${ciName}. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on ${ciName}.`,
-    `Conectá Shop code → ${ciName}. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en ${ciName}.`,
+    `Connect Shop code → ${ciName}. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on ${ciName}. If another DevOps Pipelines deploys, turn on Automated tests in CI there too.`,
+    `Conectá Shop code → ${ciName}. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en ${ciName}. Si despliega otro DevOps Pipelines, activá Automated tests in CI ahí también.`,
   ),
 );
 
@@ -602,7 +614,7 @@ const L25: Level = {
       category: 'flow',
       weight: 1,
       mandatory: true,
-      check: { kind: 'all', checks: [{ kind: 'count', types: ['source-sftp'], min: 3 }, { kind: 'each-reaches', from: ['source-sftp'], to: 'lake-storage' }, DAILY_WORK] },
+      check: { kind: 'all', checks: [{ kind: 'count', types: ['source-sftp'], min: 3 }, { kind: 'each-reaches', from: ['source-sftp'], to: 'lake-storage' }, { kind: 'each-reaches', from: ['source-sftp'], to: layer('gold') }, DAILY_WORK] },
       label: t('The daily totals include the three shops', 'Los totales diarios incluyen los tres locales'),
       feedback: t(
         'The files of the three tills have to reach storage. From there, Daily pipeline has to build Daily totals, the Gold table, and a job has to start it. No step may add the same rows twice.',
@@ -640,8 +652,8 @@ const L25: Level = {
     checkedChanges(
       t('Remember levels 21 and 22: first a place for the code, then a review and tests.', 'Acordate de los niveles 21 y 22: primero un lugar para el código, después una revisión y pruebas.'),
       t(
-        'Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second.',
-        'Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (PR review required) en el primero y Automated tests in CI en el segundo.',
+        'Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second. If another DevOps Pipelines deploys, turn on Automated tests in CI there too.',
+        'Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (PR review required) en el primero y Automated tests in CI en el segundo. Si despliega otro DevOps Pipelines, activá Automated tests in CI ahí también.',
       ),
     ),
     goal({

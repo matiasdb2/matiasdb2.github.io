@@ -7,7 +7,7 @@ import type { PropertyValue } from '../../types';
 import type { Goal, Level, NodeMatch, StoryCheck } from '../../types/story';
 import { SFTP, SIMPLICITY, STEPS_SHORT, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
 import {
-  CLEAN_HISTORY, LAKE, LOAD_LINKS, ONE_JOB, RETRIES, SCHEDULED, STEP, TOTAL_LINKS, type Links,
+  CLEAN_HISTORY, LAKE, LOAD_LINKS, NO_JOBS, ONE_JOB, RETRIES, SCHEDULED, STEP, TOTAL_LINKS, type Links,
   catalog, cleaned, job, lake, layer, load, raw, safe, summarise, totals, workspace,
 } from './chapter2';
 
@@ -59,9 +59,14 @@ const NEW_FILES: StoryCheck = {
   kind: 'all',
   checks: [{ kind: 'flow', steps: [LAKE, LOADER, STEP, layer('bronze')] }, { kind: 'no-path', from: FILES, to: layer('bronze'), except: LOADER }],
 };
+/** A serverless pipeline refreshes its materialized views with only what changed, without the table's change data feed. */
+const silverFeed = (on: boolean): NodeMatch => ({ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: on }] } });
 const CHANGED_ROWS: StoryCheck = {
-  kind: 'flow',
-  steps: [{ types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'silver' }, { prop: 'changeDataFeed', eq: true }] } }, STEP, layer('gold')],
+  kind: 'all',
+  checks: [
+    { kind: 'flow', steps: [layer('silver'), STEP, layer('gold')] },
+    { kind: 'not', check: { kind: 'flow', steps: [silverFeed(false), [{ types: ['serverless-compute', 'databricks-compute'] }, { types: ['lakeflow-pipelines'], where: { prop: 'serverless', eq: false } }], layer('gold')] } },
+  ],
 };
 /** A step that receives only new data must not replace its table with it. Pipelines have no overwrite. */
 const OVERWRITES: NodeMatch = { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'writeMode', eq: 'overwrite' } };
@@ -74,7 +79,17 @@ const KEEPS_ROWS: StoryCheck = {
     { kind: 'not', check: { kind: 'flow', steps: [layer('silver'), OVERWRITES, layer('gold')] } },
   ],
 };
-const FILE_ARRIVAL: StoryCheck = { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'file-arrival' } };
+/** New files come several times a day. Data Factory has no such trigger in the catalogue, so its runs per day stand for it. */
+const ON_ARRIVAL: StoryCheck = {
+  kind: 'any',
+  checks: [
+    { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'file-arrival' }, every: true },
+    { kind: 'all', checks: [
+      { kind: 'any', checks: [NO_JOBS, { kind: 'each-linked', types: ['lakeflow-jobs'], from: ['adf'] }] },
+      { kind: 'setting', types: ['adf'], condition: { prop: 'runsPerDay', gte: 4 }, every: true },
+    ] },
+  ],
+};
 export const RIGHT_SIZE: StoryCheck = { kind: 'setting', types: STEP_TYPES, condition: { prop: 'dbuPerHour', lte: 4 }, every: true };
 
 // ── Designs ──────────────────────────────────────────────────────────────────
@@ -123,7 +138,7 @@ const L14_FIXTURE = build('Ten in the morning', swap(INCREMENTAL, cleaned), INCR
 
 const supplier: NodeSpec = { id: 'supplier', type: 'source-sftp', x: -300, y: 140, label: 'Supplier price list', props: SFTP };
 const L15_START = build('The price list', [supplier, lake, workspace, catalog], []);
-const L15_NODES = [supplier, ...swap(INCREMENTAL, { ...totals, label: 'Prices and margins' })];
+const L15_NODES = [supplier, ...swap(INCREMENTAL, { ...totals, label: 'Prices and margins' }, withProps(job, { trigger: 'file-arrival' }))];
 const L15_LINKS: Links = [['supplier', 'lake'], ...INCREMENTAL_LINKS];
 const L15_REF = build('The price list', L15_NODES, L15_LINKS);
 const L15_FIXTURE = build('The price list', swap(L15_NODES, withProps(checkMerge, { expectationAction: 'drop' })), L15_LINKS);
@@ -434,8 +449,8 @@ const changedRowsGoal = (weight: number, h3: ReturnType<typeof t>): Goal => ({
   check: CHANGED_ROWS,
   label: t('Recalculate only what changed', 'Recalculá solo lo que cambió'),
   feedback: t(
-    'The clean table does not record which rows changed, or no step reads it to write the Gold table. Without that record, the results are recalculated from the first day on every run.',
-    'La tabla limpia no registra qué filas cambiaron, o ningún paso la lee para escribir la tabla Gold. Sin ese registro, los resultados se recalculan desde el primer día en cada corrida.',
+    'No step reads the clean table to write the Gold table, or a step that does has no way to know which rows changed, so it recalculates the results from the first day on every run. A compute step needs the clean table to record its changes. A serverless pipeline can work without that record.',
+    'Ningún paso lee la tabla limpia para escribir la tabla Gold, o hay un paso que la lee pero no tiene cómo saber qué filas cambiaron, y recalcula los resultados desde el primer día en cada corrida. Un paso de cómputo necesita que la tabla limpia registre sus cambios. Un pipeline serverless puede trabajar sin ese registro.',
   ),
   hints: hints(
     t('The last step reads the clean table. How could it know which rows are different today?', 'El último paso lee la tabla limpia. ¿Cómo podría saber qué filas son distintas hoy?'),
@@ -624,11 +639,11 @@ const L15: Level = {
       category: 'flow',
       weight: 1,
       mandatory: true,
-      check: RUNS_ALONE,
+      check: { kind: 'all', checks: [RUNS_ALONE, { kind: 'each-reaches', from: ['source-sftp'], to: layer('gold') }] },
       label: t('Everything runs on its own, and running it twice leaves the same data', 'Todo corre solo, y correrlo dos veces deja los mismos datos'),
       feedback: t(
-        'The layers do not form one path, a step has nothing that starts it, or a step would add the same rows twice.',
-        'Las capas no forman un solo camino, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas.',
+        'The price list and the layers do not form one path, a step has nothing that starts it, or a step would add the same rows twice.',
+        'La lista de precios y las capas no forman un solo camino, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas.',
       ),
       hints: hints(
         t('Remember levels 8 and 9: who starts each step, and what happens when it runs again?', 'Acordate de los niveles 8 y 9: ¿quién arranca cada paso y qué pasa cuando vuelve a correr?'),
@@ -637,8 +652,8 @@ const L15: Level = {
           'Lakeflow Jobs arranca los pasos, incluido el pipeline. En un Serverless Compute, Append solo es seguro justo después de Auto Loader.',
         ),
         t(
-          'Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table.',
-          'Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Write mode en Merge en el paso que escribe la tabla Gold.',
+          'Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table. Supplier price list has to end up in Shop files.',
+          'Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Write mode en Merge en el paso que escribe la tabla Gold. Supplier price list tiene que terminar en Shop files.',
         ),
       ),
     }),
@@ -663,15 +678,30 @@ const L15: Level = {
         t('On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more.', 'En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más.'),
       ),
     }),
+    goal({
+      id: 'on-arrival',
+      category: 'practice',
+      weight: 1,
+      mandatory: false,
+      check: ON_ARRIVAL,
+      label: t('New prices are loaded when their file arrives', 'Los precios nuevos se cargan cuando llega su archivo'),
+      feedback: t(
+        'The steps do not start when a new file arrives. The supplier adds files several times a day. If the steps start only once a day, the website shows old prices until the next morning.',
+        'Los pasos no arrancan cuando llega un archivo nuevo. El proveedor agrega archivos varias veces por día. Si los pasos arrancan una sola vez por día, la web muestra precios viejos hasta la mañana siguiente.',
+      ),
+      hints: hints(
+        t('Vale wants the latest price. When does the job find out that there is one?', 'Vale quiere el último precio. ¿Cuándo se entera el job de que hay uno nuevo?'),
+        t('A job can start at a fixed hour, or when something happens. The setting is “Primary trigger”.', 'Un job puede arrancar a una hora fija, o cuando pasa algo. La opción es “Primary trigger”.'),
+        t(
+          'On Lakeflow Jobs, set Primary trigger to File arrival. If Data Factory starts the job or the steps, set its Runs per pipeline per day to 4 or more instead.',
+          'En Lakeflow Jobs, poné Primary trigger en File arrival. Si Data Factory arranca el job o los pasos, poné en cambio su Runs per pipeline per day en 4 o más.',
+        ),
+      ),
+    }),
     shortRuns,
   ],
   simplicity: { ...SIMPLICITY, accepted: ['adf'] },
   bonus: [
-    {
-      id: 'file-arrival',
-      check: FILE_ARRIVAL,
-      label: t('Make the job start when a new price file arrives.', 'Hacé que el job arranque cuando llegue un archivo de precios nuevo.'),
-    },
     {
       id: 'clean-history',
       check: CLEAN_HISTORY,

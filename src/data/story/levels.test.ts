@@ -313,7 +313,8 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   };
 
   it.each(['L23', 'L24', 'L25'])('%s: one DevOps Pipelines may test and another one deploy', (id) => {
-    for (const from of ['repo', 'ci']) for (const tests of [true, false]) {
+    // Fed by the repository, the one that deploys does not wait for the other's tests, so it needs its own.
+    for (const [from, tests] of [['repo', true], ['ci', true], ['ci', false]] as const) {
       expect(score(id, (a) => splitDeploy(a, from, tests)), `${from}, tests ${tests}`).toMatchObject({ status: 'passed', grade: 'S' });
     }
   });
@@ -443,10 +444,12 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 
   it('level 29: every part of the alert is needed, and the default log volume is over the budget', () => {
-    const change = (props: Record<string, string | number | boolean>) => score('L29', (a) => { Object.assign(node(a, 'monitor').props, props); });
+    // The job's own messages are off: with them on, Databricks does not need the logs.
+    const quiet = (edit: Edit) => score('L29', (a) => { node(a, 'job').props.notifications = false; edit(a); });
+    const change = (props: Record<string, string | number | boolean>) => quiet((a) => { Object.assign(node(a, 'monitor').props, props); });
     expect(change({ diagnosticSettings: false }).failedGoals).toEqual(['watched']);
     expect(change({ alertRules: 0 }).failedGoals).toEqual(['watched']);
-    for (const id of ['workspace', 'adf']) expect(score('L29', (a) => unlink(a, id, 'monitor')).failedGoals, id).toEqual(['watched']);
+    for (const id of ['workspace', 'adf']) expect(quiet((a) => unlink(a, id, 'monitor')).failedGoals, id).toEqual(['watched']);
     expect(met(change({ ingestGBPerDay: 5, retentionDays: 90 }), 'budget')).toBe(false);
   });
 
@@ -543,6 +546,156 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     expect(met(setOn('L35', 'workspace', { drPattern: 'active' }), 'budget')).toBe(false);
     expect(met(setOn('L35', 'warehouse', { hoursPerDay: 24, daysPerMonth: 30, autoStopMinutes: 0 }), 'budget')).toBe(false);
     expect(setOn('L35', 'catalog', { columnMasks: false }).failedGoals).toEqual(['customers-hidden']);
+  });
+
+  // ── Designs the review of the 35 levels found scored wrongly ────────────────
+
+  it('files that land in a storage account nothing reads do not count', () => {
+    const astray = (id: string, source: string) => score(id, (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'lake')), id: 'unread' });
+      unlink(a, source, 'lake');
+      link(a, source, 'unread');
+    }).failedGoals;
+    expect(astray('L05', 'till-belgrano')).toEqual(['table']);
+    expect(astray('L10', 'till-belgrano')).toEqual(['layers']);
+    expect(astray('L15', 'supplier')).toEqual(['runs-alone']);
+    expect(astray('L25', 'till-cordoba')).toEqual(['all-shops']);
+    // In L30 the extra storage account is not created by Terraform either.
+    for (const id of ['L26', 'L30']) expect(astray(id, 'adf'), id).toContain('still-runs');
+  });
+
+  it.each(['L08', 'L09', 'L10'])('%s: a job that never stops is not a daily job', (id) => {
+    const r = score(id, (a) => { node(a, 'job').props.trigger = 'continuous'; });
+    expect(r.status).toBe('passed');
+    expect(r.grade).not.toBe('S');
+  });
+
+  it.each(['L14', 'L15'])('%s: a serverless pipeline that writes the Gold table needs no change data feed', (id) => {
+    const byPipeline = (props: Record<string, string | number | boolean>) => score(id, (a) => {
+      const n = node(a, 'summarise');
+      n.type = 'lakeflow-pipelines';
+      n.props = { ...structuredClone(node(a, 'check').props), ...props };
+      node(a, 'cleaned').props.changeDataFeed = false;
+    });
+    expect(byPipeline({})).toMatchObject({ grade: 'S', score: 100 });
+    expect(byPipeline({ serverless: false }).failedGoals).toEqual(['changed-rows']);
+  });
+
+  it('level 15: prices change several times a day, so one start a day passes below S', () => {
+    const r = score('L15', (a) => { node(a, 'job').props.trigger = 'schedule'; });
+    expect(r.status).toBe('passed');
+    expect(r.grade).toBe('A');
+    const byFactory = (runsPerDay: number) => score('L15', (a) => {
+      Object.assign(node(a, 'job'), { type: 'adf', props: { runsPerDay } });
+    });
+    expect(byFactory(4)).toMatchObject({ grade: 'S' });
+    expect(met(byFactory(1), 'on-arrival')).toBe(false);
+  });
+
+  it('level 18: a large SQL Warehouse, or one that is on all day, costs points', () => {
+    for (const props of [{ size: 'L' }, { hoursPerDay: 24 }, { maxClusters: 3 }]) {
+      const r = score('L18', (a) => { Object.assign(node(a, 'warehouse').props, props); });
+      expect(r.status).toBe('passed');
+      expect(met(r, 'live-size'), JSON.stringify(props)).toBe(false);
+    }
+  });
+
+  it('level 20 accepts a stream on jobs compute that a continuous job keeps running', () => {
+    const stream = (props: Record<string, string | number | boolean>, trigger = 'continuous') => score('L20', (a) => {
+      Object.assign(node(a, 'receive'), {
+        type: 'databricks-compute',
+        props: { computeType: 'jobs', workloadType: 'streaming', nodeType: 'D4ds_v5', workers: 1, autoscaling: false, hoursPerDay: 24, daysPerMonth: 30, ...props },
+      });
+      a.nodes.push({ ...structuredClone(node(a, 'job')), id: 'live-job', props: { jobs: 1, trigger } });
+      link(a, 'live-job', 'receive');
+    });
+    expect(stream({})).toMatchObject({ status: 'passed', grade: 'S', score: 100 });
+    expect(stream({ workloadType: 'batch' }).failedGoals).toContain('live');
+    expect(stream({ hoursPerDay: 4 }).failedGoals).toContain('live');
+    expect(stream({}, 'schedule').failedGoals).toContain('live');
+    expect(met(stream({ computeType: 'all-purpose' }), 'nothing-idle')).toBe(false);
+  });
+
+  it.each(['L23', 'L24', 'L25'])('%s: a second DevOps Pipelines that deploys without waiting for the tests fails', (id) => {
+    const second = (from: string) => score(id, (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'ci')), id: 'cd', props: { ...node(a, 'ci').props, automatedTests: false } });
+      link(a, from, 'cd');
+      link(a, 'cd', id === 'L23' ? 'workspace' : 'bundle');
+    });
+    expect(second('repo').failedGoals).toEqual(['checked-changes']);
+    expect(second('ci')).toMatchObject({ grade: 'S' });
+  });
+
+  it.each(['L29', 'L30'])('%s: messages from the job and an alert on Data Factory need no logs', (id) => {
+    const watch = (notifications: boolean, edit: Edit = () => {}) => score(id, (a) => {
+      node(a, 'job').props.notifications = notifications;
+      node(a, 'monitor').props.diagnosticSettings = false;
+      unlink(a, 'workspace', 'monitor');
+      edit(a);
+    });
+    expect(watch(true)).toMatchObject({ grade: 'S', score: 100 });
+    expect(watch(false).failedGoals).toEqual(['watched']);
+    expect(watch(true, (a) => unlink(a, 'adf', 'monitor')).failedGoals).toEqual(['watched']);
+    expect(watch(true, (a) => { node(a, 'monitor').props.alertRules = 0; }).failedGoals).toEqual(['watched']);
+  });
+
+  it('a source with its own storage and its own table is not in the result', () => {
+    const apart = (id: string, source: string, step: string, table: string) => score(id, (a) => {
+      extra(a, 'lake-2', 'lake');
+      extra(a, 'step-2', step, { writeMode: 'merge' });
+      extra(a, 'table-2', table, id === 'L05' ? {} : { layer: 'bronze' });
+      unlink(a, source, 'lake');
+      links(a, [source, 'lake-2'], ['lake-2', 'step-2'], ['step-2', 'table-2']);
+      if (id !== 'L05') link(a, 'job', 'step-2');
+    }).failedGoals;
+    expect(apart('L05', 'till-belgrano', 'compute', 'table')).toEqual(['table']);
+    expect(apart('L10', 'till-belgrano', 'load', 'raw')).toEqual(['layers']);
+    expect(apart('L15', 'supplier', 'load', 'raw')).toContain('runs-alone');
+    expect(apart('L25', 'till-cordoba', 'daily', 'totals')).toEqual(['all-shops']);
+  });
+
+  it.each(['L14', 'L15'])('%s: a pipeline on the side does not hide a step that recalculates everything', (id) => {
+    const r = score(id, (a) => {
+      node(a, 'cleaned').props.changeDataFeed = false;
+      extra(a, 'side', 'check');
+      extra(a, 'side-gold', 'totals');
+      links(a, ['cleaned', 'side'], ['side', 'side-gold'], ['job', 'side']);
+    });
+    expect(r.failedGoals).toEqual(['changed-rows']);
+  });
+
+  it('level 20: a stream may append from the raw table, but not overwrite the orders', () => {
+    const cluster = { computeType: 'jobs', workloadType: 'streaming', nodeType: 'D4ds_v5', workers: 1, autoscaling: false, hoursPerDay: 24, daysPerMonth: 30 };
+    const second = (writeMode: string) => score('L20', (a) => {
+      node(a, 'receive').props.dbuPerHour = 1;
+      a.nodes.push({ ...structuredClone(node(a, 'receive')), id: 'stream', type: 'databricks-compute', props: { ...cluster, writeMode } });
+      a.nodes.push({ ...structuredClone(node(a, 'job')), id: 'live-job', props: { jobs: 1, trigger: 'continuous' } });
+      unlink(a, 'receive', 'orders');
+      links(a, ['raw-orders', 'stream'], ['stream', 'orders'], ['live-job', 'stream']);
+    });
+    expect(second('append').failedGoals).toEqual([]);
+    expect(second('overwrite').failedGoals).toContain('live');
+  });
+
+  it('level 15 accepts Data Factory that copies the files and then starts the job', () => {
+    const r = score('L15', (a) => {
+      a.nodes.push({ ...structuredClone(node(a, 'lake')), id: 'copy', type: 'adf', props: { runsPerDay: 4 } });
+      node(a, 'job').props.trigger = 'schedule';
+      unlink(a, 'supplier', 'lake');
+      links(a, ['supplier', 'copy'], ['copy', 'lake'], ['copy', 'job']);
+    });
+    expect(r).toMatchObject({ grade: 'S', score: 100 });
+  });
+
+  it.each(['L29', 'L30'])('%s: an alert on Data Factory covers the steps it starts, and no logs means no record of the vault', (id) => {
+    const r = score(id, (a) => {
+      drop(a, 'job');
+      for (const step of ['daily', 'orders']) link(a, 'adf', step);
+      unlink(a, 'workspace', 'monitor');
+    });
+    expect(r.failedGoals).not.toContain('watched');
+    const record = (diagnosticSettings: boolean) => score(id, (a) => { node(a, 'monitor').props.diagnosticSettings = diagnosticSettings; link(a, 'vault', 'monitor'); }).bonus.find((b) => b.id === 'vault-logs')?.met;
+    expect([record(true), record(false)]).toEqual([true, false]);
   });
 
   it('level 3 needs the file exports to stay connected', () => {
@@ -732,6 +885,7 @@ describe('Chapters 2 to 7 can be won in the editor by doing what the last hints 
     g.set(sum, 'writeMode', 'merge');
     const job = g.add('lakeflow-jobs');
     g.set(job, 'jobs', 1);
+    g.set(job, 'trigger', 'file-arrival');
     for (const step of [load, pipe, sum]) { g.connect(job, step); g.set(step, 'hoursPerDay', 1); }
     expect(g.result()).toMatchObject(top);
   });
