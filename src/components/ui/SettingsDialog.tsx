@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
-import { LOCALES, LOCALE_NAMES, setLocale, useLocale, type MessageKey } from '../../i18n';
+import { useLocale, type MessageKey } from '../../i18n';
 import { setMotionMode, useMotionMode, type MotionMode } from '../../motion';
 import { play, setSoundMode, useSoundMode, type SoundMode } from '../../sound';
 import { setThemeMode, useThemeMode, type ThemeMode } from '../../theme';
@@ -11,7 +11,7 @@ function Choice<T extends string>({ label, help, value, options, onChange, name 
   label: string;
   help?: string;
   value: T;
-  options: { value: T; label: string; lang?: string }[];
+  options: { value: T; label: string }[];
   onChange: (v: T) => void;
   name: string;
 }) {
@@ -20,7 +20,7 @@ function Choice<T extends string>({ label, help, value, options, onChange, name 
       <legend className="text-[13px] font-semibold text-heading">{label}</legend>
       <div role="radiogroup" aria-label={label} className="mt-2 flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.value} lang={o.lang}
+          <label key={o.value}
             className={`cursor-pointer rounded-control border px-3 py-1.5 text-[13px] transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${value === o.value ? 'border-primary bg-primary/10 font-medium text-primary' : 'border-line text-fg hover:border-line-strong hover:bg-raised'}`}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
             {o.label}
@@ -32,7 +32,7 @@ function Choice<T extends string>({ label, help, value, options, onChange, name 
   );
 }
 
-/** Language, theme, sound and motion. Each choice applies at once and is saved in this browser. */
+/** Theme, sound and motion. The language has its own switch in the top bar. Each choice applies at once and is saved in this browser. */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { locale, t } = useLocale();
@@ -53,8 +53,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         <h2 id="settings-title" className="text-base font-semibold text-heading">{t('settings.title')}</h2>
         <p className="mt-1 text-[12.5px] text-muted">{t('settings.storage')}</p>
         <div className="mt-5">
-          <Choice name="settings-language" label={t('settings.language')} help={t('settings.language.help')} value={locale} onChange={setLocale}
-            options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], lang: l }))} />
           <Choice<ThemeMode> name="settings-theme" label={t('settings.theme')} value={theme} onChange={setThemeMode} options={opts(['system', 'light', 'dark'], 'settings.theme')} />
           <Choice<SoundMode> name="settings-sound" label={t('settings.sound')} help={t('settings.sound.help')} value={sound}
             onChange={(v) => { setSoundMode(v); play('connect'); }} options={opts(['on', 'off'], 'settings.sound')} />
@@ -69,15 +67,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Opens the Settings dialog. Its label follows the chosen language. */
-export function SettingsButton({ className = '' }: { className?: string }) {
+/** Opens the Settings dialog, from the top bar. On a phone only the icon is shown. */
+export function SettingsButton() {
   const [open, setOpen] = useState(false);
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   return (
     <>
-      <button type="button" lang={locale} onClick={() => setOpen(true)} className={className} aria-haspopup="dialog">
-        <Settings size={16} aria-hidden />
-        {t('settings.open')}
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('settings.open')}
+        className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line px-2 text-[13px] text-soft transition-colors duration-200 hover:border-line-strong hover:text-fg">
+        <Settings size={15} aria-hidden />
+        <span className="hidden lg:inline">{t('settings.open')}</span>
       </button>
       {open && <SettingsDialog onClose={() => setOpen(false)} />}
     </>

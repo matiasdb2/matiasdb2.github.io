@@ -158,8 +158,8 @@ export const shortRuns = goal({
   ),
   hints: hints(
     t('Look at how long each step is expected to run each day.', 'Mirá cuánto se espera que corra cada paso por día.'),
-    t('Look at “Running hours per day” on every compute and every pipeline.', 'Mirá “Running hours per day” en cada cómputo y en cada pipeline.'),
-    t('Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it.', 'Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo.'),
+    t('Look at “Running hours per day” on every compute and every pipeline.', 'Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline.'),
+    t('Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it.', 'Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo.'),
   ),
 });
 
@@ -182,7 +182,7 @@ const runsAlone: Goal = {
     ),
     t(
       'Connect Daily job → the new step, and check Shop files → Load → Raw data → the new step → Clean data → Summarise → Daily totals. Keep Write mode on Overwrite in Load and Summarise.',
-      'Conectá Daily job → el paso nuevo, y revisá Shop files → Load → Raw data → el paso nuevo → Clean data → Summarise → Daily totals. Dejá Write mode en Overwrite en Load y Summarise.',
+      'Conectá Job diario → el paso nuevo, y revisá Archivos del negocio → Cargar → Datos crudos → el paso nuevo → Datos limpios → Resumir → Totales diarios. Dejá Modo de escritura en Overwrite en Cargar y Resumir.',
     ),
   ),
 };
@@ -195,11 +195,11 @@ const stillRuns = (en: string, es: string): Goal => ({
     t('Every step needs data to read, a table to write and an arrow from the job.', 'Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job.'),
     t(
       `Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. ${en}`,
-      `Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. ${es}`,
+      `Revisá Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. ${es}`,
     ),
   ),
 });
-const stillRunsSafe = stillRuns('Keep Write mode on Overwrite or Merge in Load and Summarise.', 'Dejá Write mode en Overwrite o Merge en Load y Summarise.');
+const stillRunsSafe = stillRuns('Keep Write mode on Overwrite or Merge in Load and Summarise.', 'Dejá Modo de escritura en Overwrite o Merge en Cargar y Resumir.');
 
 const gateKept: Goal = {
   id: 'quarantine-kept',
@@ -214,10 +214,10 @@ const gateKept: Goal = {
   ),
   hints: hints(
     t('This level started with the rules already working.', 'Este nivel empezó con las reglas funcionando.'),
-    t('Check and clean writes two tables: the clean one and the rejected one.', 'Check and clean escribe dos tablas: la limpia y la de rechazadas.'),
+    t('Check and clean writes two tables: the clean one and the rejected one.', 'Revisar y limpiar escribe dos tablas: la limpia y la de rechazadas.'),
     t(
       'Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine.',
-      'Conectá Raw data → Check and clean → Clean data y Check and clean → Rejected rows, con “When a row breaks a rule” en Quarantine.',
+      'Conectá Datos crudos → Revisar y limpiar → Datos limpios y Revisar y limpiar → Filas rechazadas, con “Cuando una fila no cumple una regla” en Quarantine.',
     ),
   ),
 };
@@ -262,14 +262,14 @@ const L11: Level = {
         'Las filas malas no se tratan como Marta necesita: falta un pipeline entre la tabla cruda y la limpia, sus reglas están desactivadas, solo avisan o frenan toda la corrida, o hay datos que llegan a la tabla limpia o a los totales sin pasar por él.',
       ),
       hints: hints(
-        t('Look in Processing for a component that checks data against rules.', 'Buscá en Processing un componente que revise los datos contra reglas.'),
+        t('Look in Processing for a component that checks data against rules.', 'Buscá en Procesamiento un componente que revise los datos contra reglas.'),
         t(
           'Lakeflow Declarative Pipelines can check every row against rules, called expectations. By default they only warn.',
           'Lakeflow Declarative Pipelines puede revisar cada fila contra reglas, llamadas expectations. Por defecto solo avisan.',
         ),
         t(
           'Remove Clean: the pipeline cleans and checks in one step. Add Lakeflow Declarative Pipelines, connect Raw data → the pipeline → Clean data, and set “When a row breaks a rule” to Drop the row.',
-          'Sacá Clean: el pipeline limpia y revisa en un solo paso. Agregá Lakeflow Declarative Pipelines, conectá Raw data → el pipeline → Clean data, y poné “When a row breaks a rule” en Drop the row.',
+          'Sacá Limpiar: el pipeline limpia y revisa en un solo paso. Agregá Lakeflow Declarative Pipelines, conectá Datos crudos → el pipeline → Datos limpios, y poné “Cuando una fila no cumple una regla” en Drop: descartar la fila.',
         ),
       ),
     }),
@@ -283,7 +283,7 @@ const L11: Level = {
       check: RIGHT_SIZE,
       label: t(
         'Size every step for two small shops (Estimated DBU per running hour: 4 at most).',
-        'Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho).',
+        'Ajustá cada paso a dos locales chicos (DBU estimadas por hora de ejecución: 4 como mucho).',
       ),
     },
   ],
@@ -338,7 +338,7 @@ const L12: Level = {
         t('The pipeline can write two tables: one for good rows and one for rejected rows.', 'El pipeline puede escribir dos tablas: una para las filas buenas y otra para las rechazadas.'),
         t(
           'On Check and clean, set “When a row breaks a rule” to Quarantine. Add a Delta Lake, set its Layer to Quarantine and connect Check and clean → the new table.',
-          'En Check and clean, poné “When a row breaks a rule” en Quarantine. Agregá un Delta Lake, poné su Layer en Quarantine y conectá Check and clean → la tabla nueva.',
+          'En Revisar y limpiar, poné “Cuando una fila no cumple una regla” en Quarantine. Agregá un Delta Lake, poné su Capa en Quarantine y conectá Revisar y limpiar → la tabla nueva.',
         ),
       ),
     }),
@@ -400,9 +400,9 @@ const L13: Level = {
         t('The raw table is right to keep all three versions. Look at the step after it.', 'Está bien que la tabla cruda guarde las tres versiones. Mirá el paso que sigue.'),
         t(
           'The “Write mode” setting can update rows that match a key, such as the order number. On a pipeline that is called AUTO CDC. It uses a date or a number in the data to know which version is the latest. You don’t have to set that here.',
-          'La opción “Write mode” puede actualizar las filas que coinciden en una clave, como el número de pedido. En un pipeline eso se llama AUTO CDC. Usa una fecha o un número de los datos para saber cuál es la última versión. Eso no hace falta configurarlo acá.',
+          'La opción “Modo de escritura” puede actualizar las filas que coinciden en una clave, como el número de pedido. En un pipeline eso se llama AUTO CDC. Usa una fecha o un número de los datos para saber cuál es la última versión. Eso no hace falta configurarlo acá.',
         ),
-        t('Select Check and clean and set Write mode to Merge (AUTO CDC).', 'Seleccioná Check and clean y poné Write mode en Merge (AUTO CDC).'),
+        t('Select Check and clean and set Write mode to Merge (AUTO CDC).', 'Seleccioná Revisar y limpiar y poné Modo de escritura en Merge (AUTO CDC).'),
       ),
     }),
     gateKept,
@@ -436,7 +436,7 @@ const newFilesGoal = (weight: number, h3: ReturnType<typeof t>): Goal => ({
     'La tabla cruda se tiene que cargar solo con los archivos nuevos. Algo tiene que recordar qué archivos ya se leyeron, todos los archivos tienen que pasar por ahí, y un paso tiene que escribir la tabla cruda a partir de eso.',
   ),
   hints: hints(
-    t('Look in Ingestion for something that keeps track of files.', 'Buscá en Ingestion algo que lleve un registro de los archivos ya leídos.'),
+    t('Look in Ingestion for something that keeps track of files.', 'Buscá en Ingesta algo que lleve un registro de los archivos ya leídos.'),
     t('Auto Loader remembers which files it has read, and hands over each one once. It goes between storage and the first step.', 'Auto Loader recuerda qué archivos ya leyó y entrega cada uno una sola vez. Va entre el almacenamiento y el primer paso.'),
     h3,
   ),
@@ -506,15 +506,15 @@ const L14: Level = {
   goals: [
     newFilesGoal(2, t(
       'Delete the connection Shop files → Load. Add Auto Loader and connect Shop files → Auto Loader → Load.',
-      'Borrá la conexión Shop files → Load. Agregá Auto Loader y conectá Shop files → Auto Loader → Load.',
+      'Borrá la conexión Archivos del negocio → Cargar. Agregá Auto Loader y conectá Archivos del negocio → Auto Loader → Cargar.',
     )),
     changedRowsGoal(2, t(
       'Select Clean data and turn on Change data feed.',
-      'Seleccioná Clean data y activá Change data feed.',
+      'Seleccioná Datos limpios y activá Change data feed.',
     )),
-    stillRuns('Append on Load is only safe behind Auto Loader. Summarise needs Merge.', 'Append en Load solo es seguro detrás de Auto Loader. Summarise necesita Merge.'),
+    stillRuns('Append on Load is only safe behind Auto Loader. Summarise needs Merge.', 'Append en Cargar solo es seguro detrás de Auto Loader. Resumir necesita Merge.'),
     gateKept,
-    keepsRows(t('Set Write mode to Append on Load and to Merge on Summarise.', 'Poné Write mode en Append en Load y en Merge en Summarise.')),
+    keepsRows(t('Set Write mode to Append on Load and to Merge on Summarise.', 'Poné Modo de escritura en Append en Cargar y en Merge en Resumir.')),
     shortRuns,
   ],
   simplicity: { ...SIMPLICITY, accepted: ['adf'] },
@@ -583,12 +583,12 @@ const L15: Level = {
       hints: hints(
         t('Start where Chapter 1 started.', 'Empezá por donde empezó el capítulo 1.'),
         t('The supplier leaves files, so they can go straight into storage.', 'El proveedor deja archivos, así que pueden ir directo al almacenamiento.'),
-        t('Connect Supplier price list → Shop files.', 'Conectá Supplier price list → Shop files.'),
+        t('Connect Supplier price list → Shop files.', 'Conectá Lista de precios del proveedor → Archivos del negocio.'),
       ),
     }),
     newFilesGoal(2, t(
       'Add Auto Loader, a Serverless Compute and a Delta Lake with Layer set to Bronze. Connect Shop files → Auto Loader → Serverless Compute → the Bronze table.',
-      'Agregá Auto Loader, un Serverless Compute y un Delta Lake con Layer en Bronze. Conectá Shop files → Auto Loader → Serverless Compute → la tabla Bronze.',
+      'Agregá Auto Loader, un Serverless Compute y un Delta Lake con Capa en Bronze. Conectá Archivos del negocio → Auto Loader → Serverless Compute → la tabla Bronze.',
     )),
     goal({
       id: 'quarantine',
@@ -609,7 +609,7 @@ const L15: Level = {
         ),
         t(
           'Connect the Bronze table → the pipeline → a Silver table, and the pipeline → a Quarantine table. Set “When a row breaks a rule” to Quarantine.',
-          'Conectá la tabla Bronze → el pipeline → una tabla Silver, y el pipeline → una tabla Quarantine. Poné “When a row breaks a rule” en Quarantine.',
+          'Conectá la tabla Bronze → el pipeline → una tabla Silver, y el pipeline → una tabla Quarantine. Poné “Cuando una fila no cumple una regla” en Quarantine.',
         ),
       ),
     }),
@@ -627,12 +627,12 @@ const L15: Level = {
       hints: hints(
         t('Remember level 13: order 5501 was in the table three times.', 'Acordate del nivel 13: el pedido 5501 estaba tres veces en la tabla.'),
         t('The step that writes the clean table has to update the products that are already in it.', 'El paso que escribe la tabla limpia tiene que actualizar los productos que ya están en ella.'),
-        t('On the pipeline, set Write mode to Merge (AUTO CDC).', 'En el pipeline, poné Write mode en Merge (AUTO CDC).'),
+        t('On the pipeline, set Write mode to Merge (AUTO CDC).', 'En el pipeline, poné Modo de escritura en Merge (AUTO CDC).'),
       ),
     }),
     changedRowsGoal(2, t(
       'Add a Serverless Compute and a Delta Lake with Layer set to Gold. Connect the Silver table → Serverless Compute → the Gold table, and turn on Change data feed on the Silver table.',
-      'Agregá un Serverless Compute y un Delta Lake con Layer en Gold. Conectá la tabla Silver → Serverless Compute → la tabla Gold, y activá Change data feed en la tabla Silver.',
+      'Agregá un Serverless Compute y un Delta Lake con Capa en Gold. Conectá la tabla Silver → Serverless Compute → la tabla Gold, y activá Change data feed en la tabla Silver.',
     )),
     goal({
       id: 'runs-alone',
@@ -653,13 +653,13 @@ const L15: Level = {
         ),
         t(
           'Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table. Supplier price list has to end up in Shop files.',
-          'Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Write mode en Merge en el paso que escribe la tabla Gold. Supplier price list tiene que terminar en Shop files.',
+          'Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Modo de escritura en Merge en el paso que escribe la tabla Gold. Lista de precios del proveedor tiene que terminar en Archivos del negocio.',
         ),
       ),
     }),
     keepsRows(t(
       'Set Write mode to Append on the step after Auto Loader, and to Merge on the step that writes the Gold table.',
-      'Poné Write mode en Append en el paso que sigue a Auto Loader, y en Merge en el paso que escribe la tabla Gold.',
+      'Poné Modo de escritura en Append en el paso que sigue a Auto Loader, y en Merge en el paso que escribe la tabla Gold.',
     )),
     goal({
       id: 'one-job',
@@ -675,7 +675,7 @@ const L15: Level = {
       hints: hints(
         t('Look at the settings of Lakeflow Jobs.', 'Mirá la configuración de Lakeflow Jobs.'),
         t('One job can hold every step, and the pipeline is one of them.', 'Un solo job puede tener todos los pasos, y el pipeline es uno de ellos.'),
-        t('On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more.', 'En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más.'),
+        t('On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more.', 'En Lakeflow Jobs, poné Jobs en 1 y Reintentos por tarea en 1 o más.'),
       ),
     }),
     goal({
@@ -691,10 +691,10 @@ const L15: Level = {
       ),
       hints: hints(
         t('Vale wants the latest price. When does the job find out that there is one?', 'Vale quiere el último precio. ¿Cuándo se entera el job de que hay uno nuevo?'),
-        t('A job can start at a fixed hour, or when something happens. The setting is “Primary trigger”.', 'Un job puede arrancar a una hora fija, o cuando pasa algo. La opción es “Primary trigger”.'),
+        t('A job can start at a fixed hour, or when something happens. The setting is “Primary trigger”.', 'Un job puede arrancar a una hora fija, o cuando pasa algo. La opción es “Trigger principal”.'),
         t(
           'On Lakeflow Jobs, set Primary trigger to File arrival. If Data Factory starts the job or the steps, set its Runs per pipeline per day to 4 or more instead.',
-          'En Lakeflow Jobs, poné Primary trigger en File arrival. Si Data Factory arranca el job o los pasos, poné en cambio su Runs per pipeline per day en 4 o más.',
+          'En Lakeflow Jobs, poné Trigger principal en Llegada de archivos. Si Data Factory arranca el job o los pasos, poné en cambio sus Corridas por pipeline por día en 4 o más.',
         ),
       ),
     }),

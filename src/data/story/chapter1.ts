@@ -107,9 +107,9 @@ const L01: Level = {
         'Los archivos todavía no tienen adónde ir. Hasta que lleguen a un almacenamiento, el servidor sigue borrando el historial de Nico.',
       ),
       hints: hints(
-        t('Nico needs a place where files stay. Look in the Storage category.', 'Nico necesita un lugar donde los archivos queden guardados. Mirá en la categoría Storage.'),
+        t('Nico needs a place where files stay. Look in the Storage category.', 'Nico necesita un lugar donde los archivos queden guardados. Mirá en la categoría Almacenamiento.'),
         t('Azure Data Lake Storage Gen2 keeps files for as long as you want. Add it to the canvas.', 'Azure Data Lake Storage Gen2 guarda archivos todo el tiempo que quieras. Agregalo al lienzo.'),
-        t('Drag from the handle on the right of “Till export” to the handle on the left of the storage account.', 'Arrastrá desde el punto a la derecha de “Till export” hasta el punto a la izquierda del almacenamiento.'),
+        t('Drag from the handle on the right of “Till export” to the handle on the left of the storage account.', 'Arrastrá desde el punto a la derecha de “Exportación de caja” hasta el punto a la izquierda del almacenamiento.'),
       ),
     }),
   ],
@@ -152,7 +152,7 @@ const L02: Level = {
       hints: hints(
         t('Count the arrows that end at storage. There should be one per export.', 'Contá las flechas que terminan en el almacenamiento. Tiene que haber una por cada exportación.'),
         t('You can reuse the storage account you already have. One destination can take many sources.', 'Podés reusar el almacenamiento que ya tenés. Un destino puede recibir muchos orígenes.'),
-        t('Drag from the right handle of “Stock export” to the left handle of the storage account.', 'Arrastrá desde el punto derecho de “Stock export” hasta el punto izquierdo del almacenamiento.'),
+        t('Drag from the right handle of “Stock export” to the left handle of the storage account.', 'Arrastrá desde el punto derecho de “Exportación de stock” hasta el punto izquierdo del almacenamiento.'),
       ),
     }),
     goal({
@@ -167,9 +167,9 @@ const L02: Level = {
         'Hay una flecha que va del almacenamiento hacia una exportación. Los archivos van para el otro lado, así que quien lea el diagrama entiende la historia al revés.',
       ),
       hints: hints(
-        t('Select each connection: the Inspect tab shows it as source → destination.', 'Seleccioná cada conexión: la pestaña Inspect la muestra como origen → destino.'),
+        t('Select each connection: the Inspect tab shows it as source → destination.', 'Seleccioná cada conexión: la pestaña Inspector la muestra como origen → destino.'),
         t('Data starts at the exports and ends in storage. The arrow should start at an export.', 'Los datos arrancan en las exportaciones y terminan en el almacenamiento. La flecha tiene que salir de una exportación.'),
-        t('Select the backwards connection and use Reverse direction in the Inspect tab.', 'Seleccioná la conexión al revés y usá Reverse direction en la pestaña Inspect.'),
+        t('Select the backwards connection and use Reverse direction in the Inspect tab.', 'Seleccioná la conexión al revés y usá Invertir dirección en la pestaña Inspector.'),
       ),
     }),
   ],
@@ -213,9 +213,9 @@ const L03: Level = {
         'Los pedidos no llegan al almacenamiento a través de algo que los vaya a buscar. La plataforma nunca manda datos sola, así que una flecha directa significa que no llega nada. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos.',
       ),
       hints: hints(
-        t('The API only answers when asked. Look in Ingestion for a service that asks.', 'La API solo responde cuando le preguntan. Buscá en Ingestion un servicio que pregunte.'),
+        t('The API only answers when asked. Look in Ingestion for a service that asks.', 'La API solo responde cuando le preguntan. Buscá en Ingesta un servicio que pregunte.'),
         t('Azure Data Factory copies data from APIs and other systems into storage on a schedule.', 'Azure Data Factory copia datos de APIs y otros sistemas al almacenamiento de forma programada.'),
-        t('Connect Online shop API → Data Factory → storage account.', 'Conectá Online shop API → Data Factory → almacenamiento.'),
+        t('Connect Online shop API → Data Factory → storage account.', 'Conectá API de la tienda online → Data Factory → almacenamiento.'),
       ),
     }),
     goal({
@@ -231,8 +231,8 @@ const L03: Level = {
       ),
       hints: hints(
         t('This level started with two exports already connected.', 'Este nivel empezó con dos exportaciones ya conectadas.'),
-        t('Till export and Stock export each need their own arrow into storage.', 'Till export y Stock export necesitan cada una su propia flecha hacia el almacenamiento.'),
-        t('Connect Till export and Stock export to the storage account.', 'Conectá Till export y Stock export con el almacenamiento.'),
+        t('Till export and Stock export each need their own arrow into storage.', 'Exportación de caja y Exportación de stock necesitan cada una su propia flecha hacia el almacenamiento.'),
+        t('Connect Till export and Stock export to the storage account.', 'Conectá Exportación de caja y Exportación de stock con el almacenamiento.'),
       ),
     }),
     goal({
@@ -244,12 +244,12 @@ const L03: Level = {
       label: t('Each source says how it is ingested', 'Cada origen dice cómo se ingiere'),
       feedback: t(
         'A source’s “Ingestion method” does not match what the diagram shows. Whoever builds this will follow the setting, not the picture.',
-        'El “Ingestion method” de un origen no coincide con lo que muestra el diagrama. Quien lo construya va a seguir la configuración, no el dibujo.',
+        'El “Método de ingesta” de un origen no coincide con lo que muestra el diagrama. Quien lo construya va a seguir la configuración, no el dibujo.',
       ),
       hints: hints(
-        t('Select each source and look at its settings in the Inspect tab.', 'Seleccioná cada origen y mirá su configuración en la pestaña Inspect.'),
-        t('The online shop is fetched by Data Factory, but its method still says custom code.', 'A la tienda online la busca Data Factory, pero su método todavía dice custom code.'),
-        t('Select Online shop API and set Ingestion method to “Azure Data Factory copy”.', 'Seleccioná Online shop API y poné Ingestion method en “Azure Data Factory copy”.'),
+        t('Select each source and look at its settings in the Inspect tab.', 'Seleccioná cada origen y mirá su configuración en la pestaña Inspector.'),
+        t('The online shop is fetched by Data Factory, but its method still says custom code.', 'A la tienda online la busca Data Factory, pero su método todavía dice Código propio (REST API / JDBC).'),
+        t('Select Online shop API and set Ingestion method to “Azure Data Factory copy”.', 'Seleccioná API de la tienda online y poné Método de ingesta en “Copia con Azure Data Factory”.'),
       ),
     }),
     goal({
@@ -265,8 +265,8 @@ const L03: Level = {
       ),
       hints: hints(
         t('Nico said once a day is plenty. Check how often the copy runs.', 'Nico dijo que con una vez por día le sobra. Fijate cada cuánto corre la copia.'),
-        t('Data Factory has a “Runs per pipeline per day” setting.', 'Data Factory tiene una opción “Runs per pipeline per day”.'),
-        t('Select Data Factory and set Runs per pipeline per day to 1.', 'Seleccioná Data Factory y poné Runs per pipeline per day en 1.'),
+        t('Data Factory has a “Runs per pipeline per day” setting.', 'Data Factory tiene una opción “Corridas por pipeline por día”.'),
+        t('Select Data Factory and set Runs per pipeline per day to 1.', 'Seleccioná Data Factory y poné Corridas por pipeline por día en 1.'),
       ),
     }),
   ],
@@ -326,7 +326,7 @@ const L04: Level = {
         'No hay un paso que lea los archivos crudos y escriba una tabla. Marta sigue leyendo archivos de texto, así que los precios todavía pueden convertirse en palabras.',
       ),
       hints: hints(
-        t('Something has to read the files and write them again in a better format. Look in Processing and Storage.', 'Algo tiene que leer los archivos y escribirlos de nuevo en un formato mejor. Mirá en Processing y Storage.'),
+        t('Something has to read the files and write them again in a better format. Look in Processing and Storage.', 'Algo tiene que leer los archivos y escribirlos de nuevo en un formato mejor. Mirá en Procesamiento y Almacenamiento.'),
         t('Databricks Serverless Compute reads the files; Delta Lake stores the result as a table with types.', 'Databricks Serverless Compute lee los archivos; Delta Lake guarda el resultado como una tabla con tipos.'),
         t('Connect storage account → Serverless Compute → Delta Lake.', 'Conectá almacenamiento → Serverless Compute → Delta Lake.'),
       ),
@@ -364,8 +364,8 @@ const L04: Level = {
       ),
       hints: hints(
         t('Look at how long the compute is expected to run each day.', 'Mirá cuánto se espera que corra el cómputo cada día.'),
-        t('Serverless Compute has a “Running hours per day” setting.', 'Serverless Compute tiene una opción “Running hours per day”.'),
-        t('Select Serverless Compute and set Running hours per day to 1.', 'Seleccioná Serverless Compute y poné Running hours per day en 1.'),
+        t('Serverless Compute has a “Running hours per day” setting.', 'Serverless Compute tiene una opción “Horas de ejecución por día”.'),
+        t('Select Serverless Compute and set Running hours per day to 1.', 'Seleccioná Serverless Compute y poné Horas de ejecución por día en 1.'),
       ),
     }),
   ],
@@ -440,7 +440,7 @@ const L05: Level = {
       hints: hints(
         t('Remember level 3: the API only answers when asked.', 'Acordate del nivel 3: la API solo responde cuando le preguntan.'),
         t('Data Factory is the service that asks.', 'Data Factory es el servicio que pregunta.'),
-        t('Connect Online shop API → Data Factory → storage account.', 'Conectá Online shop API → Data Factory → almacenamiento.'),
+        t('Connect Online shop API → Data Factory → storage account.', 'Conectá API de la tienda online → Data Factory → almacenamiento.'),
       ),
     }),
     goal({
@@ -474,7 +474,7 @@ const L05: Level = {
       hints: hints(
         t('Select each connection and check which end is the source.', 'Seleccioná cada conexión y fijate qué punta es el origen.'),
         t('Data moves from the sources, through storage, to the table.', 'Los datos van de los orígenes, pasando por el almacenamiento, hasta la tabla.'),
-        t('Select the backwards connection and use Reverse direction.', 'Seleccioná la conexión al revés y usá Reverse direction.'),
+        t('Select the backwards connection and use Reverse direction.', 'Seleccioná la conexión al revés y usá Invertir dirección.'),
       ),
     }),
     goal({
@@ -484,11 +484,11 @@ const L05: Level = {
       mandatory: false,
       check: METHODS_MATCH,
       label: t('Each source says how it is ingested', 'Cada origen dice cómo se ingiere'),
-      feedback: t('A source’s Ingestion method does not match the diagram.', 'El Ingestion method de un origen no coincide con el diagrama.'),
+      feedback: t('A source’s Ingestion method does not match the diagram.', 'El Método de ingesta de un origen no coincide con el diagrama.'),
       hints: hints(
         t('Check each source’s settings.', 'Revisá la configuración de cada origen.'),
-        t('The online shop is still set to custom code.', 'La tienda online todavía dice custom code.'),
-        t('Set Online shop API’s Ingestion method to “Azure Data Factory copy”.', 'Poné el Ingestion method de Online shop API en “Azure Data Factory copy”.'),
+        t('The online shop is still set to custom code.', 'La tienda online todavía dice Código propio (REST API / JDBC).'),
+        t('Set Online shop API’s Ingestion method to “Azure Data Factory copy”.', 'Poné el Método de ingesta de API de la tienda online en “Copia con Azure Data Factory”.'),
       ),
     }),
     goal({

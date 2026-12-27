@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { setThemeMode, useThemeMode, type ThemeMode } from '../../theme';
+import { tr, tx } from '../../i18n/site';
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
-  { mode: 'system', label: 'System', icon: Monitor },
-  { mode: 'light', label: 'Light', icon: Sun },
-  { mode: 'dark', label: 'Dark', icon: Moon },
+  { mode: 'system', label: tr('System'), icon: Monitor },
+  { mode: 'light', label: tr('Light'), icon: Sun },
+  { mode: 'dark', label: tr('Dark'), icon: Moon },
 ];
 
 /**
@@ -31,13 +32,13 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
   return (
     <div ref={box} className={`relative ${className}`}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
-        aria-label={`Theme: ${current.label}. Choose System, Light or Dark`} title={`Theme: ${current.label}`}
+        aria-label={tx`Theme: ${current.label}. Choose System, Light or Dark`} title={tx`Theme: ${current.label}`}
         className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line px-2 text-[13px] text-soft transition-colors duration-200 hover:border-line-strong hover:text-fg">
         <Icon size={15} aria-hidden />
         <span className="hidden sm:inline">{current.label}</span>
       </button>
       {open && (
-        <div role="menu" aria-label="Theme" className="absolute right-0 z-50 mt-1 w-40 rounded-control border border-line bg-panel p-1 shadow-float">
+        <div role="menu" aria-label={tr('Theme')} className="absolute right-0 z-50 mt-1 w-40 rounded-control border border-line bg-panel p-1 shadow-float">
           {OPTIONS.map(({ mode: m, label, icon: OptionIcon }) => (
             <button key={m} role="menuitemradio" aria-checked={mode === m} onClick={() => { setThemeMode(m); setOpen(false); }}
               className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-fg hover:bg-raised">

@@ -1,4 +1,5 @@
 import type { Scenario, ScenarioRequirement, WorkloadProfile } from '../../types';
+import { formatUSD, tx } from '../../i18n/site';
 
 /**
  * Easy scenarios: one or two sources, ELT into Delta, a SQL warehouse and Power BI.
@@ -94,7 +95,7 @@ function eltCore(budget: number, report: string): ScenarioRequirement[] {
     },
     {
       id: 'budget',
-      title: `Within the ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(budget)}/month budget`,
+      title: tx`Within the ${formatUSD(budget)}/month budget`,
       description: 'Illustrative estimated run-rate.',
       kind: 'non-functional',
       priority: 'must',

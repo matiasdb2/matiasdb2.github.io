@@ -74,9 +74,9 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Get the till files into storage | Llevá los archivos de la caja a un almacenamiento |
 | feedback | The files still have nowhere to go. Until they reach storage, the server keeps deleting Nico's history. | Los archivos todavía no tienen adónde ir. Hasta que lleguen a un almacenamiento, el servidor sigue borrando el historial de Nico. |
-| hint 1 | Nico needs a place where files stay. Look in the Storage category. | Nico necesita un lugar donde los archivos queden guardados. Mirá en la categoría Storage. |
+| hint 1 | Nico needs a place where files stay. Look in the Storage category. | Nico necesita un lugar donde los archivos queden guardados. Mirá en la categoría Almacenamiento. |
 | hint 2 | Azure Data Lake Storage Gen2 keeps files for as long as you want. Add it to the canvas. | Azure Data Lake Storage Gen2 guarda archivos todo el tiempo que quieras. Agregalo al lienzo. |
-| hint 3 | Drag from the handle on the right of "Till export" to the handle on the left of the storage account. | Arrastrá desde el punto a la derecha de "Till export" hasta el punto a la izquierda del almacenamiento. |
+| hint 3 | Drag from the handle on the right of "Till export" to the handle on the left of the storage account. | Arrastrá desde el punto a la derecha de "Exportación de caja" hasta el punto a la izquierda del almacenamiento. |
 
 **Bonus**
 
@@ -130,7 +130,7 @@ Unlocks, cumulative:
 | feedback | One of the exports does not reach storage yet, so its history is still being deleted every week. | Una de las exportaciones todavía no llega al almacenamiento, así que su historial se sigue borrando cada semana. |
 | hint 1 | Count the arrows that end at storage. There should be one per export. | Contá las flechas que terminan en el almacenamiento. Tiene que haber una por cada exportación. |
 | hint 2 | You can reuse the storage account you already have. One destination can take many sources. | Podés reusar el almacenamiento que ya tenés. Un destino puede recibir muchos orígenes. |
-| hint 3 | Drag from the right handle of "Stock export" to the left handle of the storage account. | Arrastrá desde el punto derecho de "Stock export" hasta el punto izquierdo del almacenamiento. |
+| hint 3 | Drag from the right handle of "Stock export" to the left handle of the storage account. | Arrastrá desde el punto derecho de "Exportación de stock" hasta el punto izquierdo del almacenamiento. |
 
 2. `direction` · flow · weight 1 · mandatory
 
@@ -143,9 +143,9 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Every arrow points the way the data moves | Todas las flechas apuntan para donde van los datos |
 | feedback | An arrow points from storage back to an export. The files move the other way, so anyone reading the diagram gets the story backwards. | Hay una flecha que va del almacenamiento hacia una exportación. Los archivos van para el otro lado, así que quien lea el diagrama entiende la historia al revés. |
-| hint 1 | Select each connection: the Inspect tab shows it as source → destination. | Seleccioná cada conexión: la pestaña Inspect la muestra como origen → destino. |
+| hint 1 | Select each connection: the Inspect tab shows it as source → destination. | Seleccioná cada conexión: la pestaña Inspector la muestra como origen → destino. |
 | hint 2 | Data starts at the exports and ends in storage. The arrow should start at an export. | Los datos arrancan en las exportaciones y terminan en el almacenamiento. La flecha tiene que salir de una exportación. |
-| hint 3 | Select the backwards connection and use Reverse direction in the Inspect tab. | Seleccioná la conexión al revés y usá Reverse direction en la pestaña Inspect. |
+| hint 3 | Select the backwards connection and use Reverse direction in the Inspect tab. | Seleccioná la conexión al revés y usá Invertir dirección en la pestaña Inspector. |
 
 **Bonus**
 
@@ -200,9 +200,9 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Fetch the online orders into storage | Traé los pedidos de la web al almacenamiento |
 | feedback | The orders are not reaching storage through something that fetches them. The platform never sends data by itself, so a direct arrow means nothing arrives. If the arrow goes from Data Factory to the API, reverse it: arrows follow the data. | Los pedidos no llegan al almacenamiento a través de algo que los vaya a buscar. La plataforma nunca manda datos sola, así que una flecha directa significa que no llega nada. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos. |
-| hint 1 | The API only answers when asked. Look in Ingestion for a service that asks. | La API solo responde cuando le preguntan. Buscá en Ingestion un servicio que pregunte. |
+| hint 1 | The API only answers when asked. Look in Ingestion for a service that asks. | La API solo responde cuando le preguntan. Buscá en Ingesta un servicio que pregunte. |
 | hint 2 | Azure Data Factory copies data from APIs and other systems into storage on a schedule. | Azure Data Factory copia datos de APIs y otros sistemas al almacenamiento de forma programada. |
-| hint 3 | Connect Online shop API → Data Factory → storage account. | Conectá Online shop API → Data Factory → almacenamiento. |
+| hint 3 | Connect Online shop API → Data Factory → storage account. | Conectá API de la tienda online → Data Factory → almacenamiento. |
 
 2. `exports` · flow · weight 1 · mandatory
 
@@ -215,8 +215,8 @@ Unlocks, cumulative:
 | label | The till and stock exports still reach storage | Las exportaciones de la caja y del stock siguen llegando al almacenamiento |
 | feedback | An export from the till or the warehouse no longer reaches storage. The online orders are an addition; they do not replace the files. | Una exportación de la caja o del depósito dejó de llegar al almacenamiento. Los pedidos de la web se suman a los archivos, no los reemplazan. |
 | hint 1 | This level started with two exports already connected. | Este nivel empezó con dos exportaciones ya conectadas. |
-| hint 2 | Till export and Stock export each need their own arrow into storage. | Till export y Stock export necesitan cada una su propia flecha hacia el almacenamiento. |
-| hint 3 | Connect Till export and Stock export to the storage account. | Conectá Till export y Stock export con el almacenamiento. |
+| hint 2 | Till export and Stock export each need their own arrow into storage. | Exportación de caja y Exportación de stock necesitan cada una su propia flecha hacia el almacenamiento. |
+| hint 3 | Connect Till export and Stock export to the storage account. | Conectá Exportación de caja y Exportación de stock con el almacenamiento. |
 
 3. `method` · practice · weight 1 · optional
 
@@ -227,10 +227,10 @@ Unlocks, cumulative:
 | | English | Español |
 |---|---|---|
 | label | Each source says how it is ingested | Cada origen dice cómo se ingiere |
-| feedback | A source's "Ingestion method" does not match what the diagram shows. Whoever builds this will follow the setting, not the picture. | El "Ingestion method" de un origen no coincide con lo que muestra el diagrama. Quien lo construya va a seguir la configuración, no el dibujo. |
-| hint 1 | Select each source and look at its settings in the Inspect tab. | Seleccioná cada origen y mirá su configuración en la pestaña Inspect. |
-| hint 2 | The online shop is fetched by Data Factory, but its method still says custom code. | A la tienda online la busca Data Factory, pero su método todavía dice custom code. |
-| hint 3 | Select Online shop API and set Ingestion method to "Azure Data Factory copy". | Seleccioná Online shop API y poné Ingestion method en "Azure Data Factory copy". |
+| feedback | A source's "Ingestion method" does not match what the diagram shows. Whoever builds this will follow the setting, not the picture. | El "Método de ingesta" de un origen no coincide con lo que muestra el diagrama. Quien lo construya va a seguir la configuración, no el dibujo. |
+| hint 1 | Select each source and look at its settings in the Inspect tab. | Seleccioná cada origen y mirá su configuración en la pestaña Inspector. |
+| hint 2 | The online shop is fetched by Data Factory, but its method still says custom code. | A la tienda online la busca Data Factory, pero su método todavía dice Código propio (REST API / JDBC). |
+| hint 3 | Select Online shop API and set Ingestion method to "Azure Data Factory copy". | Seleccioná API de la tienda online y poné Método de ingesta en "Copia con Azure Data Factory". |
 
 4. `daily` · cost · weight 1 · optional
 
@@ -243,8 +243,8 @@ Unlocks, cumulative:
 | label | Run the copy once a day | Hacé la copia una vez por día |
 | feedback | There is no copy set to run once a day. Every extra run is billed, and yesterday's orders do not change during the day. | No hay una copia configurada para correr una vez por día. Cada corrida extra se cobra, y los pedidos de ayer no cambian durante el día. |
 | hint 1 | Nico said once a day is plenty. Check how often the copy runs. | Nico dijo que con una vez por día le sobra. Fijate cada cuánto corre la copia. |
-| hint 2 | Data Factory has a "Runs per pipeline per day" setting. | Data Factory tiene una opción "Runs per pipeline per day". |
-| hint 3 | Select Data Factory and set Runs per pipeline per day to 1. | Seleccioná Data Factory y poné Runs per pipeline per day en 1. |
+| hint 2 | Data Factory has a "Runs per pipeline per day" setting. | Data Factory tiene una opción "Corridas por pipeline por día". |
+| hint 3 | Select Data Factory and set Runs per pipeline per day to 1. | Seleccioná Data Factory y poné Corridas por pipeline por día en 1. |
 
 **Bonus**
 
@@ -297,7 +297,7 @@ Unlocks, cumulative:
 |---|---|---|
 | label | Turn the raw files into a typed table | Convertí los archivos crudos en una tabla con tipos |
 | feedback | There is no step that reads the raw files and writes a table. Marta is still reading text files, so prices can still turn into words. | No hay un paso que lea los archivos crudos y escriba una tabla. Marta sigue leyendo archivos de texto, así que los precios todavía pueden convertirse en palabras. |
-| hint 1 | Something has to read the files and write them again in a better format. Look in Processing and Storage. | Algo tiene que leer los archivos y escribirlos de nuevo en un formato mejor. Mirá en Processing y Storage. |
+| hint 1 | Something has to read the files and write them again in a better format. Look in Processing and Storage. | Algo tiene que leer los archivos y escribirlos de nuevo en un formato mejor. Mirá en Procesamiento y Almacenamiento. |
 | hint 2 | Databricks Serverless Compute reads the files; Delta Lake stores the result as a table with types. | Databricks Serverless Compute lee los archivos; Delta Lake guarda el resultado como una tabla con tipos. |
 | hint 3 | Connect storage account → Serverless Compute → Delta Lake. | Conectá almacenamiento → Serverless Compute → Delta Lake. |
 
@@ -326,8 +326,8 @@ Unlocks, cumulative:
 | label | One short run a day is enough | Con una corrida corta por día alcanza |
 | feedback | There is no compute step set to one short run a day. A few small files take minutes, and serverless bills while it runs. | No hay un paso de cómputo configurado para una corrida corta por día. Unos pocos archivos chicos tardan minutos, y serverless cobra mientras corre. |
 | hint 1 | Look at how long the compute is expected to run each day. | Mirá cuánto se espera que corra el cómputo cada día. |
-| hint 2 | Serverless Compute has a "Running hours per day" setting. | Serverless Compute tiene una opción "Running hours per day". |
-| hint 3 | Select Serverless Compute and set Running hours per day to 1. | Seleccioná Serverless Compute y poné Running hours per day en 1. |
+| hint 2 | Serverless Compute has a "Running hours per day" setting. | Serverless Compute tiene una opción "Horas de ejecución por día". |
+| hint 3 | Select Serverless Compute and set Running hours per day to 1. | Seleccioná Serverless Compute y poné Horas de ejecución por día en 1. |
 
 **Bonus**
 
@@ -396,7 +396,7 @@ Unlocks, cumulative:
 | feedback | Nothing on the diagram fetches the website's orders. The platform does not send them: something has to ask for them. If the arrow goes from Data Factory to the API, reverse it: arrows follow the data. | Nada en el diagrama va a buscar los pedidos de la web. La plataforma no los manda: algo los tiene que pedir. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos. |
 | hint 1 | Remember level 3: the API only answers when asked. | Acordate del nivel 3: la API solo responde cuando le preguntan. |
 | hint 2 | Data Factory is the service that asks. | Data Factory es el servicio que pregunta. |
-| hint 3 | Connect Online shop API → Data Factory → storage account. | Conectá Online shop API → Data Factory → almacenamiento. |
+| hint 3 | Connect Online shop API → Data Factory → storage account. | Conectá API de la tienda online → Data Factory → almacenamiento. |
 
 3. `table` · flow · weight 2 · mandatory
 
@@ -424,7 +424,7 @@ Unlocks, cumulative:
 | feedback | An arrow points against the data flow. Rulo will read the diagram backwards. | Hay una flecha en contra del flujo de datos. Rulo va a leer el diagrama al revés. |
 | hint 1 | Select each connection and check which end is the source. | Seleccioná cada conexión y fijate qué punta es el origen. |
 | hint 2 | Data moves from the sources, through storage, to the table. | Los datos van de los orígenes, pasando por el almacenamiento, hasta la tabla. |
-| hint 3 | Select the backwards connection and use Reverse direction. | Seleccioná la conexión al revés y usá Reverse direction. |
+| hint 3 | Select the backwards connection and use Reverse direction. | Seleccioná la conexión al revés y usá Invertir dirección. |
 
 5. `methods` · practice · weight 1 · optional
 
@@ -435,10 +435,10 @@ Unlocks, cumulative:
 | | English | Español |
 |---|---|---|
 | label | Each source says how it is ingested | Cada origen dice cómo se ingiere |
-| feedback | A source's Ingestion method does not match the diagram. | El Ingestion method de un origen no coincide con el diagrama. |
+| feedback | A source's Ingestion method does not match the diagram. | El Método de ingesta de un origen no coincide con el diagrama. |
 | hint 1 | Check each source's settings. | Revisá la configuración de cada origen. |
-| hint 2 | The online shop is still set to custom code. | La tienda online todavía dice custom code. |
-| hint 3 | Set Online shop API's Ingestion method to "Azure Data Factory copy". | Poné el Ingestion method de Online shop API en "Azure Data Factory copy". |
+| hint 2 | The online shop is still set to custom code. | La tienda online todavía dice Código propio (REST API / JDBC). |
+| hint 3 | Set Online shop API's Ingestion method to "Azure Data Factory copy". | Poné el Método de ingesta de API de la tienda online en "Copia con Azure Data Factory". |
 
 6. `lean` · cost · weight 2 · optional
 
@@ -526,8 +526,8 @@ Shared settings for the chapter:
 | label | Keep one table exactly as the data arrived | Dejá una tabla tal como llegaron los datos |
 | feedback | No table loaded straight from the files is marked Bronze. While people correct the only copy, nobody can say what the till sent. | Ninguna tabla cargada directo de los archivos está marcada como Bronze. Mientras se corrija la única copia, nadie puede decir qué mandó la caja. |
 | hint 1 | You already have a table that is loaded straight from the files. | Ya tenés una tabla que se carga directo de los archivos. |
-| hint 2 | Delta Lake has a “Layer” setting. The layer for raw data is Bronze. | Delta Lake tiene una opción “Layer”. La capa para los datos crudos es Bronze. |
-| hint 3 | Select “Sales table” and set Layer to Bronze. | Seleccioná “Sales table” y poné Layer en Bronze. |
+| hint 2 | Delta Lake has a “Layer” setting. The layer for raw data is Bronze. | Delta Lake tiene una opción “Capa”. La capa para los datos crudos es Bronze. |
+| hint 3 | Select “Sales table” and set Layer to Bronze. | Seleccioná “Tabla de ventas” y poné Capa en Bronze. |
 
 2. `silver` · flow · weight 2 · mandatory
 
@@ -541,7 +541,7 @@ Shared settings for the chapter:
 | feedback | No step reads the raw table and writes a clean one, or the new table is not marked Silver. Without that step, the corrections are made by hand, and they are lost the next time the table is rebuilt. | No hay un paso que lea la tabla cruda y escriba una limpia, o la tabla nueva no está marcada como Silver. Sin ese paso, las correcciones se hacen a mano y se pierden la próxima vez que se rearma la tabla. |
 | hint 1 | Think of level 4: a step reads one place and writes to another. This time it reads a table. | Pensá en el nivel 4: un paso lee de un lugar y escribe en otro. Esta vez lee una tabla. |
 | hint 2 | Add another Serverless Compute and another Delta Lake: each step has its own box. The clean layer is Silver. | Agregá otro Serverless Compute y otro Delta Lake: cada paso tiene su propia caja. La capa limpia es Silver. |
-| hint 3 | Connect Sales table → the new Serverless Compute → the new Delta Lake, and set the new table’s Layer to Silver. | Conectá Sales table → el Serverless Compute nuevo → el Delta Lake nuevo, y poné el Layer de la tabla nueva en Silver. |
+| hint 3 | Connect Sales table → the new Serverless Compute → the new Delta Lake, and set the new table’s Layer to Silver. | Conectá Tabla de ventas → el Serverless Compute nuevo → el Delta Lake nuevo, y poné la Capa de la tabla nueva en Silver. |
 
 3. `short-runs` · cost · weight 1 · optional
 
@@ -554,8 +554,8 @@ Shared settings for the chapter:
 | label | Every step is one short run a day | Cada paso es una corrida corta por día |
 | feedback | At least one step is sized to run for hours. Serverless bills while it runs, and a day of sales takes minutes. | Al menos un paso está pensado para correr horas. Serverless cobra mientras corre, y un día de ventas tarda minutos. |
 | hint 1 | A compute you have just added comes with its default settings. | Un cómputo recién agregado viene con la configuración por defecto. |
-| hint 2 | Look at “Running hours per day” on every Serverless Compute. | Mirá “Running hours per day” en cada Serverless Compute. |
-| hint 3 | Select each Serverless Compute and set Running hours per day to 1. | Seleccioná cada Serverless Compute y poné Running hours per day en 1. |
+| hint 2 | Look at “Running hours per day” on every Serverless Compute. | Mirá “Horas de ejecución por día” en cada Serverless Compute. |
+| hint 3 | Select each Serverless Compute and set Running hours per day to 1. | Seleccioná cada Serverless Compute y poné Horas de ejecución por día en 1. |
 
 **Bonus**
 
@@ -608,7 +608,7 @@ Shared settings for the chapter:
 | feedback | No totals table is built only from the clean one, or it is not marked Gold. Totals taken from the raw table would count the test sales and the repeats, and they would not match Marta’s. | No hay una tabla de totales hecha solo a partir de la limpia, o no está marcada como Gold. Unos totales sacados de la tabla cruda contarían las ventas de prueba y las repetidas, y no coincidirían con los de Marta. |
 | hint 1 | Marta’s numbers come from the clean table. Start from there. | Los números de Marta salen de la tabla limpia. Empezá por ahí. |
 | hint 2 | Add one more step and one more table. The layer that answers business questions is Gold. | Agregá un paso más y una tabla más. La capa que responde preguntas del negocio es Gold. |
-| hint 3 | Connect Clean data → a new Serverless Compute → a new Delta Lake, and set that table’s Layer to Gold. | Conectá Clean data → un Serverless Compute nuevo → un Delta Lake nuevo, y poné el Layer de esa tabla en Gold. |
+| hint 3 | Connect Clean data → a new Serverless Compute → a new Delta Lake, and set that table’s Layer to Gold. | Conectá Datos limpios → un Serverless Compute nuevo → un Delta Lake nuevo, y poné la Capa de esa tabla en Gold. |
 
 2. `clean-kept` · flow · weight 1 · mandatory
 
@@ -622,7 +622,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the raw table, and from there to the clean one, is broken. Marta still needs both tables. | Se cortó el camino de los archivos a la tabla cruda, y de ahí a la limpia. Marta sigue necesitando las dos tablas. |
 | hint 1 | Follow the arrows from the files. They should pass through the raw table and then the clean one. | Seguí las flechas desde los archivos. Tienen que pasar por la tabla cruda y después por la limpia. |
 | hint 2 | The totals are a third table. They do not replace the other two. | Los totales son una tercera tabla. No reemplazan a las otras dos. |
-| hint 3 | Check Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver). | Revisá Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver). |
+| hint 3 | Check Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver). | Revisá Archivos del negocio → Cargar → Datos crudos (Bronze) → Limpiar → Datos limpios (Silver). |
 
 3. `short-runs` · cost · weight 1 · optional
 
@@ -635,14 +635,14 @@ Shared settings for the chapter:
 | label | Every step is one short run a day | Cada paso es una corrida corta por día |
 | feedback | At least one step is sized to run for hours. Serverless bills while it runs, and a day of sales takes minutes. | Al menos un paso está pensado para correr horas. Serverless cobra mientras corre, y un día de ventas tarda minutos. |
 | hint 1 | A compute you have just added comes with its default settings. | Un cómputo recién agregado viene con la configuración por defecto. |
-| hint 2 | Look at “Running hours per day” on every Serverless Compute. | Mirá “Running hours per day” en cada Serverless Compute. |
-| hint 3 | Select each Serverless Compute and set Running hours per day to 1. | Seleccioná cada Serverless Compute y poné Running hours per day en 1. |
+| hint 2 | Look at “Running hours per day” on every Serverless Compute. | Mirá “Horas de ejecución por día” en cada Serverless Compute. |
+| hint 3 | Select each Serverless Compute and set Running hours per day to 1. | Seleccioná cada Serverless Compute y poné Horas de ejecución por día en 1. |
 
 **Bonus**
 
 - `right-size`: `{ kind: 'setting', types: ['serverless-compute'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true }`
   - EN: Size every step for two small shops (Estimated DBU per running hour: 4 at most) and watch the estimate drop.
-  - ES: Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho) y mirá cómo baja la estimación.
+  - ES: Ajustá cada paso a dos locales chicos (DBU estimadas por hora de ejecución: 4 como mucho) y mirá cómo baja la estimación.
 
 **Start:** 7 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Clean; Clean → Clean data; `databricks-workspace` → Clean; `unity-catalog` → Clean data.
 
@@ -687,9 +687,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | Something starts every step | Algo arranca todos los pasos |
 | feedback | At least one step has nothing that starts it. The arrow goes from the job to the step. If Rulo forgets, or presses too early, Nico gets old numbers. | Al menos un paso no tiene nada que lo arranque. La flecha va del job al paso. Si Rulo se olvida, o aprieta antes de tiempo, Nico recibe números viejos. |
-| hint 1 | Look in the Orchestration category for something that runs other things. | Buscá en la categoría Orchestration algo que haga correr otras cosas. |
+| hint 1 | Look in the Orchestration category for something that runs other things. | Buscá en la categoría Orquestación algo que haga correr otras cosas. |
 | hint 2 | Lakeflow Jobs runs steps on a schedule, in order, and retries the ones that fail. Add it. | Lakeflow Jobs corre los pasos de forma programada, en orden, y reintenta los que fallan. Agregalo. |
-| hint 3 | Draw a connection from Lakeflow Jobs to each step: Load, Clean and Summarise. | Dibujá una conexión desde Lakeflow Jobs hasta cada paso: Load, Clean y Summarise. |
+| hint 3 | Draw a connection from Lakeflow Jobs to each step: Load, Clean and Summarise. | Dibujá una conexión desde Lakeflow Jobs hasta cada paso: Cargar, Limpiar y Resumir. |
 
 2. `layers` · flow · weight 1 · mandatory
 
@@ -703,7 +703,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the raw, clean and totals tables is broken, so there is nothing complete to run. | Se cortó el camino de los archivos a las tablas cruda, limpia y de totales, así que no hay nada completo para correr. |
 | hint 1 | Follow the arrows from the files to the daily totals. | Seguí las flechas desde los archivos hasta los totales diarios. |
 | hint 2 | Every table is written by a step that reads the layer before it. | Cada tabla la escribe un paso que lee la capa anterior. |
-| hint 3 | Check Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals. | Revisá Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals. |
+| hint 3 | Check Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals. | Revisá Archivos del negocio → Cargar → Datos crudos → Limpiar → Datos limpios → Resumir → Totales diarios. |
 
 3. `one-job` · practice · weight 1 · optional
 
@@ -730,8 +730,8 @@ Shared settings for the chapter:
 | label | Every step is one short run a day | Cada paso es una corrida corta por día |
 | feedback | At least one step is sized to run for hours, or the job is set to Continuous, so it starts again every time it ends. In a continuous job, a step cannot wait for the one before either. Serverless bills while it runs, and a day of sales takes minutes. | Al menos un paso está pensado para correr horas, o el job está en Continuous y vuelve a arrancar cada vez que termina. Además, en un job continuo un paso no puede esperar al anterior. Serverless cobra mientras corre, y un día de ventas tarda minutos. |
 | hint 1 | Look at how long each step runs, and at how often the job starts. | Mirá cuánto corre cada paso y cada cuánto arranca el job. |
-| hint 2 | Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job. | Mirá “Running hours per day” en cada Serverless Compute, y “Primary trigger” en el job. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute. On the job, set Primary trigger to Schedule (cron). | Poné Running hours per day en 1 en cada Serverless Compute. En el job, poné Primary trigger en Schedule (cron). |
+| hint 2 | Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job. | Mirá “Horas de ejecución por día” en cada Serverless Compute, y “Trigger principal” en el job. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute. On the job, set Primary trigger to Schedule (cron). | Poné Horas de ejecución por día en 1 en cada Serverless Compute. En el job, poné Trigger principal en Programación (cron). |
 
 **Bonus**
 
@@ -783,8 +783,8 @@ Shared settings for the chapter:
 | label | Running a step twice leaves the same data | Correr un paso dos veces deja los mismos datos |
 | feedback | At least one step still appends: each time it runs, it adds the same rows again. That is how 42 bicycles became 84. | Al menos un paso todavía agrega filas: cada vez que corre, suma otra vez las mismas. Así es como 42 bicicletas se convirtieron en 84. |
 | hint 1 | The job did what it was told. Look at how each step writes its table. | El job hizo lo que le pidieron. Mirá cómo escribe su tabla cada paso. |
-| hint 2 | Serverless Compute has a “Write mode” setting. Append adds the rows again on every run; the other two do not. | Serverless Compute tiene una opción “Write mode”. Append agrega las filas otra vez en cada corrida; las otras dos, no. |
-| hint 3 | Select Load, Clean and Summarise, and set Write mode to Overwrite (or Merge) on each. | Seleccioná Load, Clean y Summarise, y poné Write mode en Overwrite (o Merge) en cada uno. |
+| hint 2 | Serverless Compute has a “Write mode” setting. Append adds the rows again on every run; the other two do not. | Serverless Compute tiene una opción “Modo de escritura”. Append agrega las filas otra vez en cada corrida; las otras dos, no. |
+| hint 3 | Select Load, Clean and Summarise, and set Write mode to Overwrite (or Merge) on each. | Seleccioná Cargar, Limpiar y Resumir, y poné Modo de escritura en Overwrite (o Merge) en cada uno. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -797,7 +797,7 @@ Shared settings for the chapter:
 | label | Keep the job running the three layers | Hacé que el job siga corriendo las tres capas |
 | feedback | A layer or a step is no longer connected, so the job cannot get from the files to the totals. | Una capa o un paso quedó desconectado, así que el job no puede llegar de los archivos a los totales. |
 | hint 1 | Nothing has to be added or removed in this level. | En este nivel no hace falta agregar ni sacar nada. |
-| hint 2 | Every step needs a table to read, a table to write and the job that starts it. Load reads the files. | Cada paso necesita una tabla para leer, una para escribir y el job que lo arranca. Load lee los archivos. |
+| hint 2 | Every step needs a table to read, a table to write and the job that starts it. Load reads the files. | Cada paso necesita una tabla para leer, una para escribir y el job que lo arranca. Cargar lee los archivos. |
 | hint 3 | Undo your changes to the connections, or use Restart level. | Deshacé los cambios en las conexiones, o usá Reiniciar nivel. |
 
 3. `retries` · practice · weight 1 · optional
@@ -811,8 +811,8 @@ Shared settings for the chapter:
 | label | The job still retries when a step fails | El job sigue reintentando cuando falla un paso |
 | feedback | Retries are off. That may avoid the duplicates, but now a short network failure leaves everyone without numbers until someone notices. | Los reintentos están desactivados. Eso puede evitar los duplicados, pero ahora un corte breve de red deja a todos sin números hasta que alguien se dé cuenta. |
 | hint 1 | The retry was not the mistake. Writing the rows twice was. | El error no fue reintentar. Fue escribir las filas dos veces. |
-| hint 2 | Lakeflow Jobs has a “Retries per task” setting. | Lakeflow Jobs tiene una opción “Retries per task”. |
-| hint 3 | Select Daily job and set Retries per task to 1 or more. | Seleccioná Daily job y poné Retries per task en 1 o más. |
+| hint 2 | Lakeflow Jobs has a “Retries per task” setting. | Lakeflow Jobs tiene una opción “Reintentos por tarea”. |
+| hint 3 | Select Daily job and set Retries per task to 1 or more. | Seleccioná Job diario y poné Reintentos por tarea en 1 o más. |
 
 4. `short-runs` · cost · weight 1 · optional
 
@@ -825,8 +825,8 @@ Shared settings for the chapter:
 | label | Every step is one short run a day | Cada paso es una corrida corta por día |
 | feedback | At least one step is sized to run for hours, or the job is set to Continuous, so it starts again every time it ends. In a continuous job, a step cannot wait for the one before either. Serverless bills while it runs, and a day of sales takes minutes. | Al menos un paso está pensado para correr horas, o el job está en Continuous y vuelve a arrancar cada vez que termina. Además, en un job continuo un paso no puede esperar al anterior. Serverless cobra mientras corre, y un día de ventas tarda minutos. |
 | hint 1 | Look at how long each step runs, and at how often the job starts. | Mirá cuánto corre cada paso y cada cuánto arranca el job. |
-| hint 2 | Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job. | Mirá “Running hours per day” en cada Serverless Compute, y “Primary trigger” en el job. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute. On the job, set Primary trigger to Schedule (cron). | Poné Running hours per day en 1 en cada Serverless Compute. En el job, poné Primary trigger en Schedule (cron). |
+| hint 2 | Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job. | Mirá “Horas de ejecución por día” en cada Serverless Compute, y “Trigger principal” en el job. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute. On the job, set Primary trigger to Schedule (cron). | Poné Horas de ejecución por día en 1 en cada Serverless Compute. En el job, poné Trigger principal en Programación (cron). |
 
 **Bonus**
 
@@ -882,7 +882,7 @@ Shared settings for the chapter:
 | feedback | At least one source does not reach storage, or an API is drawn as if it sent its data. Something has to go and fetch it. If the arrow goes from Data Factory to the API, reverse it: arrows follow the data. | Al menos un origen no llega al almacenamiento, o hay una API dibujada como si mandara sus datos. Algo tiene que ir a buscarlos. Si la flecha va de Data Factory a la API, dala vuelta: las flechas siguen a los datos. |
 | hint 1 | One source is new, and nothing reads it yet. | Hay un origen nuevo y todavía nada lo lee. |
 | hint 2 | Remember level 3: Data Factory asks the online shop. It can ask another API too. | Acordate del nivel 3: Data Factory le pregunta a la tienda online. También le puede preguntar a otra API. |
-| hint 3 | Connect Repair bookings API → Data Factory. | Conectá Repair bookings API → Data Factory. |
+| hint 3 | Connect Repair bookings API → Data Factory. | Conectá API de reparaciones → Data Factory. |
 
 2. `layers` · flow · weight 2 · mandatory
 
@@ -893,10 +893,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Build the raw, clean and daily totals tables | Armá las tablas cruda, limpia y de totales diarios |
-| feedback | One of the three layers is missing, is not marked with its Layer, or is not built from the layer before it, or a source never gets to the tables. Marta needs the raw data to check, and Nico needs the totals. | Falta una de las tres capas, no tiene puesto su Layer o no está hecha a partir de la anterior, o hay un origen que nunca llega a las tablas. Marta necesita los datos crudos para comparar y Nico necesita los totales. |
+| feedback | One of the three layers is missing, is not marked with its Layer, or is not built from the layer before it, or a source never gets to the tables. Marta needs the raw data to check, and Nico needs the totals. | Falta una de las tres capas, no tiene puesta su Capa o no está hecha a partir de la anterior, o hay un origen que nunca llega a las tablas. Marta necesita los datos crudos para comparar y Nico necesita los totales. |
 | hint 1 | Remember levels 6 and 7: raw, then clean, then totals. | Acordate de los niveles 6 y 7: cruda, después limpia, después totales. |
 | hint 2 | You need three Delta Lake tables (Bronze, Silver, Gold) and a Serverless Compute step before each one. | Necesitás tres tablas Delta Lake (Bronze, Silver, Gold) y un paso de Serverless Compute antes de cada una. |
-| hint 3 | Connect Shop files → compute → Bronze → compute → Silver → compute → Gold, and set the Layer of each table. | Conectá Shop files → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné el Layer de cada tabla. |
+| hint 3 | Connect Shop files → compute → Bronze → compute → Silver → compute → Gold, and set the Layer of each table. | Conectá Archivos del negocio → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné la Capa de cada tabla. |
 
 3. `scheduled` · flow · weight 1 · mandatory
 
@@ -923,8 +923,8 @@ Shared settings for the chapter:
 | label | Running a step twice leaves the same data | Correr un paso dos veces deja los mismos datos |
 | feedback | At least one step appends. When a step fails and runs again, those sales are counted twice. | Al menos un paso agrega filas. Cuando un paso falle y corra de nuevo, esas ventas se van a contar dos veces. |
 | hint 1 | Remember level 9: 42 bicycles, not 84. | Acordate del nivel 9: 42 bicicletas, no 84. |
-| hint 2 | Check the “Write mode” of every step. New steps append by default. | Revisá el “Write mode” de cada paso. Los pasos nuevos usan Append por defecto. |
-| hint 3 | Set Write mode to Overwrite (or Merge) on every Serverless Compute. | Poné Write mode en Overwrite (o Merge) en cada Serverless Compute. |
+| hint 2 | Check the “Write mode” of every step. New steps append by default. | Revisá el “Modo de escritura” de cada paso. Los pasos nuevos usan Append por defecto. |
+| hint 3 | Set Write mode to Overwrite (or Merge) on every Serverless Compute. | Poné Modo de escritura en Overwrite (o Merge) en cada Serverless Compute. |
 
 5. `one-job` · practice · weight 2 · optional
 
@@ -938,7 +938,7 @@ Shared settings for the chapter:
 | feedback | The steps are not all inside one job, or the job does not retry. Either way, one failure at night can leave everyone without numbers in the morning. | Los pasos no están todos dentro de un solo job, o el job no reintenta. En cualquiera de los dos casos, una falla a la noche puede dejar a todos sin números a la mañana. |
 | hint 1 | Look at the settings of Lakeflow Jobs. | Mirá la configuración de Lakeflow Jobs. |
 | hint 2 | One job can hold every step. Retries repeat a step that failed. | Un solo job puede tener todos los pasos. Los reintentos repiten un paso que falló. |
-| hint 3 | On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more. | En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más. |
+| hint 3 | On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more. | En Lakeflow Jobs, poné Jobs en 1 y Reintentos por tarea en 1 o más. |
 
 6. `methods` · practice · weight 1 · optional
 
@@ -949,10 +949,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Each source says how it is ingested | Cada origen dice cómo se ingiere |
-| feedback | A source’s Ingestion method does not match the diagram. | El Ingestion method de un origen no coincide con el diagrama. |
+| feedback | A source’s Ingestion method does not match the diagram. | El Método de ingesta de un origen no coincide con el diagrama. |
 | hint 1 | Check the settings of the new source. | Revisá la configuración del origen nuevo. |
-| hint 2 | Repair bookings API is still set to custom code. | Repair bookings API todavía dice custom code. |
-| hint 3 | Set Repair bookings API’s Ingestion method to “Azure Data Factory copy”. | Poné el Ingestion method de Repair bookings API en “Azure Data Factory copy”. |
+| hint 2 | Repair bookings API is still set to custom code. | API de reparaciones todavía dice Código propio (REST API / JDBC). |
+| hint 3 | Set Repair bookings API’s Ingestion method to “Azure Data Factory copy”. | Poné el Método de ingesta de API de reparaciones en “Copia con Azure Data Factory”. |
 
 7. `lean` · cost · weight 1 · optional
 
@@ -966,7 +966,7 @@ Shared settings for the chapter:
 | feedback | The design should have one storage account, one daily copy, short compute runs and a job that is not set to Continuous. Something is missing, or set higher than two shops need. | El diseño tendría que tener un almacenamiento, una copia diaria, corridas cortas de cómputo y un job que no esté en Continuous. Falta algo, o está configurado por encima de lo que necesitan dos locales. |
 | hint 1 | Look for settings left at their defaults on the steps you added. | Buscá opciones que quedaron por defecto en los pasos que agregaste. |
 | hint 2 | A day of sales takes minutes, not hours. Once a day is enough for the copy. | Un día de ventas tarda minutos, no horas. Con una copia por día alcanza. |
-| hint 3 | Keep one storage account, leave Data Factory at 1 run per day and set Running hours per day to 1 on every Serverless Compute. On the job, keep Primary trigger on Schedule (cron). | Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Running hours per day en 1 en cada Serverless Compute. En el job, dejá Primary trigger en Schedule (cron). |
+| hint 3 | Keep one storage account, leave Data Factory at 1 run per day and set Running hours per day to 1 on every Serverless Compute. On the job, keep Primary trigger on Schedule (cron). | Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Horas de ejecución por día en 1 en cada Serverless Compute. En el job, dejá Trigger principal en Programación (cron). |
 
 **Bonus**
 
@@ -975,7 +975,7 @@ Shared settings for the chapter:
   - ES: Guardá 30 días de historial en la tabla limpia, para que Marta pueda volver a cualquier día del fin de semana.
 - `after-the-copy`: `{ kind: 'any', checks: [{ kind: 'lesson', check: { kind: 'edge', from: ['adf'], to: ['lakeflow-jobs'] } }, { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'trigger', eq: 'file-arrival' } }] }`
   - EN: Start the job once the day’s data is there: connect Data Factory to the job, or use the File arrival trigger.
-  - ES: Arrancá el job recién cuando estén los datos del día: conectá Data Factory con el job, o usá el trigger File arrival.
+  - ES: Arrancá el job recién cuando estén los datos del día: conectá Data Factory con el job, o usá el trigger Llegada de archivos.
 
 **Start:** 9 components. Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Stock export → Shop files; Online shop API → `adf`; `adf` → Shop files.
 
@@ -1032,9 +1032,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | Bad rows are left out, and the good ones reach the clean table | Las filas malas quedan afuera, y las buenas llegan a la tabla limpia |
 | feedback | Bad rows are not handled the way Marta needs: there is no pipeline between the raw and the clean table, its rules are off, only warn or stop the whole run, or some data reaches the clean table or the totals without going through it. | Las filas malas no se tratan como Marta necesita: falta un pipeline entre la tabla cruda y la limpia, sus reglas están desactivadas, solo avisan o frenan toda la corrida, o hay datos que llegan a la tabla limpia o a los totales sin pasar por él. |
-| hint 1 | Look in Processing for a component that checks data against rules. | Buscá en Processing un componente que revise los datos contra reglas. |
+| hint 1 | Look in Processing for a component that checks data against rules. | Buscá en Procesamiento un componente que revise los datos contra reglas. |
 | hint 2 | Lakeflow Declarative Pipelines can check every row against rules, called expectations. By default they only warn. | Lakeflow Declarative Pipelines puede revisar cada fila contra reglas, llamadas expectations. Por defecto solo avisan. |
-| hint 3 | Remove Clean: the pipeline cleans and checks in one step. Add Lakeflow Declarative Pipelines, connect Raw data → the pipeline → Clean data, and set “When a row breaks a rule” to Drop the row. | Sacá Clean: el pipeline limpia y revisa en un solo paso. Agregá Lakeflow Declarative Pipelines, conectá Raw data → el pipeline → Clean data, y poné “When a row breaks a rule” en Drop the row. |
+| hint 3 | Remove Clean: the pipeline cleans and checks in one step. Add Lakeflow Declarative Pipelines, connect Raw data → the pipeline → Clean data, and set “When a row breaks a rule” to Drop the row. | Sacá Limpiar: el pipeline limpia y revisa en un solo paso. Agregá Lakeflow Declarative Pipelines, conectá Datos crudos → el pipeline → Datos limpios, y poné “Cuando una fila no cumple una regla” en Drop: descartar la fila. |
 
 2. `runs-alone` · flow · weight 1 · mandatory
 
@@ -1048,7 +1048,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
 | hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
 | hint 2 | A step you add needs a table to read, a table to write and an arrow from the job. | Un paso que agregás necesita una tabla para leer, una para escribir y una flecha desde el job. |
-| hint 3 | Connect Daily job → the new step, and check Shop files → Load → Raw data → the new step → Clean data → Summarise → Daily totals. Keep Write mode on Overwrite in Load and Summarise. | Conectá Daily job → el paso nuevo, y revisá Shop files → Load → Raw data → el paso nuevo → Clean data → Summarise → Daily totals. Dejá Write mode en Overwrite en Load y Summarise. |
+| hint 3 | Connect Daily job → the new step, and check Shop files → Load → Raw data → the new step → Clean data → Summarise → Daily totals. Keep Write mode on Overwrite in Load and Summarise. | Conectá Job diario → el paso nuevo, y revisá Archivos del negocio → Cargar → Datos crudos → el paso nuevo → Datos limpios → Resumir → Totales diarios. Dejá Modo de escritura en Overwrite en Cargar y Resumir. |
 
 3. `short-runs` · cost · weight 1 · optional
 
@@ -1061,14 +1061,14 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
 - `right-size`: `{ kind: 'setting', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true }`
   - EN: Size every step for two small shops (Estimated DBU per running hour: 4 at most).
-  - ES: Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho).
+  - ES: Ajustá cada paso a dos locales chicos (DBU estimadas por hora de ejecución: 4 como mucho).
 
 **Start:** 10 components. Shop files → Load; Load → Raw data; `databricks-workspace` → Load; `unity-catalog` → Raw data; Raw data → Clean; Clean → Clean data; `databricks-workspace` → Clean; `unity-catalog` → Clean data; Clean data → Summarise; Summarise → Daily totals; `databricks-workspace` → Summarise; `unity-catalog` → Daily totals; Daily job → Load; Daily job → Clean; Daily job → Summarise.
 
@@ -1116,7 +1116,7 @@ Shared settings for the chapter:
 | feedback | Rejected rows need two things: rules that send them to quarantine, and a table marked Quarantine that the pipeline writes. That table must not feed the totals directly, and all the data has to go through the rules to reach the clean table. | Las filas rechazadas necesitan dos cosas: reglas que las manden a cuarentena y una tabla marcada como Quarantine que escriba el pipeline. Esa tabla no puede alimentar los totales directamente, y todos los datos tienen que pasar por las reglas para llegar a la tabla limpia. |
 | hint 1 | Look at what the pipeline does when a row breaks a rule. | Mirá qué hace el pipeline cuando una fila no cumple una regla. |
 | hint 2 | The pipeline can write two tables: one for good rows and one for rejected rows. | El pipeline puede escribir dos tablas: una para las filas buenas y otra para las rechazadas. |
-| hint 3 | On Check and clean, set “When a row breaks a rule” to Quarantine. Add a Delta Lake, set its Layer to Quarantine and connect Check and clean → the new table. | En Check and clean, poné “When a row breaks a rule” en Quarantine. Agregá un Delta Lake, poné su Layer en Quarantine y conectá Check and clean → la tabla nueva. |
+| hint 3 | On Check and clean, set “When a row breaks a rule” to Quarantine. Add a Delta Lake, set its Layer to Quarantine and connect Check and clean → the new table. | En Revisar y limpiar, poné “Cuando una fila no cumple una regla” en Quarantine. Agregá un Delta Lake, poné su Capa en Quarantine y conectá Revisar y limpiar → la tabla nueva. |
 
 2. `runs-alone` · flow · weight 1 · mandatory
 
@@ -1130,7 +1130,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
 | hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Overwrite o Merge en Load y Summarise. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Overwrite o Merge en Cargar y Resumir. |
 
 3. `short-runs` · cost · weight 1 · optional
 
@@ -1143,8 +1143,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1196,8 +1196,8 @@ Shared settings for the chapter:
 | label | Each order appears once, with its latest status | Cada pedido aparece una vez, con su último estado |
 | feedback | No step takes the raw data and updates the clean table with it, or another step adds rows to that table or overwrites it. If every change of an order is one more row, one helmet counts three times. | Ningún paso toma los datos crudos y actualiza con ellos la tabla limpia, o hay otro paso que le agrega filas o la sobrescribe. Si cada cambio de un pedido es una fila más, un casco cuenta tres veces. |
 | hint 1 | The raw table is right to keep all three versions. Look at the step after it. | Está bien que la tabla cruda guarde las tres versiones. Mirá el paso que sigue. |
-| hint 2 | The “Write mode” setting can update rows that match a key, such as the order number. On a pipeline that is called AUTO CDC. It uses a date or a number in the data to know which version is the latest. You don’t have to set that here. | La opción “Write mode” puede actualizar las filas que coinciden en una clave, como el número de pedido. En un pipeline eso se llama AUTO CDC. Usa una fecha o un número de los datos para saber cuál es la última versión. Eso no hace falta configurarlo acá. |
-| hint 3 | Select Check and clean and set Write mode to Merge (AUTO CDC). | Seleccioná Check and clean y poné Write mode en Merge (AUTO CDC). |
+| hint 2 | The “Write mode” setting can update rows that match a key, such as the order number. On a pipeline that is called AUTO CDC. It uses a date or a number in the data to know which version is the latest. You don’t have to set that here. | La opción “Modo de escritura” puede actualizar las filas que coinciden en una clave, como el número de pedido. En un pipeline eso se llama AUTO CDC. Usa una fecha o un número de los datos para saber cuál es la última versión. Eso no hace falta configurarlo acá. |
+| hint 3 | Select Check and clean and set Write mode to Merge (AUTO CDC). | Seleccioná Revisar y limpiar y poné Modo de escritura en Merge (AUTO CDC). |
 
 2. `quarantine-kept` · flow · weight 1 · mandatory
 
@@ -1210,8 +1210,8 @@ Shared settings for the chapter:
 | label | Bad rows still go to the rejected table | Las filas malas siguen yendo a la tabla de rechazadas |
 | feedback | The raw data no longer goes through the rules to the clean table, bad rows are not sent to a table marked Quarantine, some data skips the rules, or the rejected rows go straight to the totals. | Los datos crudos ya no pasan por las reglas para llegar a la tabla limpia, las filas malas no van a una tabla marcada como Quarantine, hay datos que se saltean las reglas, o las filas rechazadas van directo a los totales. |
 | hint 1 | This level started with the rules already working. | Este nivel empezó con las reglas funcionando. |
-| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Check and clean escribe dos tablas: la limpia y la de rechazadas. |
-| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Raw data → Check and clean → Clean data y Check and clean → Rejected rows, con “When a row breaks a rule” en Quarantine. |
+| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Revisar y limpiar escribe dos tablas: la limpia y la de rechazadas. |
+| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Datos crudos → Revisar y limpiar → Datos limpios y Revisar y limpiar → Filas rechazadas, con “Cuando una fila no cumple una regla” en Quarantine. |
 
 3. `runs-alone` · flow · weight 1 · mandatory
 
@@ -1225,7 +1225,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
 | hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Overwrite o Merge en Load y Summarise. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Overwrite or Merge in Load and Summarise. | Revisá Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Overwrite o Merge en Cargar y Resumir. |
 
 4. `short-runs` · cost · weight 1 · optional
 
@@ -1238,8 +1238,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1290,9 +1290,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | Read only the files that are new | Leé solo los archivos nuevos |
 | feedback | The raw table has to be loaded only from new files. Something has to remember which files were already read, every file has to go through it, and a step has to write the raw table from there. | La tabla cruda se tiene que cargar solo con los archivos nuevos. Algo tiene que recordar qué archivos ya se leyeron, todos los archivos tienen que pasar por ahí, y un paso tiene que escribir la tabla cruda a partir de eso. |
-| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingestion algo que lleve un registro de los archivos ya leídos. |
+| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingesta algo que lleve un registro de los archivos ya leídos. |
 | hint 2 | Auto Loader remembers which files it has read, and hands over each one once. It goes between storage and the first step. | Auto Loader recuerda qué archivos ya leyó y entrega cada uno una sola vez. Va entre el almacenamiento y el primer paso. |
-| hint 3 | Delete the connection Shop files → Load. Add Auto Loader and connect Shop files → Auto Loader → Load. | Borrá la conexión Shop files → Load. Agregá Auto Loader y conectá Shop files → Auto Loader → Load. |
+| hint 3 | Delete the connection Shop files → Load. Add Auto Loader and connect Shop files → Auto Loader → Load. | Borrá la conexión Archivos del negocio → Cargar. Agregá Auto Loader y conectá Archivos del negocio → Auto Loader → Cargar. |
 
 2. `changed-rows` · flow · weight 2 · mandatory
 
@@ -1306,7 +1306,7 @@ Shared settings for the chapter:
 | feedback | No step reads the clean table to write the Gold table, or that step has no way to know which rows changed, so it recalculates the results from the first day on every run. A compute step needs the clean table to record its changes. A serverless pipeline can work without that record. | Ningún paso lee la tabla limpia para escribir la tabla Gold, o ese paso no tiene cómo saber qué filas cambiaron y recalcula los resultados desde el primer día en cada corrida. Un paso de cómputo necesita que la tabla limpia registre sus cambios. Un pipeline serverless puede trabajar sin ese registro. |
 | hint 1 | The last step reads the clean table. How could it know which rows are different today? | El último paso lee la tabla limpia. ¿Cómo podría saber qué filas son distintas hoy? |
 | hint 2 | Delta Lake can record which rows were inserted, updated or deleted. The setting is “Change data feed”. | Delta Lake puede registrar qué filas se insertaron, se actualizaron o se borraron. La opción es “Change data feed”. |
-| hint 3 | Select Clean data and turn on Change data feed. | Seleccioná Clean data y activá Change data feed. |
+| hint 3 | Select Clean data and turn on Change data feed. | Seleccioná Datos limpios y activá Change data feed. |
 
 3. `runs-alone` · flow · weight 1 · mandatory
 
@@ -1320,7 +1320,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the totals is broken, a step has nothing that starts it, or a step would add the same rows twice. | Se cortó el camino de los archivos a los totales, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
 | hint 1 | Follow the arrows from the files to the totals. Then check that the job reaches every step. | Seguí las flechas desde los archivos hasta los totales. Después fijate que el job llegue a cada paso. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Append on Load is only safe behind Auto Loader. Summarise needs Merge. | Revisá Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Append en Load solo es seguro detrás de Auto Loader. Summarise necesita Merge. |
+| hint 3 | Check Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Append on Load is only safe behind Auto Loader. Summarise needs Merge. | Revisá Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Append en Cargar solo es seguro detrás de Auto Loader. Resumir necesita Merge. |
 
 4. `quarantine-kept` · flow · weight 1 · mandatory
 
@@ -1333,8 +1333,8 @@ Shared settings for the chapter:
 | label | Bad rows still go to the rejected table | Las filas malas siguen yendo a la tabla de rechazadas |
 | feedback | The raw data no longer goes through the rules to the clean table, bad rows are not sent to a table marked Quarantine, some data skips the rules, or the rejected rows go straight to the totals. | Los datos crudos ya no pasan por las reglas para llegar a la tabla limpia, las filas malas no van a una tabla marcada como Quarantine, hay datos que se saltean las reglas, o las filas rechazadas van directo a los totales. |
 | hint 1 | This level started with the rules already working. | Este nivel empezó con las reglas funcionando. |
-| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Check and clean escribe dos tablas: la limpia y la de rechazadas. |
-| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Raw data → Check and clean → Clean data y Check and clean → Rejected rows, con “When a row breaks a rule” en Quarantine. |
+| hint 2 | Check and clean writes two tables: the clean one and the rejected one. | Revisar y limpiar escribe dos tablas: la limpia y la de rechazadas. |
+| hint 3 | Connect Raw data → Check and clean → Clean data and Check and clean → Rejected rows, with “When a row breaks a rule” set to Quarantine. | Conectá Datos crudos → Revisar y limpiar → Datos limpios y Revisar y limpiar → Filas rechazadas, con “Cuando una fila no cumple una regla” en Quarantine. |
 
 5. `keeps-rows` · flow · weight 1 · mandatory
 
@@ -1348,7 +1348,7 @@ Shared settings for the chapter:
 | feedback | The step after Auto Loader or the step that writes the Gold table is missing, or one of them overwrites its table. When a step receives only new data, overwriting can erase the rows from earlier runs. | Falta el paso que sigue a Auto Loader o el que escribe la tabla Gold, o uno de los dos sobrescribe su tabla. Cuando un paso recibe solo datos nuevos, sobrescribir puede borrar las filas de las corridas anteriores. |
 | hint 1 | In level 9 Overwrite was safe because each run read everything again. Is that still the case? | En el nivel 9 Overwrite era seguro porque cada corrida volvía a leer todo. ¿Sigue siendo así? |
 | hint 2 | Behind Auto Loader each file arrives once, so Append no longer duplicates rows. The Gold table keeps the results of earlier runs, so its step has to update them. | Detrás de Auto Loader cada archivo llega una sola vez, así que Append ya no duplica filas. La tabla Gold guarda los resultados de las corridas anteriores, así que su paso tiene que actualizarlos. |
-| hint 3 | Set Write mode to Append on Load and to Merge on Summarise. | Poné Write mode en Append en Load y en Merge en Summarise. |
+| hint 3 | Set Write mode to Append on Load and to Merge on Summarise. | Poné Modo de escritura en Append en Cargar y en Merge en Resumir. |
 
 6. `short-runs` · cost · weight 1 · optional
 
@@ -1361,8 +1361,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1419,7 +1419,7 @@ Shared settings for the chapter:
 | feedback | The supplier’s files do not reach storage, so there is nothing to work with. | Los archivos del proveedor no llegan al almacenamiento, así que no hay nada con qué trabajar. |
 | hint 1 | Start where Chapter 1 started. | Empezá por donde empezó el capítulo 1. |
 | hint 2 | The supplier leaves files, so they can go straight into storage. | El proveedor deja archivos, así que pueden ir directo al almacenamiento. |
-| hint 3 | Connect Supplier price list → Shop files. | Conectá Supplier price list → Shop files. |
+| hint 3 | Connect Supplier price list → Shop files. | Conectá Lista de precios del proveedor → Archivos del negocio. |
 
 2. `new-files` · flow · weight 2 · mandatory
 
@@ -1431,9 +1431,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | Read only the files that are new | Leé solo los archivos nuevos |
 | feedback | The raw table has to be loaded only from new files. Something has to remember which files were already read, every file has to go through it, and a step has to write the raw table from there. | La tabla cruda se tiene que cargar solo con los archivos nuevos. Algo tiene que recordar qué archivos ya se leyeron, todos los archivos tienen que pasar por ahí, y un paso tiene que escribir la tabla cruda a partir de eso. |
-| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingestion algo que lleve un registro de los archivos ya leídos. |
+| hint 1 | Look in Ingestion for something that keeps track of files. | Buscá en Ingesta algo que lleve un registro de los archivos ya leídos. |
 | hint 2 | Auto Loader remembers which files it has read, and hands over each one once. It goes between storage and the first step. | Auto Loader recuerda qué archivos ya leyó y entrega cada uno una sola vez. Va entre el almacenamiento y el primer paso. |
-| hint 3 | Add Auto Loader, a Serverless Compute and a Delta Lake with Layer set to Bronze. Connect Shop files → Auto Loader → Serverless Compute → the Bronze table. | Agregá Auto Loader, un Serverless Compute y un Delta Lake con Layer en Bronze. Conectá Shop files → Auto Loader → Serverless Compute → la tabla Bronze. |
+| hint 3 | Add Auto Loader, a Serverless Compute and a Delta Lake with Layer set to Bronze. Connect Shop files → Auto Loader → Serverless Compute → the Bronze table. | Agregá Auto Loader, un Serverless Compute y un Delta Lake con Capa en Bronze. Conectá Archivos del negocio → Auto Loader → Serverless Compute → la tabla Bronze. |
 
 3. `quarantine` · flow · weight 2 · mandatory
 
@@ -1447,7 +1447,7 @@ Shared settings for the chapter:
 | feedback | A pipeline has to write the clean table, and its rules have to send bad rows to a table marked Quarantine. No data can reach the clean table or the margins without those rules, and the Quarantine table must not feed the margins directly. | Un pipeline tiene que escribir la tabla limpia, y sus reglas tienen que mandar las filas malas a una tabla marcada como Quarantine. Ningún dato puede llegar a la tabla limpia ni a los márgenes sin pasar por esas reglas, y la tabla Quarantine no puede alimentar los márgenes directamente. |
 | hint 1 | Remember levels 11 and 12: first a rule, then a place for what breaks it. | Acordate de los niveles 11 y 12: primero una regla, después un lugar para lo que no la cumple. |
 | hint 2 | Use Lakeflow Declarative Pipelines with two Delta Lake tables after it: Silver for good rows and Quarantine for rejected ones. | Usá Lakeflow Declarative Pipelines con dos tablas Delta Lake después: Silver para las filas buenas y Quarantine para las rechazadas. |
-| hint 3 | Connect the Bronze table → the pipeline → a Silver table, and the pipeline → a Quarantine table. Set “When a row breaks a rule” to Quarantine. | Conectá la tabla Bronze → el pipeline → una tabla Silver, y el pipeline → una tabla Quarantine. Poné “When a row breaks a rule” en Quarantine. |
+| hint 3 | Connect the Bronze table → the pipeline → a Silver table, and the pipeline → a Quarantine table. Set “When a row breaks a rule” to Quarantine. | Conectá la tabla Bronze → el pipeline → una tabla Silver, y el pipeline → una tabla Quarantine. Poné “Cuando una fila no cumple una regla” en Quarantine. |
 
 4. `merge` · flow · weight 1 · mandatory
 
@@ -1461,7 +1461,7 @@ Shared settings for the chapter:
 | feedback | No step takes the raw data and updates the clean table with it, or another step adds rows to that table or overwrites it. If each new price is one more row, a helmet ends up with several prices. | Ningún paso toma los datos crudos y actualiza con ellos la tabla limpia, o hay otro paso que le agrega filas o la sobrescribe. Si cada precio nuevo es una fila más, un casco termina con varios precios. |
 | hint 1 | Remember level 13: order 5501 was in the table three times. | Acordate del nivel 13: el pedido 5501 estaba tres veces en la tabla. |
 | hint 2 | The step that writes the clean table has to update the products that are already in it. | El paso que escribe la tabla limpia tiene que actualizar los productos que ya están en ella. |
-| hint 3 | On the pipeline, set Write mode to Merge (AUTO CDC). | En el pipeline, poné Write mode en Merge (AUTO CDC). |
+| hint 3 | On the pipeline, set Write mode to Merge (AUTO CDC). | En el pipeline, poné Modo de escritura en Merge (AUTO CDC). |
 
 5. `changed-rows` · flow · weight 2 · mandatory
 
@@ -1475,7 +1475,7 @@ Shared settings for the chapter:
 | feedback | No step reads the clean table to write the Gold table, or that step has no way to know which rows changed, so it recalculates the results from the first day on every run. A compute step needs the clean table to record its changes. A serverless pipeline can work without that record. | Ningún paso lee la tabla limpia para escribir la tabla Gold, o ese paso no tiene cómo saber qué filas cambiaron y recalcula los resultados desde el primer día en cada corrida. Un paso de cómputo necesita que la tabla limpia registre sus cambios. Un pipeline serverless puede trabajar sin ese registro. |
 | hint 1 | The last step reads the clean table. How could it know which rows are different today? | El último paso lee la tabla limpia. ¿Cómo podría saber qué filas son distintas hoy? |
 | hint 2 | Delta Lake can record which rows were inserted, updated or deleted. The setting is “Change data feed”. | Delta Lake puede registrar qué filas se insertaron, se actualizaron o se borraron. La opción es “Change data feed”. |
-| hint 3 | Add a Serverless Compute and a Delta Lake with Layer set to Gold. Connect the Silver table → Serverless Compute → the Gold table, and turn on Change data feed on the Silver table. | Agregá un Serverless Compute y un Delta Lake con Layer en Gold. Conectá la tabla Silver → Serverless Compute → la tabla Gold, y activá Change data feed en la tabla Silver. |
+| hint 3 | Add a Serverless Compute and a Delta Lake with Layer set to Gold. Connect the Silver table → Serverless Compute → the Gold table, and turn on Change data feed on the Silver table. | Agregá un Serverless Compute y un Delta Lake con Capa en Gold. Conectá la tabla Silver → Serverless Compute → la tabla Gold, y activá Change data feed en la tabla Silver. |
 
 6. `runs-alone` · flow · weight 1 · mandatory
 
@@ -1489,7 +1489,7 @@ Shared settings for the chapter:
 | feedback | The price list and the layers do not form one path, a step has nothing that starts it, or a step would add the same rows twice. | La lista de precios y las capas no forman un solo camino, un paso no tiene nada que lo arranque, o un paso sumaría dos veces las mismas filas. |
 | hint 1 | Remember levels 8 and 9: who starts each step, and what happens when it runs again? | Acordate de los niveles 8 y 9: ¿quién arranca cada paso y qué pasa cuando vuelve a correr? |
 | hint 2 | Lakeflow Jobs starts the steps, including the pipeline. On a Serverless Compute, Append is only safe right after Auto Loader. | Lakeflow Jobs arranca los pasos, incluido el pipeline. En un Serverless Compute, Append solo es seguro justo después de Auto Loader. |
-| hint 3 | Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table. | Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Write mode en Merge en el paso que escribe la tabla Gold. |
+| hint 3 | Add Lakeflow Jobs and connect it to every compute and to the pipeline. Set Write mode to Merge on the step that writes the Gold table. | Agregá Lakeflow Jobs y conectalo con cada cómputo y con el pipeline. Poné Modo de escritura en Merge en el paso que escribe la tabla Gold. |
 
 7. `keeps-rows` · flow · weight 1 · mandatory
 
@@ -1503,7 +1503,7 @@ Shared settings for the chapter:
 | feedback | The step after Auto Loader or the step that writes the Gold table is missing, or one of them overwrites its table. When a step receives only new data, overwriting can erase the rows from earlier runs. | Falta el paso que sigue a Auto Loader o el que escribe la tabla Gold, o uno de los dos sobrescribe su tabla. Cuando un paso recibe solo datos nuevos, sobrescribir puede borrar las filas de las corridas anteriores. |
 | hint 1 | In level 9 Overwrite was safe because each run read everything again. Is that still the case? | En el nivel 9 Overwrite era seguro porque cada corrida volvía a leer todo. ¿Sigue siendo así? |
 | hint 2 | Behind Auto Loader each file arrives once, so Append no longer duplicates rows. The Gold table keeps the results of earlier runs, so its step has to update them. | Detrás de Auto Loader cada archivo llega una sola vez, así que Append ya no duplica filas. La tabla Gold guarda los resultados de las corridas anteriores, así que su paso tiene que actualizarlos. |
-| hint 3 | Set Write mode to Append on the step after Auto Loader, and to Merge on the step that writes the Gold table. | Poné Write mode en Append en el paso que sigue a Auto Loader, y en Merge en el paso que escribe la tabla Gold. |
+| hint 3 | Set Write mode to Append on the step after Auto Loader, and to Merge on the step that writes the Gold table. | Poné Modo de escritura en Append en el paso que sigue a Auto Loader, y en Merge en el paso que escribe la tabla Gold. |
 
 8. `one-job` · practice · weight 1 · optional
 
@@ -1517,7 +1517,7 @@ Shared settings for the chapter:
 | feedback | The steps are not all inside one job, or the job does not retry. | Los pasos no están todos dentro de un solo job, o el job no reintenta. |
 | hint 1 | Look at the settings of Lakeflow Jobs. | Mirá la configuración de Lakeflow Jobs. |
 | hint 2 | One job can hold every step, and the pipeline is one of them. | Un solo job puede tener todos los pasos, y el pipeline es uno de ellos. |
-| hint 3 | On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more. | En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más. |
+| hint 3 | On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more. | En Lakeflow Jobs, poné Jobs en 1 y Reintentos por tarea en 1 o más. |
 
 9. `on-arrival` · practice · weight 1 · optional
 
@@ -1530,8 +1530,8 @@ Shared settings for the chapter:
 | label | New prices are loaded when their file arrives | Los precios nuevos se cargan cuando llega su archivo |
 | feedback | Nothing starts the steps when a file arrives. The supplier adds files several times a day, and with one start a day the website shows old prices until the next morning. | Nada arranca los pasos cuando llega un archivo. El proveedor agrega archivos varias veces por día, y con un solo arranque diario la web muestra precios viejos hasta la mañana siguiente. |
 | hint 1 | Vale wants the latest price. When does the job find out that there is one? | Vale quiere el último precio. ¿Cuándo se entera el job de que hay uno nuevo? |
-| hint 2 | A job can start at a fixed hour, or when something happens. The setting is “Primary trigger”. | Un job puede arrancar a una hora fija, o cuando pasa algo. La opción es “Primary trigger”. |
-| hint 3 | On Lakeflow Jobs, set Primary trigger to File arrival. | En Lakeflow Jobs, poné Primary trigger en File arrival. |
+| hint 2 | A job can start at a fixed hour, or when something happens. The setting is “Primary trigger”. | Un job puede arrancar a una hora fija, o cuando pasa algo. La opción es “Trigger principal”. |
+| hint 3 | On Lakeflow Jobs, set Primary trigger to File arrival. | En Lakeflow Jobs, poné Trigger principal en Llegada de archivos. |
 
 10. `short-runs` · cost · weight 1 · optional
 
@@ -1544,8 +1544,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1608,9 +1608,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | Everyone sees the daily totals on one dashboard | Todos ven los totales diarios en un mismo dashboard |
 | feedback | The totals do not reach a dashboard through a SQL Warehouse, or the dashboard also shows data that is not finished yet. | Los totales no llegan a un dashboard a través de un SQL Warehouse, o el dashboard también muestra datos que todavía no están terminados. |
-| hint 1 | Look in Analytics for something people can open and read. | Buscá en Analytics algo que la gente pueda abrir y leer. |
+| hint 1 | Look in Analytics for something people can open and read. | Buscá en Analítica algo que la gente pueda abrir y leer. |
 | hint 2 | A dashboard does not read tables by itself. A SQL Warehouse runs its queries. | Un dashboard no lee las tablas por su cuenta. Un SQL Warehouse ejecuta sus consultas. |
-| hint 3 | Add a SQL Warehouse and AI/BI. Connect Daily totals → SQL Warehouse → AI/BI. | Agregá un SQL Warehouse y AI/BI. Conectá Daily totals → SQL Warehouse → AI/BI. |
+| hint 3 | Add a SQL Warehouse and AI/BI. Connect Daily totals → SQL Warehouse → AI/BI. | Agregá un SQL Warehouse y AI/BI. Conectá Totales diarios → SQL Warehouse → AI/BI. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -1624,7 +1624,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Summarise. Dejá Days per month en 30 en Load y Summarise, y Primary trigger en Schedule (cron) en el job. |
+| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Archivos del negocio → Auto Loader → Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Append en Cargar y en Merge en Resumir. Dejá Días por mes en 30 en Cargar y Resumir, y Trigger principal en Programación (cron) en el job. |
 
 3. `small-warehouse` · cost · weight 1 · optional
 
@@ -1637,8 +1637,8 @@ Shared settings for the chapter:
 | label | The SQL Warehouse is sized for three people | El SQL Warehouse tiene el tamaño justo para tres personas |
 | feedback | There is no SQL Warehouse yet, or it is larger than three people need. It bills by size for every hour it runs. | Todavía no hay un SQL Warehouse, o es más grande de lo que necesitan tres personas. Cobra según su tamaño por cada hora que corre. |
 | hint 1 | Look at the settings of the SQL Warehouse. | Mirá la configuración del SQL Warehouse. |
-| hint 2 | Cluster size is for heavy queries. Max clusters is for many people at the same time. | Cluster size sirve para consultas pesadas. Max clusters sirve para mucha gente al mismo tiempo. |
-| hint 3 | Set Cluster size to 2X-Small, and Min clusters and Max clusters to 1. | Poné Cluster size en 2X-Small, y Min clusters y Max clusters en 1. |
+| hint 2 | Cluster size is for heavy queries. Max clusters is for many people at the same time. | Tamaño del cluster sirve para consultas pesadas. Clusters máximos sirve para mucha gente al mismo tiempo. |
+| hint 3 | Set Cluster size to 2X-Small, and Min clusters and Max clusters to 1. | Poné Tamaño del cluster en 2X-Small, y Clusters mínimos y Clusters máximos en 1. |
 
 4. `short-runs` · cost · weight 1 · optional
 
@@ -1651,8 +1651,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1704,8 +1704,8 @@ Shared settings for the chapter:
 | label | A search reads only a small part of the table | Una búsqueda lee solo una parte chica de la tabla |
 | feedback | A table that the SQL Warehouse reads has no layout chosen or is split into one folder per value, no Gold table reaches the dashboard through the SQL Warehouse, or the dashboard also shows data that is not finished yet. | Una tabla que lee el SQL Warehouse no tiene una organización elegida o está dividida en una carpeta por valor, ninguna tabla Gold llega al dashboard a través del SQL Warehouse, o el dashboard también muestra datos que todavía no están terminados. |
 | hint 1 | Look at the table that the warehouse reads. | Mirá la tabla que lee el warehouse. |
-| hint 2 | The “Data layout” setting decides which rows are stored close together. Partitioning creates one folder per value: with ninety thousand products, that means a huge number of tiny files. It is only worth it for tables of 100 terabytes or more. | La opción “Data layout” decide qué filas se guardan cerca unas de otras. Particionar crea una carpeta por valor: con noventa mil productos, eso da una cantidad enorme de archivos diminutos. Solo vale la pena en tablas de 100 terabytes o más. |
-| hint 3 | Select Visits by product and set Data layout to Liquid clustering. | Seleccioná Visits by product y poné Data layout en Liquid clustering. |
+| hint 2 | The “Data layout” setting decides which rows are stored close together. Partitioning creates one folder per value: with ninety thousand products, that means a huge number of tiny files. It is only worth it for tables of 100 terabytes or more. | La opción “Organización de los datos” decide qué filas se guardan cerca unas de otras. Particionar crea una carpeta por valor: con noventa mil productos, eso da una cantidad enorme de archivos diminutos. Solo vale la pena en tablas de 100 terabytes o más. |
+| hint 3 | Select Visits by product and set Data layout to Liquid clustering. | Seleccioná Visitas por producto y poné Organización de los datos en Liquid clustering. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -1719,7 +1719,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Website files → Auto Loader → Load → Raw data → Check and clean → Clean data → Prepare → Visits by product, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Prepare. Keep Days per month on 30 on Load and Prepare, and Primary trigger on Schedule (cron) on the job. | Revisá Website files → Auto Loader → Load → Raw data → Check and clean → Clean data → Prepare → Visits by product, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Prepare. Dejá Days per month en 30 en Load y Prepare, y Primary trigger en Schedule (cron) en el job. |
+| hint 3 | Check Website files → Auto Loader → Load → Raw data → Check and clean → Clean data → Prepare → Visits by product, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Prepare. Keep Days per month on 30 on Load and Prepare, and Primary trigger on Schedule (cron) on the job. | Revisá Archivos de la web → Auto Loader → Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Preparar → Visitas por producto, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Append en Cargar y en Merge en Preparar. Dejá Días por mes en 30 en Cargar y Preparar, y Trigger principal en Programación (cron) en el job. |
 
 3. `upkeep` · practice · weight 1 · optional
 
@@ -1730,10 +1730,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The tables stay in order without anyone looking after them | Las tablas se mantienen en orden sin que nadie se ocupe |
-| feedback | Every night new rows arrive out of order. Predictive optimization is off on some table, some table is not a managed table, or the table that the SQL Warehouse reads does not use Liquid clustering, the only layout that automatic maintenance keeps in order. | Todas las noches llegan filas nuevas desordenadas. Predictive optimization está desactivado en alguna tabla, alguna tabla no es administrada (Managed tables), o la tabla que lee el SQL Warehouse no usa Liquid clustering, la única organización que el mantenimiento automático conserva. |
+| feedback | Every night new rows arrive out of order. Predictive optimization is off on some table, some table is not a managed table, or the table that the SQL Warehouse reads does not use Liquid clustering, the only layout that automatic maintenance keeps in order. | Todas las noches llegan filas nuevas desordenadas. Predictive optimization está desactivado en alguna tabla, alguna tabla no es administrada (Tablas managed), o la tabla que lee el SQL Warehouse no usa Liquid clustering, la única organización que el mantenimiento automático conserva. |
 | hint 1 | New rows arrive every night. Who puts them in their place? | Todas las noches llegan filas nuevas. ¿Quién las pone en su lugar? |
 | hint 2 | Predictive optimization runs the maintenance of managed tables by itself: it reorganizes the files and deletes the ones that are no longer used. | Predictive optimization hace solo el mantenimiento de las tablas administradas: reorganiza los archivos y borra los que ya no se usan. |
-| hint 3 | On Visits by product, turn on Predictive optimization and use Liquid clustering. Keep Table type on Managed tables. | En Visits by product, activá Predictive optimization y usá Liquid clustering. Dejá Table type en Managed tables. |
+| hint 3 | On Visits by product, turn on Predictive optimization and use Liquid clustering. Keep Table type on Managed tables. | En Visitas por producto, activá Predictive optimization y usá Liquid clustering. Dejá Tipo de tabla en Tablas managed. |
 
 4. `short-runs` · cost · weight 1 · optional
 
@@ -1746,8 +1746,8 @@ Shared settings for the chapter:
 | label | No step runs for more than an hour a day | Ningún paso corre más de una hora por día |
 | feedback | There are no steps yet, at least one is set to run for more than an hour a day, or the job or a pipeline is in continuous mode and never stops. Both serverless compute and serverless pipelines bill while they run. | Todavía no hay pasos, al menos uno está configurado para correr más de una hora por día, o el job o un pipeline está en modo continuo y no para nunca. Tanto el cómputo serverless como los pipelines serverless cobran mientras corren. |
 | hint 1 | Look at how long each step is expected to run each day. | Mirá cuánto se espera que corra cada paso por día. |
-| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Running hours per day” en cada cómputo y en cada pipeline. |
-| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Running hours per day en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Pipeline mode o el Primary trigger del job está en Continuous, cambialo. |
+| hint 2 | Look at “Running hours per day” on every compute and every pipeline. | Mirá “Horas de ejecución por día” en cada cómputo y en cada pipeline. |
+| hint 3 | Set Running hours per day to 1 on every Serverless Compute and every Declarative Pipelines. If Pipeline mode or the job’s Primary trigger is Continuous, change it. | Poné Horas de ejecución por día en 1 en cada Serverless Compute y en cada Declarative Pipelines. Si Modo del pipeline o el Trigger principal del job está en Continuous, cambialo. |
 
 **Bonus**
 
@@ -1801,8 +1801,8 @@ Shared settings for the chapter:
 | label | An order reaches the screen a few minutes after it is placed | Un pedido llega a la pantalla pocos minutos después de la compra |
 | feedback | The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to the screen. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. | Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta la pantalla. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. |
 | hint 1 | The shop knows about each order immediately. Look at everything that waits after that. | La tienda se entera de cada pedido en el momento. Mirá todo lo que espera después. |
-| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Pipeline mode en Continuous, o arrancalo desde un job con Primary trigger en Continuous y poné Running hours per day en 24 en el pipeline. |
-| hint 3 | Remove Data Factory and the Daily job. Add Event Hubs and connect Online shop → Event Hubs → Receive orders. On Receive orders, set Pipeline mode to Continuous. | Sacá Data Factory y el Daily job. Agregá Event Hubs y conectá Online shop → Event Hubs → Receive orders. En Receive orders, poné Pipeline mode en Continuous. |
+| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Modo del pipeline en Continuous, o arrancalo desde un job con Trigger principal en Continuous y poné Horas de ejecución por día en 24 en el pipeline. |
+| hint 3 | Remove Data Factory and the Daily job. Add Event Hubs and connect Online shop → Event Hubs → Receive orders. On Receive orders, set Pipeline mode to Continuous. | Sacá Data Factory y el Job diario. Agregá Event Hubs y conectá Tienda online → Event Hubs → Recibir pedidos. En Recibir pedidos, poné Modo del pipeline en Continuous. |
 
 2. `raw-events` · practice · weight 1 · optional
 
@@ -1813,10 +1813,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Every order event is kept as it arrived | Cada evento de pedido se guarda como llegó |
-| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Capture to ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
+| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Captura en ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
 | hint 1 | Remember level 6: raw data and finished data are kept apart. | Acordate del nivel 6: los datos crudos y los terminados se guardan por separado. |
 | hint 2 | One pipeline can write several tables. One of them can hold the events as they arrived. | Un pipeline puede escribir varias tablas. Una de ellas puede guardar los eventos como llegaron. |
-| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Layer en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
+| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Capa en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
 
 3. `live-size` · cost · weight 1 · optional
 
@@ -1830,13 +1830,13 @@ Shared settings for the chapter:
 | feedback | Event Hubs, the pipeline or the SQL Warehouse is missing, the pipeline is not serverless, or one of the three is larger than the online shop needs or runs for more hours than it is used. What never stops is billed for every hour of the month. | Falta Event Hubs, el pipeline o el SQL Warehouse, el pipeline no es serverless, o alguno de los tres es más grande de lo que necesita la tienda online o corre más horas de las que se usa. Lo que no para nunca se paga por cada hora del mes. |
 | hint 1 | Look at the size of each component, and at how many hours it runs. | Mirá el tamaño de cada componente y cuántas horas corre. |
 | hint 2 | Event Hubs is paid by throughput units. A serverless pipeline adjusts its own size, and you enter an estimate of what it uses. Very little is enough for a few orders a minute. The SQL Warehouse is only needed while someone looks at the screen. | Event Hubs se paga por throughput units. Un pipeline serverless ajusta solo su tamaño, y vos cargás una estimación de lo que usa. Para unos pocos pedidos por minuto alcanza con muy poco. El SQL Warehouse hace falta solo mientras alguien mira la pantalla. |
-| hint 3 | On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2. On SQL Warehouse, keep Cluster size on 2X-Small, Min clusters and Max clusters on 1, and Active hours per day on 12 or less. | En Event Hubs, dejá Tier en Standard y poné Throughput / processing units en 1. En Receive orders, dejá Serverless activado y poné Estimated DBU per running hour en 2. En SQL Warehouse, dejá Cluster size en 2X-Small, Min clusters y Max clusters en 1, y Active hours per day en 12 o menos. |
+| hint 3 | On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2. On SQL Warehouse, keep Cluster size on 2X-Small, Min clusters and Max clusters on 1, and Active hours per day on 12 or less. | En Event Hubs, dejá Nivel de servicio en Standard y poné Throughput / processing units en 1. En Recibir pedidos, dejá Serverless activado y poné DBU estimadas por hora de ejecución en 2. En SQL Warehouse, dejá Tamaño del cluster en 2X-Small, Clusters mínimos y Clusters máximos en 1, y Horas activas por día en 12 o menos. |
 
 **Bonus**
 
 - `one-row-each`: `{ kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines', 'databricks-compute'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }`
   - EN: Show each order once, with its latest status (Write mode on the pipeline).
-  - ES: Mostrá cada pedido una sola vez, con su último estado (Write mode en el pipeline).
+  - ES: Mostrá cada pedido una sola vez, con su último estado (Modo de escritura en el pipeline).
 
 **Start:** 10 components. Online shop → `adf`; `adf` → Shop files; Shop files → Receive orders; Daily job → Receive orders; Receive orders → Orders to pack; Orders to pack → SQL Warehouse; SQL Warehouse → Warehouse screen; `databricks-workspace` → Receive orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Orders to pack.
 
@@ -1883,9 +1883,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | The platform costs US$1,000 a month or less | La plataforma cuesta US$1.000 por mes o menos |
 | feedback | The estimated cost is still over the budget. Something runs for more hours than it is used, or is larger than it needs to be. | El costo estimado todavía supera el presupuesto. Algo corre más horas de las necesarias, o es más grande de lo que hace falta. |
-| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspect muestra su costo mensual. Empezá por el más caro. |
-| hint 2 | This level starts with three components running 24 hours a day: Load, Summarise and the SQL Warehouse. The steps need one hour a day, and the dashboard is read for a few hours in the morning. | Este nivel empieza con tres componentes que corren las 24 horas: Load, Summarise y el SQL Warehouse. Los pasos necesitan una hora por día, y el dashboard se lee unas pocas horas a la mañana. |
-| hint 3 | On Load and Summarise, set Compute type to Jobs compute and Running hours per day to 1. On SQL Warehouse, set Cluster size to 2X-Small, Active hours per day to 4 and Auto stop after to 10. | En Load y Summarise, poné Compute type en Jobs compute y Running hours per day en 1. En SQL Warehouse, poné Cluster size en 2X-Small, Active hours per day en 4 y Auto stop after en 10. |
+| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspector muestra su costo mensual. Empezá por el más caro. |
+| hint 2 | This level starts with three components running 24 hours a day: Load, Summarise and the SQL Warehouse. The steps need one hour a day, and the dashboard is read for a few hours in the morning. | Este nivel empieza con tres componentes que corren las 24 horas: Cargar, Resumir y el SQL Warehouse. Los pasos necesitan una hora por día, y el dashboard se lee unas pocas horas a la mañana. |
+| hint 3 | On Load and Summarise, set Compute type to Jobs compute and Running hours per day to 1. On SQL Warehouse, set Cluster size to 2X-Small, Active hours per day to 4 and Auto stop after to 10. | En Cargar y Resumir, poné Tipo de cómputo en Jobs compute y Horas de ejecución por día en 1. En SQL Warehouse, poné Tamaño del cluster en 2X-Small, Horas activas por día en 4 y Apagado automático después de en 10. |
 
 2. `serve` · flow · weight 1 · mandatory
 
@@ -1899,7 +1899,7 @@ Shared settings for the chapter:
 | feedback | The totals no longer reach the dashboard through the SQL Warehouse, the dashboard also shows data that is not finished yet, or the SQL Warehouse is active fewer than 20 days a month. | Los totales ya no llegan al dashboard a través del SQL Warehouse, el dashboard también muestra datos que todavía no están terminados, o el SQL Warehouse está activo menos de 20 días por mes. |
 | hint 1 | The budget has to be met with the dashboard still working. | Hay que cumplir con el presupuesto y que el dashboard siga funcionando. |
 | hint 2 | The dashboard needs a warehouse, and the warehouse needs the Gold table. | El dashboard necesita un warehouse, y el warehouse necesita la tabla Gold. |
-| hint 3 | Connect Daily totals → SQL Warehouse → Shop dashboard, and keep Active days per month on 20 or more. | Conectá Daily totals → SQL Warehouse → Shop dashboard, y dejá Active days per month en 20 o más. |
+| hint 3 | Connect Daily totals → SQL Warehouse → Shop dashboard, and keep Active days per month on 20 or more. | Conectá Totales diarios → SQL Warehouse → Dashboard del negocio, y dejá Días activos por mes en 20 o más. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -1913,7 +1913,7 @@ Shared settings for the chapter:
 | feedback | The path from the files to the Gold table is broken, or there is a step that nothing starts, that does not run every day, that belongs to a job that never stops, or that would add the same rows twice. | Se cortó el camino de los archivos a la tabla Gold, o hay un paso que no tiene nada que lo arranque, que no corre todos los días, que es parte de un job que no para nunca, o que sumaría dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Every step needs data to read, a table to write and an arrow from the job. | Cada paso necesita datos para leer, una tabla para escribir y una flecha desde el job. |
-| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Summarise. Dejá Days per month en 30 en Load y Summarise, y Primary trigger en Schedule (cron) en el job. |
+| hint 3 | Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job. | Revisá Archivos del negocio → Auto Loader → Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Append en Cargar y en Merge en Resumir. Dejá Días por mes en 30 en Cargar y Resumir, y Trigger principal en Programación (cron) en el job. |
 
 4. `job-compute` · practice · weight 1 · optional
 
@@ -1927,7 +1927,7 @@ Shared settings for the chapter:
 | feedback | At least one step runs on an all-purpose cluster. Those are for people who write code interactively, and each hour costs more than the same hour of jobs compute. | Al menos un paso corre en un cluster all-purpose. Esos son para gente que escribe código de forma interactiva, y cada hora cuesta más que la misma hora de jobs compute. |
 | hint 1 | Look at what kind of compute each step uses. | Mirá qué tipo de cómputo usa cada paso. |
 | hint 2 | Jobs compute starts for a run and stops at the end. Serverless Compute does the same, with no cluster to size. | Jobs compute arranca para una corrida y se apaga al final. Serverless Compute hace lo mismo, sin que haya que elegir el tamaño de un cluster. |
-| hint 3 | On Load and Summarise, set Compute type to Jobs compute. | En Load y Summarise, poné Compute type en Jobs compute. |
+| hint 3 | On Load and Summarise, set Compute type to Jobs compute. | En Cargar y Resumir, poné Tipo de cómputo en Jobs compute. |
 
 5. `auto-stop` · practice · weight 1 · optional
 
@@ -1941,7 +1941,7 @@ Shared settings for the chapter:
 | feedback | There is no SQL Warehouse, or it keeps running for a long time, or forever, after the last question. | No hay un SQL Warehouse, o queda prendido mucho tiempo, o para siempre, después de la última consulta. |
 | hint 1 | Think about what the warehouse does after the last person closes the dashboard. | Pensá qué hace el warehouse cuando la última persona cierra el dashboard. |
 | hint 2 | A SQL Warehouse can stop by itself after some idle minutes. A value of 0 means never. | Un SQL Warehouse puede apagarse solo después de unos minutos sin uso. El valor 0 significa nunca. |
-| hint 3 | Select the SQL Warehouse and set Auto stop after to 10. | Seleccioná el SQL Warehouse y poné Auto stop after en 10. |
+| hint 3 | Select the SQL Warehouse and set Auto stop after to 10. | Seleccioná el SQL Warehouse y poné Apagado automático después de en 10. |
 
 **Bonus**
 
@@ -1998,8 +1998,8 @@ Shared settings for the chapter:
 | label | An order reaches the dashboard a few minutes after it is placed | Un pedido llega al dashboard pocos minutos después de la compra |
 | feedback | The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to a dashboard. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. Classic Compute with a streaming workload also works, if a job like that keeps it running 24 hours a day. | Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. También sirve Classic Compute con una carga de streaming, si un job así lo mantiene corriendo las 24 horas. |
 | hint 1 | Remember level 18: the shop sends each order, and something has to receive it. | Acordate del nivel 18: la tienda manda cada pedido, y algo lo tiene que recibir. |
-| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Pipeline mode en Continuous, o arrancalo desde un job con Primary trigger en Continuous y poné Running hours per day en 24 en el pipeline. |
-| hint 3 | Connect Online shop → Event Hubs → a new Declarative Pipelines → a new Delta Lake with Layer set to Gold → SQL Warehouse → AI/BI. On the new pipeline, set Pipeline mode to Continuous, and do not connect Daily job to it. | Conectá Online shop → Event Hubs → un Declarative Pipelines nuevo → un Delta Lake nuevo con Layer en Gold → SQL Warehouse → AI/BI. En el pipeline nuevo, poné Pipeline mode en Continuous, y no lo conectes con Daily job. |
+| hint 2 | Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline. | Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Modo del pipeline en Continuous, o arrancalo desde un job con Trigger principal en Continuous y poné Horas de ejecución por día en 24 en el pipeline. |
+| hint 3 | Connect Online shop → Event Hubs → a new Declarative Pipelines → a new Delta Lake with Layer set to Gold → SQL Warehouse → AI/BI. On the new pipeline, set Pipeline mode to Continuous, and do not connect Daily job to it. | Conectá Tienda online → Event Hubs → un Declarative Pipelines nuevo → un Delta Lake nuevo con Capa en Gold → SQL Warehouse → AI/BI. En el pipeline nuevo, poné Modo del pipeline en Continuous, y no lo conectes con Job diario. |
 
 2. `find-order` · flow · weight 1 · mandatory
 
@@ -2013,7 +2013,7 @@ Shared settings for the chapter:
 | feedback | The orders have to go from Event Hubs to a Gold table through pipelines that never stop, and from there to a dashboard through a SQL Warehouse. Every table with live orders that the SQL Warehouse reads needs a layout that helps to find one order. | Los pedidos tienen que ir de Event Hubs a una tabla Gold por pipelines que no paren nunca, y de ahí a un dashboard a través de un SQL Warehouse. Cada tabla con pedidos en vivo que lee el SQL Warehouse necesita una organización que ayude a encontrar un pedido. |
 | hint 1 | Remember level 17: the search was slow because of how the table was stored. | Acordate del nivel 17: la búsqueda era lenta por cómo estaba guardada la tabla. |
 | hint 2 | Only the table with every order needs it. The daily totals are small. | Solo lo necesita la tabla que tiene todos los pedidos. Los totales diarios ocupan poco. |
-| hint 3 | On the Gold table with the live orders, set Data layout to Liquid clustering. | En la tabla Gold con los pedidos en vivo, poné Data layout en Liquid clustering. |
+| hint 3 | On the Gold table with the live orders, set Data layout to Liquid clustering. | En la tabla Gold con los pedidos en vivo, poné Organización de los datos en Liquid clustering. |
 
 3. `totals` · flow · weight 1 · mandatory
 
@@ -2027,7 +2027,7 @@ Shared settings for the chapter:
 | feedback | The data has to go from the files through the three layers to a dashboard, through a SQL Warehouse that is active at least 20 days a month. The dashboard must not show unfinished data. Every step except a Continuous pipeline needs a job that starts it every day and stops when the work ends. No step can add the same rows twice. | Los datos tienen que ir de los archivos, por las tres capas, hasta un dashboard, a través de un SQL Warehouse que esté activo al menos 20 días por mes. El dashboard no tiene que mostrar datos sin terminar. Todos los pasos, salvo un pipeline Continuous, necesitan un job que los arranque todos los días y que pare cuando termina el trabajo. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | Remember level 16: the totals are ready, but nobody can open them. | Acordate del nivel 16: los totales están listos, pero nadie los puede abrir. |
 | hint 2 | The same SQL Warehouse can read both Gold tables. | El mismo SQL Warehouse puede leer las dos tablas Gold. |
-| hint 3 | Connect Daily totals → SQL Warehouse → AI/BI, and Daily job → Load, Check and clean and Summarise. On Daily job, set Primary trigger to Schedule (cron). Set Write mode to Append on Load and to Merge on Summarise, and Days per month to 30 on both. On SQL Warehouse, keep Active days per month on 20 or more. On the new pipeline, set Pipeline mode to Continuous. | Conectá Daily totals → SQL Warehouse → AI/BI, y Daily job → Load, Check and clean y Summarise. En Daily job, poné Primary trigger en Schedule (cron). Poné Write mode en Append en Load y en Merge en Summarise, y Days per month en 30 en los dos. En SQL Warehouse, dejá Active days per month en 20 o más. En el pipeline nuevo, poné Pipeline mode en Continuous. |
+| hint 3 | Connect Daily totals → SQL Warehouse → AI/BI, and Daily job → Load, Check and clean and Summarise. On Daily job, set Primary trigger to Schedule (cron). Set Write mode to Append on Load and to Merge on Summarise, and Days per month to 30 on both. On SQL Warehouse, keep Active days per month on 20 or more. On the new pipeline, set Pipeline mode to Continuous. | Conectá Totales diarios → SQL Warehouse → AI/BI, y Job diario → Cargar, Revisar y limpiar y Resumir. En Job diario, poné Trigger principal en Programación (cron). Poné Modo de escritura en Append en Cargar y en Merge en Resumir, y Días por mes en 30 en los dos. En SQL Warehouse, dejá Días activos por mes en 20 o más. En el pipeline nuevo, poné Modo del pipeline en Continuous. |
 
 4. `budget` · cost · weight 1 · mandatory
 
@@ -2039,9 +2039,9 @@ Shared settings for the chapter:
 |---|---|---|
 | label | The platform costs US$3,000 a month or less | La plataforma cuesta US$3.000 por mes o menos |
 | feedback | The estimated cost is over the budget. Something runs for more hours than it is used, or is larger than it needs to be. | El costo estimado supera el presupuesto. Algo corre más horas de las necesarias, o es más grande de lo que hace falta. |
-| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspect muestra su costo mensual. Empezá por el más caro. |
-| hint 2 | This level starts with Load on a cluster that never stops. The new pipeline has to run all day, so how much it uses matters most. Very little is enough for a few orders a minute. | Este nivel empieza con Load en un cluster que no para nunca. El pipeline nuevo tiene que correr todo el día, así que lo que más importa es cuánto usa. Para unos pocos pedidos por minuto alcanza con muy poco. |
-| hint 3 | On Load, set Compute type to Jobs compute and Running hours per day to 1. On the new pipeline, set Estimated DBU per running hour to 2. On SQL Warehouse, set Cluster size to 2X-Small and Max clusters to 1. | En Load, poné Compute type en Jobs compute y Running hours per day en 1. En el pipeline nuevo, poné Estimated DBU per running hour en 2. En SQL Warehouse, poné Cluster size en 2X-Small y Max clusters en 1. |
+| hint 1 | Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one. | Seleccioná un componente: la pestaña Inspector muestra su costo mensual. Empezá por el más caro. |
+| hint 2 | This level starts with Load on a cluster that never stops. The new pipeline has to run all day, so how much it uses matters most. Very little is enough for a few orders a minute. | Este nivel empieza con Cargar en un cluster que no para nunca. El pipeline nuevo tiene que correr todo el día, así que lo que más importa es cuánto usa. Para unos pocos pedidos por minuto alcanza con muy poco. |
+| hint 3 | On Load, set Compute type to Jobs compute and Running hours per day to 1. On the new pipeline, set Estimated DBU per running hour to 2. On SQL Warehouse, set Cluster size to 2X-Small and Max clusters to 1. | En Cargar, poné Tipo de cómputo en Jobs compute y Horas de ejecución por día en 1. En el pipeline nuevo, poné DBU estimadas por hora de ejecución en 2. En SQL Warehouse, poné Tamaño del cluster en 2X-Small y Clusters máximos en 1. |
 
 5. `raw-events` · practice · weight 1 · optional
 
@@ -2052,10 +2052,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Every order event is kept as it arrived | Cada evento de pedido se guarda como llegó |
-| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Capture to ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
+| feedback | No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again. | Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Captura en ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar. |
 | hint 1 | Remember level 6: raw data and finished data are kept apart. | Acordate del nivel 6: los datos crudos y los terminados se guardan por separado. |
 | hint 2 | One pipeline can write several tables. One of them can hold the events as they arrived. | Un pipeline puede escribir varias tablas. Una de ellas puede guardar los eventos como llegaron. |
-| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Layer en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
+| hint 3 | Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table. | Agregá un Delta Lake, poné su Capa en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva. |
 
 6. `nothing-idle` · practice · weight 1 · optional
 
@@ -2069,13 +2069,13 @@ Shared settings for the chapter:
 | feedback | A daily step still runs on an all-purpose cluster, there is no SQL Warehouse, or the SQL Warehouse takes more than 15 idle minutes to stop, or never stops. | Un paso diario todavía corre en un cluster all-purpose, no hay un SQL Warehouse, o el SQL Warehouse tarda más de 15 minutos sin uso en apagarse, o no se apaga nunca. |
 | hint 1 | Remember level 19: Nico left the clusters and the SQL Warehouse on. | Acordate del nivel 19: Nico dejó prendidos los clusters y el SQL Warehouse. |
 | hint 2 | Use jobs compute or serverless for the daily steps, and let the warehouse stop by itself. | Usá jobs compute o serverless para los pasos diarios, y dejá que el warehouse se apague solo. |
-| hint 3 | On Load, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10. | En Load, poné Compute type en Jobs compute. En SQL Warehouse, poné Auto stop after en 10. |
+| hint 3 | On Load, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10. | En Cargar, poné Tipo de cómputo en Jobs compute. En SQL Warehouse, poné Apagado automático después de en 10. |
 
 **Bonus**
 
 - `one-row-each`: `{ kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['lakeflow-pipelines', 'databricks-compute'], where: { prop: 'writeMode', eq: 'merge' } }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }`
   - EN: Show each order once, with its latest status (Write mode on the pipeline).
-  - ES: Mostrá cada pedido una sola vez, con su último estado (Write mode en el pipeline).
+  - ES: Mostrá cada pedido una sola vez, con su último estado (Modo de escritura en el pipeline).
 - `upkeep`: `{ kind: 'all', checks: [{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'predictiveOptimization', eq: true }, { prop: 'tableType', eq: 'managed' }] }, every: true }, { kind: 'flow', loose: true, steps: [{ types: ['event-hubs'] }, { types: ['delta-lake'], where: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'dataLayout', eq: 'clustering' }] } }] }] }`
   - EN: Let the orders table keep itself in order (Liquid clustering and Predictive optimization).
   - ES: Dejá que la tabla de pedidos se mantenga sola en orden (Liquid clustering y Predictive optimization).
@@ -2137,7 +2137,7 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The code that runs comes from a repository | El código que corre sale de un repositorio |
-| feedback | The code needs a repository that keeps every version, and an arrow from that repository to the workspace that runs Daily pipeline. | El código necesita un repositorio que guarde cada versión, y una flecha desde ese repositorio hasta el workspace que corre Daily pipeline. |
+| feedback | The code needs a repository that keeps every version, and an arrow from that repository to the workspace that runs Daily pipeline. | El código necesita un repositorio que guarde cada versión, y una flecha desde ese repositorio hasta el workspace que corre Pipeline diario. |
 | hint 1 | Look in DevOps for a place to keep code. | Buscá en DevOps un lugar para guardar código. |
 | hint 2 | A Git repository keeps every version of the code, with its date and its author. Databricks can read the code from there. | Un repositorio de Git guarda cada versión del código, con su fecha y su autor. Databricks puede leer el código desde ahí. |
 | hint 3 | Add DevOps Repos and connect DevOps Repos → Databricks Workspace. | Agregá DevOps Repos y conectá DevOps Repos → Databricks Workspace. |
@@ -2151,10 +2151,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
-| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Archivos del negocio a Totales diarios, la tabla Gold, pasando por Pipeline diario, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario. |
 
 3. `free-plan` · cost · weight 1 · optional
 
@@ -2168,13 +2168,13 @@ Shared settings for the chapter:
 | feedback | The design needs a repository with five Basic users or fewer. Every user after the fifth is paid. | El diseño necesita un repositorio con cinco usuarios Basic o menos. Cada usuario después del quinto se paga. |
 | hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
 | hint 2 | Azure DevOps includes five Basic users for free. | Azure DevOps incluye gratis cinco usuarios Basic. |
-| hint 3 | On DevOps Repos, set Basic users to 5. | En DevOps Repos, poné Basic users en 5. |
+| hint 3 | On DevOps Repos, set Basic users to 5. | En DevOps Repos, poné Usuarios Basic en 5. |
 
 **Bonus**
 
 - `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
   - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
-  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.
 
 **Start:** 7 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows.
 
@@ -2219,10 +2219,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Another person approves each change | Otra persona aprueba cada cambio |
-| feedback | The repository has to require a review before a change reaches the main version. Its code has to reach the workspace that runs Daily pipeline, directly or through DevOps Pipelines. | El repositorio tiene que exigir una revisión antes de que un cambio llegue a la versión principal. Su código tiene que llegar al workspace que corre Daily pipeline, directamente o a través de DevOps Pipelines. |
+| feedback | The repository has to require a review before a change reaches the main version. Its code has to reach the workspace that runs Daily pipeline, directly or through DevOps Pipelines. | El repositorio tiene que exigir una revisión antes de que un cambio llegue a la versión principal. Su código tiene que llegar al workspace que corre Pipeline diario, directamente o a través de DevOps Pipelines. |
 | hint 1 | Look at the settings of the repository. | Mirá la configuración del repositorio. |
 | hint 2 | In a pull request, someone proposes a change and another person reviews it. Branch policies make that mandatory. | En un pull request, alguien propone un cambio y otra persona lo revisa. Las branch policies hacen que eso sea obligatorio. |
-| hint 3 | On Shop code, turn on Branch policies (PR review required). Keep Shop code → Databricks Workspace → Daily pipeline. | En Shop code, activá Branch policies (PR review required). Dejá Shop code → Databricks Workspace → Daily pipeline. |
+| hint 3 | On Shop code, turn on Branch policies (PR review required). Keep Shop code → Databricks Workspace → Daily pipeline. | En Código del negocio, activá Branch policies (revisión de PR obligatoria). Dejá Código del negocio → Databricks Workspace → Pipeline diario. |
 
 2. `tests` · flow · weight 1 · mandatory
 
@@ -2235,8 +2235,8 @@ Shared settings for the chapter:
 | label | Tests run on each change without anyone starting them | Las pruebas corren en cada cambio sin que nadie las arranque |
 | feedback | DevOps Pipelines has to receive the code from the repository and have its automated tests turned on. | DevOps Pipelines tiene que recibir el código del repositorio y tener activadas las pruebas automáticas. |
 | hint 1 | Look in DevOps for something that acts when the code changes. | Buscá en DevOps algo que actúe cuando cambia el código. |
-| hint 2 | DevOps Pipelines is not a data pipeline like Daily pipeline: it does not move data. It runs tasks on the code, such as tests, each time someone proposes a change. The branch policies can block the change until the tests pass. | DevOps Pipelines no es un pipeline de datos como Daily pipeline: no mueve datos. Corre tareas sobre el código, como las pruebas, cada vez que alguien propone un cambio. Las branch policies pueden frenar el cambio hasta que las pruebas den bien. |
-| hint 3 | Add DevOps Pipelines, connect Shop code → DevOps Pipelines and keep Automated tests in CI turned on. | Agregá DevOps Pipelines, conectá Shop code → DevOps Pipelines y dejá activado Automated tests in CI. |
+| hint 2 | DevOps Pipelines is not a data pipeline like Daily pipeline: it does not move data. It runs tasks on the code, such as tests, each time someone proposes a change. The branch policies can block the change until the tests pass. | DevOps Pipelines no es un pipeline de datos como Pipeline diario: no mueve datos. Corre tareas sobre el código, como las pruebas, cada vez que alguien propone un cambio. Las branch policies pueden frenar el cambio hasta que las pruebas den bien. |
+| hint 3 | Add DevOps Pipelines, connect Shop code → DevOps Pipelines and keep Automated tests in CI turned on. | Agregá DevOps Pipelines, conectá Código del negocio → DevOps Pipelines y dejá activado Pruebas automáticas en CI. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -2247,10 +2247,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
-| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Archivos del negocio a Totales diarios, la tabla Gold, pasando por Pipeline diario, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario. |
 
 4. `free-plan` · cost · weight 1 · optional
 
@@ -2264,13 +2264,13 @@ Shared settings for the chapter:
 | feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
 | hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
 | hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
-| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Usuarios Basic en 5. En DevOps Pipelines, dejá Parallel jobs alojados por Microsoft en 1 y Parallel jobs self-hosted en 0. |
 
 **Bonus**
 
 - `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
   - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
-  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.
 
 **Start:** 8 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → `databricks-workspace`.
 
@@ -2316,10 +2316,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Tested code reaches the workspace without anyone copying it | El código probado llega al workspace sin que nadie lo copie |
-| feedback | The code has to go from the repository to DevOps Pipelines, and from there to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, y de ahí al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| feedback | The code has to go from the repository to DevOps Pipelines, and from there to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, y de ahí al workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido. |
 | hint 1 | The tests already run by themselves. Look at what happens after they pass. | Las pruebas ya corren solas. Mirá qué pasa después de que dan bien. |
 | hint 2 | The same DevOps Pipelines that runs the tests can put each new version in the workspace, with all its files. This is called deploying. | El mismo DevOps Pipelines que corre las pruebas puede poner cada versión nueva en el workspace, con todos sus archivos. A eso se le dice desplegar. |
-| hint 3 | Connect Tests → Databricks Workspace. | Conectá Tests → Databricks Workspace. |
+| hint 3 | Connect Tests → Databricks Workspace. | Conectá Pruebas → Databricks Workspace. |
 
 2. `checked-changes` · flow · weight 1 · mandatory
 
@@ -2333,7 +2333,7 @@ Shared settings for the chapter:
 | feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. If another DevOps Pipelines deploys, it has to run the tests too, or come after the one that runs them. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. Si despliega otro DevOps Pipelines, también tiene que correr las pruebas, o ir después del que las corre. |
 | hint 1 | This level started with the review and the tests working. | Este nivel empezó con la revisión y las pruebas funcionando. |
 | hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
-| hint 3 | Connect Shop code → Tests. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Tests. | Conectá Shop code → Tests. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en Tests. |
+| hint 3 | Connect Shop code → Tests. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Tests. | Conectá Código del negocio → Pruebas. Activá Branch policies (revisión de PR obligatoria) en Código del negocio y Pruebas automáticas en CI en Pruebas. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -2344,10 +2344,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
-| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Archivos del negocio a Totales diarios, la tabla Gold, pasando por Pipeline diario, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario. |
 
 4. `approval` · practice · weight 1 · optional
 
@@ -2361,7 +2361,7 @@ Shared settings for the chapter:
 | feedback | DevOps Pipelines has to be on the canvas. The one that deploys has to have its approval gates turned on, so that a person approves each new version before it goes in. | DevOps Pipelines tiene que estar en el lienzo. El que despliega tiene que tener activados los approval gates, para que una persona apruebe cada versión nueva antes de que entre. |
 | hint 1 | Rulo wants someone to say yes first. | Rulo quiere que alguien diga que sí antes. |
 | hint 2 | The review approves a change in the code. With an approval gate, a person decides when that change goes to production, which is what the shops really use. | La revisión aprueba un cambio en el código. Con un approval gate, una persona decide cuándo ese cambio pasa a producción, que es lo que los locales usan de verdad. |
-| hint 3 | On the DevOps Pipelines that deploys (Tests, unless you added another one), turn on Production approval gates. | En el DevOps Pipelines que despliega (Tests, salvo que hayas agregado otro), activá Production approval gates. |
+| hint 3 | On the DevOps Pipelines that deploys (Tests, unless you added another one), turn on Production approval gates. | En el DevOps Pipelines que despliega (Pruebas, salvo que hayas agregado otro), activá Approval gates para producción. |
 
 5. `free-plan` · cost · weight 1 · optional
 
@@ -2375,13 +2375,13 @@ Shared settings for the chapter:
 | feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
 | hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
 | hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
-| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Usuarios Basic en 5. En DevOps Pipelines, dejá Parallel jobs alojados por Microsoft en 1 y Parallel jobs self-hosted en 0. |
 
 **Bonus**
 
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 9 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Tests.
 
@@ -2427,10 +2427,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The job and the pipeline are deployed from code | El job y el pipeline se despliegan desde el código |
-| feedback | The settings of the job and the pipeline have to be in a bundle. DevOps Pipelines has to receive the code from the repository and deploy that bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | La configuración del job y del pipeline tiene que estar en un bundle. DevOps Pipelines tiene que recibir el código del repositorio y desplegar ese bundle en el workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| feedback | The settings of the job and the pipeline have to be in a bundle. DevOps Pipelines has to receive the code from the repository and deploy that bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | La configuración del job y del pipeline tiene que estar en un bundle. DevOps Pipelines tiene que recibir el código del repositorio y desplegar ese bundle en el workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido. |
 | hint 1 | Look in DevOps for something that packs jobs and pipelines together with their code. | Buscá en DevOps algo que empaquete los jobs y los pipelines junto con su código. |
 | hint 2 | A bundle describes the job, its schedule and its pipeline in a file. That file is kept in the repository, so it is reviewed like any other change. | Un bundle describe en un archivo el job, su horario y su pipeline. Ese archivo se guarda en el repositorio, así que se revisa como cualquier otro cambio. |
-| hint 3 | Add Automation Bundles and connect Test and deploy → Automation Bundles → Databricks Workspace. You can delete Test and deploy → Databricks Workspace. | Agregá Automation Bundles y conectá Test and deploy → Automation Bundles → Databricks Workspace. Podés borrar Test and deploy → Databricks Workspace. |
+| hint 3 | Add Automation Bundles and connect Test and deploy → Automation Bundles → Databricks Workspace. You can delete Test and deploy → Databricks Workspace. | Agregá Automation Bundles y conectá Probar y desplegar → Automation Bundles → Databricks Workspace. Podés borrar Probar y desplegar → Databricks Workspace. |
 
 2. `checked-changes` · flow · weight 1 · mandatory
 
@@ -2444,7 +2444,7 @@ Shared settings for the chapter:
 | feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. If another DevOps Pipelines deploys, it has to run the tests too, or come after the one that runs them. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. Si despliega otro DevOps Pipelines, también tiene que correr las pruebas, o ir después del que las corre. |
 | hint 1 | This level started with the review and the tests working. | Este nivel empezó con la revisión y las pruebas funcionando. |
 | hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
-| hint 3 | Connect Shop code → Test and deploy. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Test and deploy. | Conectá Shop code → Test and deploy. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en Test and deploy. |
+| hint 3 | Connect Shop code → Test and deploy. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on Test and deploy. | Conectá Código del negocio → Probar y desplegar. Activá Branch policies (revisión de PR obligatoria) en Código del negocio y Pruebas automáticas en CI en Probar y desplegar. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -2455,10 +2455,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The daily totals are still built every day | Los totales diarios se siguen armando todos los días |
-| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice. | Los datos tienen que ir de Archivos del negocio a Totales diarios, la tabla Gold, pasando por Pipeline diario, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The code components do not replace the data path. They sit beside it. | Los componentes de código no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+| hint 3 | Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario. |
 
 4. `no-person` · practice · weight 1 · optional
 
@@ -2472,7 +2472,7 @@ Shared settings for the chapter:
 | feedback | Both the job and the bundle have to use a service principal, an account that does not belong to a person. The bundle’s setting covers the pipeline too. A job that runs as a person can fail when that person’s account is closed. | Tanto el job como el bundle tienen que usar un service principal, una cuenta que no es de ninguna persona. La opción del bundle también vale para el pipeline. Un job que corre a nombre de una persona puede fallar cuando se cierra la cuenta de esa persona. |
 | hint 1 | Look at whose name the daily job runs under. | Mirá a nombre de quién corre el job diario. |
 | hint 2 | A service principal is an account for a program, not for a person. It does not go on holiday or leave. | Un service principal es una cuenta para un programa, no para una persona. No se toma vacaciones ni renuncia. |
-| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Run as service principal en Daily job, y Production run-as service principal en Automation Bundles. |
+| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Ejecutar como service principal en Job diario, y Service principal para ejecutar en producción en Automation Bundles. |
 
 5. `free-plan` · cost · weight 1 · optional
 
@@ -2486,13 +2486,13 @@ Shared settings for the chapter:
 | feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
 | hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
 | hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
-| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Usuarios Basic en 5. En DevOps Pipelines, dejá Parallel jobs alojados por Microsoft en 1 y Parallel jobs self-hosted en 0. |
 
 **Bonus**
 
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 9 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → `databricks-workspace`.
 
@@ -2539,10 +2539,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The daily totals include the three shops | Los totales diarios incluyen los tres locales |
-| feedback | The files of the three tills have to reach storage. From there, Daily pipeline has to build Daily totals, the Gold table, and a job has to start it. No step may add the same rows twice. | Los archivos de las tres cajas tienen que llegar al almacenamiento. Desde ahí, Daily pipeline tiene que armar Daily totals, la tabla Gold, y un job lo tiene que arrancar. Ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The files of the three tills have to reach storage. From there, Daily pipeline has to build Daily totals, the Gold table, and a job has to start it. No step may add the same rows twice. | Los archivos de las tres cajas tienen que llegar al almacenamiento. Desde ahí, Pipeline diario tiene que armar Totales diarios, la tabla Gold, y un job lo tiene que arrancar. Ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | Look for a till that is not connected to anything. | Buscá una caja que no esté conectada con nada. |
 | hint 2 | Each till leaves files, so they can go straight into storage. | Cada caja deja archivos, así que pueden ir directo al almacenamiento. |
-| hint 3 | Connect Till export · Córdoba → Shop files. Keep Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Till export · Córdoba → Shop files. Dejá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline. |
+| hint 3 | Connect Till export · Córdoba → Shop files. Keep Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline. | Conectá Exportación de caja · Córdoba → Archivos del negocio. Dejá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario. |
 
 2. `rules-on` · flow · weight 1 · mandatory
 
@@ -2553,10 +2553,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Bad rows go to the rejected table again | Las filas malas vuelven a ir a la tabla de rechazadas |
-| feedback | The pipeline has to check all the data before it reaches the totals, and send the bad rows to Rejected rows, the table whose Layer is Quarantine. Rejected rows must not feed the totals unless its rows go through the rules again. | El pipeline tiene que revisar todos los datos antes de que lleguen a los totales, y mandar las filas malas a Rejected rows, la tabla que tiene Layer en Quarantine. Rejected rows no puede alimentar los totales, salvo que sus filas vuelvan a pasar por las reglas. |
+| feedback | The pipeline has to check all the data before it reaches the totals, and send the bad rows to Rejected rows, the table whose Layer is Quarantine. Rejected rows must not feed the totals unless its rows go through the rules again. | El pipeline tiene que revisar todos los datos antes de que lleguen a los totales, y mandar las filas malas a Filas rechazadas, la tabla que tiene Capa en Quarantine. Filas rechazadas no puede alimentar los totales, salvo que sus filas vuelvan a pasar por las reglas. |
 | hint 1 | Remember levels 11 and 12. What does the pipeline do now when a row breaks a rule? | Acordate de los niveles 11 y 12. ¿Qué hace ahora el pipeline cuando una fila no cumple una regla? |
 | hint 2 | A rule that only warns still lets the row into the totals. | Una regla que solo avisa igual deja pasar la fila a los totales. |
-| hint 3 | On Daily pipeline, keep Data-quality expectations turned on and set “When a row breaks a rule” to Quarantine. Keep Daily pipeline → Rejected rows. | En Daily pipeline, dejá activado Data-quality expectations y poné “When a row breaks a rule” en Quarantine. Dejá Daily pipeline → Rejected rows. |
+| hint 3 | On Daily pipeline, keep Data-quality expectations turned on and set “When a row breaks a rule” to Quarantine. Keep Daily pipeline → Rejected rows. | En Pipeline diario, dejá activado Expectations de calidad de datos y poné “Cuando una fila no cumple una regla” en Quarantine. Dejá Pipeline diario → Filas rechazadas. |
 
 3. `checked-changes` · flow · weight 1 · mandatory
 
@@ -2570,7 +2570,7 @@ Shared settings for the chapter:
 | feedback | The repository has to require a review through branch policies, and DevOps Pipelines has to run automated tests on the code of that repository. If another DevOps Pipelines deploys, it has to run the tests too, or come after the one that runs them. | El repositorio tiene que exigir una revisión con branch policies, y DevOps Pipelines tiene que correr pruebas automáticas sobre el código de ese repositorio. Si despliega otro DevOps Pipelines, también tiene que correr las pruebas, o ir después del que las corre. |
 | hint 1 | Remember levels 21 and 22: first a place for the code, then a review and tests. | Acordate de los niveles 21 y 22: primero un lugar para el código, después una revisión y pruebas. |
 | hint 2 | The review is a setting of the repository. The tests are a setting of DevOps Pipelines, which needs an arrow from the repository. | La revisión es una opción del repositorio. Las pruebas son una opción de DevOps Pipelines, que necesita una flecha desde el repositorio. |
-| hint 3 | Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second. | Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (PR review required) en el primero y Automated tests in CI en el segundo. |
+| hint 3 | Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second. | Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (revisión de PR obligatoria) en el primero y Pruebas automáticas en CI en el segundo. |
 
 4. `bundle` · flow · weight 2 · mandatory
 
@@ -2581,7 +2581,7 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Everything that runs is deployed from code | Todo lo que corre se despliega desde el código |
-| feedback | The code has to go from the repository to DevOps Pipelines, from there to a bundle, and from the bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, de ahí a un bundle, y del bundle al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido. |
+| feedback | The code has to go from the repository to DevOps Pipelines, from there to a bundle, and from the bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction. | El código tiene que ir del repositorio a DevOps Pipelines, de ahí a un bundle, y del bundle al workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido. |
 | hint 1 | Remember levels 23 and 24: nobody copies files, and nobody sets up jobs by clicking. | Acordate de los niveles 23 y 24: nadie copia archivos y nadie configura los jobs haciendo clic. |
 | hint 2 | You need three components from DevOps, one after the other: the repository, the one that tests and deploys, and the bundle. | Necesitás tres componentes de DevOps, uno después del otro: el repositorio, el que prueba y despliega, y el bundle. |
 | hint 3 | Add the three and connect DevOps Repos → DevOps Pipelines → Automation Bundles → Databricks Workspace. | Agregá los tres y conectá DevOps Repos → DevOps Pipelines → Automation Bundles → Databricks Workspace. |
@@ -2598,7 +2598,7 @@ Shared settings for the chapter:
 | feedback | DevOps Pipelines has to be on the canvas. The one that deploys has to have its approval gates turned on, so that a person approves each new version before it goes in. | DevOps Pipelines tiene que estar en el lienzo. El que despliega tiene que tener activados los approval gates, para que una persona apruebe cada versión nueva antes de que entre. |
 | hint 1 | Remember what Rulo asked for in level 23. | Acordate de lo que pidió Rulo en el nivel 23. |
 | hint 2 | It is a setting of the component that deploys. | Es una opción del componente que despliega. |
-| hint 3 | On the DevOps Pipelines that deploys, turn on Production approval gates. | En el DevOps Pipelines que despliega, activá Production approval gates. |
+| hint 3 | On the DevOps Pipelines that deploys, turn on Production approval gates. | En el DevOps Pipelines que despliega, activá Approval gates para producción. |
 
 6. `no-person` · practice · weight 1 · optional
 
@@ -2612,7 +2612,7 @@ Shared settings for the chapter:
 | feedback | Both the job and the bundle have to use a service principal, an account that does not belong to a person. The bundle’s setting covers the pipeline too. A job that runs as a person can fail when that person’s account is closed. | Tanto el job como el bundle tienen que usar un service principal, una cuenta que no es de ninguna persona. La opción del bundle también vale para el pipeline. Un job que corre a nombre de una persona puede fallar cuando se cierra la cuenta de esa persona. |
 | hint 1 | Look at whose name the daily job runs under. | Mirá a nombre de quién corre el job diario. |
 | hint 2 | A service principal is an account for a program, not for a person. It does not go on holiday or leave. | Un service principal es una cuenta para un programa, no para una persona. No se toma vacaciones ni renuncia. |
-| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Run as service principal en Daily job, y Production run-as service principal en Automation Bundles. |
+| hint 3 | Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles. | Activá Ejecutar como service principal en Job diario, y Service principal para ejecutar en producción en Automation Bundles. |
 
 7. `free-plan` · cost · weight 1 · optional
 
@@ -2626,16 +2626,16 @@ Shared settings for the chapter:
 | feedback | The design needs DevOps Repos with five Basic users or fewer, and DevOps Pipelines with no more than one parallel job of each kind. Anything above that is paid. | El diseño necesita DevOps Repos con cinco usuarios Basic o menos, y DevOps Pipelines con un parallel job de cada tipo como máximo. Todo lo que pasa de ahí se paga. |
 | hint 1 | Compare the settings of the code tools with what the free plan includes. | Compará la configuración de las herramientas de código con lo que incluye el plan gratis. |
 | hint 2 | Azure DevOps includes five Basic users and one parallel job of each kind for free. One parallel job runs one set of tasks at a time. | Azure DevOps incluye gratis cinco usuarios Basic y un parallel job de cada tipo. Un parallel job corre un grupo de tareas por vez. |
-| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0. |
+| hint 3 | On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0. | En el repositorio, poné Usuarios Basic en 5. En DevOps Pipelines, dejá Parallel jobs alojados por Microsoft en 1 y Parallel jobs self-hosted en 0. |
 
 **Bonus**
 
 - `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
   - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
-  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 10 components. Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows.
 
@@ -2677,7 +2677,7 @@ Shared settings for the chapter:
 | intro 1 | Super weird morning! The parts supplier sent us six hundred tandem pedals. And we have one tandem! | ¡Qué mañana súper rara! El proveedor de repuestos nos mandó seiscientos pedales de tándem. ¡Y tenemos un solo tándem! |
 | intro 2 (marta) | The order came in with our password. The password is in the code, on line twelve. And Tomi put the code on the internet, so that his mother could see it. | El pedido entró con nuestra contraseña. La contraseña está en el código, en la línea doce. Y Tomi subió el código a internet, para que lo viera la mamá. |
 | intro 3 | I deleted the line! But the repository keeps every version. That was super useful until today. | ¡Borré la línea! Pero el repositorio guarda todas las versiones. Hasta hoy eso era súper útil. |
-| intro 4 (ada) | Data Factory brings the supplier’s prices, and Send orders asks them for parts. Both sign in with that password. We will ask for a new one, and that one will not go in the code. To make room, I left the shops’ tills out of the drawing. | Data Factory trae los precios del proveedor, y Send orders le pide repuestos. Los dos entran con esa contraseña. Vamos a pedir una nueva, y esa no va a ir en el código. Para hacer lugar, no dibujé las cajas registradoras de los locales. |
+| intro 4 (ada) | Data Factory brings the supplier’s prices, and Send orders asks them for parts. Both sign in with that password. We will ask for a new one, and that one will not go in the code. To make room, I left the shops’ tills out of the drawing. | Data Factory trae los precios del proveedor, y Enviar pedidos le pide repuestos. Los dos entran con esa contraseña. Vamos a pedir una nueva, y esa no va a ir en el código. Para hacer lugar, no dibujé las cajas registradoras de los locales. |
 | success 1 | We have a new password! I don’t know what it is. Nobody does! It’s super relaxing. | ¡Tenemos contraseña nueva! No sé cuál es. ¡No la sabe nadie! Es súper relajante. |
 | success 2 (rulo) | I have six hundred pedals. For one tandem. | Tengo seiscientos pedales. Para un tándem. |
 | failure | Another order went out! Four hundred bells! It wasn’t me! | ¡Salió otro pedido! ¡Cuatrocientos timbres! ¡Yo no fui! |
@@ -2693,10 +2693,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s password is not in the code | La contraseña del proveedor no está en el código |
-| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Send orders tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Send orders. |
-| hint 1 | Look at the settings of Send orders. | Mirá la configuración de Send orders. |
+| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Enviar pedidos tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Enviar pedidos. |
+| hint 1 | Look at the settings of Send orders. | Mirá la configuración de Enviar pedidos. |
 | hint 2 | A secret store keeps passwords apart from the code. The code asks for the password by its name each time it runs. In Databricks, a secret scope is a group of secrets that the code can read. | Un almacén de secretos guarda las contraseñas separadas del código. El código pide la contraseña por su nombre cada vez que corre. En Databricks, un secret scope es un grupo de secretos que el código puede leer. |
-| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”, y poné “Where the credential is kept” en Key Vault-backed secret scope. |
+| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”, y poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -2707,10 +2707,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
-| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”. |
 
 3. `one-place` · practice · weight 1 · optional
 
@@ -2721,16 +2721,16 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The password is kept in one place | La contraseña se guarda en un solo lugar |
-| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Send orders entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
+| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Enviar pedidos entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
 | hint 1 | Two components sign in to the supplier. Look for the second one. | Dos componentes entran al sistema del proveedor. Buscá el segundo. |
 | hint 2 | Data Factory has no built-in way to read a secret that is kept inside Databricks. Key Vault is an Azure service, so both can read it. | Data Factory no trae una forma de leer un secreto que está guardado dentro de Databricks. Key Vault es un servicio de Azure, así que lo pueden leer los dos. |
-| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Send orders, y dejá Send orders en Key Vault-backed secret scope. |
+| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Enviar pedidos, y dejá Enviar pedidos en Secret scope respaldado por Key Vault. |
 
 **Bonus**
 
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 13 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders.
 
@@ -2761,7 +2761,7 @@ Shared settings for the chapter:
 | intro 2 (marta) | The totals said zero. Eleven minutes later they came back. By then I had already called the bank. | Los totales decían cero. A los once minutos volvieron. Para entonces yo ya había llamado al banco. |
 | intro 3 (vale) | Tomi was trying a change! He did it super right, with a review and with tests. But the only totals we have are the real ones. | ¡Tomi estaba probando un cambio! Lo hizo súper bien, con revisión y con pruebas. Pero los únicos totales que tenemos son los reales. |
 | intro 4 (marta) | I want a place where he can break things. And another one where I can look at a change before it is real. And the whole platform for US$300 a month, at most. | Quiero un lugar donde él pueda romper cosas. Y otro donde yo pueda mirar un cambio antes de que sea real. Y toda la plataforma por US$300 por mes, como mucho. |
-| intro 5 (ada) | I’ll choose the environments in the goals panel. After that, a component such as Daily pipeline stands for one copy in each environment. | Los entornos los elijo en el panel de objetivos. Después de eso, un componente como Daily pipeline representa una copia en cada entorno. |
+| intro 5 (ada) | I’ll choose the environments in the goals panel. After that, a component such as Daily pipeline stands for one copy in each environment. | Los entornos los elijo en el panel de objetivos. Después de eso, un componente como Pipeline diario representa una copia en cada entorno. |
 | success 1 | Tomi deleted everything again! In dev! Nobody noticed! | ¡Tomi borró todo otra vez! ¡En dev! ¡Nadie se dio cuenta! |
 | success 2 (marta) | I looked at his next change in test. It was wrong. It stayed there. | Miré su siguiente cambio en test. Estaba mal. Se quedó ahí. |
 | failure | Marta called me again. We have still never sold a bike. | Me volvió a llamar Marta. Seguimos sin haber vendido nunca una bici. |
@@ -2780,7 +2780,7 @@ Shared settings for the chapter:
 | feedback | The design needs three environments: dev, to try things; test, to check a change; and prod, which the shops use. Unity Catalog has to keep a separate catalog for each one, so that a change in dev has its own tables to work on. | El diseño necesita tres entornos: dev, para probar cosas; test, para revisar un cambio; y prod, que es el que usan los locales. Unity Catalog tiene que tener un catálogo separado para cada uno, para que un cambio en dev trabaje con sus propias tablas. |
 | hint 1 | Look at the environments in the goals panel, and at how Unity Catalog separates the data. | Mirá los entornos en el panel de objetivos, y cómo separa los datos Unity Catalog. |
 | hint 2 | In dev, people try things. In test, they check a change before it is real. Prod is what the shops use. Each one needs its own tables. | En dev se prueban cosas. En test se revisa un cambio antes de que sea real. Prod es lo que usan los locales. Cada uno necesita sus propias tablas. |
-| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Catalog strategy en “Catalog per environment (dev / test / prod)”. |
+| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Estrategia de catálogos en “Un catálogo por entorno (dev / test / prod)”. |
 
 2. `same-code` · flow · weight 1 · mandatory
 
@@ -2791,10 +2791,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The same code goes through the three environments | El mismo código pasa por los tres entornos |
-| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Daily pipeline. |
+| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Pipeline diario. |
 | hint 1 | Look at the settings of the bundle. | Mirá la configuración del bundle. |
 | hint 2 | A target tells the bundle where to deploy. The bundle needs one for each environment. | Un target le dice al bundle dónde desplegar. El bundle necesita uno para cada entorno. |
-| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Shop bundle, poné Targets en 3. Dejá Shop code → Test and deploy → Shop bundle → Databricks Workspace. |
+| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Bundle del negocio, poné Targets en 3. Dejá Código del negocio → Probar y desplegar → Bundle del negocio → Databricks Workspace. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -2805,10 +2805,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
-| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Enviar pedidos pueda leer, como en el nivel 26. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”. Poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault, y dejá Key Vault → Enviar pedidos. |
 
 4. `own-workspaces` · practice · weight 1 · optional
 
@@ -2822,7 +2822,7 @@ Shared settings for the chapter:
 | feedback | Every environment has to have its own Databricks Workspace. In a shared one, the jobs and the permissions of dev sit next to those of prod. With separate workspaces, the catalog of prod can be limited to the workspace of prod. | Cada entorno tiene que tener su propio Databricks Workspace. En uno compartido, los jobs y los permisos de dev están al lado de los de prod. Con workspaces separados, el catálogo de prod se puede limitar al workspace de prod. |
 | hint 1 | Look at the settings of Databricks Workspace. | Mirá la configuración de Databricks Workspace. |
 | hint 2 | One component on the canvas can stand for several workspaces. A setting says how many there are. | Un componente del lienzo puede representar varios workspaces. Una opción dice cuántos hay. |
-| hint 3 | On Databricks Workspace, set Environment isolation to One workspace per environment. | En Databricks Workspace, poné Environment isolation en One workspace per environment. |
+| hint 3 | On Databricks Workspace, set Environment isolation to One workspace per environment. | En Databricks Workspace, poné Separación de entornos en Un workspace por entorno. |
 
 5. `budget` · cost · weight 1 · optional
 
@@ -2835,14 +2835,14 @@ Shared settings for the chapter:
 | label | The platform costs US$300 a month or less | La plataforma cuesta US$300 por mes o menos |
 | feedback | The estimated cost has to be US$300 a month or less, with every environment included. | El costo estimado tiene que ser de US$300 por mes o menos, con todos los entornos incluidos. |
 | hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
-| hint 2 | Each environment adds a smaller copy of the components that cost money. The one that costs the most is Daily pipeline, and its work fits in one hour a day. | Cada entorno suma una copia más chica de los componentes que cuestan plata. El que más cuesta es Daily pipeline, y su trabajo entra en una hora por día. |
-| hint 3 | On Daily pipeline, set Running hours per day to 1. On Send orders, set it to 0.25. | En Daily pipeline, poné Running hours per day en 1. En Send orders, ponelo en 0,25. |
+| hint 2 | Each environment adds a smaller copy of the components that cost money. The one that costs the most is Daily pipeline, and its work fits in one hour a day. | Cada entorno suma una copia más chica de los componentes que cuestan plata. El que más cuesta es Pipeline diario, y su trabajo entra en una hora por día. |
+| hint 3 | On Daily pipeline, set Running hours per day to 1. On Send orders, set it to 0.25. | En Pipeline diario, poné Horas de ejecución por día en 1. En Enviar pedidos, ponelo en 0,25. |
 
 **Bonus**
 
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 14 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
 
@@ -2891,7 +2891,7 @@ Shared settings for the chapter:
 | feedback | DevOps Pipelines has to run Terraform with the code from the repository. Terraform also has to keep its state, the list of what it created, in Azure Storage and not on a laptop. | DevOps Pipelines tiene que correr Terraform con el código del repositorio. Además, Terraform tiene que guardar su estado, la lista de lo que creó, en Azure Storage y no en una notebook. |
 | hint 1 | Look at where Tomi’s Terraform runs, and at its settings. | Mirá dónde corre el Terraform de Tomi, y su configuración. |
 | hint 2 | Terraform compares its code with its state to know what to change. Without the state, it does not know what already exists. | Terraform compara su código con su estado para saber qué cambiar. Sin el estado, no sabe qué existe. |
-| hint 3 | Connect Test and deploy → Terraform. On Terraform, turn on Remote state in Azure Storage (locked). | Conectá Test and deploy → Terraform. En Terraform, activá Remote state in Azure Storage (locked). |
+| hint 3 | Connect Test and deploy → Terraform. On Terraform, turn on Remote state in Azure Storage (locked). | Conectá Probar y desplegar → Terraform. En Terraform, activá Estado remoto en Azure Storage (con bloqueo). |
 
 2. `rebuilt` · flow · weight 1 · mandatory
 
@@ -2905,7 +2905,7 @@ Shared settings for the chapter:
 | feedback | Terraform has to create every Azure service on the canvas: the workspace, the storage, Data Factory and Key Vault. Each one needs an arrow that comes from Terraform. | Terraform tiene que crear todos los servicios de Azure que hay en el lienzo: el workspace, el almacenamiento, Data Factory y Key Vault. Cada uno necesita una flecha que venga de Terraform. |
 | hint 1 | Look for the Azure services that no code creates. | Buscá los servicios de Azure que ningún código crea. |
 | hint 2 | The bundle deploys what is inside Databricks: jobs and pipelines. Terraform creates the Azure services around it. It can also take over the ones that already exist, which is called an import. | El bundle despliega lo que está adentro de Databricks: jobs y pipelines. Terraform crea los servicios de Azure que están alrededor. También puede hacerse cargo de los que ya existen, y a eso se le dice importar. |
-| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory and Terraform → Key Vault. | Conectá Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory y Terraform → Key Vault. |
+| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory and Terraform → Key Vault. | Conectá Terraform → Databricks Workspace, Terraform → Archivos del negocio, Terraform → Data Factory y Terraform → Key Vault. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -2916,10 +2916,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
-| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Enviar pedidos pueda leer, como en el nivel 26. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”. Poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault, y dejá Key Vault → Enviar pedidos. |
 
 4. `plan-read` · practice · weight 1 · optional
 
@@ -2933,13 +2933,13 @@ Shared settings for the chapter:
 | feedback | A person has to review Terraform’s plan, the list of what it will create, change and delete, before it is applied. A small change in the code can delete a storage account. | Una persona tiene que revisar el plan de Terraform, la lista de lo que va a crear, cambiar y borrar, antes de que se aplique. Un cambio chico en el código puede borrar una cuenta de almacenamiento. |
 | hint 1 | Look at the settings of Terraform. | Mirá la configuración de Terraform. |
 | hint 2 | Before it changes anything, Terraform can write a plan: what it will create, change and delete. | Antes de cambiar algo, Terraform puede escribir un plan: qué va a crear, qué va a cambiar y qué va a borrar. |
-| hint 3 | On Terraform, turn on Plan reviewed before apply. | En Terraform, activá Plan reviewed before apply. |
+| hint 3 | On Terraform, turn on Plan reviewed before apply. | En Terraform, activá Plan revisado antes de aplicar. |
 
 **Bonus**
 
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 15 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; `terraform` → `databricks-workspace`.
 
@@ -2985,10 +2985,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | A failure in Databricks or in Data Factory sends a message to a person | Una falla en Databricks o en Data Factory le manda un aviso a una persona |
-| feedback | Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. | Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Failure notifications en el job. |
-| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Governance algo que junte los logs de los otros servicios. |
+| feedback | Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. | Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Avisos de fallas en el job. |
+| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Gobierno algo que junte los logs de los otros servicios. |
 | hint 2 | An alert has three parts: the logs or metrics that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory. | Una alerta tiene tres partes: los logs o las métricas que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory. |
-| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings on all resources, Alert rules en 1 o más, y Alert notification route en Action group to an owning team. |
+| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings en todos los recursos, Reglas de alerta en 1 o más, y Destino de los avisos de alerta en Action group de un equipo responsable. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -2999,10 +2999,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
-| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Enviar pedidos pueda leer, como en el nivel 26. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”. Poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault, y dejá Key Vault → Enviar pedidos. |
 
 3. `fresh` · practice · weight 1 · optional
 
@@ -3015,8 +3015,8 @@ Shared settings for the chapter:
 | label | The system notices when a table stops getting new data | El sistema se da cuenta cuando una tabla deja de recibir datos nuevos |
 | feedback | Unity Catalog has to monitor the tables. A job can finish without errors and still add nothing new. | Unity Catalog tiene que monitorear las tablas. Un job puede terminar sin errores y no agregar nada nuevo. |
 | hint 1 | Look at the component that holds the catalog of the tables. | Mirá el componente que tiene el catálogo de las tablas. |
-| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Data quality monitoring aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
-| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Data quality monitoring. |
+| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Monitoreo de calidad de datos aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
+| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Monitoreo de calidad de datos. |
 
 4. `budget` · cost · weight 1 · optional
 
@@ -3030,7 +3030,7 @@ Shared settings for the chapter:
 | feedback | The estimated cost has to be US$400 a month or less, with every environment included. | El costo estimado tiene que ser de US$400 por mes o menos, con todos los entornos incluidos. |
 | hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
 | hint 2 | Azure Monitor charges for each gigabyte of logs, and for keeping them longer than a month. | Azure Monitor cobra por cada gigabyte de logs, y por guardarlos más de un mes. |
-| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Log ingestion per day en 0,5 y Retention en 31. En Daily pipeline, dejá Running hours per day en 1. |
+| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Ingesta de logs por día en 0,5 y Retención en 31. En Pipeline diario, dejá Horas de ejecución por día en 1. |
 
 **Bonus**
 
@@ -3039,7 +3039,7 @@ Shared settings for the chapter:
   - ES: Guardá un registro de quién lee la contraseña (Key Vault → Azure Monitor).
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 15 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`.
 
@@ -3086,10 +3086,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s password is not in the code | La contraseña del proveedor no está en el código |
-| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Send orders tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Send orders. |
-| hint 1 | Remember level 26. Look at where Send orders keeps the password. | Acordate del nivel 26. Mirá dónde guarda la contraseña Send orders. |
+| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Enviar pedidos tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Enviar pedidos. |
+| hint 1 | Remember level 26. Look at where Send orders keeps the password. | Acordate del nivel 26. Mirá dónde guarda la contraseña Enviar pedidos. |
 | hint 2 | A secret store keeps passwords apart from the code. The code asks for the password by its name each time it runs. In Databricks, a secret scope is a group of secrets that the code can read. | Un almacén de secretos guarda las contraseñas separadas del código. El código pide la contraseña por su nombre cada vez que corre. En Databricks, un secret scope es un grupo de secretos que el código puede leer. |
-| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”, y poné “Where the credential is kept” en Key Vault-backed secret scope. |
+| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”, y poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault. |
 
 2. `three-places` · flow · weight 1 · mandatory
 
@@ -3103,7 +3103,7 @@ Shared settings for the chapter:
 | feedback | The design needs three environments: dev, to try things; test, to check a change; and prod, which the shops use. Unity Catalog has to keep a separate catalog for each one, so that a change in dev has its own tables to work on. | El diseño necesita tres entornos: dev, para probar cosas; test, para revisar un cambio; y prod, que es el que usan los locales. Unity Catalog tiene que tener un catálogo separado para cada uno, para que un cambio en dev trabaje con sus propias tablas. |
 | hint 1 | Look at the environments in the goals panel, and at how Unity Catalog separates the data. | Mirá los entornos en el panel de objetivos, y cómo separa los datos Unity Catalog. |
 | hint 2 | In dev, people try things. In test, they check a change before it is real. Prod is what the shops use. Each one needs its own tables. | En dev se prueban cosas. En test se revisa un cambio antes de que sea real. Prod es lo que usan los locales. Cada uno necesita sus propias tablas. |
-| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Catalog strategy en “Catalog per environment (dev / test / prod)”. |
+| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Estrategia de catálogos en “Un catálogo por entorno (dev / test / prod)”. |
 
 3. `same-code` · flow · weight 1 · mandatory
 
@@ -3114,10 +3114,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The same code goes through the three environments | El mismo código pasa por los tres entornos |
-| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Daily pipeline. |
+| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Pipeline diario. |
 | hint 1 | Look at the settings of the bundle. | Mirá la configuración del bundle. |
 | hint 2 | A target tells the bundle where to deploy. The bundle needs one for each environment. | Un target le dice al bundle dónde desplegar. El bundle necesita uno para cada entorno. |
-| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Shop bundle, poné Targets en 3. Dejá Shop code → Test and deploy → Shop bundle → Databricks Workspace. |
+| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Bundle del negocio, poné Targets en 3. Dejá Código del negocio → Probar y desplegar → Bundle del negocio → Databricks Workspace. |
 
 4. `not-a-laptop` · flow · weight 1 · mandatory
 
@@ -3131,7 +3131,7 @@ Shared settings for the chapter:
 | feedback | DevOps Pipelines has to run Terraform with the code from the repository. Terraform also has to keep its state, the list of what it created, in Azure Storage and not on a laptop. | DevOps Pipelines tiene que correr Terraform con el código del repositorio. Además, Terraform tiene que guardar su estado, la lista de lo que creó, en Azure Storage y no en una notebook. |
 | hint 1 | Remember level 28: DevOps Pipelines runs Terraform, with the code from the repository. | Acordate del nivel 28: DevOps Pipelines corre Terraform, con el código del repositorio. |
 | hint 2 | Terraform compares its code with its state to know what to change. Without the state, it does not know what already exists. | Terraform compara su código con su estado para saber qué cambiar. Sin el estado, no sabe qué existe. |
-| hint 3 | Add Terraform and connect Test and deploy → Terraform. On Terraform, keep Remote state in Azure Storage (locked) turned on. | Agregá Terraform y conectá Test and deploy → Terraform. En Terraform, dejá activado Remote state in Azure Storage (locked). |
+| hint 3 | Add Terraform and connect Test and deploy → Terraform. On Terraform, keep Remote state in Azure Storage (locked) turned on. | Agregá Terraform y conectá Probar y desplegar → Terraform. En Terraform, dejá activado Estado remoto en Azure Storage (con bloqueo). |
 
 5. `rebuilt` · flow · weight 1 · mandatory
 
@@ -3145,7 +3145,7 @@ Shared settings for the chapter:
 | feedback | Terraform has to create every Azure service on the canvas: the workspace, the storage, Data Factory, Key Vault and Azure Monitor. Each one needs an arrow that comes from Terraform. | Terraform tiene que crear todos los servicios de Azure que hay en el lienzo: el workspace, el almacenamiento, Data Factory, Key Vault y Azure Monitor. Cada uno necesita una flecha que venga de Terraform. |
 | hint 1 | Look for the Azure services that no code creates. | Buscá los servicios de Azure que ningún código crea. |
 | hint 2 | The bundle deploys what is inside Databricks: jobs and pipelines. Terraform creates the Azure services around it. It can also take over the ones that already exist, which is called an import. | El bundle despliega lo que está adentro de Databricks: jobs y pipelines. Terraform crea los servicios de Azure que están alrededor. También puede hacerse cargo de los que ya existen, y a eso se le dice importar. |
-| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files and Terraform → Data Factory. Once you add them, connect Terraform → Key Vault and Terraform → Azure Monitor too. | Conectá Terraform → Databricks Workspace, Terraform → Shop files y Terraform → Data Factory. Cuando los agregues, conectá también Terraform → Key Vault y Terraform → Azure Monitor. |
+| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files and Terraform → Data Factory. Once you add them, connect Terraform → Key Vault and Terraform → Azure Monitor too. | Conectá Terraform → Databricks Workspace, Terraform → Archivos del negocio y Terraform → Data Factory. Cuando los agregues, conectá también Terraform → Key Vault y Terraform → Azure Monitor. |
 
 6. `watched` · flow · weight 1 · mandatory
 
@@ -3156,10 +3156,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | A failure in Databricks or in Data Factory sends a message to a person | Una falla en Databricks o en Data Factory le manda un aviso a una persona |
-| feedback | Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. | Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Failure notifications en el job. |
-| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Governance algo que junte los logs de los otros servicios. |
+| feedback | Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. | Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Avisos de fallas en el job. |
+| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Gobierno algo que junte los logs de los otros servicios. |
 | hint 2 | An alert has three parts: the logs or metrics that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory. | Una alerta tiene tres partes: los logs o las métricas que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory. |
-| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings on all resources, Alert rules en 1 o más, y Alert notification route en Action group to an owning team. |
+| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings en todos los recursos, Reglas de alerta en 1 o más, y Destino de los avisos de alerta en Action group de un equipo responsable. |
 
 7. `still-runs` · flow · weight 1 · mandatory
 
@@ -3170,10 +3170,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
-| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”. |
 
 8. `one-place` · practice · weight 1 · optional
 
@@ -3184,10 +3184,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The password is kept in one place | La contraseña se guarda en un solo lugar |
-| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Send orders entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
+| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Enviar pedidos entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
 | hint 1 | Two components sign in to the supplier. Look for the second one. | Dos componentes entran al sistema del proveedor. Buscá el segundo. |
 | hint 2 | Data Factory has no built-in way to read a secret that is kept inside Databricks. Key Vault is an Azure service, so both can read it. | Data Factory no trae una forma de leer un secreto que está guardado dentro de Databricks. Key Vault es un servicio de Azure, así que lo pueden leer los dos. |
-| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Send orders, y dejá Send orders en Key Vault-backed secret scope. |
+| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Enviar pedidos, y dejá Enviar pedidos en Secret scope respaldado por Key Vault. |
 
 9. `fresh` · practice · weight 1 · optional
 
@@ -3200,8 +3200,8 @@ Shared settings for the chapter:
 | label | The system notices when a table stops getting new data | El sistema se da cuenta cuando una tabla deja de recibir datos nuevos |
 | feedback | Unity Catalog has to monitor the tables. A job can finish without errors and still add nothing new. | Unity Catalog tiene que monitorear las tablas. Un job puede terminar sin errores y no agregar nada nuevo. |
 | hint 1 | Look at the component that holds the catalog of the tables. | Mirá el componente que tiene el catálogo de las tablas. |
-| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Data quality monitoring aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
-| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Data quality monitoring. |
+| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Monitoreo de calidad de datos aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
+| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Monitoreo de calidad de datos. |
 
 10. `budget` · cost · weight 1 · optional
 
@@ -3215,7 +3215,7 @@ Shared settings for the chapter:
 | feedback | The estimated cost has to be US$400 a month or less, with every environment included. | El costo estimado tiene que ser de US$400 por mes o menos, con todos los entornos incluidos. |
 | hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
 | hint 2 | Azure Monitor charges for each gigabyte of logs, and for keeping them longer than a month. | Azure Monitor cobra por cada gigabyte de logs, y por guardarlos más de un mes. |
-| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Log ingestion per day en 0,5 y Retention en 31. En Daily pipeline, dejá Running hours per day en 1. |
+| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Ingesta de logs por día en 0,5 y Retención en 31. En Pipeline diario, dejá Horas de ejecución por día en 1. |
 
 **Bonus**
 
@@ -3224,7 +3224,7 @@ Shared settings for the chapter:
   - ES: Guardá un registro de quién lee la contraseña (Key Vault → Azure Monitor).
 - `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
   - EN: Send a message when the daily job fails (Failure notifications).
-  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Avisos de fallas).
 
 **Start:** 13 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders.
 
@@ -3283,10 +3283,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The bill says who each compute cost belongs to | La factura dice de quién es cada gasto de cómputo |
-| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Daily pipeline y Send orders son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
+| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Pipeline diario y Enviar pedidos son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
 | hint 1 | Look for every component that runs code or queries, and look at its settings. | Buscá todos los componentes que corren código o consultas, y mirá su configuración. |
 | hint 2 | A tag is a label that appears on the bill next to a cost, such as “team: online shop”. It shows who spends. It does not limit how much. | Una etiqueta aparece en la factura al lado de un gasto, por ejemplo “equipo: tienda online”. Muestra quién gasta. No limita cuánto. |
-| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. Do the same on Cluster (2), or delete it. | Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse. Hacé lo mismo en Cluster (2), o borralo. |
+| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. Do the same on Cluster (2), or delete it. | Poné “Costo atribuido con” en Serverless usage policy en Pipeline diario y Enviar pedidos, y en Custom tags en SQL Warehouse. Hacé lo mismo en Cluster (2), o borralo. |
 
 2. `still-runs` · flow · weight 1 · mandatory
 
@@ -3297,10 +3297,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
-| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
 
 3. `budget` · cost · weight 1 · optional
 
@@ -3367,7 +3367,7 @@ Shared settings for the chapter:
 | feedback | Unity Catalog has to hide those columns with column masks, which change what a person sees in a column. ABAC policies, which apply masks by tag, also work. Unity Catalog has to be connected to every table. | Unity Catalog tiene que ocultar esas columnas con column masks, que cambian lo que una persona ve en una columna. También sirven las ABAC policies, que aplican máscaras según una etiqueta. Unity Catalog tiene que estar conectado con todas las tablas. |
 | hint 1 | Look at the component that holds the permissions of the tables. | Mirá el componente que tiene los permisos de las tablas. |
 | hint 2 | A column mask changes what a person sees in a column. The data in the table stays the same. | Una column mask cambia lo que una persona ve en una columna. Los datos de la tabla no cambian. |
-| hint 3 | On Unity Catalog, turn on Column masks. Keep its arrows to Daily totals, Customers and Rejected rows. | En Unity Catalog, activá Column masks. Dejá sus flechas hacia Daily totals, Customers y Rejected rows. |
+| hint 3 | On Unity Catalog, turn on Column masks. Keep its arrows to Daily totals, Customers and Rejected rows. | En Unity Catalog, activá Máscaras de columnas. Dejá sus flechas hacia Totales diarios, Clientes y Filas rechazadas. |
 
 2. `own-eyes` · flow · weight 1 · mandatory
 
@@ -3378,10 +3378,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The shop screen applies the permissions of the person who looks at it | La pantalla del local aplica los permisos de quien la mira |
-| feedback | Shop screen has to query the data with each viewer’s own permissions. With the publisher’s permissions, everyone sees what the person who published the screen can see, even the columns that should be hidden from them. | Shop screen tiene que consultar los datos con los permisos de cada persona que mira. Con los permisos de quien la publicó, todos ven lo mismo que puede ver esa persona, incluso las columnas que deberían estar ocultas para ellos. |
+| feedback | Shop screen has to query the data with each viewer’s own permissions. With the publisher’s permissions, everyone sees what the person who published the screen can see, even the columns that should be hidden from them. | Pantalla del local tiene que consultar los datos con los permisos de cada persona que mira. Con los permisos de quien la publicó, todos ven lo mismo que puede ver esa persona, incluso las columnas que deberían estar ocultas para ellos. |
 | hint 1 | A mask depends on who asks for the data. Look at who asks when someone opens the screen. | Una máscara depende de quién pide los datos. Mirá quién los pide cuando alguien abre la pantalla. |
 | hint 2 | A dashboard can ask for the data as the person who published it, or as the person who is looking. On a shared screen, the permissions are those of the account that is signed in. | Un dashboard puede pedir los datos como la persona que lo publicó, o como la persona que lo está mirando. En una pantalla compartida, valen los permisos de la cuenta que inició sesión. |
-| hint 3 | On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions. |
+| hint 3 | On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Pantalla del local, poné “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona. |
 
 3. `side-door` · flow · weight 1 · mandatory
 
@@ -3395,7 +3395,7 @@ Shared settings for the chapter:
 | feedback | Only Unity Catalog and Data Factory may have direct access to the storage. Data Factory needs it to write the supplier’s files. A person who has it can open the files and see the customers’ data without any mask. | Solo Unity Catalog y Data Factory pueden tener acceso directo al almacenamiento. Data Factory lo necesita para escribir los archivos del proveedor. Una persona que lo tenga puede abrir los archivos y ver los datos de los clientes sin ninguna máscara. |
 | hint 1 | The tables are made of files. Look at who can open those files. | Las tablas están hechas de archivos. Mirá quién puede abrir esos archivos. |
 | hint 2 | Unity Catalog’s rules work for whoever asks Databricks. They do not work for whoever opens the storage directly. | Las reglas de Unity Catalog valen para quien le pide los datos a Databricks. No valen para quien abre el almacenamiento directamente. |
-| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Shop files, poné Direct data access to the storage account en Only the Unity Catalog access connector. |
+| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Archivos del negocio, poné Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog. |
 
 4. `still-runs` · flow · weight 1 · mandatory
 
@@ -3406,10 +3406,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
-| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Costo atribuido con” como en el nivel 31. |
 
 5. `groups` · practice · weight 1 · optional
 
@@ -3423,13 +3423,13 @@ Shared settings for the chapter:
 | feedback | Unity Catalog has to give permissions only to groups. Microsoft Entra ID, the service that knows who works here, has to be connected to Databricks Workspace or to Unity Catalog and send it those groups. | Unity Catalog tiene que dar permisos solo a grupos. Microsoft Entra ID, el servicio que sabe quién trabaja acá, tiene que estar conectado con Databricks Workspace o con Unity Catalog y mandarle esos grupos. |
 | hint 1 | Think about what happens to the permissions when someone leaves the shop. | Pensá qué pasa con los permisos cuando alguien deja de trabajar en el local. |
 | hint 2 | With groups, a person who changes jobs changes group, and nobody has to edit the permissions of each table. Entra ID keeps the list of people and groups. | Con grupos, una persona que cambia de puesto cambia de grupo, y nadie tiene que cambiar los permisos de cada tabla. Entra ID guarda la lista de personas y grupos. |
-| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Grants to groups only. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Automatic group provisioning into Databricks. |
+| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Permisos solo a grupos. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Provisión automática de grupos en Databricks. |
 
 **Bonus**
 
 - `rows-by-shop`: `{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'abacPolicies', eq: true }] } }`
   - EN: Each shop sees only its own customers (Row filters).
-  - ES: Cada local ve solo sus propios clientes (Row filters).
+  - ES: Cada local ve solo sus propios clientes (Filtros de filas).
 
 **Start:** 14 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
 
@@ -3477,10 +3477,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | What someone deletes by mistake can be brought back | Lo que alguien borra por error se puede recuperar |
-| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Shop files tiene que guardar los archivos borrados durante un tiempo. Daily totals y Rejected rows tienen que guardar al menos siete días de historial. Customers no lo necesita, porque Daily pipeline la puede armar de nuevo desde Shop files. |
+| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Archivos del negocio tiene que guardar los archivos borrados durante un tiempo. Totales diarios y Filas rechazadas tienen que guardar al menos siete días de historial. Clientes no lo necesita, porque Pipeline diario la puede armar de nuevo desde Archivos del negocio. |
 | hint 1 | There are two things to bring back: the files and the tables. Each one has its own setting. | Hay dos cosas para recuperar: los archivos y las tablas. Cada una tiene su propia opción. |
-| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Customers. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
-| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Shop files, activá Soft delete for blobs and containers. En Daily totals, poné Time-travel window en 7, y dejalo en 7 o más en Rejected rows. |
+| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Clientes. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
+| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Archivos del negocio, activá Soft delete para blobs y contenedores. En Totales diarios, poné Ventana de time travel en 7, y dejalo en 7 o más en Filas rechazadas. |
 
 2. `second-region` · flow · weight 1 · mandatory
 
@@ -3491,10 +3491,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The platform can start again in another region | La plataforma puede volver a arrancar en otra región |
-| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Shop files tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
-| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Shop files y de Databricks Workspace. |
-| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Customers, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
-| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Shop files, poné Redundancy en “GRS — replicated to paired region”. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Archivos del negocio tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
+| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Archivos del negocio y de Databricks Workspace. |
+| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Clientes, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
+| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Archivos del negocio, poné Redundancia en “GRS — replicado en la región emparejada”. En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. |
 
 3. `still-runs` · flow · weight 1 · mandatory
 
@@ -3505,10 +3505,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
-| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Shop screen, y nada de acceso directo a los archivos. |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Pantalla del local, y nada de acceso directo a los archivos. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. Dejá Column masks activado, “Viewers query data with” en Each viewer’s own permissions, y Direct data access to the storage account en Only the Unity Catalog access connector. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Costo atribuido con” como en el nivel 31. Dejá Máscaras de columnas activado, “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona, y Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog. |
 
 4. `rehearsed` · practice · weight 1 · optional
 
@@ -3522,7 +3522,7 @@ Shared settings for the chapter:
 | feedback | The move to the second region has to exist and be tested. A plan that nobody has tried usually fails because of something small, such as a password that was not copied. | El paso a la segunda región tiene que existir y estar probado. Un plan que nadie probó suele fallar por algo chico, como una contraseña que no se copió. |
 | hint 1 | Look at Databricks Workspace, after you choose how it recovers. | Mirá Databricks Workspace, después de elegir cómo se recupera. |
 | hint 2 | Moving the work to the other region is called a failover. | Pasar el trabajo a la otra región se llama failover. |
-| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)” and turn on Failover tested. | En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)” y activá Failover tested. |
+| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)” and turn on Failover tested. | En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)” y activá Failover probado. |
 
 5. `one-at-a-time` · cost · weight 1 · optional
 
@@ -3536,13 +3536,13 @@ Shared settings for the chapter:
 | feedback | The second region has to wait until it is needed. Two active regions recover faster, but the shops can wait one day, and two platforms cost about twice as much. | La segunda región tiene que esperar hasta que haga falta. Dos regiones activas se recuperan más rápido, pero los locales pueden esperar un día, y dos plataformas cuestan más o menos el doble. |
 | hint 1 | Read again how long Marta can work by hand. | Volvé a leer cuánto tiempo puede trabajar a mano Marta. |
 | hint 2 | A passive region is ready but does not run. An active one runs all the time. | Una región pasiva está lista pero no funciona. Una activa funciona todo el tiempo. |
-| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+| hint 3 | On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. |
 
 **Bonus**
 
 - `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
   - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
-  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.
 
 **Start:** 15 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders; `entra-id` → `databricks-workspace`.
 
@@ -3588,10 +3588,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The storage does not answer from the internet | El almacenamiento no responde desde internet |
-| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Shop files tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
-| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Shop files. Después buscá en Network algo que le dé una dirección privada. |
+| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Archivos del negocio tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
+| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Archivos del negocio. Después buscá en Network algo que le dé una dirección privada. |
 | hint 2 | A private endpoint gives a service an address inside your own network. Then its public address can be turned off. | Un private endpoint le da a un servicio una dirección adentro de tu propia red. Después se puede apagar su dirección pública. |
-| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Shop files. Poné Private endpoints en 2. Dejá Connection status en Approved, Private DNS zones configured activado, y Storage sub-resources en dfs and blob. En Shop files, poné Public network access en Disabled. |
+| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Archivos del negocio. Poné Private endpoints en 2. Dejá Estado de la conexión en Aprobada, Zonas de DNS privado configuradas activado, y Sub-recursos de almacenamiento en dfs y blob. En Archivos del negocio, poné Acceso desde la red pública en Deshabilitado. |
 
 2. `serverless-inside` · flow · weight 1 · mandatory
 
@@ -3602,7 +3602,7 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Serverless compute can still reach the storage | El cómputo serverless puede seguir llegando al almacenamiento |
-| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Daily pipeline, Send orders y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
+| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Pipeline diario, Enviar pedidos y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
 | hint 1 | Think about which of our own components are left outside once the public address is off. | Pensá cuáles de nuestros propios componentes quedan afuera cuando se apaga la dirección pública. |
 | hint 2 | Serverless compute runs in Databricks’ network, so the private endpoints of your network do not help it. It needs its own, and a Network Connectivity Configuration (NCC) creates them. | El cómputo serverless corre en la red de Databricks, así que los private endpoints de tu red no le sirven. Necesita los suyos, y los crea una Network Connectivity Configuration (NCC). |
 | hint 3 | Add Serverless NCC and connect Serverless NCC → Databricks Workspace. Keep Private endpoints at 2. | Agregá Serverless NCC y conectá Serverless NCC → Databricks Workspace. Dejá Private endpoints en 2. |
@@ -3616,10 +3616,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
-| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. Soft delete, the table history and the second region have to stay as they were (level 33). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Shop screen, y nada de acceso directo a los archivos. Soft delete, el historial de las tablas y la segunda región tienen que quedar como estaban (nivel 33). |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. Everything that runs code or queries has to keep its tag (level 31). Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files. Soft delete, the table history and the second region have to stay as they were (level 33). | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31). Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Pantalla del local, y nada de acceso directo a los archivos. Soft delete, el historial de las tablas y la segunda región tienen que quedar como estaban (nivel 33). |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. Keep Soft delete for blobs and containers turned on, Time-travel window at 7 or more on Daily totals and Rejected rows, Redundancy on GRS, and Disaster recovery on “Passive secondary region (customer-managed)”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Cost attributed with” como en el nivel 31. Dejá Column masks activado, “Viewers query data with” en Each viewer’s own permissions, y Direct data access to the storage account en Only the Unity Catalog access connector. Dejá Soft delete for blobs and containers activado, Time-travel window en 7 o más en Daily totals y Rejected rows, Redundancy en GRS, y Disaster recovery en “Passive secondary region (customer-managed)”. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. Keep “Cost attributed with” as in level 31. Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector. Keep Soft delete for blobs and containers turned on, Time-travel window at 7 or more on Daily totals and Rejected rows, Redundancy on GRS, and Disaster recovery on “Passive secondary region (customer-managed)”. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. Dejá “Costo atribuido con” como en el nivel 31. Dejá Máscaras de columnas activado, “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona, y Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog. Dejá Soft delete para blobs y contenedores activado, Ventana de time travel en 7 o más en Totales diarios y Filas rechazadas, Redundancia en GRS, y Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. |
 
 4. `known-addresses` · practice · weight 1 · optional
 
@@ -3633,7 +3633,7 @@ Shared settings for the chapter:
 | feedback | Serverless NCC has to restrict where serverless compute can connect. Without that, code that should not be there can send the customers’ data anywhere on the internet. | Serverless NCC tiene que limitar con qué se puede conectar el cómputo serverless. Sin eso, código que no debería estar ahí puede mandar los datos de los clientes a cualquier lugar de internet. |
 | hint 1 | Private endpoints control how the storage is reached. Now think about where the code can send data. Look at the settings of Serverless NCC. | Los private endpoints controlan cómo se llega al almacenamiento. Ahora pensá a dónde puede mandar datos el código. Mirá la configuración de Serverless NCC. |
 | hint 2 | A network policy is a list of the destinations that serverless compute may use, such as the supplier’s address. | Una network policy es una lista de los destinos que puede usar el cómputo serverless, como la dirección del proveedor. |
-| hint 3 | On Serverless NCC, set Serverless network policy to Restricted to approved destinations. | En Serverless NCC, poné Serverless network policy en Restricted to approved destinations. |
+| hint 3 | On Serverless NCC, set Serverless network policy to Restricted to approved destinations. | En Serverless NCC, poné Política de red serverless en Restringido a destinos aprobados. |
 
 5. `budget` · cost · weight 1 · optional
 
@@ -3647,7 +3647,7 @@ Shared settings for the chapter:
 | feedback | The estimated cost has to be US$800 a month or less, with every environment included. SQL Warehouse has to stop by itself when nobody uses it. The second region must not run all the time: the estimate does not show it, but two active regions cost about twice as much. | El costo estimado tiene que ser de US$800 por mes o menos, con todos los entornos incluidos. SQL Warehouse tiene que apagarse solo cuando nadie lo usa. La segunda región no puede funcionar todo el tiempo: la estimación no lo muestra, pero dos regiones activas cuestan más o menos el doble. |
 | hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
 | hint 2 | Private endpoints are charged by the hour, and the data that goes through them by the gigabyte. | Los private endpoints se cobran por hora, y los datos que pasan por ellos, por gigabyte. |
-| hint 3 | On Private Link, set Private endpoints to 2 and Data processed per month to 1. On Serverless NCC, set Data processed per month to 1 and keep Private endpoints at 2. Keep Auto stop after at 10 on SQL Warehouse, and Disaster recovery on “Passive secondary region (customer-managed)”. | En Private Link, poné Private endpoints en 2 y Data processed per month en 1. En Serverless NCC, poné Data processed per month en 1 y dejá Private endpoints en 2. Dejá Auto stop after en 10 en SQL Warehouse, y Disaster recovery en “Passive secondary region (customer-managed)”. |
+| hint 3 | On Private Link, set Private endpoints to 2 and Data processed per month to 1. On Serverless NCC, set Data processed per month to 1 and keep Private endpoints at 2. Keep Auto stop after at 10 on SQL Warehouse, and Disaster recovery on “Passive secondary region (customer-managed)”. | En Private Link, poné Private endpoints en 2 y Datos procesados por mes en 1. En Serverless NCC, poné Datos procesados por mes en 1 y dejá Private endpoints en 2. Dejá Apagado automático después de en 10 en SQL Warehouse, y Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. |
 
 **Bonus**
 
@@ -3702,10 +3702,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The bill says who each compute cost belongs to | La factura dice de quién es cada gasto de cómputo |
-| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Daily pipeline y Send orders son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
+| feedback | Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags. | Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Pipeline diario y Enviar pedidos son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags. |
 | hint 1 | Remember level 31. Three components run code or queries. | Acordate del nivel 31. Hay tres componentes que corren código o consultas. |
 | hint 2 | A tag is a label that appears on the bill next to a cost, such as “team: online shop”. It shows who spends. It does not limit how much. | Una etiqueta aparece en la factura al lado de un gasto, por ejemplo “equipo: tienda online”. Muestra quién gasta. No limita cuánto. |
-| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. | Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse. |
+| hint 3 | Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. | Poné “Costo atribuido con” en Serverless usage policy en Pipeline diario y Enviar pedidos, y en Custom tags en SQL Warehouse. |
 
 2. `customers-hidden` · flow · weight 1 · mandatory
 
@@ -3716,10 +3716,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Each person sees only the customer data they need | Cada persona ve solo los datos de clientes que necesita |
-| feedback | Unity Catalog has to hide the private columns with column masks, or with ABAC policies, which apply masks by tag, and be connected to every table. Shop screen has to query the data with each viewer’s own permissions. | Unity Catalog tiene que ocultar las columnas privadas con column masks, o con ABAC policies, que aplican máscaras según una etiqueta, y estar conectado con todas las tablas. Shop screen tiene que consultar los datos con los permisos de cada persona que mira. |
+| feedback | Unity Catalog has to hide the private columns with column masks, or with ABAC policies, which apply masks by tag, and be connected to every table. Shop screen has to query the data with each viewer’s own permissions. | Unity Catalog tiene que ocultar las columnas privadas con column masks, o con ABAC policies, que aplican máscaras según una etiqueta, y estar conectado con todas las tablas. Pantalla del local tiene que consultar los datos con los permisos de cada persona que mira. |
 | hint 1 | Remember level 32. There are two settings, in two components. | Acordate del nivel 32. Son dos opciones, en dos componentes. |
 | hint 2 | A mask depends on who asks for the data, so the screen has to ask as the person who is looking. | Una máscara depende de quién pide los datos, así que la pantalla los tiene que pedir como la persona que está mirando. |
-| hint 3 | On Unity Catalog, turn on Column masks and keep its arrows to the three tables. On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Unity Catalog, activá Column masks y dejá sus flechas hacia las tres tablas. En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions. |
+| hint 3 | On Unity Catalog, turn on Column masks and keep its arrows to the three tables. On Shop screen, set “Viewers query data with” to Each viewer’s own permissions. | En Unity Catalog, activá Máscaras de columnas y dejá sus flechas hacia las tres tablas. En Pantalla del local, poné “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona. |
 
 3. `side-door` · flow · weight 1 · mandatory
 
@@ -3733,7 +3733,7 @@ Shared settings for the chapter:
 | feedback | Only Unity Catalog and Data Factory may have direct access to the storage. Data Factory needs it to write the supplier’s files. A person who has it can open the files and see the customers’ data without any mask. | Solo Unity Catalog y Data Factory pueden tener acceso directo al almacenamiento. Data Factory lo necesita para escribir los archivos del proveedor. Una persona que lo tenga puede abrir los archivos y ver los datos de los clientes sin ninguna máscara. |
 | hint 1 | The tables are made of files. Look at who can open those files. | Las tablas están hechas de archivos. Mirá quién puede abrir esos archivos. |
 | hint 2 | Unity Catalog’s rules work for whoever asks Databricks. They do not work for whoever opens the storage directly. | Las reglas de Unity Catalog valen para quien le pide los datos a Databricks. No valen para quien abre el almacenamiento directamente. |
-| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Shop files, poné Direct data access to the storage account en Only the Unity Catalog access connector. |
+| hint 3 | On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector. | En Archivos del negocio, poné Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog. |
 
 4. `undo` · flow · weight 1 · mandatory
 
@@ -3744,10 +3744,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | What someone deletes by mistake can be brought back | Lo que alguien borra por error se puede recuperar |
-| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Shop files tiene que guardar los archivos borrados durante un tiempo. Daily totals y Rejected rows tienen que guardar al menos siete días de historial. Customers no lo necesita, porque Daily pipeline la puede armar de nuevo desde Shop files. |
+| feedback | Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files. | Archivos del negocio tiene que guardar los archivos borrados durante un tiempo. Totales diarios y Filas rechazadas tienen que guardar al menos siete días de historial. Clientes no lo necesita, porque Pipeline diario la puede armar de nuevo desde Archivos del negocio. |
 | hint 1 | There are two things to bring back: the files and the tables. Each one has its own setting. | Hay dos cosas para recuperar: los archivos y las tablas. Cada una tiene su propia opción. |
-| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Customers. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
-| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Shop files, activá Soft delete for blobs and containers. En Daily totals, poné Time-travel window en 7, y dejalo en 7 o más en Rejected rows. |
+| hint 2 | Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days. | Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Clientes. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días. |
+| hint 3 | On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows. | En Archivos del negocio, activá Soft delete para blobs y contenedores. En Totales diarios, poné Ventana de time travel en 7, y dejalo en 7 o más en Filas rechazadas. |
 
 5. `second-region` · flow · weight 1 · mandatory
 
@@ -3758,10 +3758,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The platform can start again in another region | La plataforma puede volver a arrancar en otra región |
-| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Shop files tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
-| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Shop files y de Databricks Workspace. |
-| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Customers, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
-| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Shop files, poné Redundancy en “GRS — replicated to paired region”. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. |
+| feedback | Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world. | Archivos del negocio tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo. |
+| hint 1 | Look at the settings of Shop files and of Databricks Workspace. | Mirá la configuración de Archivos del negocio y de Databricks Workspace. |
+| hint 2 | Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed. | Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Clientes, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta. |
+| hint 3 | On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. | En Archivos del negocio, poné Redundancia en “GRS — replicado en la región emparejada”. En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. |
 
 6. `closed` · flow · weight 1 · mandatory
 
@@ -3772,10 +3772,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The storage does not answer from the internet | El almacenamiento no responde desde internet |
-| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Shop files tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
-| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Shop files. Después buscá en Network algo que le dé una dirección privada. |
+| feedback | Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob). | Archivos del negocio tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob). |
+| hint 1 | Look at how Shop files can be reached. Then look in Network for something that gives it a private address. | Mirá cómo se puede llegar a Archivos del negocio. Después buscá en Network algo que le dé una dirección privada. |
 | hint 2 | A private endpoint gives a service an address inside your own network. Then its public address can be turned off. | Un private endpoint le da a un servicio una dirección adentro de tu propia red. Después se puede apagar su dirección pública. |
-| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Shop files. Poné Private endpoints en 2. Dejá Connection status en Approved, Private DNS zones configured activado, y Storage sub-resources en dfs and blob. En Shop files, poné Public network access en Disabled. |
+| hint 3 | Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled. | Agregá Private Link y conectá Private Link → Archivos del negocio. Poné Private endpoints en 2. Dejá Estado de la conexión en Aprobada, Zonas de DNS privado configuradas activado, y Sub-recursos de almacenamiento en dfs y blob. En Archivos del negocio, poné Acceso desde la red pública en Deshabilitado. |
 
 7. `serverless-inside` · flow · weight 1 · mandatory
 
@@ -3786,7 +3786,7 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | Serverless compute can still reach the storage | El cómputo serverless puede seguir llegando al almacenamiento |
-| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Daily pipeline, Send orders y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
+| feedback | Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage. | Pipeline diario, Enviar pedidos y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento. |
 | hint 1 | Think about which of our own components are left outside once the public address is off. | Pensá cuáles de nuestros propios componentes quedan afuera cuando se apaga la dirección pública. |
 | hint 2 | Serverless compute runs in Databricks’ network, so the private endpoints of your network do not help it. It needs its own, and a Network Connectivity Configuration (NCC) creates them. | El cómputo serverless corre en la red de Databricks, así que los private endpoints de tu red no le sirven. Necesita los suyos, y los crea una Network Connectivity Configuration (NCC). |
 | hint 3 | Add Serverless NCC and connect Serverless NCC → Databricks Workspace. Keep Private endpoints at 2. | Agregá Serverless NCC y conectá Serverless NCC → Databricks Workspace. Dejá Private endpoints en 2. |
@@ -3800,10 +3800,10 @@ Shared settings for the chapter:
 | | English | Español |
 |---|---|---|
 | label | The totals, the supplier orders and the shop screen still work as before | Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes |
-| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| feedback | Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice. | Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
 | hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
 | hint 2 | Compare the connections and the settings with the ones the level started with. Restart level brings them back. | Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera. |
-| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables. | Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas. |
 
 9. `groups` · practice · weight 1 · optional
 
@@ -3817,7 +3817,7 @@ Shared settings for the chapter:
 | feedback | Unity Catalog has to give permissions only to groups. Microsoft Entra ID, the service that knows who works here, has to be connected to Databricks Workspace or to Unity Catalog and send it those groups. | Unity Catalog tiene que dar permisos solo a grupos. Microsoft Entra ID, el servicio que sabe quién trabaja acá, tiene que estar conectado con Databricks Workspace o con Unity Catalog y mandarle esos grupos. |
 | hint 1 | Think about what happens to the permissions when someone leaves the shop. | Pensá qué pasa con los permisos cuando alguien deja de trabajar en el local. |
 | hint 2 | With groups, a person who changes jobs changes group, and nobody has to edit the permissions of each table. Entra ID keeps the list of people and groups. | Con grupos, una persona que cambia de puesto cambia de grupo, y nadie tiene que cambiar los permisos de cada tabla. Entra ID guarda la lista de personas y grupos. |
-| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Grants to groups only. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Automatic group provisioning into Databricks. |
+| hint 3 | On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on. | En Unity Catalog, activá Permisos solo a grupos. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Provisión automática de grupos en Databricks. |
 
 10. `budget` · cost · weight 1 · optional
 
@@ -3831,22 +3831,22 @@ Shared settings for the chapter:
 | feedback | The estimated cost has to be US$800 a month or less, with every environment included. SQL Warehouse has to stop by itself when nobody uses it. The second region must not run all the time: the estimate does not show it, but two active regions cost about twice as much. | El costo estimado tiene que ser de US$800 por mes o menos, con todos los entornos incluidos. SQL Warehouse tiene que apagarse solo cuando nadie lo usa. La segunda región no puede funcionar todo el tiempo: la estimación no lo muestra, pero dos regiones activas cuestan más o menos el doble. |
 | hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
 | hint 2 | A SQL Warehouse that never stops costs money all night. Private endpoints also cost by the hour. | Un SQL Warehouse que no para nunca cuesta plata toda la noche. Los private endpoints también se cobran por hora. |
-| hint 3 | On SQL Warehouse, set Auto stop after to 10, Active hours per day to 4 and Active days per month to 22. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. On Private Link, set Private endpoints to 2. On Private Link and Serverless NCC, set Data processed per month to 1. | En SQL Warehouse, poné Auto stop after en 10, Active hours per day en 4 y Active days per month en 22. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. En Private Link, poné Private endpoints en 2. En Private Link y Serverless NCC, poné Data processed per month en 1. |
+| hint 3 | On SQL Warehouse, set Auto stop after to 10, Active hours per day to 4 and Active days per month to 22. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. On Private Link, set Private endpoints to 2. On Private Link and Serverless NCC, set Data processed per month to 1. | En SQL Warehouse, poné Apagado automático después de en 10, Horas activas por día en 4 y Días activos por mes en 22. En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. En Private Link, poné Private endpoints en 2. En Private Link y Serverless NCC, poné Datos procesados por mes en 1. |
 
 **Bonus**
 
 - `rows-by-shop`: `{ kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'abacPolicies', eq: true }] } }`
   - EN: Each shop sees only its own customers (Row filters).
-  - ES: Cada local ve solo sus propios clientes (Row filters).
+  - ES: Cada local ve solo sus propios clientes (Filtros de filas).
 - `data-history`: `{ kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } }`
   - EN: Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.
-  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.
+  - ES: Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.
 - `rehearsed`: `{ kind: 'setting', types: ['databricks-workspace'], condition: { all: [{ prop: 'drPattern', neq: 'none' }, { prop: 'failoverTested', eq: true }] }, every: true }`
   - EN: Practise the move to the other region before you need it (Failover tested).
-  - ES: Practicá el paso a la otra región antes de necesitarlo (Failover tested).
+  - ES: Practicá el paso a la otra región antes de necesitarlo (Failover probado).
 - `known-addresses`: `{ kind: 'setting', types: ['databricks-ncc'], condition: { prop: 'egressPolicy', eq: 'restricted' }, every: true }`
   - EN: Let serverless code connect only to approved addresses (Serverless network policy).
-  - ES: Dejá que el código serverless se conecte solo a direcciones aprobadas (Serverless network policy).
+  - ES: Dejá que el código serverless se conecte solo a direcciones aprobadas (Política de red serverless).
 
 **Start:** 14 components. Supplier API → `adf`; `adf` → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Customers; Daily pipeline → Rejected rows; Daily totals → Send orders; Daily totals → SQL Warehouse; Customers → SQL Warehouse; SQL Warehouse → Shop screen; Daily job → Daily pipeline; Daily job → Send orders; `databricks-workspace` → Daily pipeline; `databricks-workspace` → Send orders; `databricks-workspace` → SQL Warehouse; `unity-catalog` → Daily totals; `unity-catalog` → Customers; `unity-catalog` → Rejected rows; `key-vault` → `adf`; `key-vault` → Send orders.
 

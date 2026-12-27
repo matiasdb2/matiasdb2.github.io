@@ -8,6 +8,7 @@ import { Trash2 } from 'lucide-react';
 import type { Annotation, AnnotationColor, ZoneBoundary } from '../../types';
 import { ANNOTATION_COLORS, ZONE_BOUNDARIES, ZONE_BOUNDARY_LABEL } from '../../engine/architecture';
 import { useArchitectureApi } from '../../store/architecture-store';
+import { tr, tx } from '../../i18n/site';
 
 /**
  * Zone colours. The stored names stay the same (saved designs keep working); the swatches are
@@ -36,8 +37,8 @@ function EditableText({ value, onCommit, className, style, multiline = false }: 
   useEffect(() => { if (editing) { ref.current?.focus(); ref.current?.select(); } }, [editing]);
   if (!editing) {
     return (
-      <div className={className} style={style} onDoubleClick={(e) => { e.stopPropagation(); setDraft(value); setEditing(true); }} title="Double-click to edit">
-        {value || <span className="opacity-50">Double-click to add text</span>}
+      <div className={className} style={style} onDoubleClick={(e) => { e.stopPropagation(); setDraft(value); setEditing(true); }} title={tr('Double-click to edit')}>
+        {value || <span className="opacity-50">{tr('Double-click to add text')}</span>}
       </div>
     );
   }
@@ -54,7 +55,7 @@ function EditableText({ value, onCommit, className, style, multiline = false }: 
         if (e.key === 'Enter' && !(multiline && e.shiftKey)) { e.preventDefault(); commit(); }
         if (e.key === 'Escape') setEditing(false);
       }}
-      aria-label="Annotation text"
+      aria-label={tr('Annotation text')}
       className={`nodrag nowheel w-full resize-none rounded bg-panel px-1 outline-none ring-1 ring-primary ${className ?? ''}`}
       style={style}
     />
@@ -65,12 +66,12 @@ function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boo
   const store = useArchitectureApi().getState;
   return (
     <NodeToolbar isVisible={visible} position={Position.Top} align="start" offset={8}>
-      <div className="flex items-center gap-1 rounded-control border border-line bg-panel px-1.5 py-1 shadow-card" role="toolbar" aria-label={annotation.kind === 'zone' ? 'Zone options' : 'Label options'}>
+      <div className="flex items-center gap-1 rounded-control border border-line bg-panel px-1.5 py-1 shadow-card" role="toolbar" aria-label={annotation.kind === 'zone' ? tr('Zone options') : tr('Label options')}>
         {ANNOTATION_COLORS.map((c) => (
           <button
             key={c}
             type="button"
-            aria-label={`Colour ${c}`}
+            aria-label={tx`Colour ${c}`}
             aria-pressed={annotation.color === c}
             onClick={() => store().updateAnnotation(annotation.id, { color: c })}
             className={`h-4 w-4 rounded-full ring-offset-1 ring-offset-panel ${annotation.color === c ? 'ring-2 ring-fg' : 'hover:ring-1 hover:ring-soft'}`}
@@ -89,17 +90,17 @@ function Toolbar({ annotation, visible }: { annotation: Annotation; visible: boo
         )}
         {annotation.kind === 'zone' && (
           <select
-            aria-label="Boundary type"
-            title="What this zone stands for. A zone is a drawing: it does not enforce anything by itself."
+            aria-label={tr('Boundary type')}
+            title={tr('What this zone stands for. A zone is a drawing: it does not enforce anything by itself.')}
             value={annotation.boundary ?? ''}
             onChange={(e) => store().updateAnnotation(annotation.id, { boundary: (e.target.value || undefined) as ZoneBoundary | undefined })}
             className="ml-1 max-w-[150px] rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-soft"
           >
-            <option value="">No boundary</option>
+            <option value="">{tr('No boundary')}</option>
             {ZONE_BOUNDARIES.map((b) => <option key={b} value={b}>{ZONE_BOUNDARY_LABEL[b]}</option>)}
           </select>
         )}
-        <button type="button" aria-label="Delete" onClick={() => store().removeAnnotations([annotation.id])} className="ml-1 rounded p-0.5 text-muted hover:text-err">
+        <button type="button" aria-label={tr('Delete')} onClick={() => store().removeAnnotations([annotation.id])} className="ml-1 rounded p-0.5 text-muted hover:text-err">
           <Trash2 size={13} />
         </button>
       </div>
@@ -137,8 +138,7 @@ export const ZoneNode = memo(function ZoneNode({ data, selected }: NodeProps<Zon
           style={{ color: `color-mix(in srgb, ${hex} 75%, var(--color-fg))` }}
         />
         {a.boundary && (
-          <div className="px-3.5 text-[10.5px] text-muted" data-testid="zone-boundary" title="Diagram only: network, identity and data controls do the enforcing.">
-            Boundary: {ZONE_BOUNDARY_LABEL[a.boundary]}
+          <div className="px-3.5 text-[10.5px] text-muted" data-testid="zone-boundary" title={tr('Diagram only: network, identity and data controls do the enforcing.')}>{tr('Boundary: ')}{ZONE_BOUNDARY_LABEL[a.boundary]}
           </div>
         )}
       </div>
@@ -180,11 +180,9 @@ export const TextNode = memo(function TextNode({ data, selected }: NodeProps<Tex
         />
       </div>
       {overflowing && (
-        <button type="button" data-testid="canvas-text-more" title="This note is longer than its box"
+        <button type="button" data-testid="canvas-text-more" title={tr('This note is longer than its box')}
           onClick={() => { const el = boxRef.current; if (el) api.getState().updateAnnotation(a.id, { height: Math.ceil(el.scrollHeight + 4) }); }}
-          className="nodrag absolute -bottom-2.5 right-1 rounded-full border border-line bg-panel px-2 py-px text-[10.5px] text-soft shadow-card hover:text-fg">
-          Show all ↓
-        </button>
+          className="nodrag absolute -bottom-2.5 right-1 rounded-full border border-line bg-panel px-2 py-px text-[10.5px] text-soft shadow-card hover:text-fg">{tr('Show all ↓')}</button>
       )}
     </>
   );

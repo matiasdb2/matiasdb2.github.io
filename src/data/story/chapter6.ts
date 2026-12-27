@@ -137,14 +137,14 @@ const stillRunsWith = (check: StoryCheck, more: { en: string; es: string }): Goa
   label: t('The supplier’s prices still arrive, and the totals and the orders still run, every day', 'Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días'),
   feedback: t(
     `The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice.${more.en}`,
-    `Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas.${more.es}`,
+    `Los precios del proveedor tienen que llegar a Archivos del negocio. Desde ahí, los datos tienen que pasar por Pipeline diario, llegar a Totales diarios, la tabla Gold, y después a Enviar pedidos, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas.${more.es}`,
   ),
   hints: hints(
     t('This level started with the daily work already running.', 'Este nivel empezó con el trabajo diario funcionando.'),
     t('The components of this chapter do not replace the data path. They sit beside it.', 'Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado.'),
     t(
       `Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”.${more.en && ' Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders.'}`,
-      `Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”.${more.es && ' Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders.'}`,
+      `Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos, y conectá Job diario con Pipeline diario y con Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”.${more.es && ' Poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault, y dejá Key Vault → Enviar pedidos.'}`,
     ),
   ),
 });
@@ -152,7 +152,7 @@ const stillRuns = stillRunsWith(DAILY_AND_ORDERS, { en: '', es: '' });
 /** For the levels after 26 that have no goal of their own about the password. */
 const stillRunsSafely = stillRunsWith(all(DAILY_AND_ORDERS, NOT_IN_CODE), {
   en: ' The password has to stay in a secret store that Send orders can read, as in level 26.',
-  es: ' La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26.',
+  es: ' La contraseña tiene que seguir en un almacén de secretos que Enviar pedidos pueda leer, como en el nivel 26.',
 });
 
 const secretGoal = (h1: Goal['hints'][0]): Goal => goal({
@@ -164,7 +164,7 @@ const secretGoal = (h1: Goal['hints'][0]): Goal => goal({
   label: t('The supplier’s password is not in the code', 'La contraseña del proveedor no está en el código'),
   feedback: t(
     'Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders.',
-    'Send orders tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Send orders.',
+    'Enviar pedidos tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Enviar pedidos.',
   ),
   hints: hints(
     h1,
@@ -174,7 +174,7 @@ const secretGoal = (h1: Goal['hints'][0]): Goal => goal({
     ),
     t(
       'Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope.',
-      'Agregá Key Vault y conectá Key Vault → Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”, y poné “Where the credential is kept” en Key Vault-backed secret scope.',
+      'Agregá Key Vault y conectá Key Vault → Enviar pedidos. En Enviar pedidos, dejá “Llama a otros sistemas con una credencial guardada” en “Sí: una API key, una contraseña o un client secret”, y poné “Dónde se guarda la credencial” en Secret scope respaldado por Key Vault.',
     ),
   ),
 });
@@ -188,7 +188,7 @@ const onePlace: Goal = goal({
   label: t('The password is kept in one place', 'La contraseña se guarda en un solo lugar'),
   feedback: t(
     'Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both.',
-    'Data Factory y Send orders entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos.',
+    'Data Factory y Enviar pedidos entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos.',
   ),
   hints: hints(
     t('Two components sign in to the supplier. Look for the second one.', 'Dos componentes entran al sistema del proveedor. Buscá el segundo.'),
@@ -198,7 +198,7 @@ const onePlace: Goal = goal({
     ),
     t(
       'Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope.',
-      'Conectá un solo Key Vault con Data Factory y con Send orders, y dejá Send orders en Key Vault-backed secret scope.',
+      'Conectá un solo Key Vault con Data Factory y con Enviar pedidos, y dejá Enviar pedidos en Secret scope respaldado por Key Vault.',
     ),
   ),
 });
@@ -222,7 +222,7 @@ const environmentsGoal = (weight: number): Goal => goal({
     ),
     t(
       'In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”.',
-      'En el panel de objetivos, activá dev y test. En Unity Catalog, poné Catalog strategy en “Catalog per environment (dev / test / prod)”.',
+      'En el panel de objetivos, activá dev y test. En Unity Catalog, poné Estrategia de catálogos en “Un catálogo por entorno (dev / test / prod)”.',
     ),
   ),
 });
@@ -236,14 +236,14 @@ const promoted: Goal = goal({
   label: t('The same code goes through the three environments', 'El mismo código pasa por los tres entornos'),
   feedback: t(
     'The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline.',
-    'El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Daily pipeline.',
+    'El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Pipeline diario.',
   ),
   hints: hints(
     t('Look at the settings of the bundle.', 'Mirá la configuración del bundle.'),
     t('A target tells the bundle where to deploy. The bundle needs one for each environment.', 'Un target le dice al bundle dónde desplegar. El bundle necesita uno para cada entorno.'),
     t(
       'On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace.',
-      'En Shop bundle, poné Targets en 3. Dejá Shop code → Test and deploy → Shop bundle → Databricks Workspace.',
+      'En Bundle del negocio, poné Targets en 3. Dejá Código del negocio → Probar y desplegar → Bundle del negocio → Databricks Workspace.',
     ),
   ),
 });
@@ -262,7 +262,7 @@ const ownWorkspaces: Goal = goal({
   hints: hints(
     t('Look at the settings of Databricks Workspace.', 'Mirá la configuración de Databricks Workspace.'),
     t('One component on the canvas can stand for several workspaces. A setting says how many there are.', 'Un componente del lienzo puede representar varios workspaces. Una opción dice cuántos hay.'),
-    t('On Databricks Workspace, set Environment isolation to One workspace per environment.', 'En Databricks Workspace, poné Environment isolation en One workspace per environment.'),
+    t('On Databricks Workspace, set Environment isolation to One workspace per environment.', 'En Databricks Workspace, poné Separación de entornos en Un workspace por entorno.'),
   ),
 });
 
@@ -322,7 +322,7 @@ const planRead: Goal = goal({
   hints: hints(
     t('Look at the settings of Terraform.', 'Mirá la configuración de Terraform.'),
     t('Before it changes anything, Terraform can write a plan: what it will create, change and delete.', 'Antes de cambiar algo, Terraform puede escribir un plan: qué va a crear, qué va a cambiar y qué va a borrar.'),
-    t('On Terraform, turn on Plan reviewed before apply.', 'En Terraform, activá Plan reviewed before apply.'),
+    t('On Terraform, turn on Plan reviewed before apply.', 'En Terraform, activá Plan revisado antes de aplicar.'),
   ),
 });
 
@@ -335,17 +335,17 @@ const watched = (weight: number): Goal => goal({
   label: t('A failure in Databricks or in Data Factory sends a message to a person', 'Una falla en Databricks o en Data Factory le manda un aviso a una persona'),
   feedback: t(
     'Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. If Data Factory starts every step, its alert is enough.',
-    'Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Failure notifications en el job. Si Data Factory arranca todos los pasos, alcanza con su alerta.',
+    'Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Avisos de fallas en el job. Si Data Factory arranca todos los pasos, alcanza con su alerta.',
   ),
   hints: hints(
-    t('Look in Governance for something that collects logs from the other services.', 'Buscá en Governance algo que junte los logs de los otros servicios.'),
+    t('Look in Governance for something that collects logs from the other services.', 'Buscá en Gobierno algo que junte los logs de los otros servicios.'),
     t(
       'An alert has three parts: the logs or metrics that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory.',
       'Una alerta tiene tres partes: los logs o las métricas que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory.',
     ),
     t(
       'Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team.',
-      'Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings on all resources, Alert rules en 1 o más, y Alert notification route en Action group to an owning team.',
+      'Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings en todos los recursos, Reglas de alerta en 1 o más, y Destino de los avisos de alerta en Action group de un equipo responsable.',
     ),
   ),
 });
@@ -365,9 +365,9 @@ const freshness: Goal = goal({
     t('Look at the component that holds the catalog of the tables.', 'Mirá el componente que tiene el catálogo de las tablas.'),
     t(
       'Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late.',
-      'Los logs dicen si un job falló. Data quality monitoring aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa.',
+      'Los logs dicen si un job falló. Monitoreo de calidad de datos aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa.',
     ),
-    t('On Unity Catalog, turn on Data quality monitoring.', 'En Unity Catalog, activá Data quality monitoring.'),
+    t('On Unity Catalog, turn on Data quality monitoring.', 'En Unity Catalog, activá Monitoreo de calidad de datos.'),
   ),
 });
 
@@ -393,7 +393,7 @@ const logsBudget = withinBudget(
   t('Azure Monitor charges for each gigabyte of logs, and for keeping them longer than a month.', 'Azure Monitor cobra por cada gigabyte de logs, y por guardarlos más de un mes.'),
   t(
     'On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1.',
-    'En Azure Monitor, poné Log ingestion per day en 0,5 y Retention en 31. En Daily pipeline, dejá Running hours per day en 1.',
+    'En Azure Monitor, poné Ingesta de logs por día en 0,5 y Retención en 31. En Pipeline diario, dejá Horas de ejecución por día en 1.',
   ),
 );
 
@@ -432,7 +432,7 @@ const L26: Level = {
       {
         ...t(
           'Data Factory brings the supplier’s prices, and Send orders asks them for parts. Both sign in with that password. We will ask for a new one, and that one will not go in the code. To make room, I left the shops’ tills out of the drawing.',
-          'Data Factory trae los precios del proveedor, y Send orders le pide repuestos. Los dos entran con esa contraseña. Vamos a pedir una nueva, y esa no va a ir en el código. Para hacer lugar, no dibujé las cajas registradoras de los locales.',
+          'Data Factory trae los precios del proveedor, y Enviar pedidos le pide repuestos. Los dos entran con esa contraseña. Vamos a pedir una nueva, y esa no va a ir en el código. Para hacer lugar, no dibujé las cajas registradoras de los locales.',
         ),
         speaker: 'ada',
       },
@@ -447,7 +447,7 @@ const L26: Level = {
   shownSettings: ['secretStore'],
   start: L26_START,
   goals: [
-    secretGoal(t('Look at the settings of Send orders.', 'Mirá la configuración de Send orders.')),
+    secretGoal(t('Look at the settings of Send orders.', 'Mirá la configuración de Enviar pedidos.')),
     stillRuns,
     onePlace,
   ],
@@ -491,7 +491,7 @@ const L27: Level = {
       {
         ...t(
           'I’ll choose the environments in the goals panel. After that, a component such as Daily pipeline stands for one copy in each environment.',
-          'Los entornos los elijo en el panel de objetivos. Después de eso, un componente como Daily pipeline representa una copia en cada entorno.',
+          'Los entornos los elijo en el panel de objetivos. Después de eso, un componente como Pipeline diario representa una copia en cada entorno.',
         ),
         speaker: 'ada',
       },
@@ -513,8 +513,8 @@ const L27: Level = {
     ownWorkspaces,
     withinBudget(
       { en: '300', es: '300' },
-      t('Each environment adds a smaller copy of the components that cost money. The one that costs the most is Daily pipeline, and its work fits in one hour a day.', 'Cada entorno suma una copia más chica de los componentes que cuestan plata. El que más cuesta es Daily pipeline, y su trabajo entra en una hora por día.'),
-      t('On Daily pipeline, set Running hours per day to 1. On Send orders, set it to 0.25.', 'En Daily pipeline, poné Running hours per day en 1. En Send orders, ponelo en 0,25.'),
+      t('Each environment adds a smaller copy of the components that cost money. The one that costs the most is Daily pipeline, and its work fits in one hour a day.', 'Cada entorno suma una copia más chica de los componentes que cuestan plata. El que más cuesta es Pipeline diario, y su trabajo entra en una hora por día.'),
+      t('On Daily pipeline, set Running hours per day to 1. On Send orders, set it to 0.25.', 'En Pipeline diario, poné Horas de ejecución por día en 1. En Enviar pedidos, ponelo en 0,25.'),
     ),
   ],
   simplicity: SIMPLICITY,
@@ -556,12 +556,12 @@ const L28: Level = {
       t('Look at where Tomi’s Terraform runs, and at its settings.', 'Mirá dónde corre el Terraform de Tomi, y su configuración.'),
       t(
         'Connect Test and deploy → Terraform. On Terraform, turn on Remote state in Azure Storage (locked).',
-        'Conectá Test and deploy → Terraform. En Terraform, activá Remote state in Azure Storage (locked).',
+        'Conectá Probar y desplegar → Terraform. En Terraform, activá Estado remoto en Azure Storage (con bloqueo).',
       ),
     ),
     allInTerraform(AZURE_SERVICES, { en: 'the workspace, the storage, Data Factory and Key Vault', es: 'el workspace, el almacenamiento, Data Factory y Key Vault' }, t(
       'Connect Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory and Terraform → Key Vault.',
-      'Conectá Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory y Terraform → Key Vault.',
+      'Conectá Terraform → Databricks Workspace, Terraform → Archivos del negocio, Terraform → Data Factory y Terraform → Key Vault.',
     )),
     stillRunsSafely,
     planRead,
@@ -657,19 +657,19 @@ const L30: Level = {
   choosesEnvironments: true,
   budgetUSD: 400,
   goals: [
-    secretGoal(t('Remember level 26. Look at where Send orders keeps the password.', 'Acordate del nivel 26. Mirá dónde guarda la contraseña Send orders.')),
+    secretGoal(t('Remember level 26. Look at where Send orders keeps the password.', 'Acordate del nivel 26. Mirá dónde guarda la contraseña Enviar pedidos.')),
     environmentsGoal(1),
     promoted,
     terraformInCi(
       t('Remember level 28: DevOps Pipelines runs Terraform, with the code from the repository.', 'Acordate del nivel 28: DevOps Pipelines corre Terraform, con el código del repositorio.'),
       t(
         'Add Terraform and connect Test and deploy → Terraform. On Terraform, keep Remote state in Azure Storage (locked) turned on.',
-        'Agregá Terraform y conectá Test and deploy → Terraform. En Terraform, dejá activado Remote state in Azure Storage (locked).',
+        'Agregá Terraform y conectá Probar y desplegar → Terraform. En Terraform, dejá activado Estado remoto en Azure Storage (con bloqueo).',
       ),
     ),
     allInTerraform([...AZURE_SERVICES, 'azure-monitor'], { en: 'the workspace, the storage, Data Factory, Key Vault and Azure Monitor', es: 'el workspace, el almacenamiento, Data Factory, Key Vault y Azure Monitor' }, t(
       'Connect Terraform → Databricks Workspace, Terraform → Shop files and Terraform → Data Factory. Once you add them, connect Terraform → Key Vault and Terraform → Azure Monitor too.',
-      'Conectá Terraform → Databricks Workspace, Terraform → Shop files y Terraform → Data Factory. Cuando los agregues, conectá también Terraform → Key Vault y Terraform → Azure Monitor.',
+      'Conectá Terraform → Databricks Workspace, Terraform → Archivos del negocio y Terraform → Data Factory. Cuando los agregues, conectá también Terraform → Key Vault y Terraform → Azure Monitor.',
     )),
     watched(1),
     stillRuns,

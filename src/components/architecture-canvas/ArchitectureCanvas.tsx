@@ -15,6 +15,7 @@ import { ChevronDown, ChevronUp, CircleHelp, LayoutGrid, Search, SquareDashed, T
 import { ANNOTATION_HEX, TextNode, ZoneNode, type TextFlowNode, type ZoneFlowNode } from './annotations';
 import { GRID, alignLayout } from '../../utils/align';
 import { useSessionFlag } from '../../utils/use-session-flag';
+import { tr, tx } from '../../i18n/site';
 
 export const DRAG_MIME = 'application/x-architecture-component';
 export const NODE_W = 196;
@@ -29,7 +30,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
   if (!def) {
     // A type this version does not know (imported from a newer or older file): kept, not dropped.
     return (
-      <div data-testid="canvas-node-unsupported" title={`Not supported by this version: ${data.type}. Its settings are kept.`}
+      <div data-testid="canvas-node-unsupported" title={tx`Not supported by this version: ${data.type}. Its settings are kept.`}
         className={`relative flex items-center gap-2.5 rounded-lg border border-dashed bg-raised px-3 py-2 ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line-strong'}`}
         style={{ width: NODE_W, height: NODE_H }}>
         {SIDES.map((side) => (
@@ -41,7 +42,7 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
         <CircleHelp size={18} className="shrink-0 text-muted" aria-hidden />
         <div className="min-w-0">
           <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
-          <div className="truncate font-sans tabular-nums text-[10px] text-muted">unsupported · {data.type}</div>
+          <div className="truncate font-sans tabular-nums text-[10px] text-muted">{tr('unsupported · ')}{data.type}</div>
         </div>
       </div>
     );
@@ -62,13 +63,13 @@ const ArchNode = memo(function ArchNode({ data, selected }: NodeProps<ArchFlowNo
       <ComponentIcon def={def} size={18} />
       <div className="min-w-0">
         <div className="truncate text-[13px] font-medium leading-tight text-fg">{data.label}</div>
-        <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{def.category}{data.layer && <b className="font-semibold text-fg"> · {data.layer}</b>}</div>
+        <div className="flex items-center gap-1 truncate font-sans tabular-nums text-[10px] text-muted"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(def.category) }} aria-hidden />{tr(def.category, 'category')}{data.layer && <b className="font-semibold text-fg"> · {data.layer}</b>}</div>
       </div>
       {data.endpoint && (
         // Text as well as colour: which end of the selected connection this is.
         <span data-testid="endpoint-badge" className="absolute -top-2.5 left-2 rounded bg-primary px-1 font-sans text-[9.5px] font-semibold uppercase tracking-[0.06em] text-on-primary">{data.endpoint}</span>
       )}
-      {sev && <span title={`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
+      {sev && <span title={tx`${data.issues} issue(s)`} className={`absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full ring-2 ring-ink ${sev.dot}`} />}
     </div>
   );
 });
@@ -96,7 +97,7 @@ function facingSides(s: { x: number; y: number }, t: { x: number; y: number }): 
 }
 
 const edgeLegend = (p: Palette): [string, string, boolean][] => [
-  ['Data flow', p.edge.data, false], ['Orchestration', p.edge.control, true], ['Deploy / source', p.edge.deploy, true], ['Security, network, governance, telemetry', p.edge.other, true], ['Invalid', p.edge.invalid, false],
+  [tr('Data flow'), p.edge.data, false], [tr('Orchestration'), p.edge.control, true], [tr('Deploy / source'), p.edge.deploy, true], [tr('Security, network, governance, telemetry'), p.edge.other, true], [tr('Invalid'), p.edge.invalid, false],
 ];
 
 /** Edge-colour key in the top-left corner; collapses to a small "Legend" button. */
@@ -105,16 +106,15 @@ function EdgeLegend({ palette }: { palette: Palette }) {
   if (collapsed) {
     return (
       <div className="pointer-events-auto hidden md:block">
-        <button type="button" onClick={() => setCollapsed(false)} aria-expanded={false} aria-controls="edge-legend" title="Show the edge legend"
-          className="animate-fade-in flex items-center gap-1 rounded-control border border-line bg-panel px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted hover:border-line-strong hover:text-fg">
-          Legend <ChevronDown size={12} aria-hidden />
+        <button type="button" onClick={() => setCollapsed(false)} aria-expanded={false} aria-controls="edge-legend" title={tr('Show the edge legend')}
+          className="animate-fade-in flex items-center gap-1 rounded-control border border-line bg-panel px-2 py-1 font-sans tabular-nums text-[10.5px] text-muted hover:border-line-strong hover:text-fg">{tr('Legend ')}<ChevronDown size={12} aria-hidden />
         </button>
       </div>
     );
   }
   return (
-    <div id="edge-legend" className="animate-fade-in pointer-events-auto relative hidden rounded-control border border-line bg-panel px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted md:block" aria-label="Edge legend">
-      <button type="button" onClick={() => setCollapsed(true)} aria-expanded aria-controls="edge-legend" aria-label="Hide legend" title="Hide legend"
+    <div id="edge-legend" className="animate-fade-in pointer-events-auto relative hidden rounded-control border border-line bg-panel px-2.5 py-2 pr-7 font-sans tabular-nums text-[10px] text-muted md:block" aria-label={tr('Edge legend')}>
+      <button type="button" onClick={() => setCollapsed(true)} aria-expanded aria-controls="edge-legend" aria-label={tr('Hide legend')} title={tr('Hide legend')}
         className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded text-muted hover:bg-raised hover:text-fg">
         <ChevronUp size={12} aria-hidden />
       </button>
@@ -124,10 +124,21 @@ function EdgeLegend({ palette }: { palette: Palette }) {
           {label}
         </div>
       ))}
-      <div className="mt-1 text-[9.5px]">Select a node to trace its links</div>
+      <div className="mt-1 text-[9.5px]">{tr('Select a node to trace its links')}</div>
     </div>
   );
 }
+
+/** React Flow's own texts, for screen readers and the zoom buttons. */
+const FLOW_TEXT = {
+  'node.a11yDescription.default': tr('Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.'),
+  'node.a11yDescription.ariaLiveMessage': ({ direction, x, y }: { direction: string; x: number; y: number }) => tx`Moved selected node ${tr(direction)}. New position, x: ${x}, y: ${y}`, // i18n: up | down | left | right
+  'edge.a11yDescription.default': tr('Press enter or space to select an edge. You can then press delete to remove it or escape to cancel.'),
+  'controls.ariaLabel': tr('Control Panel'),
+  'controls.zoomIn.ariaLabel': tr('Zoom In'),
+  'controls.zoomOut.ariaLabel': tr('Zoom Out'),
+  'controls.fitView.ariaLabel': tr('Fit View'),
+};
 
 function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeClick, onCancelConnect, allowedTypes }: {
   evaluation: Evaluation;
@@ -206,7 +217,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     selected: a.id === selectedAnnotationId,
     zIndex: a.kind === 'zone' ? -10 : 5,
     data: { annotation: a },
-    ariaLabel: a.kind === 'zone' ? `Zone ${a.text}` : `Label ${a.text}`,
+    ariaLabel: a.kind === 'zone' ? tx`Zone ${a.text}` : tx`Label ${a.text}`,
   }));
 
   const addAnnotation = useCallback((kind: 'zone' | 'text') => {
@@ -244,7 +255,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     measured: measured.current.get(n.id),
     // `layer` is a story-only setting, so Free Mode nodes never carry one.
     data: { label: nodeLabel(n), type: n.type, layer: typeof n.props.layer === 'string' && n.props.layer !== 'all' ? n.props.layer : undefined, severity: severityByNode.get(n.id)?.severity ?? null, issues: severityByNode.get(n.id)?.issues ?? 0, endpoint: n.id === selectedEdge?.source ? 'from' : n.id === selectedEdge?.target ? 'to' : undefined },
-    ariaLabel: `${nodeLabel(n)} component`,
+    ariaLabel: tx`${nodeLabel(n)} component`,
   }))];
 
   const positions = new Map(arch.nodes.map((n) => [n.id, n.position]));
@@ -266,6 +277,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
       type: 'smoothstep',
       pathOptions: { borderRadius: 12, offset: 16 },
       label: related ? e.label : undefined,
+      ariaLabel: tx`Connection from ${e.source.label} to ${e.target.label}`,
       selected,
       zIndex: related ? -1 : primary ? -2 : -3,
       className: e.kind === 'data' ? undefined : 'flow-dash',
@@ -347,7 +359,8 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
         fitViewOptions={{ padding: '48px', maxZoom: 1.1 }}
         minZoom={0.2}
         proOptions={{ hideAttribution: true }}
-        aria-label="Architecture canvas"
+        aria-label={tr('Architecture canvas')}
+        ariaLabelConfig={FLOW_TEXT}
       >
         <DotGrid />
         <Controls showInteractive={false} position="bottom-left" />
@@ -365,19 +378,16 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
             <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
               {status}
               <div className="pointer-events-auto flex gap-1.5" data-tour="canvas-tools">
-                <button onClick={() => addAnnotation('zone')} title="Add a coloured zone to group components (drag it to move everything inside)"
+                <button onClick={() => addAnnotation('zone')} title={tr('Add a coloured zone to group components (drag it to move everything inside)')}
                   className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-                  <SquareDashed size={14} /> Zone
-                </button>
-                <button onClick={() => addAnnotation('text')} title="Add a text label"
+                  <SquareDashed size={14} />{tr(' Zone')}</button>
+                <button onClick={() => addAnnotation('text')} title={tr('Add a text label')}
                   className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-                  <Type size={14} /> Text
-                </button>
+                  <Type size={14} />{tr(' Text')}</button>
                 {arch.nodes.length > 1 && (
-                  <button onClick={alignAll} title="Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)"
+                  <button onClick={alignAll} title={tr('Snap boxes into rows and columns and remove overlaps (undo with Ctrl+Z)')}
                     className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-                    <LayoutGrid size={14} /> Align
-                  </button>
+                    <LayoutGrid size={14} />{tr(' Align')}</button>
                 )}
               </div>
             </div>
@@ -387,8 +397,8 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
         {connectFrom && (
           <Panel position="bottom-center" className="!mb-3">
             <div className="pointer-events-auto flex items-center gap-2 rounded-control border border-primary bg-panel px-3 py-1.5 text-[12.5px] text-soft shadow-float" role="status" data-testid="connect-banner">
-              <span>Connecting from <b className="text-fg">{nodeLabel(arch.nodes.find((n) => n.id === connectFrom) ?? { id: connectFrom, type: '', props: {}, position: { x: 0, y: 0 } })}</b>. Select the destination component.</span>
-              <button type="button" onClick={onCancelConnect} className="rounded px-1.5 py-0.5 text-[12px] text-primary hover:bg-raised">Cancel</button>
+              <span>{tr('Connecting from ')}<b className="text-fg">{nodeLabel(arch.nodes.find((n) => n.id === connectFrom) ?? { id: connectFrom, type: '', props: {}, position: { x: 0, y: 0 } })}</b>{tr('. Select the destination component.')}</span>
+              <button type="button" onClick={onCancelConnect} className="rounded px-1.5 py-0.5 text-[12px] text-primary hover:bg-raised">{tr('Cancel')}</button>
             </div>
           </Panel>
         )}
@@ -397,8 +407,8 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center">
           {start ?? (
             <div className="max-w-sm text-sm text-muted">
-              <p className="font-semibold tracking-tight text-xl text-soft">No components yet</p>
-              <p className="mt-2">Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.</p>
+              <p className="font-semibold tracking-tight text-xl text-soft">{tr('No components yet')}</p>
+              <p className="mt-2">{tr('Drag components from the library onto the canvas, or tap them on mobile. To connect two components, drag from a handle on one to the other. Data flows left to right.')}</p>
             </div>
           )}
         </div>
@@ -423,16 +433,15 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
   };
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} title="Find a component on the canvas"
+      <button onClick={() => setOpen(!open)} aria-expanded={open} title={tr('Find a component on the canvas')}
         className="flex items-center gap-1.5 rounded-control border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-soft shadow-card hover:border-line-strong hover:text-fg">
-        <Search size={14} /> Find
-      </button>
+        <Search size={14} />{tr(' Find')}</button>
       {open && (
         <div className="absolute bottom-full left-0 z-50 mb-1 w-64 rounded-control border border-line bg-raised p-1.5 shadow-float">
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Component name or type" aria-label="Find a component"
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Component name or type')} aria-label={tr('Find a component')}
             onKeyDown={(e) => { if (e.key === 'Enter' && matches[0]) go(matches[0]); if (e.key === 'Escape') setOpen(false); }}
             className="w-full rounded border border-line bg-ink px-2 py-1 text-[12.5px]" />
-          <ul className="mt-1 max-h-64 overflow-y-auto" role="listbox" aria-label="Matching components">
+          <ul className="mt-1 max-h-64 overflow-y-auto" role="listbox" aria-label={tr('Matching components')}>
             {matches.map((n) => (
               <li key={n.id}>
                 <button role="option" aria-selected={false} onClick={() => go(n)} className="block w-full truncate rounded px-2 py-1 text-left text-[12.5px] hover:bg-line">
@@ -440,7 +449,7 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
                 </button>
               </li>
             ))}
-            {!matches.length && <li className="px-2 py-1 text-[12px] text-muted">No match</li>}
+            {!matches.length && <li className="px-2 py-1 text-[12px] text-muted">{tr('No match')}</li>}
           </ul>
         </div>
       )}

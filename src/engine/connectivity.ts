@@ -11,6 +11,7 @@
  */
 import type { ArchitectureEdge } from '../types';
 import type { GraphNode } from './dependency-engine';
+import { tr, tx } from '../i18n/site';
 
 export interface FederationAssessment {
   node: GraphNode;
@@ -22,7 +23,7 @@ export interface FederationAssessment {
   workspace: GraphNode | null;
 }
 
-const ON_PREM_LINK_LABEL: Record<string, string> = { expressroute: 'ExpressRoute', vpn: 'site-to-site VPN' };
+const ON_PREM_LINK_LABEL: Record<string, string> = { expressroute: tr('ExpressRoute'), vpn: 'site-to-site VPN' };
 
 /** Which compute plane runs this node's queries. */
 export function computePlane(n: GraphNode): 'classic' | 'serverless' {
@@ -37,8 +38,8 @@ export function onPremLinkLabel(workspace: GraphNode): string | null {
 
 function workspaceReasons(ws: GraphNode): string[] {
   const reasons: string[] = [];
-  if (ws.props.vnetInjection !== true) reasons.push(`${ws.label} has no VNet injection, so classic compute has no route to the datacentre.`);
-  if (!onPremLinkLabel(ws)) reasons.push(`${ws.label} has no private connection to the datacentre (on-premises connectivity: none). Set it to ExpressRoute or site-to-site VPN.`);
+  if (ws.props.vnetInjection !== true) reasons.push(tx`${ws.label} has no VNet injection, so classic compute has no route to the datacentre.`);
+  if (!onPremLinkLabel(ws)) reasons.push(tx`${ws.label} has no private connection to the datacentre (on-premises connectivity: none). Set it to ExpressRoute or site-to-site VPN.`);
   return reasons;
 }
 
@@ -56,9 +57,9 @@ export function assessPrivateReach(node: GraphNode, nodes: readonly GraphNode[],
 
   const reasons: string[] = [];
   if (computePlane(node) === 'serverless') {
-    reasons.push(`${node.label} runs on serverless compute, which cannot reach on-premises networks by default. Use a Pro or Classic SQL warehouse or classic compute.`);
+    reasons.push(tx`${node.label} runs on serverless compute, which cannot reach on-premises networks by default. Use a Pro or Classic SQL warehouse or classic compute.`);
   }
-  if (!best) reasons.push('There is no Azure Databricks workspace in the design.');
+  if (!best) reasons.push(tr('There is no Azure Databricks workspace in the design.'));
   else reasons.push(...best.reasons);
   return { reachable: reasons.length === 0, reasons, workspace: best?.w ?? null };
 }

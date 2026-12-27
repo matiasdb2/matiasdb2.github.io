@@ -25,6 +25,7 @@ The last level of each chapter combines the chapter's ideas. Finishing level 35 
 | `src/store/story-store.ts`, `src/utils/story-save.ts` | The saved game, its export and its import |
 | `src/components/story/`, `src/pages/StoryPage.tsx` | The level map and the level screen |
 | `src/i18n/` | Interface text in both languages |
+| `src/data/story/labels.ts` | Spanish names of the boxes on the level diagrams |
 | `src/sound.ts` | The sounds, generated in the browser |
 | `LEVELS.md` | Every level in a readable form, with its known simplifications |
 
@@ -50,7 +51,7 @@ A level opens when the one before it is passed, with any grade. Ranks and unlock
 
 A level is data, so the engine and the interface do not change.
 
-1. **Write the level** in its chapter file. Give every text in both languages with `t('…', '…')`. Goals, feedback and hints are plain and literal. Dialogue can sound like the character.
+1. **Write the level** in its chapter file. Give every text in both languages with `t('…', '…')`. The Spanish names settings and boxes as the Spanish screen does; add new box names to `labels.ts`. Goals, feedback and hints are plain and literal. Dialogue can sound like the character.
 2. **Write the goals.** Each one has a check (`StoryCheck`), feedback for when it is not met, and three hints: where to look, what kind of thing to look for, and the exact action.
    - The feedback has to be true in every state where the goal fails, including when a component is missing.
    - The third hint has to be enough to meet the goal, using the exact names on the screen.

@@ -39,6 +39,10 @@
   var elBoard = document.getElementById('snake-board');
   var elTabs = document.getElementById('snake-tabs');
 
+  // The site passes its text in the visitor's language; the English below is the default.
+  var text = window.SNAKE_TEXT || {};
+  function say(s) { return text[s] || s; }
+
   var cfg = window.SNAKE_CONFIG || {};
   var hasGlobal = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   var boardMode = 'local';
@@ -122,7 +126,7 @@
     if (!rows.length) {
       var li = document.createElement('li');
       li.className = 'empty mono';
-      li.textContent = boardMode === 'global' ? 'No scores yet. Be first.' : 'No games on this device yet.';
+      li.textContent = boardMode === 'global' ? say('No scores yet. Be first.') : say('No games on this device yet.');
       elBoard.appendChild(li);
       return;
     }
@@ -288,7 +292,7 @@
     if (state === 'over') reset();
     if (!elName.value.trim()) {
       // not required, but nudge once
-      elName.placeholder = 'your name (for the board)';
+      elName.placeholder = say('your name (for the board)');
     }
     state = 'running';
     acc = 0;
@@ -356,11 +360,11 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       var title, sub;
-      if (state === 'ready') { title = 'Ready.'; sub = 'enter / tap to start'; }
-      else if (state === 'paused') { title = 'Paused.'; sub = 'space to resume'; }
+      if (state === 'ready') { title = say('Ready.'); sub = say('enter / tap to start'); }
+      else if (state === 'paused') { title = say('Paused.'); sub = say('space to resume'); }
       else {
-        title = (lastResult && lastResult.record ? 'New best: ' : 'Game over: ') + score;
-        sub = 'enter / tap to play again';
+        title = (lastResult && lastResult.record ? say('New best: ') : say('Game over: ')) + score;
+        sub = say('enter / tap to play again');
       }
       ctx.font = '600 34px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText(title, size / 2, size / 2 - 12);

@@ -156,14 +156,14 @@ const stillRunsWith = (kept: StoryCheck[], extra: { en: string; es: string }, ho
   label: t('The totals, the supplier orders and the shop screen still work as before', 'Los totales, los pedidos al proveedor y la pantalla del local siguen funcionando como antes'),
   feedback: t(
     `Everything that worked at the start of the level has to keep working: the supplier’s prices, Daily totals, Customers, Rejected rows, Send orders with its password in Key Vault, and Shop screen through SQL Warehouse. Databricks Workspace and Unity Catalog have to stay on the canvas. Every step needs a job that starts it, and no step may add the same rows twice.${extra.en}`,
-    `Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Daily totals, Customers, Rejected rows, Send orders con su contraseña en Key Vault, y Shop screen a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas.${extra.es}`,
+    `Todo lo que funcionaba al principio del nivel tiene que seguir funcionando: los precios del proveedor, Totales diarios, Clientes, Filas rechazadas, Enviar pedidos con su contraseña en Key Vault, y Pantalla del local a través de SQL Warehouse. Databricks Workspace y Unity Catalog tienen que quedar en el lienzo. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas.${extra.es}`,
   ),
   hints: hints(
     t('This level started with the daily work already running.', 'Este nivel empezó con el trabajo diario funcionando.'),
     t('Compare the connections and the settings with the ones the level started with. Restart level brings them back.', 'Compará las conexiones y las opciones con las del principio del nivel. Reiniciar nivel las recupera.'),
     t(
       `Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Connect Daily pipeline → Customers and Rejected rows, Daily totals and Customers → SQL Warehouse → Shop screen, Daily job to Daily pipeline and Send orders, and Key Vault to Send orders. On Daily pipeline, keep “When a row breaks a rule” on Quarantine. Keep Databricks Workspace, and Unity Catalog connected to the three tables.${how.en}`,
-      `Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders. Conectá Daily pipeline → Customers y Rejected rows, Daily totals y Customers → SQL Warehouse → Shop screen, Daily job con Daily pipeline y con Send orders, y Key Vault con Send orders. En Daily pipeline, dejá “When a row breaks a rule” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas.${how.es}`,
+      `Conectá API del proveedor → Data Factory → Archivos del negocio → Pipeline diario → Totales diarios → Enviar pedidos. Conectá Pipeline diario → Clientes y Filas rechazadas, Totales diarios y Clientes → SQL Warehouse → Pantalla del local, Job diario con Pipeline diario y con Enviar pedidos, y Key Vault con Enviar pedidos. En Pipeline diario, dejá “Cuando una fila no cumple una regla” en Quarantine. Dejá Databricks Workspace, y Unity Catalog conectado con las tres tablas.${how.es}`,
     ),
   ),
 });
@@ -172,20 +172,20 @@ const stillRuns = stillRunsWith([], NOTHING, NOTHING);
 const COSTS_KEPT = { en: ' Everything that runs code or queries has to keep its tag (level 31).', es: ' Todo lo que corre código o consultas tiene que conservar su etiqueta (nivel 31).' };
 const CUSTOMERS_KEPT = {
   en: ' Customer data has to stay protected (level 32): masks in Unity Catalog, which has to be connected to every table, each viewer’s own permissions on Shop screen, and no direct access to the files.',
-  es: ' Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Shop screen, y nada de acceso directo a los archivos.',
+  es: ' Los datos de los clientes tienen que seguir protegidos (nivel 32): máscaras en Unity Catalog, que tiene que estar conectado con todas las tablas, los permisos de cada persona en Pantalla del local, y nada de acceso directo a los archivos.',
 };
 const RECOVERY_KEPT = {
   en: ' Soft delete, the table history and the second region have to stay as they were (level 33).',
   es: ' Soft delete, el historial de las tablas y la segunda región tienen que quedar como estaban (nivel 33).',
 };
-const COSTS_HOW = { en: ' Keep “Cost attributed with” as in level 31.', es: ' Dejá “Cost attributed with” como en el nivel 31.' };
+const COSTS_HOW = { en: ' Keep “Cost attributed with” as in level 31.', es: ' Dejá “Costo atribuido con” como en el nivel 31.' };
 const CUSTOMERS_HOW = {
   en: ' Keep Column masks turned on, “Viewers query data with” on Each viewer’s own permissions, and Direct data access to the storage account on Only the Unity Catalog access connector.',
-  es: ' Dejá Column masks activado, “Viewers query data with” en Each viewer’s own permissions, y Direct data access to the storage account en Only the Unity Catalog access connector.',
+  es: ' Dejá Máscaras de columnas activado, “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona, y Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog.',
 };
 const RECOVERY_HOW = {
   en: ' Keep Soft delete for blobs and containers turned on, Time-travel window at 7 or more on Daily totals and Rejected rows, Redundancy on GRS, and Disaster recovery on “Passive secondary region (customer-managed)”.',
-  es: ' Dejá Soft delete for blobs and containers activado, Time-travel window en 7 o más en Daily totals y Rejected rows, Redundancy en GRS, y Disaster recovery en “Passive secondary region (customer-managed)”.',
+  es: ' Dejá Soft delete para blobs y contenedores activado, Ventana de time travel en 7 o más en Totales diarios y Filas rechazadas, Redundancia en GRS, y Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”.',
 };
 const joined = (...parts: { en: string; es: string }[]) => ({ en: parts.map((p) => p.en).join(''), es: parts.map((p) => p.es).join('') });
 const CUSTOMERS_SAFE = [MASKED, VIEWER_DECIDES, NO_SIDE_DOOR];
@@ -202,7 +202,7 @@ const attributed = (h1: Goal['hints'][0], h3: Goal['hints'][2]): Goal => goal({
   label: t('The bill says who each compute cost belongs to', 'La factura dice de quién es cada gasto de cómputo'),
   feedback: t(
     'Everything that runs code or queries has to carry a tag, a label with the name of its team. Daily pipeline and Send orders are serverless: they get their tags from a serverless usage policy, a rule that adds them. SQL Warehouse, and any compute that is not serverless, takes custom tags.',
-    'Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Daily pipeline y Send orders son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags.',
+    'Todo lo que corre código o consultas tiene que llevar una etiqueta con el nombre de su equipo. Pipeline diario y Enviar pedidos son serverless: reciben sus etiquetas de una serverless usage policy, una regla que se las agrega. SQL Warehouse, y cualquier cómputo que no sea serverless, usa custom tags.',
   ),
   hints: hints(
     h1,
@@ -230,7 +230,7 @@ const sideDoor: Goal = goal({
     t('Unity Catalog’s rules work for whoever asks Databricks. They do not work for whoever opens the storage directly.', 'Las reglas de Unity Catalog valen para quien le pide los datos a Databricks. No valen para quien abre el almacenamiento directamente.'),
     t(
       'On Shop files, set Direct data access to the storage account to Only the Unity Catalog access connector.',
-      'En Shop files, poné Direct data access to the storage account en Only the Unity Catalog access connector.',
+      'En Archivos del negocio, poné Acceso directo a los datos de la cuenta de almacenamiento en Solo el access connector de Unity Catalog.',
     ),
   ),
 });
@@ -265,17 +265,17 @@ const canUndo: Goal = goal({
   label: t('What someone deletes by mistake can be brought back', 'Lo que alguien borra por error se puede recuperar'),
   feedback: t(
     'Shop files has to keep deleted files for a while. Daily totals and Rejected rows have to keep at least seven days of history. Customers does not need it, because Daily pipeline can build it again from Shop files.',
-    'Shop files tiene que guardar los archivos borrados durante un tiempo. Daily totals y Rejected rows tienen que guardar al menos siete días de historial. Customers no lo necesita, porque Daily pipeline la puede armar de nuevo desde Shop files.',
+    'Archivos del negocio tiene que guardar los archivos borrados durante un tiempo. Totales diarios y Filas rechazadas tienen que guardar al menos siete días de historial. Clientes no lo necesita, porque Pipeline diario la puede armar de nuevo desde Archivos del negocio.',
   ),
   hints: hints(
     t('There are two things to bring back: the files and the tables. Each one has its own setting.', 'Hay dos cosas para recuperar: los archivos y las tablas. Cada una tiene su propia opción.'),
     t(
       'Soft delete keeps deleted files for some days. Time travel takes a table back to how it was on another day, but it does not work on tables with column masks, such as Customers. If someone deletes a whole table, Unity Catalog can bring it back for seven days.',
-      'Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Customers. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días.',
+      'Soft delete guarda los archivos borrados durante unos días. Time travel hace que una tabla vuelva a estar como estaba otro día, pero no funciona en tablas con column masks, como Clientes. Si alguien borra una tabla entera, Unity Catalog la puede recuperar durante siete días.',
     ),
     t(
       'On Shop files, turn on Soft delete for blobs and containers. On Daily totals, set Time-travel window to 7, and keep it at 7 or more on Rejected rows.',
-      'En Shop files, activá Soft delete for blobs and containers. En Daily totals, poné Time-travel window en 7, y dejalo en 7 o más en Rejected rows.',
+      'En Archivos del negocio, activá Soft delete para blobs y contenedores. En Totales diarios, poné Ventana de time travel en 7, y dejalo en 7 o más en Filas rechazadas.',
     ),
   ),
 });
@@ -289,17 +289,17 @@ const secondRegion = (weight: number): Goal => goal({
   label: t('The platform can start again in another region', 'La plataforma puede volver a arrancar en otra región'),
   feedback: t(
     'Shop files has to copy its files to another region. Databricks Workspace needs a second workspace there, with a copy of the tables or a way to build them again. A region is a group of data centers in one part of the world.',
-    'Shop files tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo.',
+    'Archivos del negocio tiene que copiar sus archivos a otra región. Databricks Workspace necesita un segundo workspace ahí, con una copia de las tablas o una forma de armarlas de nuevo. Una región es un grupo de centros de datos en una parte del mundo.',
   ),
   hints: hints(
-    t('Look at the settings of Shop files and of Databricks Workspace.', 'Mirá la configuración de Shop files y de Databricks Workspace.'),
+    t('Look at the settings of Shop files and of Databricks Workspace.', 'Mirá la configuración de Archivos del negocio y de Databricks Workspace.'),
     t(
       'Copies in the same region do not help when the whole region stops. GRS copies the files to another region. A job copies the tables too, but tables with masks, such as Customers, are built again from the files after the move. Mistakes are copied too, so soft delete is still needed.',
-      'Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Customers, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta.',
+      'Las copias en la misma región no sirven cuando se cae la región entera. GRS copia los archivos a otra región. Un job copia también las tablas, pero las que tienen máscaras, como Clientes, se arman de nuevo desde los archivos después del cambio de región. Los errores también se copian, así que soft delete sigue haciendo falta.',
     ),
     t(
       'On Shop files, set Redundancy to “GRS — replicated to paired region”. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”.',
-      'En Shop files, poné Redundancy en “GRS — replicated to paired region”. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”.',
+      'En Archivos del negocio, poné Redundancia en “GRS — replicado en la región emparejada”. En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”.',
     ),
   ),
 });
@@ -313,10 +313,10 @@ const closed = (h3: Goal['hints'][2]): Goal => goal({
   label: t('The storage does not answer from the internet', 'El almacenamiento no responde desde internet'),
   feedback: t(
     'Shop files has to have its public network access disabled and a Private Link connected to it. That Private Link has to be approved and have private DNS, which finds the private address. It also needs two private endpoints, one for each storage sub-resource (dfs and blob).',
-    'Shop files tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob).',
+    'Archivos del negocio tiene que tener deshabilitado el acceso desde la red pública y un Private Link conectado. Ese Private Link tiene que estar aprobado y tener DNS privado, que encuentra la dirección privada. También necesita dos private endpoints, uno para cada subrecurso del almacenamiento (dfs y blob).',
   ),
   hints: hints(
-    t('Look at how Shop files can be reached. Then look in Network for something that gives it a private address.', 'Mirá cómo se puede llegar a Shop files. Después buscá en Network algo que le dé una dirección privada.'),
+    t('Look at how Shop files can be reached. Then look in Network for something that gives it a private address.', 'Mirá cómo se puede llegar a Archivos del negocio. Después buscá en Network algo que le dé una dirección privada.'),
     t(
       'A private endpoint gives a service an address inside your own network. Then its public address can be turned off.',
       'Un private endpoint le da a un servicio una dirección adentro de tu propia red. Después se puede apagar su dirección pública.',
@@ -334,7 +334,7 @@ const serverlessInside = (h3: Goal['hints'][2]): Goal => goal({
   label: t('Serverless compute can still reach the storage', 'El cómputo serverless puede seguir llegando al almacenamiento'),
   feedback: t(
     'Daily pipeline, Send orders and SQL Warehouse run on serverless compute, outside your network. Serverless NCC has to be connected to Databricks Workspace, with two private endpoints to the storage.',
-    'Daily pipeline, Send orders y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento.',
+    'Pipeline diario, Enviar pedidos y SQL Warehouse corren en cómputo serverless, fuera de tu red. Serverless NCC tiene que estar conectado con Databricks Workspace, con dos private endpoints hacia el almacenamiento.',
   ),
   hints: hints(
     t('Think about which of our own components are left outside once the public address is off.', 'Pensá cuáles de nuestros propios componentes quedan afuera cuando se apaga la dirección pública.'),
@@ -349,14 +349,14 @@ const serverlessInside = (h3: Goal['hints'][2]): Goal => goal({
 const rowsByShop = {
   id: 'rows-by-shop',
   check: { kind: 'setting', types: ['unity-catalog'], condition: { any: [{ prop: 'rowFilters', eq: true }, { prop: 'abacPolicies', eq: true }] } } as StoryCheck,
-  label: t('Each shop sees only its own customers (Row filters).', 'Cada local ve solo sus propios clientes (Row filters).'),
+  label: t('Each shop sees only its own customers (Row filters).', 'Cada local ve solo sus propios clientes (Filtros de filas).'),
 };
 
-const rehearsedBonus = { id: 'rehearsed', check: REHEARSED, label: t('Practise the move to the other region before you need it (Failover tested).', 'Practicá el paso a la otra región antes de necesitarlo (Failover tested).') };
+const rehearsedBonus = { id: 'rehearsed', check: REHEARSED, label: t('Practise the move to the other region before you need it (Failover tested).', 'Practicá el paso a la otra región antes de necesitarlo (Failover probado).') };
 const addressesBonus = {
   id: 'known-addresses',
   check: KNOWN_ADDRESSES,
-  label: t('Let serverless code connect only to approved addresses (Serverless network policy).', 'Dejá que el código serverless se conecte solo a direcciones aprobadas (Serverless network policy).'),
+  label: t('Let serverless code connect only to approved addresses (Serverless network policy).', 'Dejá que el código serverless se conecte solo a direcciones aprobadas (Política de red serverless).'),
 };
 
 /** Levels 34 and 35: the budget, plus two costs that the estimate does not show. */
@@ -379,11 +379,11 @@ const nccSetup = t(
 );
 const doorSetup = t(
   'Add Private Link and connect Private Link → Shop files. Set Private endpoints to 2. Keep Connection status on Approved, Private DNS zones configured turned on, and Storage sub-resources on dfs and blob. On Shop files, set Public network access to Disabled.',
-  'Agregá Private Link y conectá Private Link → Shop files. Poné Private endpoints en 2. Dejá Connection status en Approved, Private DNS zones configured activado, y Storage sub-resources en dfs and blob. En Shop files, poné Public network access en Disabled.',
+  'Agregá Private Link y conectá Private Link → Archivos del negocio. Poné Private endpoints en 2. Dejá Estado de la conexión en Aprobada, Zonas de DNS privado configuradas activado, y Sub-recursos de almacenamiento en dfs y blob. En Archivos del negocio, poné Acceso desde la red pública en Deshabilitado.',
 );
 const groupsSetup = t(
   'On Unity Catalog, turn on Grants to groups only. Add Entra ID, connect Entra ID → Databricks Workspace, and keep Automatic group provisioning into Databricks turned on.',
-  'En Unity Catalog, activá Grants to groups only. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Automatic group provisioning into Databricks.',
+  'En Unity Catalog, activá Permisos solo a grupos. Agregá Entra ID, conectá Entra ID → Databricks Workspace, y dejá activado Provisión automática de grupos en Databricks.',
 );
 
 // ── Levels ───────────────────────────────────────────────────────────────────
@@ -437,7 +437,7 @@ const L31: Level = {
       t('Look for every component that runs code or queries, and look at its settings.', 'Buscá todos los componentes que corren código o consultas, y mirá su configuración.'),
       t(
         'Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse. Do the same on Cluster (2), or delete it.',
-        'Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse. Hacé lo mismo en Cluster (2), o borralo.',
+        'Poné “Costo atribuido con” en Serverless usage policy en Pipeline diario y Enviar pedidos, y en Custom tags en SQL Warehouse. Hacé lo mismo en Cluster (2), o borralo.',
       ),
     ),
     stillRuns,
@@ -491,7 +491,7 @@ const L32: Level = {
       hints: hints(
         t('Look at the component that holds the permissions of the tables.', 'Mirá el componente que tiene los permisos de las tablas.'),
         t('A column mask changes what a person sees in a column. The data in the table stays the same.', 'Una column mask cambia lo que una persona ve en una columna. Los datos de la tabla no cambian.'),
-        t('On Unity Catalog, turn on Column masks. Keep its arrows to Daily totals, Customers and Rejected rows.', 'En Unity Catalog, activá Column masks. Dejá sus flechas hacia Daily totals, Customers y Rejected rows.'),
+        t('On Unity Catalog, turn on Column masks. Keep its arrows to Daily totals, Customers and Rejected rows.', 'En Unity Catalog, activá Máscaras de columnas. Dejá sus flechas hacia Totales diarios, Clientes y Filas rechazadas.'),
       ),
     }),
     goal({
@@ -503,12 +503,12 @@ const L32: Level = {
       label: t('The shop screen applies the permissions of the person who looks at it', 'La pantalla del local aplica los permisos de quien la mira'),
       feedback: t(
         'Shop screen has to query the data with each viewer’s own permissions. With the publisher’s permissions, everyone sees what the person who published the screen can see, even the columns that should be hidden from them.',
-        'Shop screen tiene que consultar los datos con los permisos de cada persona que mira. Con los permisos de quien la publicó, todos ven lo mismo que puede ver esa persona, incluso las columnas que deberían estar ocultas para ellos.',
+        'Pantalla del local tiene que consultar los datos con los permisos de cada persona que mira. Con los permisos de quien la publicó, todos ven lo mismo que puede ver esa persona, incluso las columnas que deberían estar ocultas para ellos.',
       ),
       hints: hints(
         t('A mask depends on who asks for the data. Look at who asks when someone opens the screen.', 'Una máscara depende de quién pide los datos. Mirá quién los pide cuando alguien abre la pantalla.'),
         t('A dashboard can ask for the data as the person who published it, or as the person who is looking. On a shared screen, the permissions are those of the account that is signed in.', 'Un dashboard puede pedir los datos como la persona que lo publicó, o como la persona que lo está mirando. En una pantalla compartida, valen los permisos de la cuenta que inició sesión.'),
-        t('On Shop screen, set “Viewers query data with” to Each viewer’s own permissions.', 'En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions.'),
+        t('On Shop screen, set “Viewers query data with” to Each viewer’s own permissions.', 'En Pantalla del local, poné “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona.'),
       ),
     }),
     sideDoor,
@@ -572,7 +572,7 @@ const L33: Level = {
       hints: hints(
         t('Look at Databricks Workspace, after you choose how it recovers.', 'Mirá Databricks Workspace, después de elegir cómo se recupera.'),
         t('Moving the work to the other region is called a failover.', 'Pasar el trabajo a la otra región se llama failover.'),
-        t('On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)” and turn on Failover tested.', 'En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)” y activá Failover tested.'),
+        t('On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)” and turn on Failover tested.', 'En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)” y activá Failover probado.'),
       ),
     }),
     goal({
@@ -589,7 +589,7 @@ const L33: Level = {
       hints: hints(
         t('Read again how long Marta can work by hand.', 'Volvé a leer cuánto tiempo puede trabajar a mano Marta.'),
         t('A passive region is ready but does not run. An active one runs all the time.', 'Una región pasiva está lista pero no funciona. Una activa funciona todo el tiempo.'),
-        t('On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”.', 'En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”.'),
+        t('On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”.', 'En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”.'),
       ),
     }),
   ],
@@ -650,14 +650,14 @@ const L34: Level = {
       hints: hints(
         t('Private endpoints control how the storage is reached. Now think about where the code can send data. Look at the settings of Serverless NCC.', 'Los private endpoints controlan cómo se llega al almacenamiento. Ahora pensá a dónde puede mandar datos el código. Mirá la configuración de Serverless NCC.'),
         t('A network policy is a list of the destinations that serverless compute may use, such as the supplier’s address.', 'Una network policy es una lista de los destinos que puede usar el cómputo serverless, como la dirección del proveedor.'),
-        t('On Serverless NCC, set Serverless network policy to Restricted to approved destinations.', 'En Serverless NCC, poné Serverless network policy en Restricted to approved destinations.'),
+        t('On Serverless NCC, set Serverless network policy to Restricted to approved destinations.', 'En Serverless NCC, poné Política de red serverless en Restringido a destinos aprobados.'),
       ),
     }),
     leanBudget(
       t('Private endpoints are charged by the hour, and the data that goes through them by the gigabyte.', 'Los private endpoints se cobran por hora, y los datos que pasan por ellos, por gigabyte.'),
       t(
         'On Private Link, set Private endpoints to 2 and Data processed per month to 1. On Serverless NCC, set Data processed per month to 1 and keep Private endpoints at 2. Keep Auto stop after at 10 on SQL Warehouse, and Disaster recovery on “Passive secondary region (customer-managed)”.',
-        'En Private Link, poné Private endpoints en 2 y Data processed per month en 1. En Serverless NCC, poné Data processed per month en 1 y dejá Private endpoints en 2. Dejá Auto stop after en 10 en SQL Warehouse, y Disaster recovery en “Passive secondary region (customer-managed)”.',
+        'En Private Link, poné Private endpoints en 2 y Datos procesados por mes en 1. En Serverless NCC, poné Datos procesados por mes en 1 y dejá Private endpoints en 2. Dejá Apagado automático después de en 10 en SQL Warehouse, y Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”.',
       ),
     ),
   ],
@@ -713,7 +713,7 @@ const L35: Level = {
       t('Remember level 31. Three components run code or queries.', 'Acordate del nivel 31. Hay tres componentes que corren código o consultas.'),
       t(
         'Set “Cost attributed with” to Serverless usage policy on Daily pipeline and Send orders, and to Custom tags on SQL Warehouse.',
-        'Poné “Cost attributed with” en Serverless usage policy en Daily pipeline y Send orders, y en Custom tags en SQL Warehouse.',
+        'Poné “Costo atribuido con” en Serverless usage policy en Pipeline diario y Enviar pedidos, y en Custom tags en SQL Warehouse.',
       ),
     ),
     goal({
@@ -725,14 +725,14 @@ const L35: Level = {
       label: t('Each person sees only the customer data they need', 'Cada persona ve solo los datos de clientes que necesita'),
       feedback: t(
         'Unity Catalog has to hide the private columns with column masks, or with ABAC policies, which apply masks by tag, and be connected to every table. Shop screen has to query the data with each viewer’s own permissions.',
-        'Unity Catalog tiene que ocultar las columnas privadas con column masks, o con ABAC policies, que aplican máscaras según una etiqueta, y estar conectado con todas las tablas. Shop screen tiene que consultar los datos con los permisos de cada persona que mira.',
+        'Unity Catalog tiene que ocultar las columnas privadas con column masks, o con ABAC policies, que aplican máscaras según una etiqueta, y estar conectado con todas las tablas. Pantalla del local tiene que consultar los datos con los permisos de cada persona que mira.',
       ),
       hints: hints(
         t('Remember level 32. There are two settings, in two components.', 'Acordate del nivel 32. Son dos opciones, en dos componentes.'),
         t('A mask depends on who asks for the data, so the screen has to ask as the person who is looking.', 'Una máscara depende de quién pide los datos, así que la pantalla los tiene que pedir como la persona que está mirando.'),
         t(
           'On Unity Catalog, turn on Column masks and keep its arrows to the three tables. On Shop screen, set “Viewers query data with” to Each viewer’s own permissions.',
-          'En Unity Catalog, activá Column masks y dejá sus flechas hacia las tres tablas. En Shop screen, poné “Viewers query data with” en Each viewer’s own permissions.',
+          'En Unity Catalog, activá Máscaras de columnas y dejá sus flechas hacia las tres tablas. En Pantalla del local, poné “Quienes lo ven consultan los datos con” en Los permisos propios de cada persona.',
         ),
       ),
     }),
@@ -747,7 +747,7 @@ const L35: Level = {
       t('A SQL Warehouse that never stops costs money all night. Private endpoints also cost by the hour.', 'Un SQL Warehouse que no para nunca cuesta plata toda la noche. Los private endpoints también se cobran por hora.'),
       t(
         'On SQL Warehouse, set Auto stop after to 10, Active hours per day to 4 and Active days per month to 22. On Databricks Workspace, set Disaster recovery to “Passive secondary region (customer-managed)”. On Private Link, set Private endpoints to 2. On Private Link and Serverless NCC, set Data processed per month to 1.',
-        'En SQL Warehouse, poné Auto stop after en 10, Active hours per day en 4 y Active days per month en 22. En Databricks Workspace, poné Disaster recovery en “Passive secondary region (customer-managed)”. En Private Link, poné Private endpoints en 2. En Private Link y Serverless NCC, poné Data processed per month en 1.',
+        'En SQL Warehouse, poné Apagado automático después de en 10, Horas activas por día en 4 y Días activos por mes en 22. En Databricks Workspace, poné Recuperación ante desastres en “Región secundaria pasiva (administrada por el cliente)”. En Private Link, poné Private endpoints en 2. En Private Link y Serverless NCC, poné Datos procesados por mes en 1.',
       ),
     ),
   ],

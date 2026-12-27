@@ -1,3 +1,5 @@
+import { siteLocale } from '../../i18n/site';
+
 /**
  * Search aliases per component: the abbreviations, former names and everyday tasks a learner
  * is likely to type. Content metadata, kept in one place, so search never grows UI conditions.
@@ -62,3 +64,29 @@ export const COMPONENT_ALIASES: Record<string, string[]> = {
   'source-google-drive': ['Google Drive', 'files', 'documents'],
   'source-rest-api': ['REST', 'API', 'JSON', 'webhook'],
 };
+
+/** What a Spanish speaker would type. Added to the English aliases when the site is in Spanish. */
+const ALIASES_ES: Record<string, string[]> = {
+  adf: ['mover datos', 'copiar archivos', 'orquestar'],
+  adls: ['guardar archivos', 'archivos crudos'],
+  'serverless-compute': ['cómputo', 'limpiar y combinar datos'],
+  'delta-lake': ['tablas', 'tablas preparadas'],
+  'dbsql-warehouse': ['consultas'],
+  'power-bi': ['reportes', 'visualizar'],
+  'event-hubs': ['eventos', 'tiempo real'],
+  'iot-hub': ['dispositivos', 'telemetría'],
+  'lakeflow-connect': ['conectores'],
+  'lakeflow-jobs': ['orquestación', 'programar', 'programación'],
+  'auto-loader': ['archivos nuevos', 'ingesta de archivos'],
+  'unity-catalog': ['catálogo', 'gobierno', 'linaje', 'permisos'],
+  'uc-volume': ['volúmenes', 'archivos'],
+  'key-vault': ['secretos', 'claves', 'credenciales', 'contraseñas'],
+  'entra-id': ['identidad', 'grupos', 'usuarios'],
+  'azure-monitor': ['monitoreo', 'alertas', 'observabilidad'],
+  purview: ['catálogo', 'gobierno', 'linaje', 'clasificación'],
+  vnet: ['red', 'subred'],
+  'private-link': ['red privada'],
+};
+
+export const aliasesOf = (type: string): string[] =>
+  [...(COMPONENT_ALIASES[type] ?? []), ...(siteLocale() === 'es' ? ALIASES_ES[type] ?? [] : [])];

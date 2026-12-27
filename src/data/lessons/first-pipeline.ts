@@ -1,6 +1,7 @@
 import type { Architecture } from '../../types';
 import type { Lesson } from '../../types/lesson';
 import { createArchitecture, createNode } from '../../engine/architecture';
+import { tr } from '../../i18n/site';
 
 /**
  * The first guided exercise: a retailer receives sales files every day and the reporting
@@ -10,9 +11,9 @@ import { createArchitecture, createNode } from '../../engine/architecture';
  * canvas, and every step is checked against the real design.
  */
 function start(): Architecture {
-  const arch = createArchitecture({ mode: 'free', name: 'First pipeline — daily sales' });
+  const arch = createArchitecture({ mode: 'free', name: tr('First pipeline — daily sales') });
   const source = createNode('source-sftp', { x: 40, y: 160 });
-  arch.nodes = [{ ...source, label: 'Daily sales files' }];
+  arch.nodes = [{ ...source, label: tr('Daily sales files') }];
   return arch;
 }
 

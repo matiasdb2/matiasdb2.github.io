@@ -10,11 +10,9 @@ import { bestResults, planImport, serializeSave } from '../utils/story-save';
 import { LevelScreen } from '../components/story/LevelScreen';
 import { PixelSprite } from '../components/story/PixelSprite';
 import { say } from '../components/story/text';
-import { SettingsButton } from '../components/ui/SettingsDialog';
 
 /** Story Mode: the level map at /story, a level at /story?level=L01. */
 export default function StoryPage() {
-  const { locale } = useLocale();
   const { search } = useLocation();
   // Select the save itself: deriving inside the selector would return a new object on every read.
   const save = useStory((s) => s.save);
@@ -23,11 +21,6 @@ export default function StoryPage() {
   const level = id ? getLevel(id) : undefined;
   const open = level && isUnlocked(level.id, best);
 
-  // Story Mode text follows the chosen language, so the page language does too while it is open.
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    return () => { document.documentElement.lang = 'en'; };
-  }, [locale]);
   // An unknown or locked level goes back to the map.
   useEffect(() => { if (id && !open) navigate('/story', true); }, [id, open]);
 
@@ -57,7 +50,7 @@ function LevelMap() {
     if (plan.plan.overwrites && !confirm(t('story.confirmOverwrite'))) return;
     getStoryStore().getState().replaceSave(plan.plan.save);
     const other = plan.plan.otherLocale;
-    if (other && confirm(t('story.confirmLocale', { language: LOCALE_NAMES[other] }))) setLocale(other);
+    if (other && confirm(t('story.confirmLocale', { language: LOCALE_NAMES[other] }))) return setLocale(other);
     setMessage({ text: t('story.loaded'), error: false });
   };
   const reset = () => {
@@ -90,7 +83,6 @@ function LevelMap() {
           <button type="button" onClick={exportSave} className={btn}><Download size={14} aria-hidden /> {t('story.export')}</button>
           <button type="button" onClick={() => file.current?.click()} className={btn}><Upload size={14} aria-hidden /> {t('story.load')}</button>
           <input ref={file} type="file" accept="application/json,.json" className="hidden" data-testid="story-load-input" onChange={(e) => void loadSave(e.target.files?.[0])} />
-          <SettingsButton className={btn} />
         </div>
       </div>
       <p className="mt-2 text-[12.5px] text-muted">{t('story.storage')}</p>

@@ -8,6 +8,7 @@
  * (checked December 2026). Connector availability changes often; the UI says so.
  */
 import type { PropertyValues, SelectOption } from '../types';
+import { tr } from '../i18n/site';
 
 export type IngestionMethod = 'lakeflow-connect' | 'federation' | 'adf' | 'custom-code' | 'file-export' | 'auto-loader' | 'sap-bdc';
 
@@ -22,44 +23,44 @@ export interface IngestionMethodInfo {
 
 export const INGESTION_METHODS: Record<IngestionMethod, IngestionMethodInfo> = {
   'lakeflow-connect': {
-    label: 'Lakeflow Connect (managed connector)',
-    hint: 'Databricks-managed, incremental, lands in Unity Catalog',
+    label: tr('Lakeflow Connect (managed connector)'),
+    hint: tr('Databricks-managed, incremental, lands in Unity Catalog'),
     targets: ['lakeflow-connect'],
     inbound: true,
   },
   federation: {
-    label: 'Lakehouse Federation (query in place)',
-    hint: 'No copy: a foreign catalog queries the source',
+    label: tr('Lakehouse Federation (query in place)'),
+    hint: tr('No copy: a foreign catalog queries the source'),
     targets: ['dbsql-warehouse', 'databricks-compute'],
     inbound: true,
   },
   adf: {
-    label: 'Azure Data Factory copy',
-    hint: 'Copy activity; self-hosted IR for private sources',
+    label: tr('Azure Data Factory copy'),
+    hint: tr('Copy activity; self-hosted IR for private sources'),
     targets: ['adf'],
     inbound: true,
   },
   'custom-code': {
-    label: 'Custom code (REST API / JDBC)',
-    hint: 'Your own notebook, job or function calls the API',
+    label: tr('Custom code (REST API / JDBC)'),
+    hint: tr('Your own notebook, job or function calls the API'),
     targets: ['azure-functions', 'serverless-compute', 'databricks-compute', 'lakeflow-pipelines'],
     inbound: true,
   },
   'file-export': {
-    label: 'Source exports files to ADLS',
-    hint: 'The source pushes extracts; Auto Loader picks them up',
+    label: tr('Source exports files to ADLS'),
+    hint: tr('The source pushes extracts; Auto Loader picks them up'),
     targets: ['adls', 'auto-loader'],
     inbound: false,
   },
   'auto-loader': {
-    label: 'Auto Loader SFTP connector',
-    hint: 'Incremental file ingestion straight from the SFTP server',
+    label: tr('Auto Loader SFTP connector'),
+    hint: tr('Incremental file ingestion straight from the SFTP server'),
     targets: ['auto-loader'],
     inbound: true,
   },
   'sap-bdc': {
-    label: 'SAP BDC connector (zero-copy share)',
-    hint: 'SAP Business Data Cloud data products shared into Unity Catalog',
+    label: tr('SAP BDC connector (zero-copy share)'),
+    hint: tr('SAP Business Data Cloud data products shared into Unity Catalog'),
     targets: ['delta-lake'],
     inbound: false,
   },
@@ -77,20 +78,20 @@ export interface LakeflowConnector {
 }
 
 export const LAKEFLOW_CONNECTORS: LakeflowConnector[] = [
-  { value: 'sqlserver', label: 'SQL Server (CDC / change tracking)', database: true, gateway: true },
-  { value: 'oracle', label: 'Oracle (CDC)', status: 'Beta', database: true },
-  { value: 'postgresql', label: 'PostgreSQL (CDC)', status: 'Public Preview', database: true, gateway: true },
-  { value: 'mysql', label: 'MySQL (CDC)', database: true, gateway: true },
-  { value: 'salesforce', label: 'Salesforce' },
-  { value: 'dynamics365', label: 'Dynamics 365' },
-  { value: 'workday', label: 'Workday reports' },
-  { value: 'servicenow', label: 'ServiceNow' },
-  { value: 'netsuite', label: 'NetSuite' },
-  { value: 'hubspot', label: 'HubSpot' },
-  { value: 'ga4', label: 'Google Analytics 4' },
-  { value: 'sharepoint', label: 'SharePoint (files and lists)' },
-  { value: 'onedrive', label: 'OneDrive', status: 'Beta' },
-  { value: 'googledrive', label: 'Google Drive' },
+  { value: 'sqlserver', label: tr('SQL Server (CDC / change tracking)'), database: true, gateway: true },
+  { value: 'oracle', label: tr('Oracle (CDC)'), status: 'Beta', database: true },
+  { value: 'postgresql', label: tr('PostgreSQL (CDC)'), status: 'Public Preview', database: true, gateway: true },
+  { value: 'mysql', label: tr('MySQL (CDC)'), database: true, gateway: true },
+  { value: 'salesforce', label: tr('Salesforce') },
+  { value: 'dynamics365', label: tr('Dynamics 365') },
+  { value: 'workday', label: tr('Workday reports') },
+  { value: 'servicenow', label: tr('ServiceNow') },
+  { value: 'netsuite', label: tr('NetSuite') },
+  { value: 'hubspot', label: tr('HubSpot') },
+  { value: 'ga4', label: tr('Google Analytics 4') },
+  { value: 'sharepoint', label: tr('SharePoint (files and lists)') },
+  { value: 'onedrive', label: tr('OneDrive'), status: 'Beta' },
+  { value: 'googledrive', label: tr('Google Drive') },
 ];
 
 export const DATABASE_CONNECTORS = LAKEFLOW_CONNECTORS.filter((c) => c.database).map((c) => c.value);
@@ -99,14 +100,14 @@ export const GATEWAY_CONNECTORS = LAKEFLOW_CONNECTORS.filter((c) => c.gateway).m
 export const LAKEFLOW_CONNECTOR_OPTIONS: SelectOption[] = LAKEFLOW_CONNECTORS.map((c) => ({ value: c.value, label: c.label, hint: c.status }));
 
 export const FEDERATION_SOURCE_OPTIONS: SelectOption[] = [
-  { value: 'none', label: 'None' },
-  { value: 'sqlserver', label: 'SQL Server' },
-  { value: 'postgresql', label: 'PostgreSQL' },
-  { value: 'mysql', label: 'MySQL' },
-  { value: 'oracle', label: 'Oracle' },
-  { value: 'snowflake', label: 'Snowflake' },
-  { value: 'teradata', label: 'Teradata' },
-  { value: 'synapse', label: 'Azure Synapse' },
+  { value: 'none', label: tr('None') },
+  { value: 'sqlserver', label: tr('SQL Server') },
+  { value: 'postgresql', label: tr('PostgreSQL') },
+  { value: 'mysql', label: tr('MySQL') },
+  { value: 'oracle', label: tr('Oracle') },
+  { value: 'snowflake', label: tr('Snowflake') },
+  { value: 'teradata', label: tr('Teradata') },
+  { value: 'synapse', label: tr('Azure Synapse') },
 ];
 
 export function lakeflowConnector(value: unknown): LakeflowConnector | undefined {
@@ -116,9 +117,9 @@ export function lakeflowConnector(value: unknown): LakeflowConnector | undefined
 export type SourceLocation = 'onprem' | 'cloud' | 'saas';
 
 export const LOCATION_OPTIONS: Record<SourceLocation, SelectOption> = {
-  onprem: { value: 'onprem', label: 'On-premises datacentre', hint: 'Behind the corporate firewall' },
-  cloud: { value: 'cloud', label: 'Cloud (Azure or other)', hint: 'Managed service or VM reachable over the internet or private endpoint' },
-  saas: { value: 'saas', label: 'SaaS (vendor-hosted)', hint: 'Reached through the vendor API' },
+  onprem: { value: 'onprem', label: tr('On-premises datacentre'), hint: tr('Behind the corporate firewall') },
+  cloud: { value: 'cloud', label: tr('Cloud (Azure or other)'), hint: tr('Managed service or VM reachable over the internet or private endpoint') },
+  saas: { value: 'saas', label: tr('SaaS (vendor-hosted)'), hint: tr('Reached through the vendor API') },
 };
 
 /**
@@ -129,13 +130,13 @@ export const LOCATION_OPTIONS: Record<SourceLocation, SelectOption> = {
 export type SourceAuth = 'entra' | 'oauth' | 'password' | 'api-key' | 'key-pair' | 'none' | 'unknown';
 
 export const SOURCE_AUTH_OPTIONS: Record<SourceAuth, SelectOption> = {
-  entra: { value: 'entra', label: 'Microsoft Entra ID (managed identity or federated credential)', hint: 'No stored secret' },
-  oauth: { value: 'oauth', label: 'OAuth app (client secret or refresh token)', hint: 'Stored secret' },
-  password: { value: 'password', label: 'User name and password', hint: 'Stored secret' },
-  'api-key': { value: 'api-key', label: 'API key or access token', hint: 'Stored secret' },
-  'key-pair': { value: 'key-pair', label: 'Key pair or certificate', hint: 'Stored private key' },
-  none: { value: 'none', label: 'No credential (public data, or the source pushes files out)', hint: 'No stored secret' },
-  unknown: { value: 'unknown', label: 'Not decided yet', hint: 'Shown as a decision to make' },
+  entra: { value: 'entra', label: tr('Microsoft Entra ID (managed identity or federated credential)'), hint: tr('No stored secret') },
+  oauth: { value: 'oauth', label: tr('OAuth app (client secret or refresh token)'), hint: tr('Stored secret') },
+  password: { value: 'password', label: tr('User name and password'), hint: tr('Stored secret') },
+  'api-key': { value: 'api-key', label: tr('API key or access token'), hint: tr('Stored secret') },
+  'key-pair': { value: 'key-pair', label: tr('Key pair or certificate'), hint: tr('Stored private key') },
+  none: { value: 'none', label: tr('No credential (public data, or the source pushes files out)'), hint: tr('No stored secret') },
+  unknown: { value: 'unknown', label: tr('Not decided yet'), hint: tr('Shown as a decision to make') },
 };
 
 /** Authentication types that leave secret material to store. */

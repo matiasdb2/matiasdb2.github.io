@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ComponentCategory, ComponentDefinition, Severity } from '../../types';
 import { categoryColor } from '../../theme';
+import { tr, tx } from '../../i18n/site';
 
 const ICONS: Record<string, LucideIcon> = {
   Activity, Bot, Boxes, Cable, ChartColumn, ChartPie, CloudLightning, Cpu, Database, Factory, FileCode,
@@ -28,7 +29,7 @@ export function ComponentIcon({ def, size = 16 }: { def: Pick<ComponentDefinitio
 
 /** Vendor label. Neutral on purpose: colour is reserved for component categories. */
 export function VendorBadge({ vendor }: { vendor: ComponentDefinition['vendor'] }) {
-  const label = { azure: 'Azure', databricks: 'Databricks', partner: 'IaC tool', external: 'Source system' }[vendor];
+  const label = { azure: tr('Azure'), databricks: tr('Databricks'), partner: tr('IaC tool'), external: tr('Source system') }[vendor];
   return <span className="rounded border border-line px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide text-soft">{label}</span>;
 }
 
@@ -39,17 +40,17 @@ export function CategoryBadge({ category, label }: { category: ComponentCategory
     <span className="inline-flex items-center gap-1.5 rounded border px-1.5 py-px font-sans tabular-nums text-[10px] uppercase tracking-wide text-soft"
       style={{ borderColor: `color-mix(in srgb, ${c} 45%, transparent)`, background: `color-mix(in srgb, ${c} 8%, transparent)` }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} aria-hidden />
-      {label ?? category}
+      {label ?? tr(category, 'category')}
     </span>
   );
 }
 
 export const SEVERITY_STYLE: Record<Severity, { label: string; text: string; dot: string }> = {
-  error: { label: 'Error', text: 'text-err', dot: 'bg-err' },
-  warning: { label: 'Warning', text: 'text-warn', dot: 'bg-warn' },
-  recommendation: { label: 'Recommendation', text: 'text-rec', dot: 'bg-rec' },
-  unknown: { label: 'Decision needed', text: 'text-accent-fg', dot: 'bg-accent' },
-  passed: { label: 'Passed', text: 'text-ok', dot: 'bg-ok' },
+  error: { label: tr('Error'), text: 'text-err', dot: 'bg-err' },
+  warning: { label: tr('Warning'), text: 'text-warn', dot: 'bg-warn' },
+  recommendation: { label: tr('Recommendation'), text: 'text-rec', dot: 'bg-rec' },
+  unknown: { label: tr('Decision needed'), text: 'text-accent-fg', dot: 'bg-accent' },
+  passed: { label: tr('Passed'), text: 'text-ok', dot: 'bg-ok' },
 };
 
 type BtnVariant = 'primary' | 'ghost' | 'subtle' | 'danger';
@@ -78,7 +79,7 @@ export function ScoreRing({ score, size = 64 }: { score: number; size?: number }
   const c = 2 * Math.PI * r;
   const color = score >= 90 ? 'var(--color-ok)' : score >= 75 ? 'var(--color-primary)' : score >= 60 ? 'var(--color-warn)' : 'var(--color-err)';
   return (
-    <svg width={size} height={size} role="img" aria-label={`Score ${score} of 100`}>
+    <svg width={size} height={size} role="img" aria-label={tx`Score ${score} of 100`}>
       <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-line)" strokeWidth={5} fill="none" />
       <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={5} fill="none" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       <text x="50%" y="52%" dominantBaseline="middle" textAnchor="middle" fill="var(--color-fg)" fontSize={size / 3.4} fontFamily="var(--font-sans)">{score}</text>

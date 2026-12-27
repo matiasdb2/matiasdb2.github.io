@@ -3,6 +3,8 @@ import { ArrowLeft, Layers, ListChecks, RotateCcw, Send, SlidersHorizontal, X } 
 import type { Architecture } from '../../types';
 import type { Level, LevelResult } from '../../types/story';
 import { availableSettings, availableTypes, nextLevel } from '../../data/story';
+import { tr } from '../../i18n/site';
+import { relabel } from '../../data/story/labels';
 import { createArchitecture } from '../../engine/architecture';
 import { evaluateArchitecture } from '../../engine/evaluate';
 import { evaluateStoryCheck } from '../../engine/story/checks';
@@ -42,7 +44,8 @@ const fresh = (level: Level): Architecture => structuredClone(level.start ?? cre
  * so leaving and coming back resumes it.
  */
 export function LevelScreen({ level }: { level: Level }) {
-  const api = useMemo(() => createArchitectureStore(getStoryStore().getState().save.levels[level.id]?.diagram ?? fresh(level)), [level]);
+  const { locale } = useLocale();
+  const api = useMemo(() => createArchitectureStore(relabel(getStoryStore().getState().save.levels[level.id]?.diagram ?? fresh(level), locale)), [level, locale]);
   return (
     <ArchitectureStoreContext.Provider value={api}>
       <LevelView key={level.id} level={level} api={api} />
@@ -139,7 +142,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   };
   const restart = () => {
     if (!confirm(t('story.confirmRestart'))) return;
-    api.getState().loadArchitecture(fresh(level));
+    api.getState().loadArchitecture(relabel(fresh(level), locale));
     setResult(null);
     setConnectFrom(null);
   };
@@ -151,7 +154,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
 
   const panelBody = (p: Panel) => p === 'goals'
     ? <GoalsPanel level={level} result={result} firstUnmet={firstUnmet} cost={evaluation.cost.total} />
-    : <div lang="en"><Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => { setConnectFrom(id); setSheet(null); }} /></div>;
+    : <div><Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => { setConnectFrom(id); setSheet(null); }} /></div>;
   const library = <ComponentLibrary allowedTypes={palette} onAdded={() => setSheet(null)} />;
   const submitButton = (cls: string) => (
     <button type="button" onClick={submit} className={`inline-flex items-center justify-center gap-1.5 rounded-control border border-primary bg-primary font-medium text-on-primary hover:bg-primary-hover ${cls}`}>
@@ -178,8 +181,8 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        {desktop && <aside className="w-60 shrink-0 border-r border-line bg-panel" aria-label={t('story.components')}><div lang="en" className="h-full">{library}</div></aside>}
-        <section className="relative min-w-0 flex-1" aria-label="Canvas">
+        {desktop && <aside className="w-60 shrink-0 border-r border-line bg-panel" aria-label={t('story.components')}><div className="h-full">{library}</div></aside>}
+        <section className="relative min-w-0 flex-1" aria-label={tr('Canvas')}>
           <ArchitectureCanvas evaluation={shown} allowedTypes={palette} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
           {intro && (
             <div className="absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
@@ -210,7 +213,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
               <div className="flex items-center justify-end border-b border-line px-4 py-2">
                 <button ref={closeSheet} aria-label={t('settings.close')} onClick={() => setSheet(null)}><X size={18} /></button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'components' ? <div lang="en">{library}</div> : panelBody(sheet)}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'components' ? <div>{library}</div> : panelBody(sheet)}</div>
             </div>
           )}
           <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label={t('story.panels')}>

@@ -22,6 +22,7 @@ import { StudioStart } from '../components/studio/StudioStart';
 import { useSessionFlag } from '../utils/use-session-flag';
 import { ScoreRing } from '../components/ui';
 import { STUDIO_TOUR, StudioTour, TOUR_DONE_KEY } from '../components/studio/StudioTour';
+import { tr, tx } from '../i18n/site';
 
 function tourSeen() {
   try { return localStorage.getItem(TOUR_DONE_KEY) === '1'; } catch { return true; }
@@ -103,13 +104,14 @@ export default function StudioPage() {
 
   const { counts } = evaluation.validation;
   const tabs: { id: Tab; label: string; icon: typeof BookOpen; badge?: string }[] = [
-    { id: 'brief', label: 'Brief', icon: BookOpen },
-    ...(lesson ? [{ id: 'lesson' as const, label: 'Lesson', icon: GraduationCap }] : []),
-    { id: 'inspect', label: 'Inspect', icon: SlidersHorizontal },
-    { id: 'validate', label: 'Validation', icon: ShieldCheck, badge: counts.error ? String(counts.error) : undefined },
-    { id: 'cost', label: 'Cost', icon: ChartColumn },
-    { id: 'score', label: 'Score', icon: Gauge },
+    { id: 'brief', label: tr('Brief'), icon: BookOpen },
+    ...(lesson ? [{ id: 'lesson' as const, label: tr('Lesson'), icon: GraduationCap }] : []),
+    { id: 'inspect', label: tr('Inspect'), icon: SlidersHorizontal },
+    { id: 'validate', label: tr('Validation'), icon: ShieldCheck, badge: counts.error ? String(counts.error) : undefined },
+    { id: 'cost', label: tr('Cost'), icon: ChartColumn },
+    { id: 'score', label: tr('Score'), icon: Gauge },
   ];
+  const sheetTitle = sheet === 'library' ? tr('Library') : tabs.find((t) => t.id === sheet)?.label;
   const panel = (t: Tab) => ({
     brief: <BriefPanel evaluation={evaluation} />,
     lesson: lesson && progress
@@ -132,7 +134,7 @@ export default function StudioPage() {
     const store = useArchitectureStore.getState();
     const l = getLesson('first-pipeline');
     if (!l) return;
-    if ((store.arch.nodes.length || (store.arch.annotations ?? []).length) && !confirm('Start the lesson in its own example? Your current design stays in undo history (Ctrl+Z) and in any saved copy.')) return;
+    if ((store.arch.nodes.length || (store.arch.annotations ?? []).length) && !confirm(tr('Start the lesson in its own example? Your current design stays in undo history (Ctrl+Z) and in any saved copy.'))) return;
     store.loadArchitecture(l.start());
     useLessonStore.getState().start(l.id);
     setConnectFrom(null);
@@ -148,13 +150,13 @@ export default function StudioPage() {
   const explore = () => {
     useArchitectureStore.getState().loadArchitecture(referenceLakehouse());
     setStartDismissed(true);
-    setToast('Reference design loaded');
+    setToast(tr('Reference design loaded'));
   };
   const onNodeClick = (id: string) => {
     if (!connectFrom) return;
     if (id !== connectFrom) {
       useArchitectureStore.getState().connect(connectFrom, id);
-      setToast('Connected');
+      setToast(tr('Connected'));
     }
     setConnectFrom(null);
   };
@@ -164,23 +166,23 @@ export default function StudioPage() {
   const cell = 'flex min-w-0 flex-col items-start rounded-[8px] px-3 py-2 text-left transition-colors duration-200 hover:bg-raised';
   const cellLabel = 'whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-muted';
   const statusBar = (
-    <div data-tour="status" aria-label="Design status"
+    <div data-tour="status" aria-label={tr('Design status')}
       className="pointer-events-auto grid w-[22rem] max-w-[calc(100vw-1.5rem)] grid-cols-[1fr_1.1fr_auto] divide-x divide-line rounded-card border border-line-strong bg-panel p-1 font-sans tabular-nums shadow-float">
       <button onClick={() => open('validate')} className={cell}>
-        <span className={cellLabel}>Validation</span>
+        <span className={cellLabel}>{tr('Validation')}</span>
         <span className={`mt-0.5 text-[15px] font-bold leading-tight ${counts.error ? 'text-err' : 'text-ok'}`}>{plural(counts.error, 'error')}</span>
         <span className={`text-[11.5px] ${counts.warning ? 'text-warn' : 'text-muted'}`}>{plural(counts.warning, 'warning')}</span>
       </button>
       <button onClick={() => open('cost')} className={cell} data-testid="status-cost">
-        <span className={cellLabel}>Monthly cost</span>
+        <span className={cellLabel}>{tr('Monthly cost')}</span>
         <span className={`mt-0.5 text-[15px] font-bold leading-tight ${overBudget ? 'text-err' : 'text-heading'}`}>{formatUSD(cost.total)}</span>
-        <span className={`text-[11.5px] ${overBudget ? 'text-err' : 'text-muted'}`}>{cost.utilization !== null ? `${Math.round(cost.utilization * 100)}% of budget` : 'estimate'}</span>
+        <span className={`text-[11.5px] ${overBudget ? 'text-err' : 'text-muted'}`}>{cost.utilization !== null ? tx`${Math.round(cost.utilization * 100)}% of budget` : tr('estimate')}</span>
       </button>
       <button onClick={() => open('score')} className={`${cell} flex-row items-center gap-2`} data-testid="status-score">
         <span aria-hidden><ScoreRing score={score.overall} size={36} /></span>
         <span className="flex flex-col">
-          <span className={cellLabel}>Score</span>
-          <span className="text-[15px] font-bold leading-tight text-heading">{score.overall}<span className="sr-only"> of 100, {score.grade}</span></span>
+          <span className={cellLabel}>{tr('Score')}</span>
+          <span className="text-[15px] font-bold leading-tight text-heading">{score.overall}<span className="sr-only">{tr(' of 100, ')}{tr(score.grade)}</span></span>
         </span>
       </button>
     </div>
@@ -192,7 +194,7 @@ export default function StudioPage() {
     const a = latestSave && persistence.load(latestSave.id);
     if (!a) return;
     useArchitectureStore.getState().loadArchitecture(a);
-    setToast(`Loaded "${latestSave!.name}"`);
+    setToast(tx`Loaded "${latestSave!.name}"`);
   };
   const start = empty && !startDismissed && !lesson && !touring
     ? <StudioStart resume={latestSave} onResume={resume} onLearn={startLesson} onExplore={explore} onBlank={() => setStartDismissed(true)} onDismiss={() => setStartDismissed(true)} />
@@ -203,22 +205,22 @@ export default function StudioPage() {
 
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] flex-col">
-      <h1 className="sr-only">Studio</h1>
+      <h1 className="sr-only">{tr('Studio')}</h1>
       <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} onTour={startTour} flash={setToast}
         panel={desktop ? { collapsed: panelCollapsed, toggle: () => setPanelCollapsed(!panelCollapsed) } : undefined} />
       <div className="relative flex min-h-0 flex-1">
         {desktop && <aside className="w-64 shrink-0 border-r border-line bg-panel" data-tour="library"><ComponentLibrary /></aside>}
-        <section className="relative min-w-0 flex-1" aria-label="Canvas" data-tour="canvas">
+        <section className="relative min-w-0 flex-1" aria-label={tr('Canvas')} data-tour="canvas">
           <ArchitectureCanvas evaluation={evaluation} status={statusBar} lessonStrip={lessonStrip} start={start}
             connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
         </section>
         {desktop && (
           // Collapsing only animates the width: the panel stays mounted, so the active tab and
           // each tab's own state survive. React Flow's ResizeObserver picks up the new canvas size.
-          <aside id="studio-side-panel" aria-label="Side panel"
+          <aside id="studio-side-panel" aria-label={tr('Side panel')}
             className={`shrink-0 overflow-hidden bg-panel transition-[width] duration-200 ease-out border-l border-line ${panelCollapsed ? 'w-0' : 'w-[400px]'}`}>
             <div className="flex h-full w-[400px] flex-col" inert={panelCollapsed}>
-              <div className="flex border-b border-line" role="tablist" aria-label="Studio panels" data-tour="panels">
+              <div className="flex border-b border-line" role="tablist" aria-label={tr('Studio panels')} data-tour="panels">
                 {tabs.map(({ id, label, badge }) => (
                   <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative -mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${tab === id ? 'border-primary text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
                     {label}{badge && <span className="ml-1 rounded-full bg-err px-1.5 font-sans tabular-nums text-[10px] text-ink">{badge}</span>}
@@ -234,16 +236,16 @@ export default function StudioPage() {
       {!desktop && (
         <>
           {sheet && (
-            <div className="fixed inset-x-0 bottom-14 z-40 flex max-h-[72dvh] flex-col rounded-t-xl border-t border-line bg-panel shadow-float" role="dialog" aria-label={sheet}>
+            <div className="fixed inset-x-0 bottom-14 z-40 flex max-h-[72dvh] flex-col rounded-t-xl border-t border-line bg-panel shadow-float" role="dialog" aria-label={sheetTitle}>
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                <span className="text-sm font-medium capitalize">{sheet === 'validate' ? 'Validation' : sheet}</span>
-                <button aria-label="Close panel" onClick={() => setSheet(null)}><X size={18} /></button>
+                <span className="text-sm font-medium">{sheetTitle}</span>
+                <button aria-label={tr('Close panel')} onClick={() => setSheet(null)}><X size={18} /></button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'library' ? <ComponentLibrary onAdded={() => setSheet(null)} /> : panel(sheet)}</div>
             </div>
           )}
-          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label="Studio panels" data-tour="mobile-panels">
-            {[{ id: 'library' as const, label: 'Library', icon: Layers }, ...tabs].map(({ id, label, icon: Icon }) => (
+          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label={tr('Studio panels')} data-tour="mobile-panels">
+            {[{ id: 'library' as const, label: tr('Library'), icon: Layers }, ...tabs].map(({ id, label, icon: Icon }) => (
               <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id} data-tour={id === 'library' ? 'mobile-library' : undefined} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-primary' : 'text-muted'}`}>
                 <Icon size={17} />{label}
               </button>
