@@ -15,7 +15,7 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-panel">
+    <header lang="en" className="sticky top-0 z-40 border-b border-line bg-panel">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-6 px-6">
         <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-heading">
           <span className="grid h-7 w-7 place-items-center rounded-[7px] bg-primary font-sans tabular-nums text-[11px] text-on-primary">AS</span>
@@ -53,7 +53,7 @@ export const COPYRIGHT = `© ${COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All right
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-panel">
+    <footer lang="en" className="border-t border-line bg-panel">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-[13px] text-muted">
         <span>© {COPYRIGHT_YEAR} Matias Daniel Bertuzzi. All rights reserved. · Buenos Aires · Prices shown are illustrative estimates.</span>
         <span className="flex gap-5">

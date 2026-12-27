@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowLeft, Layers, ListChecks, RotateCcw, Send, SlidersHorizontal, X } from 'lucide-react';
 import type { Architecture } from '../../types';
 import type { Level, LevelResult } from '../../types/story';
@@ -73,6 +73,24 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   const [showResult, setShowResult] = useState(false);
   const [rankNote, setRankNote] = useState<string | undefined>();
   const next = nextLevel(level.id);
+  const title = useRef<HTMLHeadingElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const closeSheet = useRef<HTMLButtonElement>(null);
+  const sheetButtons = useRef<Partial<Record<NonNullable<Sheet>, HTMLButtonElement | null>>>({});
+  // Focus follows what opens and closes, so the keyboard and a screen reader keep their place.
+  const openedSheet = useRef<Sheet>(null);
+  useEffect(() => {
+    if (sheet) closeSheet.current?.focus();
+    else if (openedSheet.current && (document.activeElement === document.body || !document.activeElement)) sheetButtons.current[openedSheet.current]?.focus();
+    openedSheet.current = sheet;
+  }, [sheet]);
+  const endIntro = () => { setIntro(false); title.current?.focus(); };
+  const onTabKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setPanel(panel === 'goals' ? 'inspect' : 'goals');
+    tabs.current?.querySelector<HTMLElement>('[role=tab][aria-selected=false]')?.focus();
+  };
 
   // Keep the design in the save as the player works, and remember where they are.
   useEffect(() => {
@@ -93,7 +111,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-      if (e.key === 'Escape') setConnectFrom(null);
+      if (e.key === 'Escape') { setConnectFrom(null); setSheet(null); }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); const s = api.getState(); if (e.shiftKey) s.redo(); else s.undo(); }
     };
     window.addEventListener('keydown', onKey);
@@ -133,7 +151,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
 
   const panelBody = (p: Panel) => p === 'goals'
     ? <GoalsPanel level={level} result={result} firstUnmet={firstUnmet} cost={evaluation.cost.total} />
-    : <Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => setConnectFrom(id)} />;
+    : <div lang="en"><Inspector evaluation={shown} storySettings={storySettings} onStartConnect={(id) => { setConnectFrom(id); setSheet(null); }} /></div>;
   const library = <ComponentLibrary allowedTypes={palette} onAdded={() => setSheet(null)} />;
   const submitButton = (cls: string) => (
     <button type="button" onClick={submit} className={`inline-flex items-center justify-center gap-1.5 rounded-control border border-primary bg-primary font-medium text-on-primary hover:bg-primary-hover ${cls}`}>
@@ -149,7 +167,7 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] text-muted">{t('story.chapter', { n: level.chapter })} · {t('story.level', { n: levelNumber(level.id) })}{level.boss ? ` · ${t('story.boss')}` : ''}</div>
-          <h1 className="truncate font-pixel text-[12px] leading-relaxed text-heading sm:text-[13px]">{say(level.title, locale)}</h1>
+          <h1 ref={title} tabIndex={-1} className="truncate font-pixel text-[12px] leading-relaxed text-heading sm:text-[13px]">{say(level.title, locale)}</h1>
         </div>
         <SoundButton className="inline-flex items-center rounded-control border border-line px-2.5 py-2 text-soft hover:border-line-strong hover:text-fg" />
         <button type="button" onClick={restart} title={t('story.restart')} aria-label={t('story.restart')}
@@ -160,26 +178,26 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        {desktop && <aside className="w-60 shrink-0 border-r border-line bg-panel" aria-label={t('story.components')}>{library}</aside>}
+        {desktop && <aside className="w-60 shrink-0 border-r border-line bg-panel" aria-label={t('story.components')}><div lang="en" className="h-full">{library}</div></aside>}
         <section className="relative min-w-0 flex-1" aria-label="Canvas">
           <ArchitectureCanvas evaluation={shown} allowedTypes={palette} connectFrom={connectFrom} onNodeClick={onNodeClick} onCancelConnect={() => setConnectFrom(null)} />
           {intro && (
             <div className="absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
-              <DialogueBox lines={level.dialogue.intro} npc={level.npc} onDone={() => setIntro(false)} />
+              <DialogueBox lines={level.dialogue.intro} npc={level.npc} onDone={endIntro} />
             </div>
           )}
         </section>
         {desktop && (
           <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-panel" aria-label={t('story.goals')}>
-            <div className="flex border-b border-line" role="tablist">
+            <div ref={tabs} className="flex border-b border-line" role="tablist" aria-label={t('story.panels')} onKeyDown={onTabKey}>
               {(['goals', 'inspect'] as const).map((p) => (
-                <button key={p} role="tab" aria-selected={panel === p} onClick={() => setPanel(p)}
+                <button key={p} id={`story-tab-${p}`} role="tab" aria-selected={panel === p} aria-controls="story-panel" tabIndex={panel === p ? 0 : -1} onClick={() => setPanel(p)}
                   className={`-mb-px flex-1 border-b-2 px-2 py-2.5 text-[12.5px] ${panel === p ? 'border-primary text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
                   {t(p === 'goals' ? 'story.goals' : 'story.inspect')}
                 </button>
               ))}
             </div>
-            <div className="flex-1 overflow-y-auto" role="tabpanel">{panelBody(panel)}</div>
+            <div id="story-panel" className="flex-1 overflow-y-auto" role="tabpanel" aria-labelledby={`story-tab-${panel}`}>{panelBody(panel)}</div>
           </aside>
         )}
       </div>
@@ -190,14 +208,14 @@ function LevelView({ level, api }: { level: Level; api: ReturnType<typeof create
             <div className="fixed inset-x-0 bottom-14 z-40 flex max-h-[72dvh] flex-col rounded-t-xl border-t border-line bg-panel shadow-float" role="dialog"
               aria-label={t(sheet === 'components' ? 'story.components' : sheet === 'goals' ? 'story.goals' : 'story.inspect')}>
               <div className="flex items-center justify-end border-b border-line px-4 py-2">
-                <button aria-label={t('settings.close')} onClick={() => setSheet(null)}><X size={18} /></button>
+                <button ref={closeSheet} aria-label={t('settings.close')} onClick={() => setSheet(null)}><X size={18} /></button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'components' ? library : panelBody(sheet)}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto">{sheet === 'components' ? <div lang="en">{library}</div> : panelBody(sheet)}</div>
             </div>
           )}
-          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label={t('story.goals')}>
+          <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t border-line bg-panel" aria-label={t('story.panels')}>
             {([['components', Layers, 'story.components'], ['goals', ListChecks, 'story.goals'], ['inspect', SlidersHorizontal, 'story.inspect']] as const).map(([id, Icon, key]) => (
-              <button key={id} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id}
+              <button key={id} ref={(b) => { sheetButtons.current[id] = b; }} onClick={() => setSheet(sheet === id ? null : id)} aria-pressed={sheet === id}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${sheet === id ? 'text-primary' : 'text-muted'}`}>
                 <Icon size={17} aria-hidden />{t(key)}
               </button>
