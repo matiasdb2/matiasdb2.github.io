@@ -5,8 +5,8 @@
  */
 import type { Architecture } from '../../types';
 import type { Goal, Level, StoryCheck } from '../../types/story';
-import { ADF_DAILY, SHOP_FETCHED, SIMPLICITY, build, goal, hints, t, type NodeSpec } from './authoring';
-import { LAKE, layer, type Links } from './chapter2';
+import { ADF_DAILY, SHOP_FETCHED, SIMPLICITY, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
+import { LAKE, NO_JOBS, STEP, layer, type Links } from './chapter2';
 import { swap, withProps } from './chapter3';
 import { BUNDLED, BUNDLE_LINKS, DAILY_WORK, ROBOT, alerts, all, any, bundle, catalog, ci, daily, exists, job, repo, viaCi, workspace } from './chapter5';
 
@@ -32,7 +32,7 @@ const ONE_PLACE = all(
   any({ kind: 'absent', types: ['adf'] }, { kind: 'each-linked', types: ['adf'], from: ['key-vault'], to: ['key-vault'] }),
 );
 /** The supplier's prices arrive, the daily totals are built, and the orders to the supplier are sent from them. */
-export const DAILY_AND_ORDERS = all({ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, LAKE] }, DAILY_WORK, { kind: 'flow', loose: true, steps: [layer('gold'), { types: COMPUTE, where: SIGNS_IN }] });
+export const DAILY_AND_ORDERS = all({ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, LAKE, STEP, layer('gold')] }, DAILY_WORK, { kind: 'flow', loose: true, steps: [layer('gold'), { types: COMPUTE, where: SIGNS_IN }] });
 
 const THREE_ENVIRONMENTS: StoryCheck = { kind: 'requirement', check: { type: 'environments', min: 3 } };
 const OWN_CATALOGS: StoryCheck = { kind: 'setting', types: ['unity-catalog'], condition: { prop: 'catalogStrategy', eq: 'per-environment' }, every: true };
@@ -49,9 +49,15 @@ const AZURE_SERVICES = ['databricks-workspace', 'adls', 'key-vault', 'adf'];
 const createdByTerraform = (types: string[]): StoryCheck => ({ kind: 'each-linked', types, from: ['terraform'] });
 const PLAN_READ: StoryCheck = { kind: 'setting', types: ['terraform'], condition: { prop: 'planApproval', eq: true }, every: true };
 
-const LOGS_COLLECTED = all(
-  { kind: 'each-linked', types: ['databricks-workspace', 'adf'], from: ['azure-monitor'], to: ['azure-monitor'] },
-  { kind: 'setting', types: ['azure-monitor'], condition: { prop: 'diagnosticSettings', eq: true }, every: true },
+const sendsToMonitor = (type: string): StoryCheck => ({ kind: 'each-linked', types: [type], from: ['azure-monitor'], to: ['azure-monitor'] });
+const DIAGNOSTICS_ON: StoryCheck = { kind: 'setting', types: ['azure-monitor'], condition: { prop: 'diagnosticSettings', eq: true }, every: true };
+/** Data Factory's metrics get to Azure Monitor with no diagnostic settings, and an alert can read them. */
+const FACTORY_WATCHED = sendsToMonitor('adf');
+/** The job sends its own messages, its logs go to Azure Monitor, or Data Factory starts every step and its alert covers them. */
+const JOB_WATCHED = any(
+  all(NO_JOBS, { kind: 'each-linked', types: STEP_TYPES, from: ['adf'] }),
+  { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true },
+  all(sendsToMonitor('databricks-workspace'), DIAGNOSTICS_ON),
 );
 const SOMEONE_TOLD: StoryCheck = {
   kind: 'setting', types: ['azure-monitor'], condition: { all: [{ prop: 'alertRules', gte: 1 }, { prop: 'alertRoute', neq: 'none' }] }, every: true,
@@ -325,17 +331,17 @@ const watched = (weight: number): Goal => goal({
   category: 'flow',
   weight,
   mandatory: true,
-  check: all(LOGS_COLLECTED, SOMEONE_TOLD),
+  check: all(FACTORY_WATCHED, JOB_WATCHED, SOMEONE_TOLD),
   label: t('A failure in Databricks or in Data Factory sends a message to a person', 'Una falla en Databricks o en Data Factory le manda un aviso a una persona'),
   feedback: t(
-    'Databricks Workspace and Data Factory have to be connected to Azure Monitor, with diagnostic settings turned on: they send the logs of each service there. Azure Monitor also needs at least one alert rule, and an action group, which is the list of people who get the alert.',
-    'Databricks Workspace y Data Factory tienen que estar conectados con Azure Monitor, con los diagnostic settings activados: son los que mandan ahí los logs de cada servicio. Azure Monitor también necesita al menos una regla de alerta y un action group, que es la lista de personas que reciben la alerta.',
+    'Data Factory has to be connected to Azure Monitor, which needs at least one alert rule and an action group, the list of people who get the alert. For Databricks there are two ways: connect the workspace to Azure Monitor too, with diagnostic settings turned on to send its logs, or turn on Failure notifications on the job. If Data Factory starts every step, its alert is enough.',
+    'Data Factory tiene que estar conectado con Azure Monitor, que necesita al menos una regla de alerta y un action group, la lista de personas que reciben la alerta. Para Databricks hay dos formas: conectar también el workspace con Azure Monitor, con los diagnostic settings activados para que mande sus logs, o activar Failure notifications en el job. Si Data Factory arranca todos los pasos, alcanza con su alerta.',
   ),
   hints: hints(
     t('Look in Governance for something that collects logs from the other services.', 'Buscá en Governance algo que junte los logs de los otros servicios.'),
     t(
-      'An alert has three parts: the logs that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory.',
-      'Una alerta tiene tres partes: los logs que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory.',
+      'An alert has three parts: the logs or metrics that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory.',
+      'Una alerta tiene tres partes: los logs o las métricas que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory.',
     ),
     t(
       'Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team.',
@@ -393,7 +399,7 @@ const logsBudget = withinBudget(
 
 const vaultLogs = {
   id: 'vault-logs',
-  check: { kind: 'each-linked', types: ['key-vault'], from: ['azure-monitor'], to: ['azure-monitor'] } as StoryCheck,
+  check: all(sendsToMonitor('key-vault'), DIAGNOSTICS_ON),
   label: t('Keep a record of who reads the password (Key Vault → Azure Monitor).', 'Guardá un registro de quién lee la contraseña (Key Vault → Azure Monitor).'),
 };
 
@@ -585,8 +591,8 @@ const L29: Level = {
       ),
       { ...t('My cousin used to look at it every morning. That was his whole job.', 'Mi primo lo miraba todas las mañanas. Ese era todo su trabajo.'), speaker: 'rulo' },
       t(
-        'I want one place that tells someone when the daily job or Data Factory fails. And I have seen what they charge for each gigabyte of logs. No more than US$400 a month for everything.',
-        'Quiero un solo lugar que le avise a alguien cuando falle el job diario o Data Factory. Y ya vi lo que cobran por cada gigabyte de logs. No más de US$400 por mes por todo.',
+        'I want someone to get a message when the daily job or Data Factory fails. And I have seen what they charge for each gigabyte of logs. No more than US$400 a month for everything.',
+        'Quiero que a alguien le llegue un aviso cuando falle el job diario o Data Factory. Y ya vi lo que cobran por cada gigabyte de logs. No más de US$400 por mes por todo.',
       ),
     ],
     success: [

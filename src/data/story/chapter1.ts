@@ -32,6 +32,8 @@ const FETCHED: StoryCheck = {
 };
 /** The files are read by the same step that writes the table, so two unrelated halves do not count. */
 const TABLE_BUILT: StoryCheck = { kind: 'flow', steps: [{ types: ['adls'] }, { types: ['serverless-compute'] }, { types: ['delta-lake'] }] };
+/** One table with everything. A file in a storage account that no step reads never gets to it. */
+const SOURCES_IN_TABLE: StoryCheck = { kind: 'each-reaches', from: ['source-sftp', 'source-rest-api'], to: { types: ['delta-lake'] } };
 /** Once compute is unlocked, custom code on it can call the API as well as Data Factory can. */
 const API_FETCHED: StoryCheck = { kind: 'each-linked', types: ['source-rest-api'], to: ['adf', 'serverless-compute'] };
 const ADF_ONCE_IF_USED: StoryCheck = { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, ADF_ONCE] };
@@ -446,13 +448,19 @@ const L05: Level = {
       category: 'flow',
       weight: 2,
       mandatory: true,
-      check: TABLE_BUILT,
-      label: t('Build the daily sales table from the originals', 'Armá la tabla de ventas diaria a partir de los originales'),
-      feedback: t('There is no typed table built from the stored files. Marta would be back to adding up text.', 'No hay una tabla con tipos hecha a partir de los archivos guardados. Marta volvería a sumar texto.'),
+      check: { kind: 'all', checks: [TABLE_BUILT, SOURCES_IN_TABLE] },
+      label: t('Build the daily sales table from all the originals', 'Armá la tabla de ventas diaria a partir de todos los originales'),
+      feedback: t(
+        'There is no typed table built from the stored files, or the data of at least one source never gets to it. Marta wants one table with everything.',
+        'No hay una tabla con tipos hecha a partir de los archivos guardados, o los datos de al menos un origen nunca llegan a ella. Marta quiere una tabla con todo.',
+      ),
       hints: hints(
         t('Remember level 4: read the files, write a table.', 'Acordate del nivel 4: leer los archivos, escribir una tabla.'),
         t('Serverless Compute reads from storage and writes to Delta Lake.', 'Serverless Compute lee del almacenamiento y escribe en Delta Lake.'),
-        t('Connect storage account → Serverless Compute → Delta Lake.', 'Conectá almacenamiento → Serverless Compute → Delta Lake.'),
+        t(
+          'Connect storage account → Serverless Compute → Delta Lake. Every source has to end up in that same storage account.',
+          'Conectá almacenamiento → Serverless Compute → Delta Lake. Todos los orígenes tienen que terminar en ese mismo almacenamiento.',
+        ),
       ),
     }),
     goal({

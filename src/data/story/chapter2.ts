@@ -4,7 +4,7 @@
  * together. Designs here are shared constants: copy one (structuredClone) before editing it.
  */
 import type { Level, NodeMatch, StoryCheck } from '../../types/story';
-import { ADF_DAILY, ADF_ONCE, COMPUTE_SHORT, METHODS_MATCH, SFTP, SHOP, SHOP_FETCHED, SIMPLICITY, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
+import { ADF_DAILY, ADF_ONCE, COMPUTE_SHORT, JOB_STOPS, METHODS_MATCH, SFTP, SHOP, SHOP_FETCHED, SIMPLICITY, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
 
 // ── Checks shared by several levels ──────────────────────────────────────────
 
@@ -125,6 +125,24 @@ const shortRuns = goal({
     t('Select each Serverless Compute and set Running hours per day to 1.', 'Seleccioná cada Serverless Compute y poné Running hours per day en 1.'),
   ),
 });
+
+/** From level 8 on there is a job, and it can be set to run without stopping. */
+const shortJob: typeof shortRuns = {
+  ...shortRuns,
+  check: { kind: 'all', checks: [COMPUTE_SHORT, JOB_STOPS] },
+  feedback: t(
+    'There are no steps, at least one is sized to run for hours, or the job is set to Continuous, so it starts again every time it ends. A continuous job also cannot make a step wait for the one before it. Serverless bills while it runs, and a day of sales takes minutes.',
+    'No hay pasos, al menos uno está pensado para correr horas, o el job está en Continuous y vuelve a arrancar cada vez que termina. Además, en un job continuo un paso no puede esperar al anterior. Serverless cobra mientras corre, y un día de ventas tarda minutos.',
+  ),
+  hints: hints(
+    t('Look at how long each step runs, and at how often the job starts.', 'Mirá cuánto corre cada paso y cada cuánto arranca el job.'),
+    t('Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job.', 'Mirá “Running hours per day” en cada Serverless Compute, y “Primary trigger” en el job.'),
+    t(
+      'Set Running hours per day to 1 on every Serverless Compute. If the job’s Primary trigger is Continuous, change it to Schedule (cron).',
+      'Poné Running hours per day en 1 en cada Serverless Compute. Si el Primary trigger del job está en Continuous, cambialo a Schedule (cron).',
+    ),
+  ),
+};
 
 const L06: Level = {
   id: 'L06',
@@ -380,7 +398,7 @@ const L08: Level = {
         t('Keep one Lakeflow Jobs component and set Jobs to 1.', 'Dejá un solo componente Lakeflow Jobs y poné Jobs en 1.'),
       ),
     }),
-    shortRuns,
+    shortJob,
   ],
   simplicity: { ...SIMPLICITY, accepted: ['adf'] },
   bonus: [
@@ -474,7 +492,7 @@ const L09: Level = {
         t('Select Daily job and set Retries per task to 1 or more.', 'Seleccioná Daily job y poné Retries per task en 1 o más.'),
       ),
     }),
-    shortRuns,
+    shortJob,
   ],
   simplicity: { ...SIMPLICITY, accepted: ['adf'] },
   bonus: [
@@ -552,18 +570,18 @@ const L10: Level = {
       category: 'flow',
       weight: 2,
       mandatory: true,
-      check: LAYERS,
+      check: { kind: 'all', checks: [LAYERS, { kind: 'each-reaches', from: ['source-sftp', 'source-rest-api'], to: layer('gold') }] },
       label: t('Build the raw, clean and daily totals tables', 'Armá las tablas cruda, limpia y de totales diarios'),
       feedback: t(
-        'One of the three layers is missing, is not marked with its Layer, or is not built from the layer before it. Marta needs the raw data to check, and Nico needs the totals.',
-        'Falta una de las tres capas, no tiene puesto su Layer o no está hecha a partir de la anterior. Marta necesita los datos crudos para comparar y Nico necesita los totales.',
+        'One of the three layers is missing, is not marked with its Layer, or is not built from the layer before it, or a source never gets to the tables. Marta needs the raw data to check, and Nico needs the totals.',
+        'Falta una de las tres capas, no tiene puesto su Layer o no está hecha a partir de la anterior, o hay un origen que nunca llega a las tablas. Marta necesita los datos crudos para comparar y Nico necesita los totales.',
       ),
       hints: hints(
         t('Remember levels 6 and 7: raw, then clean, then totals.', 'Acordate de los niveles 6 y 7: cruda, después limpia, después totales.'),
         t('You need three Delta Lake tables (Bronze, Silver, Gold) and a Serverless Compute step before each one.', 'Necesitás tres tablas Delta Lake (Bronze, Silver, Gold) y un paso de Serverless Compute antes de cada una.'),
         t(
-          'Connect Shop files → compute → Bronze → compute → Silver → compute → Gold, and set the Layer of each table.',
-          'Conectá Shop files → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné el Layer de cada tabla.',
+          'Connect Shop files → compute → Bronze → compute → Silver → compute → Gold, and set the Layer of each table. Every source has to end up in Shop files.',
+          'Conectá Shop files → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné el Layer de cada tabla. Todos los orígenes tienen que terminar en Shop files.',
         ),
       ),
     }),
@@ -639,19 +657,19 @@ const L10: Level = {
       mandatory: false,
       check: {
         kind: 'all',
-        checks: [{ kind: 'count', types: ['adls'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, ADF_ONCE] }, COMPUTE_SHORT],
+        checks: [{ kind: 'count', types: ['adls'], max: 1 }, { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, ADF_ONCE] }, COMPUTE_SHORT, JOB_STOPS],
       },
       label: t('One storage account, one daily copy, short runs', 'Un almacenamiento, una copia diaria, corridas cortas'),
       feedback: t(
-        'The design should have one storage account, one daily copy and short compute runs. Something is missing, or set higher than two shops need.',
-        'El diseño tendría que tener un almacenamiento, una copia diaria y corridas cortas de cómputo. Falta algo, o está configurado por encima de lo que necesitan dos locales.',
+        'The design should have one storage account, one daily copy, short compute runs and a job that is not set to Continuous. Something is missing, or set higher than two shops need.',
+        'El diseño tendría que tener un almacenamiento, una copia diaria, corridas cortas de cómputo y un job que no esté en Continuous. Falta algo, o está configurado por encima de lo que necesitan dos locales.',
       ),
       hints: hints(
         t('Look for settings left at their defaults on the steps you added.', 'Buscá opciones que quedaron por defecto en los pasos que agregaste.'),
         t('A day of sales takes minutes, not hours. Once a day is enough for the copy.', 'Un día de ventas tarda minutos, no horas. Con una copia por día alcanza.'),
         t(
-          'Keep one storage account, leave Data Factory at 1 run per day and set Running hours per day to 1 on every Serverless Compute.',
-          'Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Running hours per day en 1 en cada Serverless Compute.',
+          'Keep one storage account, leave Data Factory at 1 run per day and set Running hours per day to 1 on every Serverless Compute. If the job’s Primary trigger is Continuous, change it to Schedule (cron).',
+          'Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Running hours per day en 1 en cada Serverless Compute. Si el Primary trigger del job está en Continuous, cambialo a Schedule (cron).',
         ),
       ),
     }),

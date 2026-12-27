@@ -51,17 +51,21 @@ const SMALL_WAREHOUSE: StoryCheck = {
 const AUTO_STOP: StoryCheck = { kind: 'setting', types: ['dbsql-warehouse'], condition: { all: [{ prop: 'autoStopMinutes', gte: 1 }, { prop: 'autoStopMinutes', lte: 15 }] }, every: true };
 const NO_ALL_PURPOSE: StoryCheck = { kind: 'not', check: { kind: 'setting', types: ['databricks-compute'], condition: { prop: 'computeType', eq: 'all-purpose' } } };
 
+const STREAM_WORK: PropertyCondition = { prop: 'workloadType', in: ['streaming', 'mixed'] };
+const STREAM: NodeMatch = { types: ['databricks-compute'], where: STREAM_WORK };
 const CONTINUOUS_JOB: NodeMatch = { types: ['lakeflow-jobs'], where: { prop: 'trigger', eq: 'continuous' } };
 /** A schedule runs a pipeline once per start, even when the pipeline's own mode is Continuous. */
 const SCHEDULER: NodeMatch = { types: ['lakeflow-jobs', 'adf'], where: { prop: 'trigger', neq: 'continuous' } };
 /**
- * A pipeline that never stops: its own Continuous mode, or a continuous job that keeps it running
+ * A pipeline or a stream that never stops. For a pipeline: its own Continuous mode, or a continuous job that keeps it running
  * (what Databricks recommends for new pipelines). With the job, the hours must say all day, or the
  * cost estimate would be wrong.
  */
 const LIVE: NodeMatch[] = [
   { types: ['lakeflow-pipelines'], where: { prop: 'mode', eq: 'continuous' }, notLinkedFrom: SCHEDULER },
   { types: ['lakeflow-pipelines'], where: { prop: 'hoursPerDay', gte: 24 }, linkedFrom: CONTINUOUS_JOB, notLinkedFrom: SCHEDULER },
+  // Structured Streaming on a cluster, kept running by a continuous job. Serverless Compute cannot stream without stopping.
+  { ...STREAM, where: { all: [STREAM_WORK, { prop: 'hoursPerDay', gte: 24 }, { prop: 'writeMode', neq: 'overwrite' }] }, linkedFrom: CONTINUOUS_JOB, notLinkedFrom: SCHEDULER },
 ];
 /** On the way from Event Hubs, only tables and pipelines that never stop. Other steps may read the same tables on the side. */
 const liveOnly = (...steps: (NodeMatch | NodeMatch[])[]): StoryCheck => ({ kind: 'flow', loose: true, through: [...LIVE, { types: ['delta-lake'] }], steps });
@@ -82,11 +86,11 @@ const WORKING_DAYS: StoryCheck = { kind: 'not', check: { kind: 'setting', types:
 const RAW_EVENTS: StoryCheck = {
   kind: 'any',
   checks: [
-    { kind: 'flow', steps: [HUB, { types: ['lakeflow-pipelines'] }, layer('bronze')] },
+    { kind: 'flow', steps: [HUB, [{ types: ['lakeflow-pipelines'] }, STREAM], layer('bronze')] },
     { kind: 'flow', steps: [{ ...HUB, where: { prop: 'captureEnabled', eq: true } }, { types: ['adls'] }] },
   ],
 };
-const ONE_ROW_EACH: StoryCheck = { kind: 'flow', loose: true, steps: [HUB, { types: ['lakeflow-pipelines'], where: { prop: 'writeMode', eq: 'merge' } }, layer('gold')] };
+const ONE_ROW_EACH: StoryCheck = { kind: 'flow', loose: true, steps: [HUB, { types: ['lakeflow-pipelines', 'databricks-compute'], where: { prop: 'writeMode', eq: 'merge' } }, layer('gold')] };
 const BUDGET: StoryCheck = { kind: 'requirement', check: { type: 'budget' } };
 
 // ── Designs ──────────────────────────────────────────────────────────────────
@@ -484,19 +488,21 @@ const L18: Level = {
         checks: [
           { kind: 'setting', types: ['lakeflow-pipelines'], condition: { all: [{ prop: 'serverless', eq: true }, { prop: 'dbuPerHour', lte: 2 }] }, every: true },
           { kind: 'setting', types: ['event-hubs'], condition: { all: [{ prop: 'tier', eq: 'standard' }, { prop: 'throughputUnits', lte: 1 }] }, every: true },
+          SMALL_WAREHOUSE,
+          { kind: 'setting', types: ['dbsql-warehouse'], condition: { prop: 'hoursPerDay', lte: 12 }, every: true },
         ],
       },
-      label: t('What runs all day is sized for one online shop', 'Lo que corre todo el día tiene el tamaño justo para una tienda online'),
+      label: t('Everything has the right size for one online shop', 'Todo tiene el tamaño justo para una tienda online'),
       feedback: t(
-        'Event Hubs or the pipeline is missing, the pipeline is not serverless, or one of them is larger than the online shop needs. What never stops is billed for every hour of the month.',
-        'Falta Event Hubs o el pipeline, el pipeline no es serverless, o alguno de los dos es más grande de lo que necesita la tienda online. Lo que no para nunca se paga por cada hora del mes.',
+        'Event Hubs, the pipeline or the SQL Warehouse is missing, the pipeline is not serverless, or one of the three is larger than the online shop needs or runs for more hours than it is used. What never stops is billed for every hour of the month.',
+        'Falta Event Hubs, el pipeline o el SQL Warehouse, el pipeline no es serverless, o alguno de los tres es más grande de lo que necesita la tienda online o corre más horas de las que se usa. Lo que no para nunca se paga por cada hora del mes.',
       ),
       hints: hints(
-        t('Look at the size of the components that never stop.', 'Mirá el tamaño de los componentes que no paran nunca.'),
-        t('Event Hubs is paid by throughput units. A serverless pipeline adjusts its own size, and you enter an estimate of what it uses. Very little is enough for a few orders a minute.', 'Event Hubs se paga por throughput units. Un pipeline serverless ajusta solo su tamaño, y vos cargás una estimación de lo que usa. Para unos pocos pedidos por minuto alcanza con muy poco.'),
+        t('Look at the size of each component, and at how many hours it runs.', 'Mirá el tamaño de cada componente y cuántas horas corre.'),
+        t('Event Hubs is paid by throughput units. A serverless pipeline adjusts its own size, and you enter an estimate of what it uses. Very little is enough for a few orders a minute. The SQL Warehouse is only needed while someone looks at the screen.', 'Event Hubs se paga por throughput units. Un pipeline serverless ajusta solo su tamaño, y vos cargás una estimación de lo que usa. Para unos pocos pedidos por minuto alcanza con muy poco. El SQL Warehouse hace falta solo mientras alguien mira la pantalla.'),
         t(
-          'On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2.',
-          'En Event Hubs, dejá Tier en Standard y poné Throughput / processing units en 1. En Receive orders, dejá Serverless activado y poné Estimated DBU per running hour en 2.',
+          'On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2. On SQL Warehouse, keep Cluster size on 2X-Small, Min clusters and Max clusters on 1, and Active hours per day on 12 or less.',
+          'En Event Hubs, dejá Tier en Standard y poné Throughput / processing units en 1. En Receive orders, dejá Serverless activado y poné Estimated DBU per running hour en 2. En SQL Warehouse, dejá Cluster size en 2X-Small, Min clusters y Max clusters en 1, y Active hours per day en 12 o menos.',
         ),
       ),
     }),
@@ -664,8 +670,8 @@ const L20: Level = {
       check: LIVE_ORDERS,
       label: t('An order reaches the dashboard a few minutes after it is placed', 'Un pedido llega al dashboard pocos minutos después de la compra'),
       feedback: t(
-        'The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to a dashboard. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger.',
-        'Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous.',
+        'The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to a dashboard. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. Classic Compute with a streaming workload also works, if a job like that keeps it running 24 hours a day. Its Write mode cannot be Overwrite, because each batch would erase the orders before it.',
+        'Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. También sirve Classic Compute con una carga de streaming, si un job así lo mantiene corriendo las 24 horas. Su Write mode no puede ser Overwrite, porque cada tanda borraría los pedidos anteriores.',
       ),
       hints: hints(
         t('Remember level 18: the shop sends each order, and something has to receive it.', 'Acordate del nivel 18: la tienda manda cada pedido, y algo lo tiene que recibir.'),
@@ -688,8 +694,8 @@ const L20: Level = {
       ] },
       label: t('One order is found without reading all of them', 'Un pedido se encuentra sin leer todos los demás'),
       feedback: t(
-        'The orders have to go from Event Hubs to a Gold table through pipelines that never stop, and from there to a dashboard through a SQL Warehouse. Every table with live orders that the SQL Warehouse reads needs a layout that helps to find one order.',
-        'Los pedidos tienen que ir de Event Hubs a una tabla Gold por pipelines que no paren nunca, y de ahí a un dashboard a través de un SQL Warehouse. Cada tabla con pedidos en vivo que lee el SQL Warehouse necesita una organización que ayude a encontrar un pedido.',
+        'The orders have to go from Event Hubs to a Gold table through steps that never stop, and from there to a dashboard through a SQL Warehouse. Every table with live orders that the SQL Warehouse reads needs a layout that helps to find one order.',
+        'Los pedidos tienen que ir de Event Hubs a una tabla Gold por pasos que no paren nunca, y de ahí a un dashboard a través de un SQL Warehouse. Cada tabla con pedidos en vivo que lee el SQL Warehouse necesita una organización que ayude a encontrar un pedido.',
       ),
       hints: hints(
         t('Remember level 17: the search was slow because of how the table was stored.', 'Acordate del nivel 17: la búsqueda era lenta por cómo estaba guardada la tabla.'),
@@ -713,8 +719,8 @@ const L20: Level = {
       ] },
       label: t('Marta sees her daily totals on the dashboard', 'Marta ve sus totales diarios en el dashboard'),
       feedback: t(
-        'The data has to go from the files through the three layers to a dashboard, through a SQL Warehouse that is active at least 20 days a month. The dashboard must not show unfinished data. Every step except a Continuous pipeline needs a job that starts it every day and stops when the work ends. No step can add the same rows twice.',
-        'Los datos tienen que ir de los archivos, por las tres capas, hasta un dashboard, a través de un SQL Warehouse que esté activo al menos 20 días por mes. El dashboard no tiene que mostrar datos sin terminar. Todos los pasos, salvo un pipeline Continuous, necesitan un job que los arranque todos los días y que pare cuando termina el trabajo. Ningún paso puede sumar dos veces las mismas filas.',
+        'The data has to go from the files through the three layers to a dashboard, through a SQL Warehouse that is active at least 20 days a month. The dashboard must not show unfinished data. Every step except the one that receives the live orders needs a job that starts it every day and stops when the work ends. No step can add the same rows twice.',
+        'Los datos tienen que ir de los archivos, por las tres capas, hasta un dashboard, a través de un SQL Warehouse que esté activo al menos 20 días por mes. El dashboard no tiene que mostrar datos sin terminar. Todos los pasos, salvo el que recibe los pedidos en vivo, necesitan un job que los arranque todos los días y que pare cuando termina el trabajo. Ningún paso puede sumar dos veces las mismas filas.',
       ),
       hints: hints(
         t('Remember level 16: the totals are ready, but nobody can open them.', 'Acordate del nivel 16: los totales están listos, pero nadie los puede abrir.'),
@@ -754,13 +760,13 @@ const L20: Level = {
       check: { kind: 'all', checks: [NO_ALL_PURPOSE, AUTO_STOP] },
       label: t('Nothing stays on without being used', 'Nada queda prendido sin que se use'),
       feedback: t(
-        'A daily step still runs on an all-purpose cluster, there is no SQL Warehouse, or the SQL Warehouse takes more than 15 idle minutes to stop, or never stops.',
-        'Un paso diario todavía corre en un cluster all-purpose, no hay un SQL Warehouse, o el SQL Warehouse tarda más de 15 minutos sin uso en apagarse, o no se apaga nunca.',
+        'A step runs on an all-purpose cluster, there is no SQL Warehouse, or the SQL Warehouse takes more than 15 idle minutes to stop, or never stops.',
+        'Un paso corre en un cluster all-purpose, no hay un SQL Warehouse, o el SQL Warehouse tarda más de 15 minutos sin uso en apagarse, o no se apaga nunca.',
       ),
       hints: hints(
         t('Remember level 19: Nico left the clusters and the SQL Warehouse on.', 'Acordate del nivel 19: Nico dejó prendidos los clusters y el SQL Warehouse.'),
         t('Use jobs compute or serverless for the daily steps, and let the warehouse stop by itself.', 'Usá jobs compute o serverless para los pasos diarios, y dejá que el warehouse se apague solo.'),
-        t('On Load, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10.', 'En Load, poné Compute type en Jobs compute. En SQL Warehouse, poné Auto stop after en 10.'),
+        t('On every Classic Compute, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10.', 'En cada Classic Compute, poné Compute type en Jobs compute. En SQL Warehouse, poné Auto stop after en 10.'),
       ),
     }),
   ],
