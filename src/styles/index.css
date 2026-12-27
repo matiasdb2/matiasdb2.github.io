@@ -52,7 +52,7 @@
   --color-primary: #0067c0;
   --color-primary-hover: #00539c;
   --color-on-primary: #ffffff;
-  --color-secondary: #007f83;
+  --color-secondary: #007a7e; /* a step darker than the palette (#007f83), for 4.5:1 on the page */
   --color-accent: #6554c0;
   --color-accent-fg: #5546a8;
   --color-on-accent: #ffffff;

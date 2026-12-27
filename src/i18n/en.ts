@@ -58,6 +58,7 @@ export const en = {
 
   'story.levels': 'Levels',
   'story.goals': 'Goals',
+  'story.panels': 'Level panels',
   'story.components': 'Components',
   'story.inspect': 'Inspect',
   'story.submit': 'Submit design',

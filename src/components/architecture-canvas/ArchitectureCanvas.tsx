@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Background, BackgroundVariant, ConnectionMode, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow,
   ReactFlowProvider, useReactFlow, useViewportStore, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
@@ -165,6 +165,20 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     prevCount.current = nodeCount;
   }, [nodeCount, fitView]);
   const measured = useRef(new Map<string, { width: number; height: number }>());
+  // "Connect to…" pressed with the keyboard: go to the components, where Enter picks the destination.
+  useEffect(() => {
+    if (!connectFrom || !document.activeElement?.matches(':focus-visible')) return;
+    const others = wrapper.current?.querySelectorAll<HTMLElement>('.react-flow__node-arch') ?? [];
+    [...others].find((n) => n.dataset.id !== connectFrom)?.focus();
+  }, [connectFrom]);
+  const pickWithKeyboard = (e: KeyboardEvent) => {
+    if (!connectFrom || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const id = (e.target as HTMLElement).closest<HTMLElement>('.react-flow__node-arch')?.dataset.id;
+    if (!id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onNodeClick?.(id);
+  };
 
   const severityByNode = useMemo(() => {
     const map = new Map<string, { severity: Severity; issues: number }>();
@@ -310,7 +324,7 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
   }, [screenToFlowPosition, api, allowedTypes]);
 
   return (
-    <div ref={wrapper} className="relative h-full w-full" onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={onDrop}>
+    <div ref={wrapper} className="relative h-full w-full" onKeyDownCapture={pickWithKeyboard} onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={onDrop}>
       <ReactFlow<FlowNode, Edge>
         nodes={nodes}
         edges={edges}

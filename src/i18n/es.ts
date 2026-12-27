@@ -56,6 +56,7 @@ export const es: Record<MessageKey, string> = {
 
   'story.levels': 'Niveles',
   'story.goals': 'Objetivos',
+  'story.panels': 'Paneles del nivel',
   'story.components': 'Componentes',
   'story.inspect': 'Inspect',
   'story.submit': 'Entregar diseño',

@@ -20,21 +20,24 @@ export function ResultDialog({ level, result, rankNote, onKeepEditing, onNext, o
   onLevels: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const main = useRef<HTMLButtonElement>(null);
   const { locale, t } = useLocale();
   const playerName = useStory((s) => s.save.playerName);
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
+    main.current?.focus(); // showModal() would pick the first control instead
   }, []);
   const passed = result.status === 'passed';
   const lines = passed ? level.dialogue.success : level.dialogue.failure;
   const goal = (id: string) => level.goals.find((g) => g.id === id)!;
 
   return (
-    <dialog ref={ref} lang={locale} aria-labelledby="result-title" data-testid="story-result" onCancel={(e) => { e.preventDefault(); onKeepEditing(); }}
+    <dialog ref={ref} lang={locale} aria-labelledby="result-header" data-testid="story-result" onCancel={(e) => { e.preventDefault(); onKeepEditing(); }}
       className="m-auto w-[min(560px,94vw)] rounded-card border-2 border-line-strong bg-panel p-0 text-fg shadow-float backdrop:bg-black/50">
-      <div className="max-h-[78dvh] overflow-y-auto p-5">
-        <div className="flex items-baseline justify-between gap-3">
+      {/* Focusable, so the keyboard can scroll it: it has no controls of its own. */}
+      <div role="group" aria-labelledby="result-title" tabIndex={0} className="max-h-[78dvh] overflow-y-auto p-5 -outline-offset-2">
+        <div id="result-header" className="flex items-baseline justify-between gap-3">
           <h2 id="result-title" className={`font-pixel text-[15px] leading-relaxed ${passed ? 'text-ok' : 'text-err'}`}>{t(passed ? 'story.passed' : 'story.failed')}</h2>
           <span className="font-sans text-[15px] font-bold tabular-nums text-heading">
             {passed && result.grade ? `${t('story.grade', { grade: result.grade })} · ` : ''}{t('story.score', { score: result.score })}
@@ -90,10 +93,10 @@ export function ResultDialog({ level, result, rankNote, onKeepEditing, onNext, o
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">
         <button type="button" onClick={onLevels} className="mr-auto rounded-control px-2.5 py-1.5 text-[13px] text-soft hover:bg-raised hover:text-fg">{t('story.levels')}</button>
-        <button type="button" onClick={onKeepEditing} autoFocus={!onNext}
+        <button type="button" ref={onNext ? undefined : main} onClick={onKeepEditing}
           className="rounded-control border border-line bg-panel px-3 py-1.5 text-[13px] font-medium text-fg hover:border-line-strong hover:bg-raised">{t('story.keepEditing')}</button>
         {onNext && (
-          <button type="button" onClick={onNext} autoFocus
+          <button type="button" ref={main} onClick={onNext}
             className="rounded-control border border-primary bg-primary px-3 py-1.5 text-[13px] font-medium text-on-primary hover:bg-primary-hover">{t('story.nextLevel')}</button>
         )}
       </div>

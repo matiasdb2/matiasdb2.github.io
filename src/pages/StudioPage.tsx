@@ -176,11 +176,11 @@ export default function StudioPage() {
         <span className={`mt-0.5 text-[15px] font-bold leading-tight ${overBudget ? 'text-err' : 'text-heading'}`}>{formatUSD(cost.total)}</span>
         <span className={`text-[11.5px] ${overBudget ? 'text-err' : 'text-muted'}`}>{cost.utilization !== null ? `${Math.round(cost.utilization * 100)}% of budget` : 'estimate'}</span>
       </button>
-      <button onClick={() => open('score')} className={`${cell} flex-row items-center gap-2`} data-testid="status-score" aria-label={`Score ${score.overall} of 100, ${score.grade}`}>
-        <ScoreRing score={score.overall} size={36} />
+      <button onClick={() => open('score')} className={`${cell} flex-row items-center gap-2`} data-testid="status-score">
+        <span aria-hidden><ScoreRing score={score.overall} size={36} /></span>
         <span className="flex flex-col">
           <span className={cellLabel}>Score</span>
-          <span className="text-[15px] font-bold leading-tight text-heading">{score.overall}</span>
+          <span className="text-[15px] font-bold leading-tight text-heading">{score.overall}<span className="sr-only"> of 100, {score.grade}</span></span>
         </span>
       </button>
     </div>
@@ -203,6 +203,7 @@ export default function StudioPage() {
 
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] flex-col">
+      <h1 className="sr-only">Studio</h1>
       <StudioToolbar evaluation={evaluation} onValidate={() => open('validate')} onTour={startTour} flash={setToast}
         panel={desktop ? { collapsed: panelCollapsed, toggle: () => setPanelCollapsed(!panelCollapsed) } : undefined} />
       <div className="relative flex min-h-0 flex-1">
