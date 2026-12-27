@@ -36,7 +36,7 @@ export function ResultDialog({ level, result, rankNote, onKeepEditing, onNext, o
       <div className="max-h-[78dvh] overflow-y-auto p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="result-title" className={`font-pixel text-[15px] leading-relaxed ${passed ? 'text-ok' : 'text-err'}`}>{t(passed ? 'story.passed' : 'story.failed')}</h2>
-          <span className="font-sans text-[15px] font-bold tabular-nums text-heading">
+          <span className={`font-sans text-[15px] font-bold tabular-nums text-heading ${passed ? 'animate-stamp' : ''}`}>
             {passed && result.grade ? `${t('story.grade', { grade: result.grade })} · ` : ''}{t('story.score', { score: result.score })}
           </span>
         </div>
@@ -66,8 +66,8 @@ export function ResultDialog({ level, result, rankNote, onKeepEditing, onNext, o
         {result.extras.penalty > 0 && <p className="mt-2 text-[12.5px] text-warn">{t('story.extras', { points: result.extras.penalty })}</p>}
 
         <ul className="mt-4 space-y-2">
-          {result.goals.map((g) => (
-            <li key={g.id} className="flex items-start gap-2 text-[13px]">
+          {result.goals.map((g, i) => (
+            <li key={g.id} className="animate-pop-in flex items-start gap-2 text-[13px]" style={{ animationDelay: `${150 + i * 50}ms` }}>
               {g.met ? <Check size={15} className="mt-0.5 shrink-0 text-ok" aria-label={t('story.met')} role="img" /> : <X size={15} className="mt-0.5 shrink-0 text-err" aria-label={t('story.notMet')} role="img" />}
               <span>
                 <span className="font-medium text-fg">{say(goal(g.id).label, locale)}</span>

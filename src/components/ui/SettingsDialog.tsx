@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { LOCALES, LOCALE_NAMES, setLocale, useLocale, type MessageKey } from '../../i18n';
 import { setMotionMode, useMotionMode, type MotionMode } from '../../motion';
+import { play, setSoundMode, useSoundMode, type SoundMode } from '../../sound';
 import { setThemeMode, useThemeMode, type ThemeMode } from '../../theme';
 import { Button } from '.';
 
@@ -31,12 +32,13 @@ function Choice<T extends string>({ label, help, value, options, onChange, name 
   );
 }
 
-/** Language, theme and motion. Each choice applies at once and is saved in this browser. */
+/** Language, theme, sound and motion. Each choice applies at once and is saved in this browser. */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { locale, t } = useLocale();
   const theme = useThemeMode();
   const motion = useMotionMode();
+  const sound = useSoundMode();
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
@@ -54,6 +56,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <Choice name="settings-language" label={t('settings.language')} help={t('settings.language.help')} value={locale} onChange={setLocale}
             options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], lang: l }))} />
           <Choice<ThemeMode> name="settings-theme" label={t('settings.theme')} value={theme} onChange={setThemeMode} options={opts(['system', 'light', 'dark'], 'settings.theme')} />
+          <Choice<SoundMode> name="settings-sound" label={t('settings.sound')} help={t('settings.sound.help')} value={sound}
+            onChange={(v) => { setSoundMode(v); play('connect'); }} options={opts(['on', 'off'], 'settings.sound')} />
           <Choice<MotionMode> name="settings-motion" label={t('settings.motion')} help={t('settings.motion.help')} value={motion} onChange={setMotionMode}
             options={opts(['system', 'reduce'], 'settings.motion')} />
         </div>

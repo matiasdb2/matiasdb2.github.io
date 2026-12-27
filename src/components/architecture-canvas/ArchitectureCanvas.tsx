@@ -4,6 +4,7 @@ import {
   ReactFlowProvider, useReactFlow, useViewportStore, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset, type NodeProps,
 } from '@xyflow/react';
 import type { Severity } from '../../types';
+import { reducedMotion } from '../../motion';
 import { getComponent } from '../../data/components';
 import { nodeLabel } from '../../engine/architecture';
 import type { Evaluation } from '../../engine/evaluate';
@@ -155,13 +156,13 @@ function Canvas({ evaluation, status, lessonStrip, start, connectFrom, onNodeCli
     const moves = alignLayout(store.arch.nodes, { width: NODE_W, height: NODE_H });
     if (!moves.length) return;
     store.moveNodes(moves, true); // one undo step
-    setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: 250 }), 60);
+    setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: reducedMotion() ? 0 : 250 }), 60);
   }, [fitView, api]);
   const nodeCount = useArch((s) => s.arch.nodes.length);
   const prevCount = useRef(nodeCount);
   // Keep newly added (or loaded) nodes in view; deletions don't move the camera.
   useEffect(() => {
-    if (nodeCount > prevCount.current) setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: 250 }), 60);
+    if (nodeCount > prevCount.current) setTimeout(() => fitView({ padding: '48px', maxZoom: 1.1, duration: reducedMotion() ? 0 : 250 }), 60);
     prevCount.current = nodeCount;
   }, [nodeCount, fitView]);
   const measured = useRef(new Map<string, { width: number; height: number }>());
@@ -402,7 +403,7 @@ function NodeFinder({ nodes }: { nodes: { id: string; label: string; type: strin
   const matches = nodes.filter((n) => !query || n.label.toLowerCase().includes(query) || n.type.toLowerCase().includes(query) || (getComponent(n.type)?.name.toLowerCase().includes(query) ?? false)).slice(0, 12);
   const go = (n: (typeof nodes)[number]) => {
     api.getState().select(n.id);
-    setCenter(n.x + NODE_W / 2, n.y + NODE_H / 2, { zoom: 1.2, duration: 300 });
+    setCenter(n.x + NODE_W / 2, n.y + NODE_H / 2, { zoom: 1.2, duration: reducedMotion() ? 0 : 300 });
     setOpen(false);
     setQ('');
   };

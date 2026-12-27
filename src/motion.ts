@@ -27,6 +27,11 @@ export function setMotionMode(mode: MotionMode) {
   listeners.forEach((l) => l());
 }
 
+/** Whether movement should be left out, by the setting here or by the system's. For motion that CSS does not control. */
+export function reducedMotion(): boolean {
+  return getMotionMode() === 'reduce' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);
