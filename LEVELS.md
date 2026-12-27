@@ -2,7 +2,7 @@
 
 The level content for Story Mode, written to the schema in `PLAN.md` section 5a. Every player-facing line is given in English and in Rioplatense Spanish with voseo. Component types, capabilities and settings are the ids in `src/data/components/`. Product names stay in English in both languages.
 
-Status: Chapters 1 to 5 written. Chapters 6 and 7 follow one at a time.
+Status: Chapters 1 to 6 written. Chapter 7 follows.
 
 ## Cast
 
@@ -2631,6 +2631,595 @@ Shared settings for the chapter:
 
 **Failed fixture:** fails `approval`. Till export · Palermo → Shop files; Till export · Belgrano → Shop files; Till export · Córdoba → Shop files; Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`.
 
+## Chapter 6: Senior
+
+Concepts: secrets, environments, infrastructure as code and monitoring. Levels 26 to 29 introduce one idea each; level 30 combines them.
+
+Shared settings for the chapter:
+- Story-only setting: `secretStore` ("Where the credential is kept") on Serverless Compute and Classic Compute, shown from L26 when "Calls other systems with a stored credential" is Yes.
+- New components: `key-vault` at L26, `terraform` at L28, `azure-monitor` at L29.
+- The platform is the one from Chapter 5 plus a parts supplier: Data Factory brings its prices and Send orders sends it orders. Both sign in with the same password.
+- L27 and L30 let the player choose the environments in the goals panel (`choosesEnvironments`). Production cannot be turned off. L26 has only prod; L28 and L29 have the three.
+- L27, L29 and L30 have a budget, with every environment included.
+- Terraform arrows are checked in the direction they are drawn. Key Vault and Azure Monitor arrows count in both directions, because the canvas accepts both.
+
+---
+
+### L26 · Line twelve
+
+| Field | Value |
+|---|---|
+| NPC | Vale |
+| Unlocked | `key-vault` |
+| Story-only settings shown | `secretStore` |
+| Accepted extras | none |
+
+**Title:** Line twelve · La línea doce
+
+**Concept:** Secrets: passwords are kept apart from the code · Secretos: las contraseñas se guardan separadas del código
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Super weird morning! The parts supplier sent us six hundred tandem pedals. And we have one tandem! | ¡Qué mañana súper rara! El proveedor de repuestos nos mandó seiscientos pedales de tándem. ¡Y tenemos un solo tándem! |
+| intro 2 (marta) | The order came in with our password. The password is in the code, on line twelve. And Tomi put the code on the internet, so that his mother could see it. | El pedido entró con nuestra contraseña. La contraseña está en el código, en la línea doce. Y Tomi subió el código a internet, para que lo viera la mamá. |
+| intro 3 | I deleted the line! But the repository keeps every version. That was super useful until today. | ¡Borré la línea! Pero el repositorio guarda todas las versiones. Hasta hoy eso era súper útil. |
+| intro 4 (ada) | Data Factory brings the supplier’s prices, and Send orders asks them for parts. Both sign in with that password. We will ask for a new one, and that one will not go in the code. To make room, I left the shops’ tills out of the drawing. | Data Factory trae los precios del proveedor, y Send orders le pide repuestos. Los dos entran con esa contraseña. Vamos a pedir una nueva, y esa no va a ir en el código. Para hacer lugar, no dibujé las cajas registradoras de los locales. |
+| success 1 | We have a new password! I don’t know what it is. Nobody does! It’s super relaxing. | ¡Tenemos contraseña nueva! No sé cuál es. ¡No la sabe nadie! Es súper relajante. |
+| success 2 (rulo) | I have six hundred pedals. For one tandem. | Tengo seiscientos pedales. Para un tándem. |
+| failure | Another order went out! Four hundred bells! It wasn’t me! | ¡Salió otro pedido! ¡Cuatrocientos timbres! ¡Yo no fui! |
+
+**Goals**
+
+1. `not-in-code` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s password is not in the code | La contraseña del proveedor no está en el código |
+| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Send orders tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Send orders. |
+| hint 1 | Look at the settings of Send orders. | Mirá la configuración de Send orders. |
+| hint 2 | A secret store keeps passwords apart from the code. The code asks for the password by its name each time it runs. In Databricks, a secret scope is a group of secrets that the code can read. | Un almacén de secretos guarda las contraseñas separadas del código. El código pide la contraseña por su nombre cada vez que corre. En Databricks, un secret scope es un grupo de secretos que el código puede leer. |
+| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”, y poné “Where the credential is kept” en Key Vault-backed secret scope. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. |
+
+3. `one-place` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'count', types: ['key-vault'], min: 1, max: 1 }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', in: ['code', 'databricks'] }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' }, from: ['key-vault'], to: ['key-vault'] }, { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, { kind: 'each-linked', types: ['adf'], from: ['key-vault'], to: ['key-vault'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The password is kept in one place | La contraseña se guarda en un solo lugar |
+| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Send orders entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
+| hint 1 | Two components sign in to the supplier. Look for the second one. | Dos componentes entran al sistema del proveedor. Buscá el segundo. |
+| hint 2 | Data Factory has no built-in way to read a secret that is kept inside Databricks. Key Vault is an Azure service, so both can read it. | Data Factory no trae una forma de leer un secreto que está guardado dentro de Databricks. Key Vault es un servicio de Azure, así que lo pueden leer los dos. |
+| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Send orders, y dejá Send orders en Key Vault-backed secret scope. |
+
+**Bonus**
+
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 13 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Failed fixture:** fails `not-in-code`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
+
+---
+
+### L27 · Eleven minutes
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Eleven minutes · Once minutos
+
+**Concept:** Environments: a change is tried away from the real data · Entornos: un cambio se prueba lejos de los datos reales
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Marta called me yesterday at ten. She said we had never sold a bike. Never, in our whole life! | Ayer a las diez me llamó Marta. Me dijo que nunca habíamos vendido una bici. ¡Nunca, en toda la vida! |
+| intro 2 (marta) | The totals said zero. Eleven minutes later they came back. By then I had already called the bank. | Los totales decían cero. A los once minutos volvieron. Para entonces yo ya había llamado al banco. |
+| intro 3 (vale) | Tomi was trying a change! He did it super right, with a review and with tests. But the only totals we have are the real ones. | ¡Tomi estaba probando un cambio! Lo hizo súper bien, con revisión y con pruebas. Pero los únicos totales que tenemos son los reales. |
+| intro 4 (marta) | I want a place where he can break things. And another one where I can look at a change before it is real. And the whole platform for US$300 a month, at most. | Quiero un lugar donde él pueda romper cosas. Y otro donde yo pueda mirar un cambio antes de que sea real. Y toda la plataforma por US$300 por mes, como mucho. |
+| intro 5 (ada) | I’ll choose the environments in the goals panel. After that, a component such as Daily pipeline stands for one copy in each environment. | Los entornos los elijo en el panel de objetivos. Después de eso, un componente como Daily pipeline representa una copia en cada entorno. |
+| success 1 | Tomi deleted everything again! In dev! Nobody noticed! | ¡Tomi borró todo otra vez! ¡En dev! ¡Nadie se dio cuenta! |
+| success 2 (marta) | I looked at his next change in test. It was wrong. It stayed there. | Miré su siguiente cambio en test. Estaba mal. Se quedó ahí. |
+| failure | Marta called me again. We have still never sold a bike. | Me volvió a llamar Marta. Seguimos sin haber vendido nunca una bici. |
+
+**Goals**
+
+1. `three-places` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'requirement', check: { type: 'environments', min: 3 } }, { kind: 'setting', types: ['unity-catalog'], condition: { prop: 'catalogStrategy', eq: 'per-environment' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | There is a place to try things and a place to check them, each with its own data | Hay un lugar para probar cosas y otro para revisarlas, cada uno con sus propios datos |
+| feedback | The design needs three environments: dev, to try things; test, to check a change; and prod, which the shops use. Unity Catalog has to keep a separate catalog for each one, so that a change in dev has its own tables to work on. | El diseño necesita tres entornos: dev, para probar cosas; test, para revisar un cambio; y prod, que es el que usan los locales. Unity Catalog tiene que tener un catálogo separado para cada uno, para que un cambio en dev trabaje con sus propias tablas. |
+| hint 1 | Look at the environments in the goals panel, and at how Unity Catalog separates the data. | Mirá los entornos en el panel de objetivos, y cómo separa los datos Unity Catalog. |
+| hint 2 | In dev, people try things. In test, they check a change before it is real. Prod is what the shops use. Each one needs its own tables. | En dev se prueban cosas. En test se revisa un cambio antes de que sea real. Prod es lo que usan los locales. Cada uno necesita sus propias tablas. |
+| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Catalog strategy en “Catalog per environment (dev / test / prod)”. |
+
+2. `same-code` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] } }] }] }] }, { kind: 'setting', types: ['asset-bundles'], condition: { prop: 'targets', gte: 3 }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The same code goes through the three environments | El mismo código pasa por los tres entornos |
+| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Daily pipeline. |
+| hint 1 | Look at the settings of the bundle. | Mirá la configuración del bundle. |
+| hint 2 | A target tells the bundle where to deploy. The bundle needs one for each environment. | Un target le dice al bundle dónde desplegar. El bundle necesita uno para cada entorno. |
+| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Shop bundle, poné Targets en 3. Dejá Shop code → Test and deploy → Shop bundle → Databricks Workspace. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+
+4. `own-workspaces` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['databricks-workspace'], condition: { prop: 'workspaceStrategy', eq: 'per-environment' }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Each environment has its own workspace | Cada entorno tiene su propio workspace |
+| feedback | Every environment has to have its own Databricks Workspace. In a shared one, the jobs and the permissions of dev sit next to those of prod. With separate workspaces, the catalog of prod can be limited to the workspace of prod. | Cada entorno tiene que tener su propio Databricks Workspace. En uno compartido, los jobs y los permisos de dev están al lado de los de prod. Con workspaces separados, el catálogo de prod se puede limitar al workspace de prod. |
+| hint 1 | Look at the settings of Databricks Workspace. | Mirá la configuración de Databricks Workspace. |
+| hint 2 | One component on the canvas can stand for several workspaces. A setting says how many there are. | Un componente del lienzo puede representar varios workspaces. Una opción dice cuántos hay. |
+| hint 3 | On Databricks Workspace, set Environment isolation to One workspace per environment. | En Databricks Workspace, poné Environment isolation en One workspace per environment. |
+
+5. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$300 a month or less | La plataforma cuesta US$300 por mes o menos |
+| feedback | The estimated cost has to be US$300 a month or less, with every environment included. | El costo estimado tiene que ser de US$300 por mes o menos, con todos los entornos incluidos. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | Each environment adds a smaller copy of the components that cost money. The one that costs the most is Daily pipeline, and its work fits in one hour a day. | Cada entorno suma una copia más chica de los componentes que cuestan plata. El que más cuesta es Daily pipeline, y su trabajo entra en una hora por día. |
+| hint 3 | On Daily pipeline, set Running hours per day to 1. On Send orders, set it to 0.25. | En Daily pipeline, poné Running hours per day en 1. En Send orders, ponelo en 0,25. |
+
+**Bonus**
+
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 14 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
+
+**Failed fixture:** fails `three-places`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders.
+
+---
+
+### L28 · Sand in the keyboard
+
+| Field | Value |
+|---|---|
+| NPC | Rulo |
+| Unlocked | `terraform` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Sand in the keyboard · Arena en el teclado
+
+**Concept:** Infrastructure as code: every environment is built the same way · Infraestructura como código: todos los entornos se arman igual
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | Test works. Prod doesn’t. Same code. | Test anda. Prod no. El mismo código. |
+| intro 2 (vale) | Someone changed a setting in test by hand, and nobody remembers which one! So Tomi started to write it all down in Terraform. That way the three come out super identical. | Alguien cambió algo en test a mano, ¡y nadie se acuerda de qué! Así que Tomi empezó a escribir todo en Terraform. Así los tres salen súper iguales. |
+| intro 3 | Good idea. He runs it from his laptop. | Buena idea. Lo corre desde su notebook. |
+| intro 4 | The laptop is at the beach. Tomi too. | La notebook está en la playa. Tomi también. |
+| success 1 | Tomi came back. The laptop didn’t. Nothing happened. | Volvió Tomi. La notebook no. No pasó nada. |
+| success 2 (nico) | And I created a fourth environment by accident! And deleted it! It took six minutes! | ¡Y yo creé un cuarto entorno sin querer! ¡Y lo borré! ¡Tardé seis minutos! |
+| failure | I called Tomi. I heard waves. | Llamé a Tomi. Se escuchaban olas. |
+
+**Goals**
+
+1. `not-a-laptop` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['terraform'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } }] }, { kind: 'flow', steps: [{ types: ['terraform'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['terraform'], notLinkedFrom: { types: ['devops-pipelines'] } }] } }] }, { kind: 'setting', types: ['terraform'], condition: { prop: 'remoteState', eq: true }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Terraform does not depend on anyone’s laptop | Terraform no depende de la notebook de nadie |
+| feedback | DevOps Pipelines has to run Terraform with the code from the repository. Terraform also has to keep its state, the list of what it created, in Azure Storage and not on a laptop. | DevOps Pipelines tiene que correr Terraform con el código del repositorio. Además, Terraform tiene que guardar su estado, la lista de lo que creó, en Azure Storage y no en una notebook. |
+| hint 1 | Look at where Tomi’s Terraform runs, and at its settings. | Mirá dónde corre el Terraform de Tomi, y su configuración. |
+| hint 2 | Terraform compares its code with its state to know what to change. Without the state, it does not know what already exists. | Terraform compara su código con su estado para saber qué cambiar. Sin el estado, no sabe qué existe. |
+| hint 3 | Connect Test and deploy → Terraform. On Terraform, turn on Remote state in Azure Storage (locked). | Conectá Test and deploy → Terraform. En Terraform, activá Remote state in Azure Storage (locked). |
+
+2. `rebuilt` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'each-linked', types: ['databricks-workspace', 'adls', 'key-vault', 'adf'], from: ['terraform'] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everything in Azure is created from code | Todo lo que hay en Azure se crea desde el código |
+| feedback | Terraform has to create every Azure service on the canvas: the workspace, the storage, Data Factory and Key Vault. Each one needs an arrow that comes from Terraform. | Terraform tiene que crear todos los servicios de Azure que hay en el lienzo: el workspace, el almacenamiento, Data Factory y Key Vault. Cada uno necesita una flecha que venga de Terraform. |
+| hint 1 | Look for the Azure services that no code creates. | Buscá los servicios de Azure que ningún código crea. |
+| hint 2 | The bundle deploys what is inside Databricks: jobs and pipelines. Terraform creates the Azure services around it. It can also take over the ones that already exist, which is called an import. | El bundle despliega lo que está adentro de Databricks: jobs y pipelines. Terraform crea los servicios de Azure que están alrededor. También puede hacerse cargo de los que ya existen, y a eso se le dice importar. |
+| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory and Terraform → Key Vault. | Conectá Terraform → Databricks Workspace, Terraform → Shop files, Terraform → Data Factory y Terraform → Key Vault. |
+
+3. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+
+4. `plan-read` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['terraform'], condition: { prop: 'planApproval', eq: true }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Someone reads what Terraform will change before it does it | Alguien lee qué va a cambiar Terraform antes de que lo haga |
+| feedback | A person has to review Terraform’s plan, the list of what it will create, change and delete, before it is applied. A small change in the code can delete a storage account. | Una persona tiene que revisar el plan de Terraform, la lista de lo que va a crear, cambiar y borrar, antes de que se aplique. Un cambio chico en el código puede borrar una cuenta de almacenamiento. |
+| hint 1 | Look at the settings of Terraform. | Mirá la configuración de Terraform. |
+| hint 2 | Before it changes anything, Terraform can write a plan: what it will create, change and delete. | Antes de cambiar algo, Terraform puede escribir un plan: qué va a crear, qué va a cambiar y qué va a borrar. |
+| hint 3 | On Terraform, turn on Plan reviewed before apply. | En Terraform, activá Plan reviewed before apply. |
+
+**Bonus**
+
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 15 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; `terraform` → `databricks-workspace`.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`.
+
+**Failed fixture:** fails `not-a-laptop`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`.
+
+---
+
+### L29 · Three identical days
+
+| Field | Value |
+|---|---|
+| NPC | Marta |
+| Unlocked | `azure-monitor` |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** Three identical days · Tres días iguales
+
+**Concept:** Monitoring: the system says when it fails · Monitoreo: el sistema avisa cuando falla
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | On Monday we sold 21,400,000 pesos. On Tuesday, 21,400,000 pesos. On Wednesday, 21,400,000 pesos. | El lunes vendimos 21.400.000 pesos. El martes, 21.400.000 pesos. El miércoles, 21.400.000 pesos. |
+| intro 2 | The daily job stopped on Sunday, and so did Data Factory. The totals did not move for three days, and nobody noticed until I got suspicious. | El job diario dejó de correr el domingo, y Data Factory también. Los totales no se movieron en tres días, y nadie se dio cuenta hasta que yo sospeché. |
+| intro 3 (rulo) | My cousin used to look at it every morning. That was his whole job. | Mi primo lo miraba todas las mañanas. Ese era todo su trabajo. |
+| intro 4 | I want one place that tells someone when the daily job or Data Factory fails. And I have seen what they charge for each gigabyte of logs. No more than US$400 a month for everything. | Quiero un solo lugar que le avise a alguien cuando falle el job diario o Data Factory. Y ya vi lo que cobran por cada gigabyte de logs. No más de US$400 por mes por todo. |
+| success 1 | The job failed on Thursday at ten past six. By half past six there was a message. At nine I had my totals. | El job falló el jueves a las seis y diez. A las seis y media ya había un aviso. A las nueve yo tenía mis totales. |
+| success 2 (nico) | The message came to me! At half past six in the morning! Can it go to someone else? | ¡El aviso me llegó a mí! ¡A las seis y media de la mañana! ¿Le puede llegar a otro? |
+| failure | Thursday: 21,400,000 pesos. | Jueves: 21.400.000 pesos. |
+
+**Goals**
+
+1. `watched` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'each-linked', types: ['databricks-workspace', 'adf'], from: ['azure-monitor'], to: ['azure-monitor'] }, { kind: 'setting', types: ['azure-monitor'], condition: { prop: 'diagnosticSettings', eq: true }, every: true }] }, { kind: 'setting', types: ['azure-monitor'], condition: { all: [{ prop: 'alertRules', gte: 1 }, { prop: 'alertRoute', neq: 'none' }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | A failure in Databricks or in Data Factory sends a message to a person | Una falla en Databricks o en Data Factory le manda un aviso a una persona |
+| feedback | Databricks Workspace and Data Factory have to be connected to Azure Monitor, with diagnostic settings turned on: they send the logs of each service there. Azure Monitor also needs at least one alert rule, and an action group, which is the list of people who get the alert. | Databricks Workspace y Data Factory tienen que estar conectados con Azure Monitor, con los diagnostic settings activados: son los que mandan ahí los logs de cada servicio. Azure Monitor también necesita al menos una regla de alerta y un action group, que es la lista de personas que reciben la alerta. |
+| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Governance algo que junte los logs de los otros servicios. |
+| hint 2 | An alert has three parts: the logs that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory. | Una alerta tiene tres partes: los logs que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory. |
+| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings on all resources, Alert rules en 1 o más, y Alert notification route en Action group to an owning team. |
+
+2. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. The password has to stay in a secret store that Send orders can read, as in level 26. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. La contraseña tiene que seguir en un almacén de secretos que Send orders pueda leer, como en el nivel 26. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. Set “Where the credential is kept” to Key Vault-backed secret scope, and keep Key Vault → Send orders. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. Poné “Where the credential is kept” en Key Vault-backed secret scope, y dejá Key Vault → Send orders. |
+
+3. `fresh` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['unity-catalog'], condition: { prop: 'dataQualityMonitoring', eq: true }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The system notices when a table stops getting new data | El sistema se da cuenta cuando una tabla deja de recibir datos nuevos |
+| feedback | Unity Catalog has to monitor the tables. A job can finish without errors and still add nothing new. | Unity Catalog tiene que monitorear las tablas. Un job puede terminar sin errores y no agregar nada nuevo. |
+| hint 1 | Look at the component that holds the catalog of the tables. | Mirá el componente que tiene el catálogo de las tablas. |
+| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Data quality monitoring aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
+| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Data quality monitoring. |
+
+4. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$400 a month or less | La plataforma cuesta US$400 por mes o menos |
+| feedback | The estimated cost has to be US$400 a month or less, with every environment included. | El costo estimado tiene que ser de US$400 por mes o menos, con todos los entornos incluidos. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | Azure Monitor charges for each gigabyte of logs, and for keeping them longer than a month. | Azure Monitor cobra por cada gigabyte de logs, y por guardarlos más de un mes. |
+| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Log ingestion per day en 0,5 y Retention en 31. En Daily pipeline, dejá Running hours per day en 1. |
+
+**Bonus**
+
+- `vault-logs`: `{ kind: 'each-linked', types: ['key-vault'], from: ['azure-monitor'], to: ['azure-monitor'] }`
+  - EN: Keep a record of who reads the password (Key Vault → Azure Monitor).
+  - ES: Guardá un registro de quién lee la contraseña (Key Vault → Azure Monitor).
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 15 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`; `databricks-workspace` → `azure-monitor`; `adf` → `azure-monitor`.
+
+**Failed fixture:** fails `watched`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`; `databricks-workspace` → `azure-monitor`; `adf` → `azure-monitor`.
+
+---
+
+### L30 · The man with the folder (boss)
+
+| Field | Value |
+|---|---|
+| NPC | Nico |
+| Unlocked | none |
+| Story-only settings shown | none new |
+| Accepted extras | none |
+
+**Title:** The man with the folder · El señor de la carpeta
+
+**Concept:** Everything from Chapter 6, together · Todo el capítulo 6, junto
+
+**Dialogue**
+
+| | English | Español |
+|---|---|---|
+| intro 1 | We bought a bike shop in Rosario, Ada! It comes with four mechanics, a dog and its own data platform! | ¡Compramos una bicicletería en Rosario, Ada! ¡Viene con cuatro mecánicos, un perro y su propia plataforma de datos! |
+| intro 2 (vale) | I looked at the platform. The supplier’s password is in the code! There’s only prod! Everything in Azure was made by hand, and nobody is watching it. The dog is super nice, though. | Miré la plataforma. ¡La contraseña del proveedor está en el código! ¡Hay un solo entorno, prod! Todo lo de Azure está hecho a mano, y no lo vigila nadie. El perro es súper bueno, eso sí. |
+| intro 3 (rulo) | A cousin made it. Not mine. | La hizo un primo. Mío no. |
+| intro 4 (marta) | On Monday a Mr. Victor Ledger is coming to look at our systems. He sent one question: “What happens if someone deletes all this on a Sunday?” I like him. The limit is US$400 a month. | El lunes viene un tal Victor Ledger a mirar nuestros sistemas. Mandó una sola pregunta: “¿Qué pasa si alguien borra todo esto un domingo?”. Me cae bien. El límite es US$400 por mes. |
+| success 1 | Victor opened his folder, asked eleven questions and closed it. He didn’t write anything down! Is that good? | Victor abrió la carpeta, hizo once preguntas y la cerró. ¡No anotó nada! ¿Eso es bueno? |
+| success 2 (marta) | It is very good. The platform comes back from the code. He also asked where the copy of the data is. I told him that Ada would explain it. | Es muy bueno. La plataforma se vuelve a armar desde el código. También preguntó dónde está la copia de los datos. Le dije que se lo iba a explicar Ada. |
+| success 3 | He left a card for you, Ada. It says “Principal Architect”. He wants to talk to you! | Te dejó una tarjeta, Ada. Dice “Principal Architect”. ¡Quiere hablar con vos! |
+| failure (rulo) | The dog is fine. The platform isn’t. | El perro está bien. La plataforma no. |
+
+**Goals**
+
+1. `not-in-code` · flow · weight 2 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'code' }] } }] } }, { kind: 'any', checks: [{ kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', eq: 'key-vault' }] }, from: ['key-vault'], to: ['key-vault'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s password is not in the code | La contraseña del proveedor no está en el código |
+| feedback | Send orders has to sign in to the supplier with a stored credential, and read it from a secret store, not from the code. If that store is Key Vault, the Key Vault has to be on the canvas and connected to Send orders. | Send orders tiene que entrar al sistema del proveedor con una credencial guardada, y leerla de un almacén de secretos, no del código. Si ese almacén es Key Vault, el Key Vault tiene que estar en el lienzo y conectado con Send orders. |
+| hint 1 | Remember level 26. Look at where Send orders keeps the password. | Acordate del nivel 26. Mirá dónde guarda la contraseña Send orders. |
+| hint 2 | A secret store keeps passwords apart from the code. The code asks for the password by its name each time it runs. In Databricks, a secret scope is a group of secrets that the code can read. | Un almacén de secretos guarda las contraseñas separadas del código. El código pide la contraseña por su nombre cada vez que corre. En Databricks, un secret scope es un grupo de secretos que el código puede leer. |
+| hint 3 | Add Key Vault and connect Key Vault → Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”, and set “Where the credential is kept” to Key Vault-backed secret scope. | Agregá Key Vault y conectá Key Vault → Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”, y poné “Where the credential is kept” en Key Vault-backed secret scope. |
+
+2. `three-places` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'requirement', check: { type: 'environments', min: 3 } }, { kind: 'setting', types: ['unity-catalog'], condition: { prop: 'catalogStrategy', eq: 'per-environment' }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | There is a place to try things and a place to check them, each with its own data | Hay un lugar para probar cosas y otro para revisarlas, cada uno con sus propios datos |
+| feedback | The design needs three environments: dev, to try things; test, to check a change; and prod, which the shops use. Unity Catalog has to keep a separate catalog for each one, so that a change in dev has its own tables to work on. | El diseño necesita tres entornos: dev, para probar cosas; test, para revisar un cambio; y prod, que es el que usan los locales. Unity Catalog tiene que tener un catálogo separado para cada uno, para que un cambio en dev trabaje con sus propias tablas. |
+| hint 1 | Look at the environments in the goals panel, and at how Unity Catalog separates the data. | Mirá los entornos en el panel de objetivos, y cómo separa los datos Unity Catalog. |
+| hint 2 | In dev, people try things. In test, they check a change before it is real. Prod is what the shops use. Each one needs its own tables. | En dev se prueban cosas. En test se revisa un cambio antes de que sea real. Prod es lo que usan los locales. Cada uno necesita sus propias tablas. |
+| hint 3 | In the goals panel, turn on dev and test. On Unity Catalog, set Catalog strategy to “Catalog per environment (dev / test / prod)”. | En el panel de objetivos, activá dev y test. En Unity Catalog, poné Catalog strategy en “Catalog per environment (dev / test / prod)”. |
+
+3. `same-code` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] } }] }] }, { kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines', 'lakeflow-jobs'], linkedFrom: { types: ['databricks-workspace'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } } }] }, { kind: 'all', checks: [{ kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], linkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['lakeflow-jobs', 'lakeflow-pipelines'], notLinkedFrom: { types: ['asset-bundles'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } } }] } }] }] }] }, { kind: 'setting', types: ['asset-bundles'], condition: { prop: 'targets', gte: 3 }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The same code goes through the three environments | El mismo código pasa por los tres entornos |
+| feedback | The bundle needs a target, a place to deploy to, for each of the three environments. The code has to go from the repository to DevOps Pipelines, from there to the bundle, and from the bundle to the workspace that runs Daily pipeline. | El bundle necesita un target, es decir, un destino donde desplegar, para cada uno de los tres entornos. El código tiene que ir del repositorio a DevOps Pipelines, de ahí al bundle, y del bundle al workspace que corre Daily pipeline. |
+| hint 1 | Look at the settings of the bundle. | Mirá la configuración del bundle. |
+| hint 2 | A target tells the bundle where to deploy. The bundle needs one for each environment. | Un target le dice al bundle dónde desplegar. El bundle necesita uno para cada entorno. |
+| hint 3 | On Shop bundle, set Targets to 3. Keep Shop code → Test and deploy → Shop bundle → Databricks Workspace. | En Shop bundle, poné Targets en 3. Dejá Shop code → Test and deploy → Shop bundle → Databricks Workspace. |
+
+4. `not-a-laptop` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'any', checks: [{ kind: 'flow', steps: [{ types: ['terraform'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } }] }, { kind: 'flow', steps: [{ types: ['terraform'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-pipelines'], linkedFrom: { types: ['devops-repos'] } } } }] }] }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['terraform'], notLinkedFrom: { types: ['devops-pipelines'] } }] } }] }, { kind: 'setting', types: ['terraform'], condition: { prop: 'remoteState', eq: true }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Terraform does not depend on anyone’s laptop | Terraform no depende de la notebook de nadie |
+| feedback | DevOps Pipelines has to run Terraform with the code from the repository. Terraform also has to keep its state, the list of what it created, in Azure Storage and not on a laptop. | DevOps Pipelines tiene que correr Terraform con el código del repositorio. Además, Terraform tiene que guardar su estado, la lista de lo que creó, en Azure Storage y no en una notebook. |
+| hint 1 | Remember level 28: DevOps Pipelines runs Terraform, with the code from the repository. | Acordate del nivel 28: DevOps Pipelines corre Terraform, con el código del repositorio. |
+| hint 2 | Terraform compares its code with its state to know what to change. Without the state, it does not know what already exists. | Terraform compara su código con su estado para saber qué cambiar. Sin el estado, no sabe qué existe. |
+| hint 3 | Add Terraform and connect Test and deploy → Terraform. On Terraform, keep Remote state in Azure Storage (locked) turned on. | Agregá Terraform y conectá Test and deploy → Terraform. En Terraform, dejá activado Remote state in Azure Storage (locked). |
+
+5. `rebuilt` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'each-linked', types: ['databricks-workspace', 'adls', 'key-vault', 'adf', 'azure-monitor'], from: ['terraform'] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | Everything in Azure is created from code | Todo lo que hay en Azure se crea desde el código |
+| feedback | Terraform has to create every Azure service on the canvas: the workspace, the storage, Data Factory, Key Vault and Azure Monitor. Each one needs an arrow that comes from Terraform. | Terraform tiene que crear todos los servicios de Azure que hay en el lienzo: el workspace, el almacenamiento, Data Factory, Key Vault y Azure Monitor. Cada uno necesita una flecha que venga de Terraform. |
+| hint 1 | Look for the Azure services that no code creates. | Buscá los servicios de Azure que ningún código crea. |
+| hint 2 | The bundle deploys what is inside Databricks: jobs and pipelines. Terraform creates the Azure services around it. It can also take over the ones that already exist, which is called an import. | El bundle despliega lo que está adentro de Databricks: jobs y pipelines. Terraform crea los servicios de Azure que están alrededor. También puede hacerse cargo de los que ya existen, y a eso se le dice importar. |
+| hint 3 | Connect Terraform → Databricks Workspace, Terraform → Shop files and Terraform → Data Factory. Once you add them, connect Terraform → Key Vault and Terraform → Azure Monitor too. | Conectá Terraform → Databricks Workspace, Terraform → Shop files y Terraform → Data Factory. Cuando los agregues, conectá también Terraform → Key Vault y Terraform → Azure Monitor. |
+
+6. `watched` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'all', checks: [{ kind: 'each-linked', types: ['databricks-workspace', 'adf'], from: ['azure-monitor'], to: ['azure-monitor'] }, { kind: 'setting', types: ['azure-monitor'], condition: { prop: 'diagnosticSettings', eq: true }, every: true }] }, { kind: 'setting', types: ['azure-monitor'], condition: { all: [{ prop: 'alertRules', gte: 1 }, { prop: 'alertRoute', neq: 'none' }] }, every: true }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | A failure in Databricks or in Data Factory sends a message to a person | Una falla en Databricks o en Data Factory le manda un aviso a una persona |
+| feedback | Databricks Workspace and Data Factory have to be connected to Azure Monitor, with diagnostic settings turned on: they send the logs of each service there. Azure Monitor also needs at least one alert rule, and an action group, which is the list of people who get the alert. | Databricks Workspace y Data Factory tienen que estar conectados con Azure Monitor, con los diagnostic settings activados: son los que mandan ahí los logs de cada servicio. Azure Monitor también necesita al menos una regla de alerta y un action group, que es la lista de personas que reciben la alerta. |
+| hint 1 | Look in Governance for something that collects logs from the other services. | Buscá en Governance algo que junte los logs de los otros servicios. |
+| hint 2 | An alert has three parts: the logs that arrive, a rule that reads them, and someone who gets the message. If one is missing, nobody finds out. The job can send its own messages, but not those of Data Factory. | Una alerta tiene tres partes: los logs que llegan, una regla que los lee y alguien que recibe el aviso. Si falta una, no se entera nadie. El job puede mandar sus propios avisos, pero no los de Data Factory. |
+| hint 3 | Add Azure Monitor. Connect Databricks Workspace → Azure Monitor and Data Factory → Azure Monitor. Keep Diagnostic settings on all resources turned on, Alert rules at 1 or more, and Alert notification route on Action group to an owning team. | Agregá Azure Monitor. Conectá Databricks Workspace → Azure Monitor y Data Factory → Azure Monitor. Dejá activado Diagnostic settings on all resources, Alert rules en 1 o más, y Alert notification route en Action group to an owning team. |
+
+7. `still-runs` · flow · weight 1 · mandatory
+
+```ts
+{ kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['source-rest-api'] }, { types: ['adls'] }] }, { kind: 'all', checks: [{ kind: 'flow', loose: true, steps: [{ types: ['adls'] }, { types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'] }, { types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }] }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute', 'lakeflow-pipelines'], from: ['lakeflow-jobs', 'adf'] }, { kind: 'idempotent' }] }, { kind: 'flow', loose: true, steps: [{ types: ['delta-lake'], where: { prop: 'layer', eq: 'gold' } }, { types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' } }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The supplier’s prices still arrive, and the totals and the orders still run, every day | Los precios del proveedor siguen llegando, y los totales y los pedidos siguen corriendo, todos los días |
+| feedback | The supplier’s prices have to get to Shop files. From there, the data has to go through Daily pipeline to Daily totals, the Gold table, and then to Send orders, which signs in to the supplier with a stored credential. Every step needs a job that starts it, and no step may add the same rows twice. | Los precios del proveedor tienen que llegar a Shop files. Desde ahí, los datos tienen que pasar por Daily pipeline, llegar a Daily totals, la tabla Gold, y después a Send orders, que entra al sistema del proveedor con una credencial guardada. Cada paso necesita un job que lo arranque, y ningún paso puede sumar dos veces las mismas filas. |
+| hint 1 | This level started with the daily work already running. | Este nivel empezó con el trabajo diario funcionando. |
+| hint 2 | The components of this chapter do not replace the data path. They sit beside it. | Los componentes de este capítulo no reemplazan el camino de los datos. Van al lado. |
+| hint 3 | Connect Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, and connect Daily job to Daily pipeline and to Send orders. On Send orders, keep “Calls other systems with a stored credential” on “Yes: an API key, password or client secret”. | Conectá Supplier API → Data Factory → Shop files → Daily pipeline → Daily totals → Send orders, y conectá Daily job con Daily pipeline y con Send orders. En Send orders, dejá “Calls other systems with a stored credential” en “Yes: an API key, password or client secret”. |
+
+8. `one-place` · practice · weight 1 · optional
+
+```ts
+{ kind: 'all', checks: [{ kind: 'count', types: ['key-vault'], min: 1, max: 1 }, { kind: 'not', check: { kind: 'flow', steps: [{ types: ['serverless-compute', 'databricks-compute'], where: { all: [{ prop: 'externalCredentials', eq: 'secret' }, { prop: 'secretStore', in: ['code', 'databricks'] }] } }] } }, { kind: 'each-linked', types: ['serverless-compute', 'databricks-compute'], where: { prop: 'externalCredentials', eq: 'secret' }, from: ['key-vault'], to: ['key-vault'] }, { kind: 'any', checks: [{ kind: 'absent', types: ['adf'] }, { kind: 'each-linked', types: ['adf'], from: ['key-vault'], to: ['key-vault'] }] }] }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The password is kept in one place | La contraseña se guarda en un solo lugar |
+| feedback | Data Factory and Send orders sign in to the same supplier, so both have to read the password from the same Key Vault. With two copies, someone has to change both. | Data Factory y Send orders entran al sistema del mismo proveedor, así que los dos tienen que leer la contraseña del mismo Key Vault. Con dos copias, alguien tiene que cambiar las dos. |
+| hint 1 | Two components sign in to the supplier. Look for the second one. | Dos componentes entran al sistema del proveedor. Buscá el segundo. |
+| hint 2 | Data Factory has no built-in way to read a secret that is kept inside Databricks. Key Vault is an Azure service, so both can read it. | Data Factory no trae una forma de leer un secreto que está guardado dentro de Databricks. Key Vault es un servicio de Azure, así que lo pueden leer los dos. |
+| hint 3 | Connect one Key Vault to Data Factory and to Send orders, and keep Send orders on Key Vault-backed secret scope. | Conectá un solo Key Vault con Data Factory y con Send orders, y dejá Send orders en Key Vault-backed secret scope. |
+
+9. `fresh` · practice · weight 1 · optional
+
+```ts
+{ kind: 'setting', types: ['unity-catalog'], condition: { prop: 'dataQualityMonitoring', eq: true }, every: true }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The system notices when a table stops getting new data | El sistema se da cuenta cuando una tabla deja de recibir datos nuevos |
+| feedback | Unity Catalog has to monitor the tables. A job can finish without errors and still add nothing new. | Unity Catalog tiene que monitorear las tablas. Un job puede terminar sin errores y no agregar nada nuevo. |
+| hint 1 | Look at the component that holds the catalog of the tables. | Mirá el componente que tiene el catálogo de las tablas. |
+| hint 2 | Logs say whether a job failed. Data quality monitoring learns how often a table is updated, and detects when an update is late. | Los logs dicen si un job falló. Data quality monitoring aprende cada cuánto se actualiza una tabla, y detecta cuando una actualización se atrasa. |
+| hint 3 | On Unity Catalog, turn on Data quality monitoring. | En Unity Catalog, activá Data quality monitoring. |
+
+10. `budget` · cost · weight 1 · optional
+
+```ts
+{ kind: 'requirement', check: { type: 'budget' } }
+```
+
+| | English | Español |
+|---|---|---|
+| label | The platform costs US$400 a month or less | La plataforma cuesta US$400 por mes o menos |
+| feedback | The estimated cost has to be US$400 a month or less, with every environment included. | El costo estimado tiene que ser de US$400 por mes o menos, con todos los entornos incluidos. |
+| hint 1 | The goals panel shows the estimated cost. It changes while you edit. | El panel de objetivos muestra el costo estimado. Cambia mientras editás. |
+| hint 2 | Azure Monitor charges for each gigabyte of logs, and for keeping them longer than a month. | Azure Monitor cobra por cada gigabyte de logs, y por guardarlos más de un mes. |
+| hint 3 | On Azure Monitor, set Log ingestion per day to 0.5 and Retention to 31. On Daily pipeline, keep Running hours per day on 1. | En Azure Monitor, poné Log ingestion per day en 0,5 y Retention en 31. En Daily pipeline, dejá Running hours per day en 1. |
+
+**Bonus**
+
+- `vault-logs`: `{ kind: 'each-linked', types: ['key-vault'], from: ['azure-monitor'], to: ['azure-monitor'] }`
+  - EN: Keep a record of who reads the password (Key Vault → Azure Monitor).
+  - ES: Guardá un registro de quién lee la contraseña (Key Vault → Azure Monitor).
+- `alerts`: `{ kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true }`
+  - EN: Send a message when the daily job fails (Failure notifications).
+  - ES: Mandá un aviso cuando falle el job diario (Failure notifications).
+
+**Start:** 13 components. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders.
+
+**Reference (S):** Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`; `databricks-workspace` → `azure-monitor`; `adf` → `azure-monitor`; `terraform` → `azure-monitor`.
+
+**Failed fixture:** fails `not-in-code`. Shop files → Daily pipeline; Daily pipeline → Daily totals; Daily pipeline → Rejected rows; Daily job → Daily pipeline; `databricks-workspace` → Daily pipeline; `unity-catalog` → Daily totals; `unity-catalog` → Rejected rows; Shop code → Test and deploy; Test and deploy → Shop bundle; Shop bundle → `databricks-workspace`; Supplier API → `adf`; `adf` → Shop files; Daily totals → Send orders; Daily job → Send orders; `databricks-workspace` → Send orders; `key-vault` → `adf`; `key-vault` → Send orders; Test and deploy → `terraform`; `terraform` → `databricks-workspace`; `terraform` → Shop files; `terraform` → `key-vault`; `terraform` → `adf`; `databricks-workspace` → `azure-monitor`; `adf` → `azure-monitor`; `terraform` → `azure-monitor`.
+
 ## Notes for review
 
 1. **No file-format setting exists.** L04 teaches formats as raw files in ADLS versus a typed Delta table, with no new setting. A story-only `fileFormat` setting on ADLS (CSV, JSON, Parquet) would let a level check the format directly. It would be an eighth catalogue addition, so it is not assumed here.
@@ -2651,3 +3240,11 @@ Shared settings for the chapter:
 16. **Service principal (L24, L25).** In a real bundle, its run-as setting also applies to the jobs it deploys. The goal still asks for the setting on the job, because the bundle's default would otherwise meet the goal without the player doing anything.
 17. **Azure DevOps free plan.** The free Microsoft-hosted job has a monthly limit of minutes, applies to private projects and needs a linked Azure subscription. The hints leave this out.
 18. **Tests on a pull request.** In Azure Repos, a build validation policy on the branch is what runs the tests on a pull request and can block it. The canvas shows it as an arrow plus two settings.
+19. **One box for several copies (Chapter 6).** With three environments, each box stands for its copies in all of them. The canvas does not draw three workspaces; Ada says so in L27.
+20. **Changing the password.** L26 says that a password that was ever in Git has to be changed at the supplier too. The canvas has no way to show that step, so no goal checks it.
+21. **Key Vault-backed scopes.** In real projects these scopes work with the vault's access policy model, not with Azure RBAC, which new vaults use by default. Anyone with access to the scope can read every secret in that vault.
+22. **Terraform state (L28).** The state file is plain text and may contain secrets, so the storage account that keeps it needs restricted access. The level only asks for it to be shared.
+23. **Taking over what exists (L28, L30).** Terraform needs an import for services that were made by hand. A hint says so; no goal checks it.
+24. **Data quality monitoring.** It is billed as serverless usage that the estimate does not include, and it sends messages only when its alerts are turned on.
+25. **Settings Chapter 6 changes at the start.** L26 begins with one shared workspace, one catalog and one bundle target, while Chapter 5 left those settings at their defaults. No Chapter 5 text or goal mentions them.
+26. **Backups.** L30 shows that the platform can be rebuilt from code. The copy of the data is left for Chapter 7, and Marta says so at the end.

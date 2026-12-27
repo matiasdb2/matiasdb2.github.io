@@ -13,16 +13,16 @@ import { FILES, gate, swap, withProps } from './chapter3';
 const RUNNERS = [...STEP_TYPES, 'lakeflow-jobs'];
 const REPO: NodeMatch = { types: ['devops-repos'] };
 /** Some component on the canvas looks like this. */
-const exists = (m: NodeMatch): StoryCheck => ({ kind: 'flow', steps: [m] });
-const any = (...checks: StoryCheck[]): StoryCheck => ({ kind: 'any', checks });
-const all = (...checks: StoryCheck[]): StoryCheck => ({ kind: 'all', checks });
+export const exists = (m: NodeMatch): StoryCheck => ({ kind: 'flow', steps: [m] });
+export const any = (...checks: StoryCheck[]): StoryCheck => ({ kind: 'any', checks });
+export const all = (...checks: StoryCheck[]): StoryCheck => ({ kind: 'all', checks });
 /** Code from `from` gets to what runs: a job or a step, or the workspace that hosts one. A workspace with nothing in it does not count. */
 const intoWorkspace = (from: NodeMatch): StoryCheck => exists({ types: RUNNERS, linkedFrom: { types: ['databricks-workspace'], linkedFrom: from } });
 const codeRuns = (from: NodeMatch): StoryCheck => any(exists({ types: RUNNERS, linkedFrom: from }), intoWorkspace(from));
 
 const FIRST_CI: NodeMatch = { types: ['devops-pipelines'], linkedFrom: REPO };
 /** The deployment may be a second DevOps Pipelines, fed by the one that runs the tests. */
-const viaCi = (check: (ci: NodeMatch) => StoryCheck): StoryCheck => any(check(FIRST_CI), check({ types: ['devops-pipelines'], linkedFrom: FIRST_CI }));
+export const viaCi = (check: (ci: NodeMatch) => StoryCheck): StoryCheck => any(check(FIRST_CI), check({ types: ['devops-pipelines'], linkedFrom: FIRST_CI }));
 
 const IN_GIT = codeRuns(REPO);
 const REVIEWED: StoryCheck = { kind: 'setting', types: ['devops-repos'], condition: { prop: 'branchPolicies', eq: true }, every: true };
@@ -46,7 +46,7 @@ const APPROVED = all(
   },
 );
 /** One bundle into the workspace, or an arrow to each job and pipeline it defines. */
-const BUNDLED = viaCi((ci) => {
+export const BUNDLED = viaCi((ci) => {
   const bundled: NodeMatch = { types: ['asset-bundles'], linkedFrom: ci };
   const defined = ['lakeflow-jobs', 'lakeflow-pipelines'];
   return any(
@@ -70,7 +70,7 @@ const FREE_CODE: StoryCheck = {
   ],
 };
 /** The whole daily work is one pipeline box in this chapter. */
-const DAILY_WORK: StoryCheck = {
+export const DAILY_WORK: StoryCheck = {
   kind: 'all',
   checks: [{ kind: 'flow', loose: true, steps: [LAKE, STEP, layer('gold')] }, SCHEDULED, { kind: 'idempotent' }],
 };
@@ -84,19 +84,19 @@ const RULES_ON = all(
 // ── Designs ──────────────────────────────────────────────────────────────────
 
 // The data runs along the bottom; the code comes in from the top. Column 0 stays empty up there: the legend covers it.
-const lake: NodeSpec = { id: 'lake', type: 'adls', x: 0, y: 420, label: 'Shop files', props: { capacityTB: 0.1, transactionsMillions: 1 } };
-const daily: NodeSpec = { id: 'daily', type: 'lakeflow-pipelines', x: 300, y: 420, label: 'Daily pipeline', props: { hoursPerDay: 1, expectationAction: 'quarantine', writeMode: 'merge' } };
-const totals: NodeSpec = { id: 'totals', type: 'delta-lake', x: 600, y: 420, label: 'Daily totals', props: { layer: 'gold' } };
-const rejected: NodeSpec = { id: 'rejected', type: 'delta-lake', x: 600, y: 560, label: 'Rejected rows', props: { layer: 'quarantine' } };
-const job: NodeSpec = { id: 'job', type: 'lakeflow-jobs', x: 300, y: 560, label: 'Daily job', props: { jobs: 1, runAsServicePrincipal: false, notifications: false } };
-const workspace: NodeSpec = { id: 'workspace', type: 'databricks-workspace', x: 300, y: 210 };
-const catalog: NodeSpec = { id: 'catalog', type: 'unity-catalog', x: 600, y: 210 };
+export const lake: NodeSpec = { id: 'lake', type: 'adls', x: 0, y: 420, label: 'Shop files', props: { capacityTB: 0.1, transactionsMillions: 1 } };
+export const daily: NodeSpec = { id: 'daily', type: 'lakeflow-pipelines', x: 300, y: 420, label: 'Daily pipeline', props: { hoursPerDay: 1, expectationAction: 'quarantine', writeMode: 'merge' } };
+export const totals: NodeSpec = { id: 'totals', type: 'delta-lake', x: 600, y: 420, label: 'Daily totals', props: { layer: 'gold' } };
+export const rejected: NodeSpec = { id: 'rejected', type: 'delta-lake', x: 600, y: 560, label: 'Rejected rows', props: { layer: 'quarantine' } };
+export const job: NodeSpec = { id: 'job', type: 'lakeflow-jobs', x: 300, y: 560, label: 'Daily job', props: { jobs: 1, runAsServicePrincipal: false, notifications: false } };
+export const workspace: NodeSpec = { id: 'workspace', type: 'databricks-workspace', x: 300, y: 210 };
+export const catalog: NodeSpec = { id: 'catalog', type: 'unity-catalog', x: 600, y: 210 };
 const DAILY = [lake, daily, totals, rejected, job, workspace, catalog];
 const DAILY_LINKS: Links = [['lake', 'daily'], ['daily', 'totals'], ['daily', 'rejected'], ['job', 'daily'], ['workspace', 'daily'], ['catalog', 'totals'], ['catalog', 'rejected']];
 
-const repo: NodeSpec = { id: 'repo', type: 'devops-repos', x: 300, y: 0, label: 'Shop code', props: { users: 5 } };
-const ci: NodeSpec = { id: 'ci', type: 'devops-pipelines', x: 600, y: 0, label: 'Test and deploy' };
-const bundle: NodeSpec = { id: 'bundle', type: 'asset-bundles', x: 900, y: 0, label: 'Shop bundle' };
+export const repo: NodeSpec = { id: 'repo', type: 'devops-repos', x: 300, y: 0, label: 'Shop code', props: { users: 5 } };
+export const ci: NodeSpec = { id: 'ci', type: 'devops-pipelines', x: 600, y: 0, label: 'Test and deploy' };
+export const bundle: NodeSpec = { id: 'bundle', type: 'asset-bundles', x: 900, y: 0, label: 'Shop bundle' };
 
 const L21_START = build('Two in the morning', DAILY, DAILY_LINKS);
 const IN_REPO: Links = [...DAILY_LINKS, ['repo', 'workspace']];
@@ -118,8 +118,8 @@ const L23_REF = build('Three files out of four', [...DAILY, repo, ci], DEPLOYED_
 const L23_FIXTURE = build('Three files out of four', [...DAILY, repo, ci], COPY_LINKS);
 
 const L24_START = build('The cousin’s job', [...DAILY, repo, ci], DEPLOYED_LINKS);
-const BUNDLE_LINKS: Links = [...DEPLOYED_LINKS.filter(([s, d]) => !(s === 'ci' && d === 'workspace')), ['ci', 'bundle'], ['bundle', 'workspace']];
-const ROBOT = swap(DAILY, withProps(job, { runAsServicePrincipal: true }));
+export const BUNDLE_LINKS: Links = [...DEPLOYED_LINKS.filter(([s, d]) => !(s === 'ci' && d === 'workspace')), ['ci', 'bundle'], ['bundle', 'workspace']];
+export const ROBOT = swap(DAILY, withProps(job, { runAsServicePrincipal: true }));
 const L24_REF = build('The cousin’s job', [...ROBOT, repo, ci, bundle], BUNDLE_LINKS);
 const L24_FIXTURE = build('The cousin’s job', [...ROBOT, repo, ci, bundle], BUNDLE_LINKS.filter(([s, d]) => !(s === 'ci' && d === 'bundle')));
 
@@ -240,7 +240,7 @@ const robotRuns: Goal = goal({
   ),
 });
 
-const alerts = {
+export const alerts = {
   id: 'alerts',
   check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true } as StoryCheck,
   label: t('Send a message when the daily job fails (Failure notifications).', 'Mandá un aviso cuando falle el job diario (Failure notifications).'),

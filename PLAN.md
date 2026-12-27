@@ -105,6 +105,7 @@ interface Level {
   unlocked: string[];               // component types newly available here (cumulative across levels)
   shownSettings?: string[];         // story-only settings this level reveals in the Inspector
   start?: Partial<Architecture>;    // optional starting diagram (nodes, edges, environments)
+  choosesEnvironments?: boolean;    // the goals panel lets the player choose dev and test (prod is always on)
   budgetUSD?: number;               // used by the requirement `budget` check
   goals: Goal[];
   simplicity: { accepted: string[]; penaltyPerExtra: number }; // types that may appear without penalty
@@ -230,7 +231,7 @@ Each release is one or more short-lived branches with the same gate, and starts 
 | R3 | Chapter 3, Trainee, levels 11–15 | `expectationAction` (quarantine); MERGE via `writeMode`; Auto Loader unlocked; the `idempotent` and `no-path` checks |
 | R4 | Chapter 4, Apprentice, levels 16–20 | `dataLayout` (liquid clustering vs partitioning); `writeMode` on Classic Compute; budget checks, with the current cost shown in the goals panel |
 | R5 | Chapter 5, Engineer, levels 21–25 | none (existing DevOps and bundle settings) |
-| R6 | Chapter 6, Senior, levels 26–30 | `secretStore`; environment checks |
+| R6 | Chapter 6, Senior, levels 26–30 | `secretStore`; environment checks, with a control in the goals panel to choose them |
 | R7 | Chapter 7, Architect, levels 31–35 (Victor Ledger, Principal Architect) | `costAttribution` |
 | R8 | Polish | Sound with mute, animation pass, accessibility pass in both languages, split React Flow and Recharts into separate chunks, `README.md` and docs |
 

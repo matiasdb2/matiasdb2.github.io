@@ -104,6 +104,8 @@ export interface Level {
   shownSettings?: string[];
   /** The diagram the level opens with (nodes, edges, environments). */
   start?: Architecture;
+  /** The goals panel lets the player choose the environments of the design. */
+  choosesEnvironments?: boolean;
   /** Used by `requirement` checks of type `budget`. */
   budgetUSD?: number;
   goals: Goal[];

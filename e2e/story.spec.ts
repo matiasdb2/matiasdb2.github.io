@@ -283,3 +283,36 @@ test('Chapter 5: code goes from a repository through tests and a bundle, and lev
   await page.getByRole('button', { name: 'Submit design' }).click();
   await expect(page.getByTestId('story-result')).toContainText('Grade S');
 });
+
+test('Chapter 6: the player chooses the environments, and level 27 can be won', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('as.story.save')) return;
+    const levels = Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`L${String(i + 1).padStart(2, '0')}`, { best: { score: 100, grade: 'S' } }]));
+    localStorage.setItem('as.story.save', JSON.stringify({ schemaVersion: 1, playerName: 'Ada', currentLevel: 'L26', levels, settings: { locale: 'en' }, savedAt: new Date(0).toISOString() }));
+  });
+  await page.goto('/story');
+  await page.getByRole('link', { name: /^Play: Eleven minutes/ }).click();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+
+  const envs = page.getByTestId('story-environments');
+  await expect(envs.getByLabel('prod')).toBeDisabled();
+  await envs.getByLabel('dev').check();
+  await envs.getByLabel('test').check();
+  // The choice is part of the design: it survives a reload.
+  await page.reload();
+  await page.getByTestId('dialogue').getByRole('button', { name: 'Skip' }).click();
+  await expect(envs.getByLabel('dev')).toBeChecked();
+
+  const node = (name: string) => page.getByTestId('canvas-node').filter({ has: page.getByText(name, { exact: true }) });
+  await node('Unity Catalog').click();
+  await page.getByLabel('Catalog strategy').selectOption('per-environment');
+  await node('Databricks Workspace').click();
+  await page.getByLabel('Environment isolation').selectOption('per-environment');
+  await node('Shop bundle').click();
+  await page.getByLabel('Targets').fill('3');
+  await node('Daily pipeline').click();
+  await page.getByLabel(/^Running hours per day/).fill('1');
+  await page.getByRole('button', { name: 'Submit design' }).click();
+  await expect(page.getByTestId('story-result')).toContainText('Grade S');
+});

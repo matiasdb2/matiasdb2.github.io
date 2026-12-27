@@ -2,10 +2,37 @@ import { useState } from 'react';
 import { Check, Lightbulb, Star, X } from 'lucide-react';
 import type { Level, LevelResult } from '../../types/story';
 import { useLocale, type Locale, type MessageKey } from '../../i18n';
+import { normalizeEnvironments } from '../../engine/environments';
+import { useArch, useArchitectureApi } from '../../store/architecture-store';
 import { say } from './text';
 
 /** US$1,000 in English and US$1.000 in Spanish, as the level texts write it. */
 const dollars = (n: number, locale: Locale) => `US$${Math.round(n).toLocaleString(locale === 'es' ? 'es-AR' : 'en-US')}`;
+
+const ENVIRONMENTS = ['dev', 'test', 'prod'];
+
+/** The environments of the design. Production is always there: it is what the shops use. */
+function EnvironmentPicker() {
+  const { t } = useLocale();
+  const envs = useArch((s) => s.arch.settings.environments);
+  const api = useArchitectureApi();
+  const toggle = (e: string, on: boolean) => api.getState().setEnvironments(normalizeEnvironments(on ? [...envs, e] : envs.filter((x) => x !== e)));
+  return (
+    <fieldset className="mt-3 rounded-control border border-line bg-raised px-3 py-2 text-[13px]" data-testid="story-environments">
+      <legend className="sr-only">{t('story.environments')}</legend>
+      <p className="font-medium text-fg" aria-hidden>{t('story.environments')}</p>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        {ENVIRONMENTS.map((e) => (
+          <label key={e} className={`flex items-center gap-1.5 rounded-control border px-2.5 py-1 ${envs.includes(e) ? 'border-primary/60 text-fg' : 'border-line text-muted'} ${e === 'prod' ? '' : 'cursor-pointer'}`}>
+            <input type="checkbox" className="accent-[var(--color-primary)]" checked={envs.includes(e)} disabled={e === 'prod'} onChange={(ev) => toggle(e, ev.target.checked)} />
+            {e}
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[11.5px] text-muted">{t('story.environmentsNote')}</p>
+    </fieldset>
+  );
+}
 
 /**
  * The level's goals and bonus objectives. Goals show met or not met only after a submission;
@@ -39,6 +66,7 @@ export function GoalsPanel({ level, result, firstUnmet, cost }: { level: Level; 
           <p className="mt-0.5 text-soft">{t('story.budget', { budget: dollars(level.budgetUSD, locale) })}</p>
         </div>
       )}
+      {level.choosesEnvironments && <EnvironmentPicker />}
       <ul className="mt-3 space-y-2">
         {level.goals.map((g) => {
           const met = status(g.id);

@@ -372,6 +372,84 @@ describe('levels accept other valid designs and reject wrong ones', () => {
     expect(r.failedGoals).toEqual(['checked-changes']);
   });
 
+  const met = (r: ReturnType<typeof score>, id: string) => r.goals.find((g) => g.id === id)?.met;
+  const unlink = (a: Architecture, from: string, to: string) => { a.edges = a.edges.filter((e) => !(e.source === from && e.target === to)); };
+
+  it('level 26: other secret stores pass, but Data Factory cannot read them', () => {
+    for (const store of ['databricks', 'uc-connection']) {
+      const r = score('L26', (a) => { node(a, 'orders').props.secretStore = store; drop(a, 'vault'); });
+      expect(r, store).toMatchObject({ status: 'passed' });
+      expect(met(r, 'one-place'), store).toBe(false);
+    }
+  });
+
+  it('level 26: a vault that Send orders does not read, or a step that no longer signs in, does not count', () => {
+    expect(score('L26', (a) => unlink(a, 'vault', 'orders')).failedGoals).toEqual(['not-in-code']);
+    expect(score('L26', (a) => { node(a, 'orders').props.externalCredentials = 'none'; }).failedGoals).toContain('not-in-code');
+    expect(met(score('L26', (a) => unlink(a, 'vault', 'adf')), 'one-place')).toBe(false);
+  });
+
+  it('Chapter 6 accepts the arrows the canvas accepts in both directions', () => {
+    const flip = (id: string, ...pairs: [string, string][]) => score(id, (a) => {
+      for (const [from, to] of pairs) { unlink(a, from, to); link(a, to, from); }
+    });
+    expect(flip('L26', ['vault', 'orders'], ['vault', 'adf'])).toMatchObject({ grade: 'S', score: 100 });
+    expect(flip('L29', ['workspace', 'monitor'], ['adf', 'monitor'])).toMatchObject({ grade: 'S', score: 100 });
+  });
+
+  it.each(['L26', 'L27', 'L28', 'L29', 'L30'])('%s: the supplier prices have to keep arriving', (id) => {
+    expect(score(id, (a) => drop(a, 'adf')).failedGoals).toContain('still-runs');
+    expect(score(id, (a) => unlink(a, 'supplier', 'adf')).failedGoals).toEqual(['still-runs']);
+  });
+
+  it.each(['L27', 'L28', 'L29'])('%s: the password stays out of the code', (id) => {
+    expect(score(id, (a) => { node(a, 'orders').props.secretStore = 'code'; }).failedGoals).toEqual(['still-runs']);
+    expect(score(id, (a) => drop(a, 'vault')).failedGoals).toEqual(['still-runs']);
+  });
+
+  it('level 26: a Unity Catalog connection that takes its secret from the same Key Vault scores S', () => {
+    expect(score('L26', (a) => { node(a, 'orders').props.secretStore = 'uc-connection'; })).toMatchObject({ grade: 'S', score: 100 });
+  });
+
+  it('level 27: the starting pipeline runs too long for three environments', () => {
+    expect(met(score('L27', (a) => { node(a, 'daily').props.hoursPerDay = 2; }), 'budget')).toBe(false);
+  });
+
+  it('level 29: a second Azure Monitor that receives nothing does not count as an alert', () => {
+    const r = score('L29', (a) => {
+      const real = node(a, 'monitor');
+      a.nodes.push({ ...structuredClone(real), id: 'spare' });
+      real.props.alertRoute = 'none';
+    });
+    expect(r.failedGoals).toEqual(['watched']);
+  });
+
+  it('level 30: Azure Monitor is created by Terraform too', () => {
+    expect(score('L30', (a) => unlink(a, 'terraform', 'monitor')).failedGoals).toEqual(['rebuilt']);
+  });
+
+  it('level 27 needs the three environments, and a bundle target for each', () => {
+    expect(score('L27', (a) => { a.settings.environments = ['dev', 'prod']; }).failedGoals).toEqual(['three-places']);
+    expect(score('L27', (a) => { node(a, 'bundle').props.targets = 2; }).failedGoals).toEqual(['same-code']);
+    const shared = score('L27', (a) => { node(a, 'workspace').props.workspaceStrategy = 'shared'; });
+    expect(shared).toMatchObject({ status: 'passed' });
+    expect(met(shared, 'own-workspaces')).toBe(false);
+  });
+
+  it('level 28: Terraform has to run from the pipeline, and create everything in Azure', () => {
+    expect(score('L28', (a) => unlink(a, 'ci', 'terraform')).failedGoals).toEqual(['not-a-laptop']);
+    expect(score('L28', (a) => { a.nodes.push({ ...structuredClone(node(a, 'terraform')), id: 'laptop' }); link(a, 'laptop', 'catalog'); }).failedGoals).toEqual(['not-a-laptop']);
+    for (const id of ['workspace', 'lake', 'vault', 'adf']) expect(score('L28', (a) => unlink(a, 'terraform', id)).failedGoals, id).toEqual(['rebuilt']);
+  });
+
+  it('level 29: every part of the alert is needed, and the default log volume is over the budget', () => {
+    const change = (props: Record<string, string | number | boolean>) => score('L29', (a) => { Object.assign(node(a, 'monitor').props, props); });
+    expect(change({ diagnosticSettings: false }).failedGoals).toEqual(['watched']);
+    expect(change({ alertRules: 0 }).failedGoals).toEqual(['watched']);
+    for (const id of ['workspace', 'adf']) expect(score('L29', (a) => unlink(a, id, 'monitor')).failedGoals, id).toEqual(['watched']);
+    expect(met(change({ ingestGBPerDay: 5, retentionDays: 90 }), 'budget')).toBe(false);
+  });
+
   it('level 3 needs the file exports to stay connected', () => {
     expect(score('L03', (a) => { a.edges = a.edges.filter((e) => e.source !== 'till'); }).failedGoals).toEqual(['exports']);
   });
@@ -428,7 +506,7 @@ describe('levels accept other valid designs and reject wrong ones', () => {
   });
 });
 
-describe('Chapters 2 to 5 can be won in the editor by doing what the last hints say', () => {
+describe('Chapters 2 to 6 can be won in the editor by doing what the last hints say', () => {
   /** Plays a level through the store the canvas uses. New components keep their default settings until set. */
   const play = (id: string) => {
     const store = createArchitectureStore(structuredClone(getLevel(id)!.start!));
@@ -443,6 +521,7 @@ describe('Chapters 2 to 5 can be won in the editor by doing what the last hints 
       remove: (node: string) => s().removeNodes([node]),
       disconnect: (from: string, to: string) => s().removeEdges(s().arch.edges.filter((e) => e.source === from && e.target === to).map((e) => e.id)),
       set: (node: string, key: string, value: string | number | boolean) => s().setNodeProp(node, key, value),
+      environments: (...envs: string[]) => s().setEnvironments(envs),
       result: () => scoreLevel(getLevel(id)!, s().arch),
     };
   };
@@ -658,6 +737,63 @@ describe('Chapters 2 to 5 can be won in the editor by doing what the last hints 
     g.connect(repo, ci, bundle, 'workspace');
     g.set('job', 'runAsServicePrincipal', true);
     g.set(repo, 'users', 5);
+    expect(g.result()).toMatchObject(top);
+  });
+  it('L26', () => {
+    const g = play('L26');
+    const vault = g.add('key-vault');
+    g.connect(vault, 'orders');
+    g.connect(vault, 'adf');
+    g.set('orders', 'secretStore', 'key-vault');
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L27', () => {
+    const g = play('L27');
+    g.environments('prod', 'dev', 'test');
+    g.set('catalog', 'catalogStrategy', 'per-environment');
+    g.set('workspace', 'workspaceStrategy', 'per-environment');
+    g.set('bundle', 'targets', 3);
+    g.set('daily', 'hoursPerDay', 1);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L28', () => {
+    const g = play('L28');
+    g.connect('ci', 'terraform');
+    for (const id of ['lake', 'adf', 'vault']) g.connect('terraform', id);
+    g.set('terraform', 'remoteState', true);
+    g.set('terraform', 'planApproval', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L29', () => {
+    const g = play('L29');
+    const monitor = g.add('azure-monitor');
+    g.connect('workspace', monitor);
+    g.connect('adf', monitor);
+    g.set(monitor, 'ingestGBPerDay', 0.5);
+    g.set(monitor, 'retentionDays', 31);
+    g.set('catalog', 'dataQualityMonitoring', true);
+    expect(g.result()).toMatchObject(top);
+  });
+
+  it('L30', () => {
+    const g = play('L30');
+    const [vault, terraform, monitor] = [g.add('key-vault'), g.add('terraform'), g.add('azure-monitor')];
+    g.connect(vault, 'orders');
+    g.connect(vault, 'adf');
+    g.set('orders', 'secretStore', 'key-vault');
+    g.environments('prod', 'dev', 'test');
+    g.set('catalog', 'catalogStrategy', 'per-environment');
+    g.set('bundle', 'targets', 3);
+    g.connect('ci', terraform);
+    for (const id of ['workspace', 'lake', 'adf', vault, monitor]) g.connect(terraform, id);
+    g.connect('workspace', monitor);
+    g.connect('adf', monitor);
+    g.set(monitor, 'ingestGBPerDay', 0.5);
+    g.set(monitor, 'retentionDays', 31);
+    g.set('catalog', 'dataQualityMonitoring', true);
     expect(g.result()).toMatchObject(top);
   });
 });
