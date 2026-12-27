@@ -4,6 +4,7 @@
  * Each step takes the raw document of one version and returns the next version plus
  * plain-language notes on what changed, so the import preview can show them.
  */
+import { tr, tx } from '../i18n/site';
 
 export const CURRENT_SCHEMA_VERSION = 2;
 
@@ -23,14 +24,14 @@ const STEPS: Step[] = [
       const profile = doc.profile && typeof doc.profile === 'object' ? { ...doc.profile } : undefined;
       if (profile && profile.retentionYears === 0) {
         profile.retentionYears = null;
-        notes.push('Workload retention 0 meant "no explicit requirement" in version 1. It is now "not stated"; enter 0 if there really is no requirement.');
+        notes.push(tr('Workload retention 0 meant "no explicit requirement" in version 1. It is now "not stated"; enter 0 if there really is no requirement.'));
       }
       const nodes = Array.isArray(doc.nodes) ? doc.nodes : [];
       const unsetAdls = nodes.filter((n) => {
         const node = n as { type?: unknown; props?: Record<string, unknown> };
         return node?.type === 'adls' && (!node.props || node.props.retentionYears === undefined);
       }).length;
-      if (unsetAdls) notes.push(`${unsetAdls} ADLS node(s) had no retention saved and used to default to 3 years. Retention is now unset until you choose a value.`);
+      if (unsetAdls) notes.push(tx`${unsetAdls} ADLS node(s) had no retention saved and used to default to 3 years. Retention is now unset until you choose a value.`);
       return { doc: { ...doc, profile, schemaVersion: 2 }, notes };
     },
   },
@@ -43,7 +44,7 @@ export function migrateArchitecture(raw: Raw): { doc: Raw; fromVersion: number; 
   let doc = raw;
   const notes: string[] = [];
   if (fromVersion > CURRENT_SCHEMA_VERSION) {
-    notes.push(`This file was saved by a newer version of the Studio (schema ${fromVersion}). Settings this version does not know are listed below and may be lost if you save.`);
+    notes.push(tx`This file was saved by a newer version of the Studio (schema ${fromVersion}). Settings this version does not know are listed below and may be lost if you save.`);
     return { doc, fromVersion, notes };
   }
   for (const step of STEPS) {

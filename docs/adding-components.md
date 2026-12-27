@@ -15,3 +15,7 @@ Components are pure data in `src/data/components/<category>.ts`. In scope are Az
 2. **Add a cost model** under `pricingKey` in `COST_MODELS` (`src/engine/cost-calculator.ts`). It is a function of `(props, price, assumptions)` that returns cost lines. Put the unit prices in `src/data/pricing/illustrative-prices.ts`, not in the model. Wrap lines driven by an estimated volume in `usage(...)` and lines bounded by a minimum and maximum in `between(...)` so the estimate shows a range; mark infrastructure billed by Azure under a Databricks component with `billedBy(..., 'azure')` (see `docs/pricing.md`).
 3. **Add rules** if the component brings new risks. Rules live in `src/engine/rules/*.ts` and return `Finding`s with what / why / fix / suggested components. Reason on capabilities, not on `type`, whenever possible.
 4. Run `npm test`. The catalogue-integrity tests check pricing models, property defaults and scenario candidates.
+
+## Spanish
+
+Write the text in English, in the data. Then add its Spanish to `src/i18n/site-es.ts`, with the English text as the key. In code, wrap text in `tr('…')`, or in tx`…` when it has values. Technical terms (pipeline, lakehouse, warehouse) and product names stay in English. `src/i18n/site.test.ts` fails when a text has no Spanish.

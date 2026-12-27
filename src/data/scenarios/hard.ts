@@ -1,4 +1,5 @@
 import type { RequirementCheck, Scenario, ScenarioRequirement, WorkloadProfile } from '../../types';
+import { formatUSD, tx } from '../../i18n/site';
 
 /**
  * Hard scenarios: regulated or business-critical platforms. Private networking, fine-grained
@@ -137,7 +138,7 @@ const FINE_GRAINED: (id: string, title: string, description: string, guidance: s
 
 const budgetReq = (id: string, usd: number, guidance: string): ScenarioRequirement => ({
   id,
-  title: `Within the ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(usd)}/month budget`,
+  title: tx`Within the ${formatUSD(usd)}/month budget`,
   description: 'Illustrative estimated run-rate across all environments.',
   kind: 'non-functional',
   priority: 'must',

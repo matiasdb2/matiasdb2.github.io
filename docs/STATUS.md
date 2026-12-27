@@ -30,7 +30,8 @@ Last updated 2026-12-26. Deployed from `main` to GitHub Pages by `.github/workfl
 - **Content:** 35 levels in seven chapters, in English and Rioplatense Spanish, with six characters and an ending. See [story-mode.md](story-mode.md).
 - **Level screen:** dialogue, goals, three hints per goal, the level's own components, and a result with points by category. Below 1024px the panels open as sheets.
 - **Saving:** progress and each level's design stay in the browser, and can be exported and loaded as a file.
-- **Settings:** language, theme, sound and motion.
+- **Language:** the whole site in English and Rioplatense Spanish, with a switch in the top bar. Technical terms and product names stay in English.
+- **Settings:** theme, sound and motion.
 
 ## Engine
 
@@ -69,7 +70,7 @@ There are 15 guided scenarios, five per level:
 - Contrast was checked from token values against every surface they sit on, and visually in screenshots at 1440, 1280, 1024, 768 and 390 px wide in both themes. An axe-core audit on 2026-12-26 found no issues on the pages, the Studio and a Story Mode level; it is not part of the test suite.
 - No screen-reader session has been run. The outline and the lesson are driven with clicks in the tests.
 - The app's own code on the homepage is about 585 kB (168 kB compressed), because the homepage evaluates the reference design and needs the whole catalogue.
-- In Spanish, Story Mode keeps the component names, the library and the Inspect panel in English.
+- Changing the language reloads the page. The design and the progress are kept; the undo history is not.
 
 ## Ideas for later
 

@@ -121,8 +121,8 @@ const shortRuns = goal({
   ),
   hints: hints(
     t('A compute you have just added comes with its default settings.', 'Un cómputo recién agregado viene con la configuración por defecto.'),
-    t('Look at “Running hours per day” on every Serverless Compute.', 'Mirá “Running hours per day” en cada Serverless Compute.'),
-    t('Select each Serverless Compute and set Running hours per day to 1.', 'Seleccioná cada Serverless Compute y poné Running hours per day en 1.'),
+    t('Look at “Running hours per day” on every Serverless Compute.', 'Mirá “Horas de ejecución por día” en cada Serverless Compute.'),
+    t('Select each Serverless Compute and set Running hours per day to 1.', 'Seleccioná cada Serverless Compute y poné Horas de ejecución por día en 1.'),
   ),
 });
 
@@ -136,10 +136,10 @@ const shortJob: typeof shortRuns = {
   ),
   hints: hints(
     t('Look at how long each step runs, and at how often the job starts.', 'Mirá cuánto corre cada paso y cada cuánto arranca el job.'),
-    t('Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job.', 'Mirá “Running hours per day” en cada Serverless Compute, y “Primary trigger” en el job.'),
+    t('Look at “Running hours per day” on every Serverless Compute, and at “Primary trigger” on the job.', 'Mirá “Horas de ejecución por día” en cada Serverless Compute, y “Trigger principal” en el job.'),
     t(
       'Set Running hours per day to 1 on every Serverless Compute. If the job’s Primary trigger is Continuous, change it to Schedule (cron).',
-      'Poné Running hours per day en 1 en cada Serverless Compute. Si el Primary trigger del job está en Continuous, cambialo a Schedule (cron).',
+      'Poné Horas de ejecución por día en 1 en cada Serverless Compute. Si el Trigger principal del job está en Continuous, cambialo a Programación (cron).',
     ),
   ),
 };
@@ -198,8 +198,8 @@ const L06: Level = {
       ),
       hints: hints(
         t('You already have a table that is loaded straight from the files.', 'Ya tenés una tabla que se carga directo de los archivos.'),
-        t('Delta Lake has a “Layer” setting. The layer for raw data is Bronze.', 'Delta Lake tiene una opción “Layer”. La capa para los datos crudos es Bronze.'),
-        t('Select “Sales table” and set Layer to Bronze.', 'Seleccioná “Sales table” y poné Layer en Bronze.'),
+        t('Delta Lake has a “Layer” setting. The layer for raw data is Bronze.', 'Delta Lake tiene una opción “Capa”. La capa para los datos crudos es Bronze.'),
+        t('Select “Sales table” and set Layer to Bronze.', 'Seleccioná “Tabla de ventas” y poné Capa en Bronze.'),
       ),
     }),
     goal({
@@ -218,7 +218,7 @@ const L06: Level = {
         t('Add another Serverless Compute and another Delta Lake: each step has its own box. The clean layer is Silver.', 'Agregá otro Serverless Compute y otro Delta Lake: cada paso tiene su propia caja. La capa limpia es Silver.'),
         t(
           'Connect Sales table → the new Serverless Compute → the new Delta Lake, and set the new table’s Layer to Silver.',
-          'Conectá Sales table → el Serverless Compute nuevo → el Delta Lake nuevo, y poné el Layer de la tabla nueva en Silver.',
+          'Conectá Tabla de ventas → el Serverless Compute nuevo → el Delta Lake nuevo, y poné la Capa de la tabla nueva en Silver.',
         ),
       ),
     }),
@@ -281,7 +281,7 @@ const L07: Level = {
         t('Add one more step and one more table. The layer that answers business questions is Gold.', 'Agregá un paso más y una tabla más. La capa que responde preguntas del negocio es Gold.'),
         t(
           'Connect Clean data → a new Serverless Compute → a new Delta Lake, and set that table’s Layer to Gold.',
-          'Conectá Clean data → un Serverless Compute nuevo → un Delta Lake nuevo, y poné el Layer de esa tabla en Gold.',
+          'Conectá Datos limpios → un Serverless Compute nuevo → un Delta Lake nuevo, y poné la Capa de esa tabla en Gold.',
         ),
       ),
     }),
@@ -299,7 +299,7 @@ const L07: Level = {
       hints: hints(
         t('Follow the arrows from the files. They should pass through the raw table and then the clean one.', 'Seguí las flechas desde los archivos. Tienen que pasar por la tabla cruda y después por la limpia.'),
         t('The totals are a third table. They do not replace the other two.', 'Los totales son una tercera tabla. No reemplazan a las otras dos.'),
-        t('Check Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver).', 'Revisá Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver).'),
+        t('Check Shop files → Load → Raw data (Bronze) → Clean → Clean data (Silver).', 'Revisá Archivos del negocio → Cargar → Datos crudos (Bronze) → Limpiar → Datos limpios (Silver).'),
       ),
     }),
     shortRuns,
@@ -309,7 +309,7 @@ const L07: Level = {
     {
       id: 'right-size',
       check: { kind: 'setting', types: ['serverless-compute'], condition: { prop: 'dbuPerHour', lte: 4 }, every: true },
-      label: t('Size every step for two small shops (Estimated DBU per running hour: 4 at most) and watch the estimate drop.', 'Ajustá cada paso a dos locales chicos (Estimated DBU per running hour: 4 como mucho) y mirá cómo baja la estimación.'),
+      label: t('Size every step for two small shops (Estimated DBU per running hour: 4 at most) and watch the estimate drop.', 'Ajustá cada paso a dos locales chicos (DBU estimadas por hora de ejecución: 4 como mucho) y mirá cómo baja la estimación.'),
     },
   ],
   reference: L07_REF,
@@ -334,7 +334,7 @@ const layersKept = goal({
   hints: hints(
     t('Follow the arrows from the files to the daily totals.', 'Seguí las flechas desde los archivos hasta los totales diarios.'),
     t('Every table is written by a step that reads the layer before it.', 'Cada tabla la escribe un paso que lee la capa anterior.'),
-    t('Check Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals.', 'Revisá Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals.'),
+    t('Check Shop files → Load → Raw data → Clean → Clean data → Summarise → Daily totals.', 'Revisá Archivos del negocio → Cargar → Datos crudos → Limpiar → Datos limpios → Resumir → Totales diarios.'),
   ),
 });
 
@@ -375,9 +375,9 @@ const L08: Level = {
         'Al menos un paso no tiene nada que lo arranque. La flecha va del job al paso. Si Rulo se olvida, o aprieta antes de tiempo, Nico recibe números viejos.',
       ),
       hints: hints(
-        t('Look in the Orchestration category for something that runs other things.', 'Buscá en la categoría Orchestration algo que haga correr otras cosas.'),
+        t('Look in the Orchestration category for something that runs other things.', 'Buscá en la categoría Orquestación algo que haga correr otras cosas.'),
         t('Lakeflow Jobs runs steps on a schedule, in order, and retries the ones that fail. Add it.', 'Lakeflow Jobs corre los pasos de forma programada, en orden, y reintenta los que fallan. Agregalo.'),
-        t('Draw a connection from Lakeflow Jobs to each step: Load, Clean and Summarise.', 'Dibujá una conexión desde Lakeflow Jobs hasta cada paso: Load, Clean y Summarise.'),
+        t('Draw a connection from Lakeflow Jobs to each step: Load, Clean and Summarise.', 'Dibujá una conexión desde Lakeflow Jobs hasta cada paso: Cargar, Limpiar y Resumir.'),
       ),
     }),
     layersKept,
@@ -454,8 +454,8 @@ const L09: Level = {
       ),
       hints: hints(
         t('The job did what it was told. Look at how each step writes its table.', 'El job hizo lo que le pidieron. Mirá cómo escribe su tabla cada paso.'),
-        t('Serverless Compute has a “Write mode” setting. Append adds the rows again on every run; the other two do not.', 'Serverless Compute tiene una opción “Write mode”. Append agrega las filas otra vez en cada corrida; las otras dos, no.'),
-        t('Select Load, Clean and Summarise, and set Write mode to Overwrite (or Merge) on each.', 'Seleccioná Load, Clean y Summarise, y poné Write mode en Overwrite (o Merge) en cada uno.'),
+        t('Serverless Compute has a “Write mode” setting. Append adds the rows again on every run; the other two do not.', 'Serverless Compute tiene una opción “Modo de escritura”. Append agrega las filas otra vez en cada corrida; las otras dos, no.'),
+        t('Select Load, Clean and Summarise, and set Write mode to Overwrite (or Merge) on each.', 'Seleccioná Cargar, Limpiar y Resumir, y poné Modo de escritura en Overwrite (o Merge) en cada uno.'),
       ),
     }),
     goal({
@@ -471,7 +471,7 @@ const L09: Level = {
       ),
       hints: hints(
         t('Nothing has to be added or removed in this level.', 'En este nivel no hace falta agregar ni sacar nada.'),
-        t('Every step needs a table to read, a table to write and the job that starts it. Load reads the files.', 'Cada paso necesita una tabla para leer, una para escribir y el job que lo arranca. Load lee los archivos.'),
+        t('Every step needs a table to read, a table to write and the job that starts it. Load reads the files.', 'Cada paso necesita una tabla para leer, una para escribir y el job que lo arranca. Cargar lee los archivos.'),
         t('Undo your changes to the connections, or use Restart level.', 'Deshacé los cambios en las conexiones, o usá Reiniciar nivel.'),
       ),
     }),
@@ -488,8 +488,8 @@ const L09: Level = {
       ),
       hints: hints(
         t('The retry was not the mistake. Writing the rows twice was.', 'El error no fue reintentar. Fue escribir las filas dos veces.'),
-        t('Lakeflow Jobs has a “Retries per task” setting.', 'Lakeflow Jobs tiene una opción “Retries per task”.'),
-        t('Select Daily job and set Retries per task to 1 or more.', 'Seleccioná Daily job y poné Retries per task en 1 o más.'),
+        t('Lakeflow Jobs has a “Retries per task” setting.', 'Lakeflow Jobs tiene una opción “Reintentos por tarea”.'),
+        t('Select Daily job and set Retries per task to 1 or more.', 'Seleccioná Job diario y poné Reintentos por tarea en 1 o más.'),
       ),
     }),
     shortJob,
@@ -562,7 +562,7 @@ const L10: Level = {
       hints: hints(
         t('One source is new, and nothing reads it yet.', 'Hay un origen nuevo y todavía nada lo lee.'),
         t('Remember level 3: Data Factory asks the online shop. It can ask another API too.', 'Acordate del nivel 3: Data Factory le pregunta a la tienda online. También le puede preguntar a otra API.'),
-        t('Connect Repair bookings API → Data Factory.', 'Conectá Repair bookings API → Data Factory.'),
+        t('Connect Repair bookings API → Data Factory.', 'Conectá API de reparaciones → Data Factory.'),
       ),
     }),
     goal({
@@ -574,14 +574,14 @@ const L10: Level = {
       label: t('Build the raw, clean and daily totals tables', 'Armá las tablas cruda, limpia y de totales diarios'),
       feedback: t(
         'One of the three layers is missing, is not marked with its Layer, or is not built from the layer before it, or a source never gets to the tables. Marta needs the raw data to check, and Nico needs the totals.',
-        'Falta una de las tres capas, no tiene puesto su Layer o no está hecha a partir de la anterior, o hay un origen que nunca llega a las tablas. Marta necesita los datos crudos para comparar y Nico necesita los totales.',
+        'Falta una de las tres capas, no tiene puesta su Capa o no está hecha a partir de la anterior, o hay un origen que nunca llega a las tablas. Marta necesita los datos crudos para comparar y Nico necesita los totales.',
       ),
       hints: hints(
         t('Remember levels 6 and 7: raw, then clean, then totals.', 'Acordate de los niveles 6 y 7: cruda, después limpia, después totales.'),
         t('You need three Delta Lake tables (Bronze, Silver, Gold) and a Serverless Compute step before each one.', 'Necesitás tres tablas Delta Lake (Bronze, Silver, Gold) y un paso de Serverless Compute antes de cada una.'),
         t(
           'Connect Shop files → compute → Bronze → compute → Silver → compute → Gold, and set the Layer of each table. Every source has to end up in Shop files.',
-          'Conectá Shop files → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné el Layer de cada tabla. Todos los orígenes tienen que terminar en Shop files.',
+          'Conectá Archivos del negocio → cómputo → Bronze → cómputo → Silver → cómputo → Gold, y poné la Capa de cada tabla. Todos los orígenes tienen que terminar en Archivos del negocio.',
         ),
       ),
     }),
@@ -615,8 +615,8 @@ const L10: Level = {
       ),
       hints: hints(
         t('Remember level 9: 42 bicycles, not 84.', 'Acordate del nivel 9: 42 bicicletas, no 84.'),
-        t('Check the “Write mode” of every step. New steps append by default.', 'Revisá el “Write mode” de cada paso. Los pasos nuevos usan Append por defecto.'),
-        t('Set Write mode to Overwrite (or Merge) on every Serverless Compute.', 'Poné Write mode en Overwrite (o Merge) en cada Serverless Compute.'),
+        t('Check the “Write mode” of every step. New steps append by default.', 'Revisá el “Modo de escritura” de cada paso. Los pasos nuevos usan Append por defecto.'),
+        t('Set Write mode to Overwrite (or Merge) on every Serverless Compute.', 'Poné Modo de escritura en Overwrite (o Merge) en cada Serverless Compute.'),
       ),
     }),
     goal({
@@ -633,7 +633,7 @@ const L10: Level = {
       hints: hints(
         t('Look at the settings of Lakeflow Jobs.', 'Mirá la configuración de Lakeflow Jobs.'),
         t('One job can hold every step. Retries repeat a step that failed.', 'Un solo job puede tener todos los pasos. Los reintentos repiten un paso que falló.'),
-        t('On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more.', 'En Lakeflow Jobs, poné Jobs en 1 y Retries per task en 1 o más.'),
+        t('On Lakeflow Jobs, set Jobs to 1 and Retries per task to 1 or more.', 'En Lakeflow Jobs, poné Jobs en 1 y Reintentos por tarea en 1 o más.'),
       ),
     }),
     goal({
@@ -643,11 +643,11 @@ const L10: Level = {
       mandatory: false,
       check: METHODS_MATCH,
       label: t('Each source says how it is ingested', 'Cada origen dice cómo se ingiere'),
-      feedback: t('A source’s Ingestion method does not match the diagram.', 'El Ingestion method de un origen no coincide con el diagrama.'),
+      feedback: t('A source’s Ingestion method does not match the diagram.', 'El Método de ingesta de un origen no coincide con el diagrama.'),
       hints: hints(
         t('Check the settings of the new source.', 'Revisá la configuración del origen nuevo.'),
-        t('Repair bookings API is still set to custom code.', 'Repair bookings API todavía dice custom code.'),
-        t('Set Repair bookings API’s Ingestion method to “Azure Data Factory copy”.', 'Poné el Ingestion method de Repair bookings API en “Azure Data Factory copy”.'),
+        t('Repair bookings API is still set to custom code.', 'API de reparaciones todavía dice Código propio (REST API / JDBC).'),
+        t('Set Repair bookings API’s Ingestion method to “Azure Data Factory copy”.', 'Poné el Método de ingesta de API de reparaciones en “Copia con Azure Data Factory”.'),
       ),
     }),
     goal({
@@ -669,7 +669,7 @@ const L10: Level = {
         t('A day of sales takes minutes, not hours. Once a day is enough for the copy.', 'Un día de ventas tarda minutos, no horas. Con una copia por día alcanza.'),
         t(
           'Keep one storage account, leave Data Factory at 1 run per day and set Running hours per day to 1 on every Serverless Compute. If the job’s Primary trigger is Continuous, change it to Schedule (cron).',
-          'Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Running hours per day en 1 en cada Serverless Compute. Si el Primary trigger del job está en Continuous, cambialo a Schedule (cron).',
+          'Dejá un solo almacenamiento, Data Factory en 1 corrida por día y Horas de ejecución por día en 1 en cada Serverless Compute. Si el Trigger principal del job está en Continuous, cambialo a Programación (cron).',
         ),
       ),
     }),
@@ -692,7 +692,7 @@ const L10: Level = {
       },
       label: t(
         'Start the job once the day’s data is there: connect Data Factory to the job, or use the File arrival trigger.',
-        'Arrancá el job recién cuando estén los datos del día: conectá Data Factory con el job, o usá el trigger File arrival.',
+        'Arrancá el job recién cuando estén los datos del día: conectá Data Factory con el job, o usá el trigger Llegada de archivos.',
       ),
     },
   ],

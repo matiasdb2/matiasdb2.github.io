@@ -187,7 +187,7 @@ const stillRuns = (en: string, es: string): Goal => goal({
   ),
 });
 const PATH_EN = 'Check Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, with an arrow from Daily job to each step. Keep Write mode on Append on Load and on Merge on Summarise. Keep Days per month on 30 on Load and Summarise, and Primary trigger on Schedule (cron) on the job.';
-const PATH_ES = 'Revisá Shop files → Auto Loader → Load → Raw data → Check and clean → Clean data → Summarise → Daily totals, con una flecha desde Daily job hasta cada paso. Dejá Write mode en Append en Load y en Merge en Summarise. Dejá Days per month en 30 en Load y Summarise, y Primary trigger en Schedule (cron) en el job.';
+const PATH_ES = 'Revisá Archivos del negocio → Auto Loader → Cargar → Datos crudos → Revisar y limpiar → Datos limpios → Resumir → Totales diarios, con una flecha desde Job diario hasta cada paso. Dejá Modo de escritura en Append en Cargar y en Merge en Resumir. Dejá Días por mes en 30 en Cargar y Resumir, y Trigger principal en Programación (cron) en el job.';
 
 const autoStop: Goal = goal({
   id: 'auto-stop',
@@ -203,7 +203,7 @@ const autoStop: Goal = goal({
   hints: hints(
     t('Think about what the warehouse does after the last person closes the dashboard.', 'Pensá qué hace el warehouse cuando la última persona cierra el dashboard.'),
     t('A SQL Warehouse can stop by itself after some idle minutes. A value of 0 means never.', 'Un SQL Warehouse puede apagarse solo después de unos minutos sin uso. El valor 0 significa nunca.'),
-    t('Select the SQL Warehouse and set Auto stop after to 10.', 'Seleccioná el SQL Warehouse y poné Auto stop after en 10.'),
+    t('Select the SQL Warehouse and set Auto stop after to 10.', 'Seleccioná el SQL Warehouse y poné Apagado automático después de en 10.'),
   ),
 });
 
@@ -216,14 +216,14 @@ const rawEvents: Goal = goal({
   label: t('Every order event is kept as it arrived', 'Cada evento de pedido se guarda como llegó'),
   feedback: t(
     'No pipeline writes the events from Event Hubs straight to a Bronze table, and Capture to ADLS is not saving them in storage. Event Hubs deletes each event after its retention time (one day by default), and then it cannot be processed again.',
-    'Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Capture to ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar.',
+    'Ningún pipeline escribe los eventos de Event Hubs directo en una tabla Bronze, y la opción Captura en ADLS tampoco los está guardando en el almacenamiento. Event Hubs borra cada evento después de su tiempo de retención (un día por defecto), y entonces no se puede volver a procesar.',
   ),
   hints: hints(
     t('Remember level 6: raw data and finished data are kept apart.', 'Acordate del nivel 6: los datos crudos y los terminados se guardan por separado.'),
     t('One pipeline can write several tables. One of them can hold the events as they arrived.', 'Un pipeline puede escribir varias tablas. Una de ellas puede guardar los eventos como llegaron.'),
     t(
       'Add a Delta Lake, set its Layer to Bronze and connect the pipeline that reads Event Hubs → the new table.',
-      'Agregá un Delta Lake, poné su Layer en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva.',
+      'Agregá un Delta Lake, poné su Capa en Bronze y conectá el pipeline que lee Event Hubs → la tabla nueva.',
     ),
   ),
 });
@@ -231,7 +231,7 @@ const rawEvents: Goal = goal({
 const oneRowEach = {
   id: 'one-row-each',
   check: ONE_ROW_EACH,
-  label: t('Show each order once, with its latest status (Write mode on the pipeline).', 'Mostrá cada pedido una sola vez, con su último estado (Write mode en el pipeline).'),
+  label: t('Show each order once, with its latest status (Write mode on the pipeline).', 'Mostrá cada pedido una sola vez, con su último estado (Modo de escritura en el pipeline).'),
 };
 
 // ── Levels ───────────────────────────────────────────────────────────────────
@@ -276,14 +276,14 @@ const L16: Level = {
         'Los totales no llegan a un dashboard a través de un SQL Warehouse, o el dashboard también muestra datos que todavía no están terminados.',
       ),
       hints: hints(
-        t('Look in Analytics for something people can open and read.', 'Buscá en Analytics algo que la gente pueda abrir y leer.'),
+        t('Look in Analytics for something people can open and read.', 'Buscá en Analítica algo que la gente pueda abrir y leer.'),
         t(
           'A dashboard does not read tables by itself. A SQL Warehouse runs its queries.',
           'Un dashboard no lee las tablas por su cuenta. Un SQL Warehouse ejecuta sus consultas.',
         ),
         t(
           'Add a SQL Warehouse and AI/BI. Connect Daily totals → SQL Warehouse → AI/BI.',
-          'Agregá un SQL Warehouse y AI/BI. Conectá Daily totals → SQL Warehouse → AI/BI.',
+          'Agregá un SQL Warehouse y AI/BI. Conectá Totales diarios → SQL Warehouse → AI/BI.',
         ),
       ),
     }),
@@ -301,8 +301,8 @@ const L16: Level = {
       ),
       hints: hints(
         t('Look at the settings of the SQL Warehouse.', 'Mirá la configuración del SQL Warehouse.'),
-        t('Cluster size is for heavy queries. Max clusters is for many people at the same time.', 'Cluster size sirve para consultas pesadas. Max clusters sirve para mucha gente al mismo tiempo.'),
-        t('Set Cluster size to 2X-Small, and Min clusters and Max clusters to 1.', 'Poné Cluster size en 2X-Small, y Min clusters y Max clusters en 1.'),
+        t('Cluster size is for heavy queries. Max clusters is for many people at the same time.', 'Tamaño del cluster sirve para consultas pesadas. Clusters máximos sirve para mucha gente al mismo tiempo.'),
+        t('Set Cluster size to 2X-Small, and Min clusters and Max clusters to 1.', 'Poné Tamaño del cluster en 2X-Small, y Clusters mínimos y Clusters máximos en 1.'),
       ),
     }),
     shortRuns,
@@ -363,9 +363,9 @@ const L17: Level = {
         t('Look at the table that the warehouse reads.', 'Mirá la tabla que lee el warehouse.'),
         t(
           'The “Data layout” setting decides which rows are stored close together. Partitioning creates one folder per value: with ninety thousand products, that means a huge number of tiny files. It is only worth it for tables of 100 terabytes or more.',
-          'La opción “Data layout” decide qué filas se guardan cerca unas de otras. Particionar crea una carpeta por valor: con noventa mil productos, eso da una cantidad enorme de archivos diminutos. Solo vale la pena en tablas de 100 terabytes o más.',
+          'La opción “Organización de los datos” decide qué filas se guardan cerca unas de otras. Particionar crea una carpeta por valor: con noventa mil productos, eso da una cantidad enorme de archivos diminutos. Solo vale la pena en tablas de 100 terabytes o más.',
         ),
-        t('Select Visits by product and set Data layout to Liquid clustering.', 'Seleccioná Visits by product y poné Data layout en Liquid clustering.'),
+        t('Select Visits by product and set Data layout to Liquid clustering.', 'Seleccioná Visitas por producto y poné Organización de los datos en Liquid clustering.'),
       ),
     }),
     stillRuns(PATH_EN.replace('Shop files', 'Website files').replaceAll('Summarise', 'Prepare').replace('Daily totals', 'Visits by product'), PATH_ES.replace('Shop files', 'Website files').replaceAll('Summarise', 'Prepare').replace('Daily totals', 'Visits by product')),
@@ -378,7 +378,7 @@ const L17: Level = {
       label: t('The tables stay in order without anyone looking after them', 'Las tablas se mantienen en orden sin que nadie se ocupe'),
       feedback: t(
         'Every night new rows arrive out of order. Predictive optimization is off on some table, some table is not a managed table, or the table that the SQL Warehouse reads does not use Liquid clustering, the only layout that automatic maintenance keeps in order.',
-        'Todas las noches llegan filas nuevas desordenadas. Predictive optimization está desactivado en alguna tabla, alguna tabla no es administrada (Managed tables), o la tabla que lee el SQL Warehouse no usa Liquid clustering, la única organización que el mantenimiento automático conserva.',
+        'Todas las noches llegan filas nuevas desordenadas. Predictive optimization está desactivado en alguna tabla, alguna tabla no es administrada (Tablas managed), o la tabla que lee el SQL Warehouse no usa Liquid clustering, la única organización que el mantenimiento automático conserva.',
       ),
       hints: hints(
         t('New rows arrive every night. Who puts them in their place?', 'Todas las noches llegan filas nuevas. ¿Quién las pone en su lugar?'),
@@ -388,7 +388,7 @@ const L17: Level = {
         ),
         t(
           'On Visits by product, turn on Predictive optimization and use Liquid clustering. Keep Table type on Managed tables.',
-          'En Visits by product, activá Predictive optimization y usá Liquid clustering. Dejá Table type en Managed tables.',
+          'En Visitas por producto, activá Predictive optimization y usá Liquid clustering. Dejá Tipo de tabla en Tablas managed.',
         ),
       ),
     }),
@@ -413,7 +413,7 @@ const eventsHints: [ReturnType<typeof t>, ReturnType<typeof t>] = [
   t('The shop knows about each order immediately. Look at everything that waits after that.', 'La tienda se entera de cada pedido en el momento. Mirá todo lo que espera después.'),
   t(
     'Event Hubs receives events the moment they happen. A pipeline can read them without stopping: set its Pipeline mode to Continuous, or start it from a job with Primary trigger set to Continuous and set Running hours per day to 24 on the pipeline.',
-    'Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Pipeline mode en Continuous, o arrancalo desde un job con Primary trigger en Continuous y poné Running hours per day en 24 en el pipeline.',
+    'Event Hubs recibe los eventos en el momento en que ocurren. Un pipeline puede leerlos sin parar: poné su Modo del pipeline en Continuous, o arrancalo desde un job con Trigger principal en Continuous y poné Horas de ejecución por día en 24 en el pipeline.',
   ),
 ];
 
@@ -473,7 +473,7 @@ const L18: Level = {
         ...eventsHints,
         t(
           'Remove Data Factory and the Daily job. Add Event Hubs and connect Online shop → Event Hubs → Receive orders. On Receive orders, set Pipeline mode to Continuous.',
-          'Sacá Data Factory y el Daily job. Agregá Event Hubs y conectá Online shop → Event Hubs → Receive orders. En Receive orders, poné Pipeline mode en Continuous.',
+          'Sacá Data Factory y el Job diario. Agregá Event Hubs y conectá Tienda online → Event Hubs → Recibir pedidos. En Recibir pedidos, poné Modo del pipeline en Continuous.',
         ),
       ),
     }),
@@ -502,7 +502,7 @@ const L18: Level = {
         t('Event Hubs is paid by throughput units. A serverless pipeline adjusts its own size, and you enter an estimate of what it uses. Very little is enough for a few orders a minute. The SQL Warehouse is only needed while someone looks at the screen.', 'Event Hubs se paga por throughput units. Un pipeline serverless ajusta solo su tamaño, y vos cargás una estimación de lo que usa. Para unos pocos pedidos por minuto alcanza con muy poco. El SQL Warehouse hace falta solo mientras alguien mira la pantalla.'),
         t(
           'On Event Hubs, keep Tier on Standard and set Throughput / processing units to 1. On Receive orders, keep Serverless on and set Estimated DBU per running hour to 2. On SQL Warehouse, keep Cluster size on 2X-Small, Min clusters and Max clusters on 1, and Active hours per day on 12 or less.',
-          'En Event Hubs, dejá Tier en Standard y poné Throughput / processing units en 1. En Receive orders, dejá Serverless activado y poné Estimated DBU per running hour en 2. En SQL Warehouse, dejá Cluster size en 2X-Small, Min clusters y Max clusters en 1, y Active hours per day en 12 o menos.',
+          'En Event Hubs, dejá Nivel de servicio en Standard y poné Throughput / processing units en 1. En Recibir pedidos, dejá Serverless activado y poné DBU estimadas por hora de ejecución en 2. En SQL Warehouse, dejá Tamaño del cluster en 2X-Small, Clusters mínimos y Clusters máximos en 1, y Horas activas por día en 12 o menos.',
         ),
       ),
     }),
@@ -513,7 +513,7 @@ const L18: Level = {
   failedFixture: { design: L18_FIXTURE, failsGoal: 'live' },
 };
 
-const budgetHint = t('Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one.', 'Seleccioná un componente: la pestaña Inspect muestra su costo mensual. Empezá por el más caro.');
+const budgetHint = t('Select a component: the Inspect tab shows its monthly cost. Start with the most expensive one.', 'Seleccioná un componente: la pestaña Inspector muestra su costo mensual. Empezá por el más caro.');
 
 const L19: Level = {
   id: 'L19',
@@ -566,11 +566,11 @@ const L19: Level = {
         budgetHint,
         t(
           'This level starts with three components running 24 hours a day: Load, Summarise and the SQL Warehouse. The steps need one hour a day, and the dashboard is read for a few hours in the morning.',
-          'Este nivel empieza con tres componentes que corren las 24 horas: Load, Summarise y el SQL Warehouse. Los pasos necesitan una hora por día, y el dashboard se lee unas pocas horas a la mañana.',
+          'Este nivel empieza con tres componentes que corren las 24 horas: Cargar, Resumir y el SQL Warehouse. Los pasos necesitan una hora por día, y el dashboard se lee unas pocas horas a la mañana.',
         ),
         t(
           'On Load and Summarise, set Compute type to Jobs compute and Running hours per day to 1. On SQL Warehouse, set Cluster size to 2X-Small, Active hours per day to 4 and Auto stop after to 10.',
-          'En Load y Summarise, poné Compute type en Jobs compute y Running hours per day en 1. En SQL Warehouse, poné Cluster size en 2X-Small, Active hours per day en 4 y Auto stop after en 10.',
+          'En Cargar y Resumir, poné Tipo de cómputo en Jobs compute y Horas de ejecución por día en 1. En SQL Warehouse, poné Tamaño del cluster en 2X-Small, Horas activas por día en 4 y Apagado automático después de en 10.',
         ),
       ),
     }),
@@ -588,7 +588,7 @@ const L19: Level = {
       hints: hints(
         t('The budget has to be met with the dashboard still working.', 'Hay que cumplir con el presupuesto y que el dashboard siga funcionando.'),
         t('The dashboard needs a warehouse, and the warehouse needs the Gold table.', 'El dashboard necesita un warehouse, y el warehouse necesita la tabla Gold.'),
-        t('Connect Daily totals → SQL Warehouse → Shop dashboard, and keep Active days per month on 20 or more.', 'Conectá Daily totals → SQL Warehouse → Shop dashboard, y dejá Active days per month en 20 o más.'),
+        t('Connect Daily totals → SQL Warehouse → Shop dashboard, and keep Active days per month on 20 or more.', 'Conectá Totales diarios → SQL Warehouse → Dashboard del negocio, y dejá Días activos por mes en 20 o más.'),
       ),
     }),
     stillRuns(PATH_EN, PATH_ES),
@@ -606,7 +606,7 @@ const L19: Level = {
       hints: hints(
         t('Look at what kind of compute each step uses.', 'Mirá qué tipo de cómputo usa cada paso.'),
         t('Jobs compute starts for a run and stops at the end. Serverless Compute does the same, with no cluster to size.', 'Jobs compute arranca para una corrida y se apaga al final. Serverless Compute hace lo mismo, sin que haya que elegir el tamaño de un cluster.'),
-        t('On Load and Summarise, set Compute type to Jobs compute.', 'En Load y Summarise, poné Compute type en Jobs compute.'),
+        t('On Load and Summarise, set Compute type to Jobs compute.', 'En Cargar y Resumir, poné Tipo de cómputo en Jobs compute.'),
       ),
     }),
     autoStop,
@@ -671,14 +671,14 @@ const L20: Level = {
       label: t('An order reaches the dashboard a few minutes after it is placed', 'Un pedido llega al dashboard pocos minutos después de la compra'),
       feedback: t(
         'The orders have to go from the shop straight to Event Hubs, and then through a pipeline, a Gold table and a SQL Warehouse to a dashboard. The pipeline has to run all day: in Continuous mode without a job, or started only by a job with a Continuous trigger. Classic Compute with a streaming workload also works, if a job like that keeps it running 24 hours a day. Its Write mode cannot be Overwrite, because each batch would erase the orders before it.',
-        'Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. También sirve Classic Compute con una carga de streaming, si un job así lo mantiene corriendo las 24 horas. Su Write mode no puede ser Overwrite, porque cada tanda borraría los pedidos anteriores.',
+        'Los pedidos tienen que ir de la tienda directo a Event Hubs, y después pasar por un pipeline, una tabla Gold y un SQL Warehouse hasta un dashboard. El pipeline tiene que correr todo el día: en modo Continuous sin un job, o arrancado solo por un job con trigger Continuous. También sirve Classic Compute con una carga de streaming, si un job así lo mantiene corriendo las 24 horas. Su Modo de escritura no puede ser Overwrite, porque cada tanda borraría los pedidos anteriores.',
       ),
       hints: hints(
         t('Remember level 18: the shop sends each order, and something has to receive it.', 'Acordate del nivel 18: la tienda manda cada pedido, y algo lo tiene que recibir.'),
         eventsHints[1],
         t(
           'Connect Online shop → Event Hubs → a new Declarative Pipelines → a new Delta Lake with Layer set to Gold → SQL Warehouse → AI/BI. On the new pipeline, set Pipeline mode to Continuous, and do not connect Daily job to it.',
-          'Conectá Online shop → Event Hubs → un Declarative Pipelines nuevo → un Delta Lake nuevo con Layer en Gold → SQL Warehouse → AI/BI. En el pipeline nuevo, poné Pipeline mode en Continuous, y no lo conectes con Daily job.',
+          'Conectá Tienda online → Event Hubs → un Declarative Pipelines nuevo → un Delta Lake nuevo con Capa en Gold → SQL Warehouse → AI/BI. En el pipeline nuevo, poné Modo del pipeline en Continuous, y no lo conectes con Job diario.',
         ),
       ),
     }),
@@ -700,7 +700,7 @@ const L20: Level = {
       hints: hints(
         t('Remember level 17: the search was slow because of how the table was stored.', 'Acordate del nivel 17: la búsqueda era lenta por cómo estaba guardada la tabla.'),
         t('Only the table with every order needs it. The daily totals are small.', 'Solo lo necesita la tabla que tiene todos los pedidos. Los totales diarios ocupan poco.'),
-        t('On the Gold table with the live orders, set Data layout to Liquid clustering.', 'En la tabla Gold con los pedidos en vivo, poné Data layout en Liquid clustering.'),
+        t('On the Gold table with the live orders, set Data layout to Liquid clustering.', 'En la tabla Gold con los pedidos en vivo, poné Organización de los datos en Liquid clustering.'),
       ),
     }),
     goal({
@@ -725,7 +725,7 @@ const L20: Level = {
       hints: hints(
         t('Remember level 16: the totals are ready, but nobody can open them.', 'Acordate del nivel 16: los totales están listos, pero nadie los puede abrir.'),
         t('The same SQL Warehouse can read both Gold tables.', 'El mismo SQL Warehouse puede leer las dos tablas Gold.'),
-        t('Connect Daily totals → SQL Warehouse → AI/BI, and Daily job → Load, Check and clean and Summarise. On Daily job, set Primary trigger to Schedule (cron). Set Write mode to Append on Load and to Merge on Summarise, and Days per month to 30 on both. On SQL Warehouse, keep Active days per month on 20 or more. On the new pipeline, set Pipeline mode to Continuous.', 'Conectá Daily totals → SQL Warehouse → AI/BI, y Daily job → Load, Check and clean y Summarise. En Daily job, poné Primary trigger en Schedule (cron). Poné Write mode en Append en Load y en Merge en Summarise, y Days per month en 30 en los dos. En SQL Warehouse, dejá Active days per month en 20 o más. En el pipeline nuevo, poné Pipeline mode en Continuous.'),
+        t('Connect Daily totals → SQL Warehouse → AI/BI, and Daily job → Load, Check and clean and Summarise. On Daily job, set Primary trigger to Schedule (cron). Set Write mode to Append on Load and to Merge on Summarise, and Days per month to 30 on both. On SQL Warehouse, keep Active days per month on 20 or more. On the new pipeline, set Pipeline mode to Continuous.', 'Conectá Totales diarios → SQL Warehouse → AI/BI, y Job diario → Cargar, Revisar y limpiar y Resumir. En Job diario, poné Trigger principal en Programación (cron). Poné Modo de escritura en Append en Cargar y en Merge en Resumir, y Días por mes en 30 en los dos. En SQL Warehouse, dejá Días activos por mes en 20 o más. En el pipeline nuevo, poné Modo del pipeline en Continuous.'),
       ),
     }),
     goal({
@@ -743,11 +743,11 @@ const L20: Level = {
         budgetHint,
         t(
           'This level starts with Load on a cluster that never stops. The new pipeline has to run all day, so how much it uses matters most. Very little is enough for a few orders a minute.',
-          'Este nivel empieza con Load en un cluster que no para nunca. El pipeline nuevo tiene que correr todo el día, así que lo que más importa es cuánto usa. Para unos pocos pedidos por minuto alcanza con muy poco.',
+          'Este nivel empieza con Cargar en un cluster que no para nunca. El pipeline nuevo tiene que correr todo el día, así que lo que más importa es cuánto usa. Para unos pocos pedidos por minuto alcanza con muy poco.',
         ),
         t(
           'On Load, set Compute type to Jobs compute and Running hours per day to 1. On the new pipeline, set Estimated DBU per running hour to 2. On SQL Warehouse, set Cluster size to 2X-Small and Max clusters to 1.',
-          'En Load, poné Compute type en Jobs compute y Running hours per day en 1. En el pipeline nuevo, poné Estimated DBU per running hour en 2. En SQL Warehouse, poné Cluster size en 2X-Small y Max clusters en 1.',
+          'En Cargar, poné Tipo de cómputo en Jobs compute y Horas de ejecución por día en 1. En el pipeline nuevo, poné DBU estimadas por hora de ejecución en 2. En SQL Warehouse, poné Tamaño del cluster en 2X-Small y Clusters máximos en 1.',
         ),
       ),
     }),
@@ -766,7 +766,7 @@ const L20: Level = {
       hints: hints(
         t('Remember level 19: Nico left the clusters and the SQL Warehouse on.', 'Acordate del nivel 19: Nico dejó prendidos los clusters y el SQL Warehouse.'),
         t('Use jobs compute or serverless for the daily steps, and let the warehouse stop by itself.', 'Usá jobs compute o serverless para los pasos diarios, y dejá que el warehouse se apague solo.'),
-        t('On every Classic Compute, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10.', 'En cada Classic Compute, poné Compute type en Jobs compute. En SQL Warehouse, poné Auto stop after en 10.'),
+        t('On every Classic Compute, set Compute type to Jobs compute. On SQL Warehouse, set Auto stop after to 10.', 'En cada Classic Compute, poné Tipo de cómputo en Jobs compute. En SQL Warehouse, poné Apagado automático después de en 10.'),
       ),
     }),
   ],

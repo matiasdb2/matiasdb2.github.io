@@ -22,6 +22,7 @@ import { CAPABILITY_LABELS, EDGE_KIND_LABELS } from '../data/capabilities';
 import { evaluateCondition, resolveCapabilities, resolveProps } from './conditions';
 import { nodeLabel } from './architecture';
 import { assessFederation } from './connectivity';
+import { tr, tx } from '../i18n/site';
 
 export interface GraphNode {
   node: ArchitectureNode;
@@ -68,15 +69,15 @@ export function classifyEdge(src: ComponentDefinition, tgt: ComponentDefinition)
       valid: true,
       reversed: true,
       label: EDGE_KIND_LABELS.data,
-      note: `${tgt.shortName} provides data to ${src.shortName}; the arrow points against the data flow.`,
+      note: tx`${tgt.shortName} provides data to ${src.shortName}; the arrow points against the data flow.`,
     };
   }
   return {
     kind: 'data',
     valid: false,
     reversed: false,
-    label: 'invalid',
-    note: `${src.shortName} does not produce data that ${tgt.shortName} can consume.`,
+    label: tr('invalid'),
+    note: tx`${src.shortName} does not produce data that ${tgt.shortName} can consume.`,
   };
 }
 
@@ -259,7 +260,7 @@ export function evaluateDependencies(graph: ArchitectureGraph): Finding[] {
           severity: 'passed',
           dimension: dimensionForCapability(dep.capability),
           title: `${gn.label}: ${capLabel} ${dep.connected ? 'connected' : 'available'}`,
-          what: `${gn.label} has the ${capLabel} it depends on.`,
+          what: tx`${gn.label} has the ${capLabel} it depends on.`,
           why: dep.reason,
           nodeIds: [gn.node.id],
           tags: ['dependencies'],
@@ -274,15 +275,15 @@ export function evaluateDependencies(graph: ArchitectureGraph): Finding[] {
         severity: dep.severity,
         dimension: dimensionForCapability(dep.capability),
         title: dep.connected
-          ? `${gn.label} is not connected to ${capLabel}`
-          : `${gn.label} needs ${capLabel}`,
+          ? tx`${gn.label} is not connected to ${capLabel}`
+          : tx`${gn.label} needs ${capLabel}`,
         what: dep.connected
-          ? `${gn.label} has no connection to a component providing ${capLabel}.`
-          : `${gn.label} depends on ${capLabel}, but nothing in the design provides it.`,
+          ? tx`${gn.label} has no connection to a component providing ${capLabel}.`
+          : tx`${gn.label} depends on ${capLabel}, but nothing in the design provides it.`,
         why: dep.reason,
         fix: dep.connected
-          ? `Draw a connection between ${gn.label} and the component providing ${capLabel}${graph.has(dep.capability) ? '' : ' (add one first)'}.`
-          : `Add a component that provides ${capLabel}.`,
+          ? tx`Draw a connection between ${gn.label} and the component providing ${capLabel}${graph.has(dep.capability) ? '' : tr(' (add one first)')}.`
+          : tx`Add a component that provides ${capLabel}.`,
         suggestedComponents: SUGGESTIONS[dep.capability],
         nodeIds: [gn.node.id],
         tags: ['dependencies', dep.capability],

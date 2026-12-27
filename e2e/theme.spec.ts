@@ -38,10 +38,10 @@ test('theme choice is saved, applied before paint and does not touch the design'
 test('both themes render the site pages @mobile', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Architecture Studio');
-  await page.getByRole('button', { name: /^Theme:/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  // On a phone the theme is in Settings.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog').getByText('Dark', { exact: true }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: /^Theme:/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await page.getByRole('dialog').getByText('Light', { exact: true }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
 });

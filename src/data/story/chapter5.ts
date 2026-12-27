@@ -7,6 +7,7 @@ import type { Goal, Level, NodeMatch, StoryCheck } from '../../types/story';
 import { SFTP, SIMPLICITY, STEP_TYPES, build, goal, hints, t, type NodeSpec } from './authoring';
 import { LAKE, NO_JOBS, SCHEDULED, STEP, layer, type Links } from './chapter2';
 import { FILES, gate, swap, withProps } from './chapter3';
+import { labelEs } from './labels';
 
 // ── Checks shared by several levels ──────────────────────────────────────────
 
@@ -159,12 +160,12 @@ const stillRuns: Goal = goal({
   label: t('The daily totals are still built every day', 'Los totales diarios se siguen armando todos los días'),
   feedback: t(
     'The data has to go from Shop files through Daily pipeline to Daily totals, the Gold table, and every step needs a job that starts it. No step may add the same rows twice.',
-    'Los datos tienen que ir de Shop files a Daily totals, la tabla Gold, pasando por Daily pipeline, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas.',
+    'Los datos tienen que ir de Archivos del negocio a Totales diarios, la tabla Gold, pasando por Pipeline diario, y cada paso necesita un job que lo arranque. Ningún paso puede sumar dos veces las mismas filas.',
   ),
   hints: hints(
     t('This level started with the daily work already running.', 'Este nivel empezó con el trabajo diario funcionando.'),
     t('The code components do not replace the data path. They sit beside it.', 'Los componentes de código no reemplazan el camino de los datos. Van al lado.'),
-    t('Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline.', 'Conectá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline.'),
+    t('Connect Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline.', 'Conectá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario.'),
   ),
 });
 
@@ -186,7 +187,7 @@ const freeRepo = freeCode(
   FREE_REPO,
   t('The design needs a repository with five Basic users or fewer. Every user after the fifth is paid.', 'El diseño necesita un repositorio con cinco usuarios Basic o menos. Cada usuario después del quinto se paga.'),
   t('Azure DevOps includes five Basic users for free.', 'Azure DevOps incluye gratis cinco usuarios Basic.'),
-  t('On DevOps Repos, set Basic users to 5.', 'En DevOps Repos, poné Basic users en 5.'),
+  t('On DevOps Repos, set Basic users to 5.', 'En DevOps Repos, poné Usuarios Basic en 5.'),
 );
 const freeBoth = freeCode(
   FREE_CODE,
@@ -200,7 +201,7 @@ const freeBoth = freeCode(
   ),
   t(
     'On the repository, set Basic users to 5. On DevOps Pipelines, keep Microsoft-hosted parallel jobs on 1 and Self-hosted parallel jobs on 0.',
-    'En el repositorio, poné Basic users en 5. En DevOps Pipelines, dejá Microsoft-hosted parallel jobs en 1 y Self-hosted parallel jobs en 0.',
+    'En el repositorio, poné Usuarios Basic en 5. En DevOps Pipelines, dejá Parallel jobs alojados por Microsoft en 1 y Parallel jobs self-hosted en 0.',
   ),
 );
 
@@ -227,7 +228,7 @@ const keptChecks = (ciName: string): Goal => checkedChanges(
   t('This level started with the review and the tests working.', 'Este nivel empezó con la revisión y las pruebas funcionando.'),
   t(
     `Connect Shop code → ${ciName}. Turn on Branch policies (PR review required) on Shop code and Automated tests in CI on ${ciName}. If another DevOps Pipelines deploys, turn on Automated tests in CI there too.`,
-    `Conectá Shop code → ${ciName}. Activá Branch policies (PR review required) en Shop code y Automated tests in CI en ${ciName}. Si despliega otro DevOps Pipelines, activá Automated tests in CI ahí también.`,
+    `Conectá Código del negocio → ${labelEs(ciName)}. Activá Branch policies (revisión de PR obligatoria) en Código del negocio y Pruebas automáticas en CI en ${labelEs(ciName)}. Si despliega otro DevOps Pipelines, activá Pruebas automáticas en CI ahí también.`,
   ),
 );
 
@@ -247,7 +248,7 @@ const robotRuns: Goal = goal({
     t('A service principal is an account for a program, not for a person. It does not go on holiday or leave.', 'Un service principal es una cuenta para un programa, no para una persona. No se toma vacaciones ni renuncia.'),
     t(
       'Turn on Run as service principal on Daily job, and Production run-as service principal on Automation Bundles.',
-      'Activá Run as service principal en Daily job, y Production run-as service principal en Automation Bundles.',
+      'Activá Ejecutar como service principal en Job diario, y Service principal para ejecutar en producción en Automation Bundles.',
     ),
   ),
 });
@@ -255,14 +256,14 @@ const robotRuns: Goal = goal({
 export const alerts = {
   id: 'alerts',
   check: { kind: 'setting', types: ['lakeflow-jobs'], condition: { prop: 'notifications', eq: true }, every: true } as StoryCheck,
-  label: t('Send a message when the daily job fails (Failure notifications).', 'Mandá un aviso cuando falle el job diario (Failure notifications).'),
+  label: t('Send a message when the daily job fails (Failure notifications).', 'Mandá un aviso cuando falle el job diario (Avisos de fallas).'),
 };
 export const dataHistory = {
   id: 'data-history',
   check: { kind: 'setting', types: ['delta-lake'], condition: { all: [{ prop: 'layer', eq: 'gold' }, { prop: 'timeTravelDays', gte: 30 }] } } as StoryCheck,
   label: t(
     'Git can undo a change in the code, but not in the data. Keep 30 days of history on Daily totals.',
-    'Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Daily totals.',
+    'Git puede deshacer un cambio en el código, pero no en los datos. Guardá 30 días de historial en Totales diarios.',
   ),
 };
 
@@ -318,7 +319,7 @@ const L21: Level = {
       label: t('The code that runs comes from a repository', 'El código que corre sale de un repositorio'),
       feedback: t(
         'The code needs a repository that keeps every version, and an arrow from that repository to the workspace that runs Daily pipeline.',
-        'El código necesita un repositorio que guarde cada versión, y una flecha desde ese repositorio hasta el workspace que corre Daily pipeline.',
+        'El código necesita un repositorio que guarde cada versión, y una flecha desde ese repositorio hasta el workspace que corre Pipeline diario.',
       ),
       hints: hints(
         t('Look in DevOps for a place to keep code.', 'Buscá en DevOps un lugar para guardar código.'),
@@ -378,7 +379,7 @@ const L22: Level = {
       label: t('Another person approves each change', 'Otra persona aprueba cada cambio'),
       feedback: t(
         'The repository has to require a review before a change reaches the main version. Its code has to reach the workspace that runs Daily pipeline, directly or through DevOps Pipelines.',
-        'El repositorio tiene que exigir una revisión antes de que un cambio llegue a la versión principal. Su código tiene que llegar al workspace que corre Daily pipeline, directamente o a través de DevOps Pipelines.',
+        'El repositorio tiene que exigir una revisión antes de que un cambio llegue a la versión principal. Su código tiene que llegar al workspace que corre Pipeline diario, directamente o a través de DevOps Pipelines.',
       ),
       hints: hints(
         t('Look at the settings of the repository.', 'Mirá la configuración del repositorio.'),
@@ -388,7 +389,7 @@ const L22: Level = {
         ),
         t(
           'On Shop code, turn on Branch policies (PR review required). Keep Shop code → Databricks Workspace → Daily pipeline.',
-          'En Shop code, activá Branch policies (PR review required). Dejá Shop code → Databricks Workspace → Daily pipeline.',
+          'En Código del negocio, activá Branch policies (revisión de PR obligatoria). Dejá Código del negocio → Databricks Workspace → Pipeline diario.',
         ),
       ),
     }),
@@ -407,11 +408,11 @@ const L22: Level = {
         t('Look in DevOps for something that acts when the code changes.', 'Buscá en DevOps algo que actúe cuando cambia el código.'),
         t(
           'DevOps Pipelines is not a data pipeline like Daily pipeline: it does not move data. It runs tasks on the code, such as tests, each time someone proposes a change. The branch policies can block the change until the tests pass.',
-          'DevOps Pipelines no es un pipeline de datos como Daily pipeline: no mueve datos. Corre tareas sobre el código, como las pruebas, cada vez que alguien propone un cambio. Las branch policies pueden frenar el cambio hasta que las pruebas den bien.',
+          'DevOps Pipelines no es un pipeline de datos como Pipeline diario: no mueve datos. Corre tareas sobre el código, como las pruebas, cada vez que alguien propone un cambio. Las branch policies pueden frenar el cambio hasta que las pruebas den bien.',
         ),
         t(
           'Add DevOps Pipelines, connect Shop code → DevOps Pipelines and keep Automated tests in CI turned on.',
-          'Agregá DevOps Pipelines, conectá Shop code → DevOps Pipelines y dejá activado Automated tests in CI.',
+          'Agregá DevOps Pipelines, conectá Código del negocio → DevOps Pipelines y dejá activado Pruebas automáticas en CI.',
         ),
       ),
     }),
@@ -460,7 +461,7 @@ const L23: Level = {
       label: t('Tested code reaches the workspace without anyone copying it', 'El código probado llega al workspace sin que nadie lo copie'),
       feedback: t(
         'The code has to go from the repository to DevOps Pipelines, and from there to the workspace that runs Daily pipeline. The arrows have to point in that direction.',
-        'El código tiene que ir del repositorio a DevOps Pipelines, y de ahí al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido.',
+        'El código tiene que ir del repositorio a DevOps Pipelines, y de ahí al workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido.',
       ),
       hints: hints(
         t('The tests already run by themselves. Look at what happens after they pass.', 'Las pruebas ya corren solas. Mirá qué pasa después de que dan bien.'),
@@ -468,7 +469,7 @@ const L23: Level = {
           'The same DevOps Pipelines that runs the tests can put each new version in the workspace, with all its files. This is called deploying.',
           'El mismo DevOps Pipelines que corre las pruebas puede poner cada versión nueva en el workspace, con todos sus archivos. A eso se le dice desplegar.',
         ),
-        t('Connect Tests → Databricks Workspace.', 'Conectá Tests → Databricks Workspace.'),
+        t('Connect Tests → Databricks Workspace.', 'Conectá Pruebas → Databricks Workspace.'),
       ),
     }),
     keptChecks('Tests'),
@@ -490,7 +491,7 @@ const L23: Level = {
           'The review approves a change in the code. With an approval gate, a person decides when that change goes to production, which is what the shops really use.',
           'La revisión aprueba un cambio en el código. Con un approval gate, una persona decide cuándo ese cambio pasa a producción, que es lo que los locales usan de verdad.',
         ),
-        t('On the DevOps Pipelines that deploys (Tests, unless you added another one), turn on Production approval gates.', 'En el DevOps Pipelines que despliega (Tests, salvo que hayas agregado otro), activá Production approval gates.'),
+        t('On the DevOps Pipelines that deploys (Tests, unless you added another one), turn on Production approval gates.', 'En el DevOps Pipelines que despliega (Pruebas, salvo que hayas agregado otro), activá Approval gates para producción.'),
       ),
     }),
     freeBoth,
@@ -542,7 +543,7 @@ const L24: Level = {
       label: t('The job and the pipeline are deployed from code', 'El job y el pipeline se despliegan desde el código'),
       feedback: t(
         'The settings of the job and the pipeline have to be in a bundle. DevOps Pipelines has to receive the code from the repository and deploy that bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction.',
-        'La configuración del job y del pipeline tiene que estar en un bundle. DevOps Pipelines tiene que recibir el código del repositorio y desplegar ese bundle en el workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido.',
+        'La configuración del job y del pipeline tiene que estar en un bundle. DevOps Pipelines tiene que recibir el código del repositorio y desplegar ese bundle en el workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido.',
       ),
       hints: hints(
         t('Look in DevOps for something that packs jobs and pipelines together with their code.', 'Buscá en DevOps algo que empaquete los jobs y los pipelines junto con su código.'),
@@ -552,7 +553,7 @@ const L24: Level = {
         ),
         t(
           'Add Automation Bundles and connect Test and deploy → Automation Bundles → Databricks Workspace. You can delete Test and deploy → Databricks Workspace.',
-          'Agregá Automation Bundles y conectá Test and deploy → Automation Bundles → Databricks Workspace. Podés borrar Test and deploy → Databricks Workspace.',
+          'Agregá Automation Bundles y conectá Probar y desplegar → Automation Bundles → Databricks Workspace. Podés borrar Probar y desplegar → Databricks Workspace.',
         ),
       ),
     }),
@@ -618,14 +619,14 @@ const L25: Level = {
       label: t('The daily totals include the three shops', 'Los totales diarios incluyen los tres locales'),
       feedback: t(
         'The files of the three tills have to reach storage. From there, Daily pipeline has to build Daily totals, the Gold table, and a job has to start it. No step may add the same rows twice.',
-        'Los archivos de las tres cajas tienen que llegar al almacenamiento. Desde ahí, Daily pipeline tiene que armar Daily totals, la tabla Gold, y un job lo tiene que arrancar. Ningún paso puede sumar dos veces las mismas filas.',
+        'Los archivos de las tres cajas tienen que llegar al almacenamiento. Desde ahí, Pipeline diario tiene que armar Totales diarios, la tabla Gold, y un job lo tiene que arrancar. Ningún paso puede sumar dos veces las mismas filas.',
       ),
       hints: hints(
         t('Look for a till that is not connected to anything.', 'Buscá una caja que no esté conectada con nada.'),
         t('Each till leaves files, so they can go straight into storage.', 'Cada caja deja archivos, así que pueden ir directo al almacenamiento.'),
         t(
           'Connect Till export · Córdoba → Shop files. Keep Shop files → Daily pipeline → Daily totals, and Daily job → Daily pipeline.',
-          'Conectá Till export · Córdoba → Shop files. Dejá Shop files → Daily pipeline → Daily totals, y Daily job → Daily pipeline.',
+          'Conectá Exportación de caja · Córdoba → Archivos del negocio. Dejá Archivos del negocio → Pipeline diario → Totales diarios, y Job diario → Pipeline diario.',
         ),
       ),
     }),
@@ -638,14 +639,14 @@ const L25: Level = {
       label: t('Bad rows go to the rejected table again', 'Las filas malas vuelven a ir a la tabla de rechazadas'),
       feedback: t(
         'The pipeline has to check all the data before it reaches the totals, and send the bad rows to Rejected rows, the table whose Layer is Quarantine. Rejected rows must not feed the totals unless its rows go through the rules again.',
-        'El pipeline tiene que revisar todos los datos antes de que lleguen a los totales, y mandar las filas malas a Rejected rows, la tabla que tiene Layer en Quarantine. Rejected rows no puede alimentar los totales, salvo que sus filas vuelvan a pasar por las reglas.',
+        'El pipeline tiene que revisar todos los datos antes de que lleguen a los totales, y mandar las filas malas a Filas rechazadas, la tabla que tiene Capa en Quarantine. Filas rechazadas no puede alimentar los totales, salvo que sus filas vuelvan a pasar por las reglas.',
       ),
       hints: hints(
         t('Remember levels 11 and 12. What does the pipeline do now when a row breaks a rule?', 'Acordate de los niveles 11 y 12. ¿Qué hace ahora el pipeline cuando una fila no cumple una regla?'),
         t('A rule that only warns still lets the row into the totals.', 'Una regla que solo avisa igual deja pasar la fila a los totales.'),
         t(
           'On Daily pipeline, keep Data-quality expectations turned on and set “When a row breaks a rule” to Quarantine. Keep Daily pipeline → Rejected rows.',
-          'En Daily pipeline, dejá activado Data-quality expectations y poné “When a row breaks a rule” en Quarantine. Dejá Daily pipeline → Rejected rows.',
+          'En Pipeline diario, dejá activado Expectations de calidad de datos y poné “Cuando una fila no cumple una regla” en Quarantine. Dejá Pipeline diario → Filas rechazadas.',
         ),
       ),
     }),
@@ -653,7 +654,7 @@ const L25: Level = {
       t('Remember levels 21 and 22: first a place for the code, then a review and tests.', 'Acordate de los niveles 21 y 22: primero un lugar para el código, después una revisión y pruebas.'),
       t(
         'Add DevOps Repos and DevOps Pipelines, and connect DevOps Repos → DevOps Pipelines. Keep Branch policies (PR review required) turned on in the first and Automated tests in CI in the second. If another DevOps Pipelines deploys, turn on Automated tests in CI there too.',
-        'Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (PR review required) en el primero y Automated tests in CI en el segundo. Si despliega otro DevOps Pipelines, activá Automated tests in CI ahí también.',
+        'Agregá DevOps Repos y DevOps Pipelines, y conectá DevOps Repos → DevOps Pipelines. Dejá activado Branch policies (revisión de PR obligatoria) en el primero y Pruebas automáticas en CI en el segundo. Si despliega otro DevOps Pipelines, activá Pruebas automáticas en CI ahí también.',
       ),
     ),
     goal({
@@ -665,7 +666,7 @@ const L25: Level = {
       label: t('Everything that runs is deployed from code', 'Todo lo que corre se despliega desde el código'),
       feedback: t(
         'The code has to go from the repository to DevOps Pipelines, from there to a bundle, and from the bundle to the workspace that runs Daily pipeline. The arrows have to point in that direction.',
-        'El código tiene que ir del repositorio a DevOps Pipelines, de ahí a un bundle, y del bundle al workspace que corre Daily pipeline. Las flechas tienen que apuntar en ese sentido.',
+        'El código tiene que ir del repositorio a DevOps Pipelines, de ahí a un bundle, y del bundle al workspace que corre Pipeline diario. Las flechas tienen que apuntar en ese sentido.',
       ),
       hints: hints(
         t('Remember levels 23 and 24: nobody copies files, and nobody sets up jobs by clicking.', 'Acordate de los niveles 23 y 24: nadie copia archivos y nadie configura los jobs haciendo clic.'),
@@ -687,7 +688,7 @@ const L25: Level = {
       hints: hints(
         t('Remember what Rulo asked for in level 23.', 'Acordate de lo que pidió Rulo en el nivel 23.'),
         t('It is a setting of the component that deploys.', 'Es una opción del componente que despliega.'),
-        t('On the DevOps Pipelines that deploys, turn on Production approval gates.', 'En el DevOps Pipelines que despliega, activá Production approval gates.'),
+        t('On the DevOps Pipelines that deploys, turn on Production approval gates.', 'En el DevOps Pipelines que despliega, activá Approval gates para producción.'),
       ),
     }),
     robotRuns,

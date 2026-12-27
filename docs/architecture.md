@@ -22,7 +22,7 @@ src/
   utils/            Persistence (localStorage) and exporters (JSON, Mermaid, Markdown, CSV, PNG)
   components/       UI: canvas (React Flow), library, inspector, validation, budget, scorecard, Story Mode
   pages/            Landing, Scenarios, Studio and Story Mode (lazy-loaded), About (portfolio)
-  i18n/             English and Spanish text for the mode menu, Settings and Story Mode
+  i18n/             The site in English and Spanish: site.ts (the English text is the key), site-es.ts (its Spanish), en.ts and es.ts (Settings and Story Mode)
   motion.ts, sound.ts   The reduced-motion and sound choices
   router.tsx        Tiny history router (no dependency)
   theme.ts          System / Light / Dark mode; PALETTE mirrors the CSS tokens for React Flow, charts and PNG export

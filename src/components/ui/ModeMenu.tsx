@@ -2,9 +2,8 @@ import { ArrowRight, Gamepad2 } from 'lucide-react';
 import { STORY_LEVEL_COUNT } from '../../data/story/count';
 import { useLocale } from '../../i18n';
 import { Link } from '../../router';
-import { SettingsButton } from './SettingsDialog';
 
-/** The homepage choice between Free Mode (the Studio) and Story Mode, plus Settings. Follows the chosen language. */
+/** The homepage choice between Free Mode (the Studio) and Story Mode. Settings and the language are in the top bar. */
 export function ModeMenu() {
   const { locale, t } = useLocale();
   return (
@@ -28,7 +27,6 @@ export function ModeMenu() {
           </div>
         </div>
       </div>
-      <SettingsButton className="mt-4 inline-flex items-center gap-2 rounded-control px-2 py-2 text-[15px] font-medium text-soft transition-colors duration-300 hover:text-primary" />
     </nav>
   );
 }

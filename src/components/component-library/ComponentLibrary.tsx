@@ -6,6 +6,7 @@ import { useArchitectureApi } from '../../store/architecture-store';
 import { Button, ComponentIcon } from '../ui';
 import { DRAG_MIME } from '../architecture-canvas/ArchitectureCanvas';
 import { COPYRIGHT } from '../navigation/SiteChrome';
+import { tr, tx } from '../../i18n/site';
 
 /** What a service is and why it is used, without adding it to the canvas. */
 function ComponentPreview({ def, onClose, onAdd }: { def: ComponentDefinition; onClose: () => void; onAdd: () => void }) {
@@ -25,7 +26,7 @@ function ComponentPreview({ def, onClose, onAdd }: { def: ComponentDefinition; o
             <ComponentIcon def={def} size={18} />
             <h2 id="preview-title" className="text-[17px] font-semibold leading-tight text-heading">{def.name}</h2>
           </div>
-          <button onClick={onClose} aria-label="Close" className="-mt-1 -mr-1 rounded p-1 text-muted hover:text-fg"><X size={16} /></button>
+          <button onClick={onClose} aria-label={tr('Close')} className="-mt-1 -mr-1 rounded p-1 text-muted hover:text-fg"><X size={16} /></button>
         </div>
         <p className="mt-2 text-[14px] leading-relaxed text-soft">{def.tagline}</p>
         <p className="mt-3 text-[13.5px] leading-relaxed text-soft">{def.learn.what}</p>
@@ -33,8 +34,8 @@ function ComponentPreview({ def, onClose, onAdd }: { def: ComponentDefinition; o
         <div className="mt-4 flex items-center justify-between gap-2">
           <span className="font-sans text-[11px] uppercase tracking-[0.06em] text-muted">{CATEGORY_LABELS[def.category]}</span>
           <div className="flex gap-2">
-            <Button onClick={onClose}>Close</Button>
-            <Button variant="primary" onClick={onAdd}><Plus size={14} /> Add to canvas</Button>
+            <Button onClick={onClose}>{tr('Close')}</Button>
+            <Button variant="primary" onClick={onAdd}><Plus size={14} />{tr(' Add to canvas')}</Button>
           </div>
         </div>
       </div>
@@ -51,28 +52,28 @@ export function ComponentLibrary({ highlight = [], onAdded, allowedTypes }: { hi
   const [added, setAdded] = useState<string | null>(null);
   const add = (def: ComponentDefinition) => {
     api.getState().addNode(def.type);
-    setAdded(`Added ${def.name}. It is selected on the canvas.`);
+    setAdded(tx`Added ${def.name}. It is selected on the canvas.`);
     onAdded?.();
   };
   const query = q.trim();
   const groups = CATEGORY_ORDER.map((cat) => ({ cat, items: componentsInCategory(cat).filter((c) => (!allowedTypes || allowedTypes.includes(c.type)) && matchesComponentQuery(c, query)) })).filter((g) => g.items.length);
   return (
-    <div className="flex h-full flex-col" aria-label="Component library">
+    <div className="flex h-full flex-col" aria-label={tr('Component library')}>
       <div className="border-b border-line p-3">
         <label className="flex items-center gap-2 rounded-control border border-line bg-ink px-2 py-1.5 focus-within:border-primary">
           <Search size={14} className="text-muted" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services or tasks" aria-label="Search components" className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
-          {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="rounded p-0.5 text-muted hover:text-fg"><X size={13} /></button>}
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Search services or tasks')} aria-label={tr('Search components')} className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
+          {q && <button type="button" onClick={() => setQ('')} aria-label={tr('Clear search')} className="rounded p-0.5 text-muted hover:text-fg"><X size={13} /></button>}
         </label>
         <p className={`text-[11px] leading-relaxed text-soft ${added ? 'mt-2' : ''}`} role="status" aria-live="polite" data-testid="library-status">{added}</p>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">Start with your sources, then add ingestion, storage and serving. Drag onto the canvas, or use <Plus size={10} className="inline" aria-hidden />.</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted">{tr('Start with your sources, then add ingestion, storage and serving. Drag onto the canvas, or use ')}<Plus size={10} className="inline" aria-hidden />.</p>
       </div>
       <div className="flex-1 overflow-y-auto p-2">
         {!groups.length && (
           <div className="px-2 py-6 text-center" data-testid="library-no-match">
-            <p className="text-[13px] font-medium text-fg">No service matches “{query}”.</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted">Try a task such as “store files”, “streaming” or “dashboards”, or browse the categories.</p>
-            <Button variant="subtle" className="mt-3" onClick={() => setQ('')}>Clear search</Button>
+            <p className="text-[13px] font-medium text-fg">{tr('No service matches “')}{query}”.</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">{tr('Try a task such as “store files”, “streaming” or “dashboards”, or browse the categories.')}</p>
+            <Button variant="subtle" className="mt-3" onClick={() => setQ('')}>{tr('Clear search')}</Button>
           </div>
         )}
         {groups.map(({ cat, items }) => (
@@ -89,12 +90,12 @@ export function ComponentLibrary({ highlight = [], onAdded, allowedTypes }: { hi
                 <ComponentIcon def={c} size={15} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px]">{c.shortName}</div>
-                  <div className="truncate text-[10.5px] text-muted">{c.formerly ? `formerly ${c.formerly} · ` : ''}{c.tagline}</div>
+                  <div className="truncate text-[10.5px] text-muted">{c.formerly ? tx`formerly ${c.formerly} · ` : ''}{c.tagline}</div>
                 </div>
-                <button type="button" aria-label={`Learn more about ${c.name}`} onClick={() => setPreview(c)} className="rounded p-1 text-muted opacity-60 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-line hover:text-fg">
+                <button type="button" aria-label={tx`Learn more about ${c.name}`} onClick={() => setPreview(c)} className="rounded p-1 text-muted opacity-60 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-line hover:text-fg">
                   <Info size={14} />
                 </button>
-                <button type="button" aria-label={`Add ${c.name}`} onClick={() => add(c)} className="rounded p-1 text-muted hover:bg-line hover:text-fg">
+                <button type="button" aria-label={tx`Add ${c.name}`} onClick={() => add(c)} className="rounded p-1 text-muted hover:bg-line hover:text-fg">
                   <Plus size={14} />
                 </button>
               </div>

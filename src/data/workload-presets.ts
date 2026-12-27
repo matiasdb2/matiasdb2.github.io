@@ -5,6 +5,7 @@
  */
 import type { WorkloadProfile } from '../types';
 import { DEFAULT_FREE_PROFILE } from './scenarios';
+import { tr } from '../i18n/site';
 
 export interface WorkloadPreset {
   id: string;
@@ -16,8 +17,8 @@ export interface WorkloadPreset {
 export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   {
     id: 'learning',
-    label: 'Learning / non-production',
-    description: 'A sandbox to practise with. No production data, one environment, no retention or recovery targets.',
+    label: tr('Learning / non-production'),
+    description: tr('A sandbox to practise with. No production data, one environment, no retention or recovery targets.'),
     profile: {
       production: false, selfServiceBI: true, requiredEnvironments: 1, retentionYears: 0,
       residency: 'none', publicEgress: 'allowed', crossBorder: 'allowed', criticality: 'low', regionalOutage: 'tolerate',
@@ -25,8 +26,8 @@ export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   },
   {
     id: 'standard',
-    label: 'Standard production',
-    description: 'Internal reporting in production with development and production environments and quality checks.',
+    label: tr('Standard production'),
+    description: tr('Internal reporting in production with development and production environments and quality checks.'),
     profile: {
       production: true, selfServiceBI: true, dataQuality: true, requiredEnvironments: 2,
       residency: 'none', criticality: 'medium', regionalOutage: 'tolerate',
@@ -34,8 +35,8 @@ export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   },
   {
     id: 'sensitive',
-    label: 'Sensitive data',
-    description: 'Production data with personal or financial fields: lineage, audit and three environments.',
+    label: tr('Sensitive data'),
+    description: tr('Production data with personal or financial fields: lineage, audit and three environments.'),
     profile: {
       production: true, sensitiveData: true, selfServiceBI: true, dataQuality: true, lineage: true, auditability: true,
       requiredEnvironments: 3, criticality: 'medium',
@@ -43,8 +44,8 @@ export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   },
   {
     id: 'regulated-hybrid',
-    label: 'Regulated hybrid',
-    description: 'A regulated organisation with on-premises sources, where only masked or aggregated data may leave the datacentre.',
+    label: tr('Regulated hybrid'),
+    description: tr('A regulated organisation with on-premises sources, where only masked or aggregated data may leave the datacentre.'),
     profile: {
       production: true, onPremSources: true, sensitiveData: true, regulated: true, selfServiceBI: true, dataQuality: true,
       lineage: true, auditability: true, separationOfDuties: true, requiredEnvironments: 3,
@@ -53,8 +54,8 @@ export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   },
   {
     id: 'mission-critical',
-    label: 'Mission-critical',
-    description: 'The platform must keep running through a regional outage, with a four-hour recovery time and one hour of data loss at most.',
+    label: tr('Mission-critical'),
+    description: tr('The platform must keep running through a regional outage, with a four-hour recovery time and one hour of data loss at most.'),
     profile: {
       production: true, selfServiceBI: true, dataQuality: true, auditability: true, requiredEnvironments: 3,
       criticality: 'high', regionalOutage: 'survive', rtoHours: 4, rpoHours: 1,

@@ -12,7 +12,7 @@ async function connect(page: Page, from: string, to: string) {
 }
 
 /** Play L01 to the end with the given interface text. */
-async function playLevel1(page: Page, text: { play: RegExp; next: string; start: string; submit: string; passed: string; nextLevel: string }) {
+async function playLevel1(page: Page, text: { play: RegExp; next: string; start: string; submit: string; passed: string; nextLevel: string; library: string; add: string; box: string }) {
   await page.getByRole('link', { name: text.play }).click();
   const dialogue = page.getByTestId('dialogue');
   await expect(dialogue).toBeVisible();
@@ -22,12 +22,12 @@ async function playLevel1(page: Page, text: { play: RegExp; next: string; start:
   await expect(dialogue).toBeHidden();
 
   // Only the level's palette is offered.
-  const library = page.getByLabel('Component library');
-  await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(2);
-  await library.getByRole('button', { name: 'Add Azure Data Lake Storage Gen2' }).click();
+  const library = page.getByLabel(text.library);
+  await expect(library.getByRole('button', { name: new RegExp(`^${text.add} `) })).toHaveCount(2);
+  await library.getByRole('button', { name: `${text.add} Azure Data Lake Storage Gen2` }).click();
   await expect(page.getByTestId('canvas-node')).toHaveCount(2);
   await page.waitForTimeout(500); // fit-view animation
-  await connect(page, 'Till export', 'ADLS');
+  await connect(page, text.box, 'ADLS');
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
 
   await page.getByRole('button', { name: text.submit }).click();
@@ -55,7 +55,7 @@ test('the homepage menu opens Free Mode and Story Mode', async ({ page }, info) 
 test('Story Mode: level 1 end to end in English, and the progress is kept', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/story');
-  await playLevel1(page, { play: /Play: From here to there/, next: 'Next', start: 'Start', submit: 'Submit design', passed: 'Level passed', nextLevel: 'Next level' });
+  await playLevel1(page, { play: /Play: From here to there/, next: 'Next', start: 'Start', submit: 'Submit design', passed: 'Level passed', nextLevel: 'Next level', library: 'Component library', add: 'Add', box: 'Till export' });
   await expect(page.getByTestId('story-level').getByRole('heading', { level: 1 })).toHaveText('Two files, one direction');
 
   // Free Mode's design is separate: the Studio did not receive the story diagram.
@@ -75,10 +75,10 @@ test.describe('in Spanish', () => {
     await page.goto('/story');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByTestId('story-map').getByRole('heading', { level: 1 })).toHaveText('Modo Historia');
-    await playLevel1(page, { play: /Jugar: De acá para allá/, next: 'Siguiente', start: 'Empezar', submit: 'Entregar diseño', passed: 'Nivel superado', nextLevel: 'Siguiente nivel' });
-    // Leaving Story Mode puts the page language back to English.
+    await playLevel1(page, { play: /Jugar: De acá para allá/, next: 'Siguiente', start: 'Empezar', submit: 'Entregar diseño', passed: 'Nivel superado', nextLevel: 'Siguiente nivel', library: 'Biblioteca de componentes', add: 'Agregar', box: 'Exportación de caja' });
+    // The rest of the site is in the same language.
     await page.goto('/about');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 
   test('the budget uses the Spanish number format', async ({ page }, info) => {

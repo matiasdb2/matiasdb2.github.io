@@ -13,7 +13,9 @@ import { normalizeEnvironmentName, normalizeEnvironments } from '../engine/envir
 import type { Evaluation } from '../engine/evaluate';
 import { formatUSD } from '../engine/requirements';
 import { CATEGORY_GROUP, PALETTE } from '../theme';
+import { tr, tx } from '../i18n/site';
 
+// i18n: error | warning | recommendation | unknown
 export const EXPORT_FORMAT = 'architecture-studio';
 
 /** JSON export: the full document plus scenario context so it can be reconstructed anywhere. */
@@ -27,7 +29,7 @@ export function toJSON(arch: Architecture, evaluation?: Evaluation): string {
       architecture: arch,
       // A snapshot for readers of the file. It is never read back: import recomputes everything.
       summary: evaluation
-        ? { note: 'Snapshot at export time; recalculated on import.', score: evaluation.score.overall, grade: evaluation.score.grade, monthlyCostUSD: Math.round(evaluation.cost.total), findings: evaluation.validation.counts }
+        ? { note: tr('Snapshot at export time; recalculated on import.'), score: evaluation.score.overall, grade: tr(evaluation.score.grade), monthlyCostUSD: Math.round(evaluation.cost.total), findings: evaluation.validation.counts }
         : undefined,
     },
     null,
@@ -70,12 +72,12 @@ export function parseArchitectureJSON(text: string): ParseResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'The file is not valid JSON.' };
+    return { ok: false, error: tr('The file is not valid JSON.') };
   }
   const obj = data as Record<string, unknown>;
   const raw0 = (obj && typeof obj === 'object' && 'architecture' in obj ? obj.architecture : obj) as Record<string, unknown> | null;
   if (!raw0 || typeof raw0 !== 'object' || !Array.isArray(raw0.nodes) || !Array.isArray(raw0.edges)) {
-    return { ok: false, error: 'This does not look like an Architecture Studio export (missing nodes/edges).' };
+    return { ok: false, error: tr('This does not look like an Architecture Studio export (missing nodes/edges).') };
   }
   const { doc, fromVersion, notes } = migrateArchitecture(raw0);
   const raw = doc as Partial<Architecture>;
@@ -87,7 +89,7 @@ export function parseArchitectureJSON(text: string): ParseResult {
   const nodes: ArchitectureNode[] = [];
   for (const n of raw.nodes as ArchitectureNode[]) {
     if (!n || typeof n.id !== 'string' || typeof n.type !== 'string') {
-      warnings.push('A component without an id or type was skipped.');
+      warnings.push(tr('A component without an id or type was skipped.'));
       continue;
     }
     const x = Number(n.position?.x);
@@ -120,20 +122,20 @@ export function parseArchitectureJSON(text: string): ParseResult {
   const edges: ArchitectureEdge[] = (raw.edges as ArchitectureEdge[]).filter(
     (e) => e && typeof e.id === 'string' && ids.has(e.source) && ids.has(e.target) && e.source !== e.target,
   );
-  if (edges.length < raw.edges!.length) warnings.push(`${raw.edges!.length - edges.length} connection(s) referenced missing components and were skipped.`);
+  if (edges.length < raw.edges!.length) warnings.push(tx`${raw.edges!.length - edges.length} connection(s) referenced missing components and were skipped.`);
   const rawEnvs: unknown[] = Array.isArray(raw.settings?.environments) ? raw.settings!.environments : ['prod'];
   const envs = normalizeEnvironments(rawEnvs);
   const invalidEnvs = rawEnvs.filter((e) => normalizeEnvironmentName(e) === null);
-  if (invalidEnvs.length) warnings.push(`Skipped environment name(s) that are not valid identifiers: ${invalidEnvs.map((e) => JSON.stringify(e)).join(', ')}.`);
+  if (invalidEnvs.length) warnings.push(tx`Skipped environment name(s) that are not valid identifiers: ${invalidEnvs.map((e) => JSON.stringify(e)).join(', ')}.`);
   const scenarioId = typeof raw.scenarioId === 'string' && getScenario(raw.scenarioId) ? raw.scenarioId : null;
-  if (typeof raw.scenarioId === 'string' && !scenarioId) warnings.push(`Scenario "${raw.scenarioId}" is not available; the design opens in free mode.`);
+  if (typeof raw.scenarioId === 'string' && !scenarioId) warnings.push(tx`Scenario "${raw.scenarioId}" is not available; the design opens in free mode.`);
   const annotations = parseAnnotations((raw as { annotations?: unknown }).annotations, warnings);
   const unsupported = [...unsupportedCount].map(([type, count]) => ({ type, count }));
   const now = new Date().toISOString();
   const report: ImportReport = { fromVersion, migrated: notes, unsupported, unknownProps, invalidValues, defaultsApplied, warnings };
   const legacyWarnings = [
     ...notes,
-    ...unsupported.map((u) => `Component type "${u.type}" (${u.count}) is not supported by this version; kept as a placeholder.`),
+    ...unsupported.map((u) => tx`Component type "${u.type}" (${u.count}) is not supported by this version; kept as a placeholder.`),
     ...warnings,
   ];
   return {
@@ -143,7 +145,7 @@ export function parseArchitectureJSON(text: string): ParseResult {
     architecture: {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       id: typeof raw.id === 'string' ? raw.id : `arch-import-${Date.now().toString(36)}`,
-      name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : 'Imported architecture',
+      name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : tr('Imported architecture'),
       mode: scenarioId ? (raw.mode === 'free' ? 'free' : 'guided') : 'free',
       scenarioId,
       nodes,
@@ -196,7 +198,7 @@ export function toMermaid(arch: Architecture, evaluation: Evaluation): string {
 /** Bill of materials as CSV. */
 export function toBillOfMaterials(arch: Architecture, evaluation: Evaluation): string {
   const csv = (v: string | number) => (typeof v === 'number' ? v.toFixed(2) : `"${v.replace(/"/g, '""')}"`);
-  const rows = [['Component', 'Service', 'Vendor', 'Category', 'Key configuration', 'Production USD/month', 'Non-production USD/month', 'Total USD/month'].map(csv).join(',')];
+  const rows = [[tr('Component'), tr('Service'), tr('Vendor'), tr('Category'), tr('Key configuration'), tr('Production USD/month'), tr('Non-production USD/month'), tr('Total USD/month')].map(csv).join(',')];
   for (const c of evaluation.cost.components) {
     const gn = evaluation.graph.get(c.nodeId)!;
     const config = gn.def.properties
@@ -205,7 +207,7 @@ export function toBillOfMaterials(arch: Architecture, evaluation: Evaluation): s
       .join('; ');
     rows.push([c.name, gn.def.name, gn.def.vendor, CATEGORY_LABELS[gn.def.category], config, c.production, c.nonProduction, c.total].map(csv).join(','));
   }
-  rows.push([csv('TOTAL'), '', '', '', csv(`Environments: ${arch.settings.environments.join('/')}`), csv(evaluation.cost.production), csv(evaluation.cost.nonProduction), csv(evaluation.cost.total)].join(','));
+  rows.push([csv('TOTAL'), '', '', '', csv(tx`Environments: ${arch.settings.environments.join('/')}`), csv(evaluation.cost.production), csv(evaluation.cost.nonProduction), csv(evaluation.cost.total)].join(','));
   return rows.join('\n');
 }
 
@@ -214,11 +216,11 @@ export function toSummary(arch: Architecture, evaluation: Evaluation): string {
   const scenario = getScenario(arch.scenarioId);
   const { cost, validation, score, graph } = evaluation;
   const out: string[] = [`# ${arch.name}`, ''];
-  out.push(scenario ? `**Scenario:** ${scenario.title} (${scenario.industry})` : '**Mode:** Free architecture');
-  out.push(`**Environments:** ${arch.settings.environments.join(', ')}`);
-  out.push(`**Score:** ${score.overall}/100 — ${score.grade}`);
-  out.push(`**Estimated monthly cost:** ${formatUSD(cost.total)}${cost.budget !== null ? ` (${Math.round((cost.utilization ?? 0) * 100)}% of ${formatUSD(cost.budget)} budget)` : ''}`, '');
-  out.push('## Components', '');
+  out.push(scenario ? tx`**Scenario:** ${scenario.title} (${scenario.industry})` : tr('**Mode:** Free architecture'));
+  out.push(tx`**Environments:** ${arch.settings.environments.join(', ')}`);
+  out.push(tx`**Score:** ${score.overall}/100 — ${tr(score.grade)}`);
+  out.push(tx`**Estimated monthly cost:** ${formatUSD(cost.total)}${cost.budget !== null ? tx` (${Math.round((cost.utilization ?? 0) * 100)}% of ${formatUSD(cost.budget)} budget)` : ''}`, '');
+  out.push(tr('## Components'), '');
   for (const cat of CATEGORY_ORDER) {
     const members = graph.nodes.filter((n) => n.def.category === cat);
     if (!members.length) continue;
@@ -226,18 +228,18 @@ export function toSummary(arch: Architecture, evaluation: Evaluation): string {
     for (const n of members) out.push(`- **${n.label}** (${n.def.name}) — ${n.def.tagline}`);
     out.push('');
   }
-  out.push('## Data and control flows', '');
+  out.push(tr('## Data and control flows'), '');
   for (const e of graph.edges) out.push(`- ${e.source.label} → ${e.target.label} (${e.label})`);
   if (validation.requirements.length) {
-    out.push('', '## Requirements', '');
-    for (const r of validation.requirements) out.push(`- [${r.met ? 'x' : ' '}] ${r.title} *(${r.priority})* — ${r.detail}`);
+    out.push('', tr('## Requirements'), '');
+    for (const r of validation.requirements) out.push(`- [${r.met ? 'x' : ' '}] ${r.title} *(${tr(r.priority)})* — ${r.detail}`);
   }
-  out.push('', '## Open findings', '');
+  out.push('', tr('## Open findings'), '');
   const open = validation.findings.filter((f) => f.severity !== 'passed');
-  if (!open.length) out.push('- None.');
-  for (const f of open) out.push(`- **${f.severity.toUpperCase()}** ${f.title}${f.fix ? ` — ${f.fix}` : ''}`);
-  out.push('', '## Strengths', '', ...(score.strengths.length ? score.strengths.map((s) => `- ${s}`) : ['- —']));
-  out.push('', `> ${PRICING_DISCLAIMER}`);
+  if (!open.length) out.push(tr('- None.'));
+  for (const f of open) out.push(`- **${tr(f.severity).toUpperCase()}** ${f.title}${f.fix ? ` — ${f.fix}` : ''}`);
+  out.push('', tr('## Strengths'), '', ...(score.strengths.length ? score.strengths.map((s) => `- ${s}`) : ['- —']));
+  out.push('', `> ${tr(PRICING_DISCLAIMER)}`);
   return out.join('\n');
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { Button } from '../ui';
+import { tr } from '../../i18n/site';
 
 /** One step of the tour. `target` is a CSS selector list; the first visible match is highlighted. */
 export type TourStep = { target?: string; title: string; body: string };
@@ -9,43 +10,43 @@ export const TOUR_DONE_KEY = 'as.studio.tourDone';
 
 export const STUDIO_TOUR: TourStep[] = [
   {
-    title: 'Welcome to the Studio',
-    body: 'This tour shows the parts of the Studio and how to build a design with them. It takes about a minute. You can leave at any time and replay it from the Tour button in the toolbar.',
+    title: tr('Welcome to the Studio'),
+    body: tr('This tour shows the parts of the Studio and how to build a design with them. It takes about a minute. You can leave at any time and replay it from the Tour button in the toolbar.'),
   },
   {
     target: '[data-tour="scenario"]',
-    title: 'Choose a brief',
-    body: 'Pick a guided scenario to design against its requirements and budget, or Free architecture to describe the workload yourself in the Brief tab.',
+    title: tr('Choose a brief'),
+    body: tr('Pick a guided scenario to design against its requirements and budget, or Free architecture to describe the workload yourself in the Brief tab.'),
   },
   {
     target: '[data-tour="library"], [data-tour="mobile-library"]',
-    title: 'Add components',
-    body: 'The library lists Azure and Databricks services and source systems by category. Drag a component onto the canvas, or click + to add it. Search filters the list.',
+    title: tr('Add components'),
+    body: tr('The library lists Azure and Databricks services and source systems by category. Drag a component onto the canvas, or click + to add it. Search filters the list.'),
   },
   {
     target: '[data-tour="canvas"]',
-    title: 'Connect and configure',
-    body: 'To connect two components, drag from the handle on the right of one to the handle on the left of the other: data flows left to right. Click a component to configure it. Drag the background to pan, scroll to zoom, and press Delete to remove the selected item.',
+    title: tr('Connect and configure'),
+    body: tr('To connect two components, drag from the handle on the right of one to the handle on the left of the other: data flows left to right. Click a component to configure it. Drag the background to pan, scroll to zoom, and press Delete to remove the selected item.'),
   },
   {
     target: '[data-tour="status"]',
-    title: 'Follow the result',
-    body: 'Errors, warnings, the illustrative monthly cost and the score update after every change. Click any of them to open the details.',
+    title: tr('Follow the result'),
+    body: tr('Errors, warnings, the illustrative monthly cost and the score update after every change. Click any of them to open the details.'),
   },
   {
     target: '[data-tour="canvas-tools"]',
-    title: 'Annotate and tidy',
-    body: 'Zone draws a coloured area that groups components, and Text adds a label. Once there are two or more components, Align snaps them into rows and columns. Undo reverts any change.',
+    title: tr('Annotate and tidy'),
+    body: tr('Zone draws a coloured area that groups components, and Text adds a label. Once there are two or more components, Align snaps them into rows and columns. Undo reverts any change.'),
   },
   {
     target: '[data-tour="panels"], [data-tour="mobile-panels"]',
-    title: 'Brief, Inspect, Validation, Cost and Score',
-    body: 'The Brief lists the scenario requirements and suggests what to decide next. Inspect configures the selected component and explains it in its Learn tab. Validation explains each finding and how to fix it, Cost breaks down the estimate, and Score rates the design by dimension.',
+    title: tr('Brief, Inspect, Validation, Cost and Score'),
+    body: tr('The Brief lists the scenario requirements and suggests what to decide next. Inspect configures the selected component and explains it in its Learn tab. Validation explains each finding and how to fix it, Cost breaks down the estimate, and Score rates the design by dimension.'),
   },
   {
     target: '[data-tour="actions"]',
-    title: 'Save and export',
-    body: 'Validate opens the findings. Save keeps the design in this browser, and Open loads a saved design or imports a JSON file. Export downloads the design as JSON, a PNG image, a Mermaid diagram, a Markdown summary or a bill of materials.',
+    title: tr('Save and export'),
+    body: tr('Validate opens the findings. Save keeps the design in this browser, and Open loads a saved design or imports a JSON file. Export downloads the design as JSON, a PNG image, a Mermaid diagram, a Markdown summary or a bill of materials.'),
   },
 ];
 
@@ -129,8 +130,8 @@ export function StudioTour({ steps, onClose }: { steps: TourStep[]; onClose: () 
         className="absolute rounded-card border border-line bg-panel p-5 shadow-float transition-[top,left] duration-200 ease-out"
         style={{ ...pos, width: `min(${CARD_W}px, calc(100vw - ${GAP * 2}px))` }}>
         <div className="flex items-start justify-between gap-3">
-          <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary tabular-nums">Step {i + 1} of {steps.length}</p>
-          <button onClick={onClose} aria-label="Close the tour" title="Close the tour" className="-mt-1 -mr-1 rounded p-1 text-muted hover:text-fg"><X size={16} /></button>
+          <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary tabular-nums">{tr('Step ')}{i + 1}{tr(' of ')}{steps.length}</p>
+          <button onClick={onClose} aria-label={tr('Close the tour')} title={tr('Close the tour')} className="-mt-1 -mr-1 rounded p-1 text-muted hover:text-fg"><X size={16} /></button>
         </div>
         <h2 id="tour-title" className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-heading">{step.title}</h2>
         <p id="tour-body" className="mt-2 text-[13.5px] leading-relaxed text-soft">{step.body}</p>
@@ -138,10 +139,10 @@ export function StudioTour({ steps, onClose }: { steps: TourStep[]; onClose: () 
           {steps.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all duration-200 ${k === i ? 'w-5 bg-primary' : 'w-1.5 bg-line-strong'}`} />)}
         </div>
         <div className="mt-4 flex items-center justify-between gap-2">
-          <button onClick={onClose} className="text-[13px] text-muted underline-offset-2 hover:text-fg hover:underline">{last ? 'Close' : 'Skip the tour'}</button>
+          <button onClick={onClose} className="text-[13px] text-muted underline-offset-2 hover:text-fg hover:underline">{last ? tr('Close') : tr('Skip the tour')}</button>
           <div className="flex gap-1.5">
-            {i > 0 && <Button onClick={() => go(-1)} aria-label="Previous step"><ArrowLeft size={14} /> Back</Button>}
-            <Button ref={next} variant="primary" onClick={() => go(1)}>{last ? 'Start designing' : i === 0 ? 'Start the tour' : 'Next'} {!last && <ArrowRight size={14} />}</Button>
+            {i > 0 && <Button onClick={() => go(-1)} aria-label={tr('Previous step')}><ArrowLeft size={14} />{tr(' Back')}</Button>}
+            <Button ref={next} variant="primary" onClick={() => go(1)}>{last ? tr('Start designing') : i === 0 ? tr('Start the tour') : tr('Next')} {!last && <ArrowRight size={14} />}</Button>
           </div>
         </div>
       </div>

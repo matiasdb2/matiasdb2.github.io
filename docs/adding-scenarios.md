@@ -43,3 +43,7 @@ Guided mode uses `guidance`, `exploreCategories` (hint 1) and `candidates` (hint
 Mandatory security requirements (`kind: 'security'`, `priority: 'must'`) cap the score at 55 while unmet.
 
 Run `npm test` afterwards. It checks that ids are unique and that candidates exist. `src/engine/scenario-tiers.test.ts` holds a reference design per scenario. Add one for a new scenario: it must meet every requirement with no errors and stay within budget.
+
+## Spanish
+
+Write the text in English, in the data. Then add its Spanish to `src/i18n/site-es.ts`, with the English text as the key. In code, wrap text in `tr('…')`, or in tx`…` when it has values. Technical terms (pipeline, lakehouse, warehouse) and product names stay in English. `src/i18n/site.test.ts` fails when a text has no Spanish.

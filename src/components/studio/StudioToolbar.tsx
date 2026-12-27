@@ -11,6 +11,7 @@ import { Button } from '../ui';
 import { ThemeSwitch } from '../ui/ThemeSwitch';
 import { ImportPreview, type PendingImport } from './ImportPreview';
 import { PALETTE, getTheme } from '../../theme';
+import { siteNumberLocale, tr, tx } from '../../i18n/site';
 
 async function exportPng(name: string) {
   const arch = useArchitectureStore.getState().arch;
@@ -30,7 +31,7 @@ async function exportPng(name: string) {
     backgroundColor: PALETTE[getTheme()].ink,
     width,
     height,
-    style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
+    style: { width: `${width}px`, height: tx`${height}px`, transform: tx`translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
   });
   downloadDataUrl(`${name}.png`, url);
 }
@@ -52,63 +53,63 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
   const name = slug(arch.name);
 
   const exports: [string, () => void | Promise<void>][] = [
-    ['Architecture JSON', () => downloadText(`${name}.json`, toJSON(arch, evaluation), 'application/json')],
-    ['Diagram PNG', () => exportPng(name).catch(() => flash('PNG export failed'))],
-    ['Mermaid diagram', () => downloadText(`${name}.mmd`, toMermaid(arch, evaluation))],
-    ['Architecture summary (Markdown)', () => downloadText(`${name}-summary.md`, toSummary(arch, evaluation), 'text/markdown')],
-    ['Bill of materials (CSV)', () => downloadText(`${name}-bom.csv`, toBillOfMaterials(arch, evaluation), 'text/csv')],
+    [tr('Architecture JSON'), () => downloadText(`${name}.json`, toJSON(arch, evaluation), 'application/json')],
+    [tr('Diagram PNG'), () => exportPng(name).catch(() => flash(tr('PNG export failed')))],
+    [tr('Mermaid diagram'), () => downloadText(`${name}.mmd`, toMermaid(arch, evaluation))],
+    [tr('Architecture summary (Markdown)'), () => downloadText(`${name}-summary.md`, toSummary(arch, evaluation), 'text/markdown')],
+    [tr('Bill of materials (CSV)'), () => downloadText(`${name}-bom.csv`, toBillOfMaterials(arch, evaluation), 'text/csv')],
   ];
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
-      <input aria-label="Architecture name" value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
-      <span className="hidden rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] uppercase tracking-[0.06em] text-muted md:inline" title={arch.scenarioId ? 'Evaluated against a guided scenario brief' : 'No scenario: the workload profile in the Brief tab is used'}>
-        {arch.scenarioId ? 'Guided' : 'Free'}
+      <input aria-label={tr('Architecture name')} value={arch.name} onChange={(e) => store().setName(e.target.value)} className="hidden min-w-0 max-w-64 flex-1 rounded sm:block border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium hover:border-line focus:border-line" />
+      <span className="hidden rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] uppercase tracking-[0.06em] text-muted md:inline" title={arch.scenarioId ? tr('Evaluated against a guided scenario brief') : tr('No scenario: the workload profile in the Brief tab is used')}>
+        {arch.scenarioId ? tr('Guided') : tr('Free')}
       </span>
-      <select aria-label="Scenario" data-tour="scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
+      <select aria-label={tr('Scenario')} data-tour="scenario" value={arch.scenarioId ?? ''} className="max-w-60 rounded-control border border-line bg-ink px-2 py-1.5 text-[13px]"
         onChange={(e) => {
           const id = e.target.value || null;
-          if (arch.nodes.length && !confirm('Switch scenario? Your current design stays on the canvas and will be evaluated against the new brief.')) return;
+          if (arch.nodes.length && !confirm(tr('Switch scenario? Your current design stays on the canvas and will be evaluated against the new brief.'))) return;
           store().apply((a) => ({ ...a, scenarioId: id, mode: id ? 'guided' : 'free' }));
         }}>
-        <option value="">Free architecture</option>
+        <option value="">{tr('Free architecture')}</option>
         {SCENARIO_DIFFICULTIES.map((d) => (
-          <optgroup key={d} label={d}>
+          <optgroup key={d} label={tr(d, 'difficulty')}>
             {SCENARIOS.filter((s) => s.difficulty === d).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
           </optgroup>
         ))}
       </select>
       <div className="flex items-center gap-1">
-        <Button variant="subtle" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => store().undo()}><Undo2 size={15} /></Button>
-        <Button variant="subtle" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => store().redo()}><Redo2 size={15} /></Button>
-        <Button variant="subtle" onClick={onTour} title="Take the Studio tour"><CircleHelp size={15} /> Tour</Button>
+        <Button variant="subtle" aria-label={tr('Undo')} title={tr('Undo (Ctrl+Z)')} disabled={!canUndo} onClick={() => store().undo()}><Undo2 size={15} /></Button>
+        <Button variant="subtle" aria-label={tr('Redo')} title={tr('Redo (Ctrl+Shift+Z)')} disabled={!canRedo} onClick={() => store().redo()}><Redo2 size={15} /></Button>
+        <Button variant="subtle" onClick={onTour} title={tr('Take the Studio tour')}><CircleHelp size={15} />{tr(' Tour')}</Button>
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-1.5" data-tour="actions">
         <span data-testid="save-state" aria-live="polite" className={`hidden font-sans text-[11px] tabular-nums sm:inline ${dirty ? 'text-warn' : 'text-muted'}`}>
-          {dirty ? 'Unsaved changes' : `Saved ${new Date(savedAt!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+          {dirty ? tr('Unsaved changes') : tx`Saved ${new Date(savedAt!).toLocaleTimeString(siteNumberLocale(), { hour: '2-digit', minute: '2-digit' })}`}
         </span>
-        <Button variant="primary" onClick={onValidate}><ShieldCheck size={15} /> Validate</Button>
-        <Button onClick={() => { const ok = persistence.save(arch); if (ok) setSavedAt(new Date().toISOString()); flash(ok ? 'Saved to this browser' : 'Could not save (storage unavailable)'); }}><Save size={15} /> Save</Button>
+        <Button variant="primary" onClick={onValidate}><ShieldCheck size={15} />{tr(' Validate')}</Button>
+        <Button onClick={() => { const ok = persistence.save(arch); if (ok) setSavedAt(new Date().toISOString()); flash(ok ? tr('Saved to this browser') : tr('Could not save (storage unavailable)')); }}><Save size={15} />{tr(' Save')}</Button>
         <div className="relative">
-          <Button onClick={() => setSavesOpen(!savesOpen)} aria-expanded={savesOpen}><FolderOpen size={15} /> Open</Button>
+          <Button onClick={() => setSavesOpen(!savesOpen)} aria-expanded={savesOpen}><FolderOpen size={15} />{tr(' Open')}</Button>
           {savesOpen && (
             <div className="absolute right-0 z-50 mt-1 w-72 rounded-control border border-line bg-raised p-1 shadow-float" role="menu">
-              {persistence.listSaves().length === 0 && <p className="p-2 text-[12.5px] text-muted">No saved architectures in this browser yet.</p>}
+              {persistence.listSaves().length === 0 && <p className="p-2 text-[12.5px] text-muted">{tr('No saved architectures in this browser yet.')}</p>}
               {persistence.listSaves().map((s) => (
                 <div key={s.id} className="flex items-center gap-1 rounded hover:bg-line">
-                  <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) { store().loadArchitecture(a); setSavedAt(new Date().toISOString()); } setSavesOpen(false); flash(`Loaded "${s.name}"`); }}>
-                    {s.name}<span className="block font-sans tabular-nums text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString()}</span>
+                  <button role="menuitem" className="flex-1 px-2 py-1.5 text-left text-[13px]" onClick={() => { const a = persistence.load(s.id); if (a) { store().loadArchitecture(a); setSavedAt(new Date().toISOString()); } setSavesOpen(false); flash(tx`Loaded "${s.name}"`); }}>
+                    {s.name}<span className="block font-sans tabular-nums text-[10.5px] text-muted">{new Date(s.savedAt).toLocaleString(siteNumberLocale())}</span>
                   </button>
-                  <button className="px-2 text-[11px] text-muted hover:text-err" aria-label={`Delete ${s.name}`} onClick={() => { persistence.remove(s.id); setSavesOpen(false); }}>✕</button>
+                  <button className="px-2 text-[11px] text-muted hover:text-err" aria-label={tx`Delete ${s.name}`} onClick={() => { persistence.remove(s.id); setSavesOpen(false); }}>✕</button>
                 </div>
               ))}
-              <button role="menuitem" className="mt-1 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { fileRef.current?.click(); setSavesOpen(false); }}><Upload size={14} /> Import JSON file…</button>
-              <button role="menuitem" className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { if (!arch.nodes.length || confirm('Start a new blank architecture? Unsaved changes stay in undo history.')) store().newArchitecture(arch.scenarioId ? 'guided' : 'free', arch.scenarioId); setSavesOpen(false); }}><FilePlus size={14} /> New blank canvas</button>
+              <button role="menuitem" className="mt-1 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { fileRef.current?.click(); setSavesOpen(false); }}><Upload size={14} />{tr(' Import JSON file…')}</button>
+              <button role="menuitem" className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-line" onClick={() => { if (!arch.nodes.length || confirm(tr('Start a new blank architecture? Unsaved changes stay in undo history.'))) store().newArchitecture(arch.scenarioId ? 'guided' : 'free', arch.scenarioId); setSavesOpen(false); }}><FilePlus size={14} />{tr(' New blank canvas')}</button>
             </div>
           )}
         </div>
         <details className="relative">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-[13px] font-medium hover:border-line-strong"><Download size={15} /> Export</summary>
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-[13px] font-medium hover:border-line-strong"><Download size={15} />{tr(' Export')}</summary>
           <div className="absolute right-0 z-50 mt-1 w-64 rounded-control border border-line bg-raised p-1 shadow-float" role="menu">
             {exports.map(([label, fn]) => (
               <button key={label} role="menuitem" className="block w-full rounded px-2 py-1.5 text-left text-[13px] hover:bg-line"
@@ -119,12 +120,12 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
         <ThemeSwitch className="ml-1" />
         {panel && (
           <Button variant="subtle" className="ml-1" onClick={panel.toggle} aria-controls="studio-side-panel" aria-expanded={!panel.collapsed}
-            aria-label={panel.collapsed ? 'Show side panel' : 'Hide side panel'} title={panel.collapsed ? 'Show side panel (Brief, Inspect, Validation, Cost, Score)' : 'Hide side panel to give the canvas more room'}>
+            aria-label={panel.collapsed ? tr('Show side panel') : tr('Hide side panel')} title={panel.collapsed ? tr('Show side panel (Brief, Inspect, Validation, Cost, Score)') : tr('Hide side panel to give the canvas more room')}>
             {panel.collapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}
           </Button>
         )}
       </div>
-      <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Import architecture JSON"
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label={tr('Import architecture JSON')}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
@@ -135,8 +136,8 @@ export function StudioToolbar({ evaluation, onValidate, onTour, flash, panel }: 
         }} />
       {pending && (
         <ImportPreview pending={pending} replacing={arch.nodes.length > 0 || (arch.annotations ?? []).length > 0}
-          onCancel={() => { setPending(null); flash('Import cancelled; the canvas is unchanged'); }}
-          onConfirm={() => { store().loadArchitecture(pending.architecture); setSavedAt(new Date().toISOString()); setPending(null); flash('Architecture imported'); }} />
+          onCancel={() => { setPending(null); flash(tr('Import cancelled; the canvas is unchanged')); }}
+          onConfirm={() => { store().loadArchitecture(pending.architecture); setSavedAt(new Date().toISOString()); setPending(null); flash(tr('Architecture imported')); }} />
       )}
     </div>
   );

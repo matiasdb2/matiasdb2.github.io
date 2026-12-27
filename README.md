@@ -4,8 +4,10 @@ An interactive simulator for designing **Azure + Azure Databricks** data platfor
 
 It has two modes:
 
-- **Free Mode:** the Studio, with guided scenarios or a blank canvas. In English.
-- **Story Mode:** 35 short levels that teach data architecture one idea at a time, from storing a file to private networking. In English and Spanish.
+- **Free Mode:** the Studio, with guided scenarios or a blank canvas.
+- **Story Mode:** 35 short levels that teach data architecture one idea at a time, from storing a file to private networking.
+
+The whole site is in English and Spanish. The switch is in the top bar.
 
 Live at **[matiasbertuzzi.com.ar](https://matiasbertuzzi.com.ar)**. The author's portfolio lives at `/about`.
 

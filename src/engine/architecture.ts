@@ -2,6 +2,7 @@ import type { Annotation, AnnotationColor, Architecture, ArchitectureEdge, Archi
 import { requireComponent } from '../data/components';
 import { DEFAULT_FREE_PROFILE, getScenario } from '../data/scenarios';
 import { defaultProps } from './conditions';
+import { tr, tx } from '../i18n/site';
 
 export const DEFAULT_ASSUMPTIONS: CostAssumptions = {
   regionFactor: 1,
@@ -29,7 +30,7 @@ export function createArchitecture(options: {
   return {
     schemaVersion: 2,
     id: newId('arch'),
-    name: options.name ?? (scenario ? `${scenario.title} — draft` : 'Untitled architecture'),
+    name: options.name ?? (scenario ? tx`${scenario.title} — draft` : tr('Untitled architecture')),
     mode: options.mode,
     scenarioId: scenario?.id ?? null,
     nodes: [],
@@ -84,19 +85,19 @@ export const ANNOTATION_COLORS: AnnotationColor[] = ['blue', 'orange', 'green', 
 
 export function createAnnotation(kind: Annotation['kind'], position: { x: number; y: number }, color: AnnotationColor = 'blue', id?: string): Annotation {
   return kind === 'zone'
-    ? { id: id ?? newId('z'), kind, position, width: 280, height: 360, color, text: 'New zone' }
-    : { id: id ?? newId('t'), kind, position, width: 200, height: 40, color: 'slate', text: 'Label', size: 'md' };
+    ? { id: id ?? newId('z'), kind, position, width: 280, height: 360, color, text: tr('New zone') }
+    : { id: id ?? newId('t'), kind, position, width: 200, height: 40, color: 'slate', text: tr('Label'), size: 'md' };
 }
 
 /** Sanitises annotations from an import or draft; drops anything malformed. */
 /** Boundaries a zone can be labelled with, and how they read on the canvas. */
 export const ZONE_BOUNDARY_LABEL: Record<ZoneBoundary, string> = {
-  'on-prem': 'On-premises',
-  'azure-customer': 'Azure (your network)',
-  'databricks-classic': 'Databricks classic compute (your VNet)',
-  'databricks-serverless': 'Databricks serverless (Databricks-managed)',
-  saas: 'External SaaS',
-  jurisdiction: 'Data-residency boundary',
+  'on-prem': tr('On-premises'),
+  'azure-customer': tr('Azure (your network)'),
+  'databricks-classic': tr('Databricks classic compute (your VNet)'),
+  'databricks-serverless': tr('Databricks serverless (Databricks-managed)'),
+  saas: tr('External SaaS'),
+  jurisdiction: tr('Data-residency boundary'),
 };
 export const ZONE_BOUNDARIES = Object.keys(ZONE_BOUNDARY_LABEL) as ZoneBoundary[];
 
@@ -108,7 +109,7 @@ export function parseAnnotations(raw: unknown, warnings?: string[]): Annotation[
   const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
   const clip = (text: string, id: string) => {
     if (text.length <= ANNOTATION_TEXT_LIMIT) return text;
-    warnings?.push(`Note "${id}" was longer than ${ANNOTATION_TEXT_LIMIT} characters and was shortened.`);
+    warnings?.push(tx`Note "${id}" was longer than ${ANNOTATION_TEXT_LIMIT} characters and was shortened.`);
     return text.slice(0, ANNOTATION_TEXT_LIMIT);
   };
   const out: Annotation[] = [];

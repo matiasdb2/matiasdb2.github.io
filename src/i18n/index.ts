@@ -1,10 +1,9 @@
 /**
- * Interface language for the translated parts of the site. No dependency: two message tables, a
- * `t()` helper and a `useLocale()` hook, built like src/theme.ts.
+ * The language of the site. No dependency: two message tables for Settings and Story Mode, a `t()` helper
+ * and a `useLocale()` hook, built like src/theme.ts. Everything else goes through site.ts.
  *
  * The choice is saved under `as.lang`. Until the visitor picks one, the browser language decides
- * (`es-*` gives Spanish). Free Mode is English-only, so the choice does not change `<html lang>`:
- * translated parts carry their own `lang` attribute.
+ * (`es-*` gives Spanish). main.tsx loads the text and sets `<html lang>`, so a new choice reloads the page.
  */
 import { useSyncExternalStore } from 'react';
 import type { Locale } from '../types/story';
@@ -49,10 +48,13 @@ export function getLocale(): Locale {
 }
 
 export function setLocale(locale: Locale) {
+  if (locale === currentLocale()) return;
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    // Designs and progress are written when the page is hidden, so nothing is lost.
+    if (typeof location !== 'undefined') location.reload();
   } catch {
-    /* storage unavailable: the choice lasts for this page only */
+    /* storage unavailable: only Settings and Story Mode change, until the page closes */
     memoryLocale = locale;
   }
   listeners.forEach((l) => l());

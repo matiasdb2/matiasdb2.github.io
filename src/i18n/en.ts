@@ -1,6 +1,6 @@
 /**
- * English interface text for the translated parts of the site: Settings, the mode menu and Story Mode.
- * Free Mode stays English-only and keeps its text in its components. Keys are flat; `{name}`
+ * English interface text of Settings, the mode menu and Story Mode. The rest of the site keeps its English
+ * text in its components and data, and its Spanish in site-es (see site.ts). Keys are flat; `{name}`
  * marks a value filled in by `t()`. es.ts must have every key, or the build fails.
  */
 export const en = {
@@ -9,7 +9,6 @@ export const en = {
   'settings.storage': 'Settings are saved in this browser.',
   'settings.close': 'Close',
   'settings.language': 'Language',
-  'settings.language.help': 'Used by the mode menu, this dialog and Story Mode. Free Mode and the rest of the site are in English.',
   'settings.theme': 'Theme',
   'settings.theme.system': 'System',
   'settings.theme.light': 'Light',
@@ -31,7 +30,7 @@ export const en = {
 
   'menu.label': 'Choose a mode',
   'menu.free.title': 'Free Mode',
-  'menu.free.text': 'Design any Azure and Databricks architecture in the Studio, from a guided scenario or a blank canvas. In English.',
+  'menu.free.text': 'Design any Azure and Databricks architecture in the Studio, from a guided scenario or a blank canvas.',
   'menu.free.scenario': 'Start a scenario',
   'menu.free.blank': 'Open a blank canvas',
   'menu.story.title': 'Story Mode',

@@ -16,15 +16,16 @@ import type {
   Severity,
   ValidationReport,
 } from '../types';
+import { tr, tx } from '../i18n/site';
 
 export const DIMENSIONS: { dimension: ScoreDimension; label: string; weight: number }[] = [
-  { dimension: 'requirements', label: 'Requirements coverage', weight: 0.25 },
-  { dimension: 'security', label: 'Security & governance', weight: 0.2 },
-  { dimension: 'scalability', label: 'Scalability & performance', weight: 0.12 },
-  { dimension: 'cost', label: 'Cost efficiency', weight: 0.15 },
-  { dimension: 'operations', label: 'Operational simplicity', weight: 0.1 },
-  { dimension: 'maintainability', label: 'Maintainability & design integrity', weight: 0.1 },
-  { dimension: 'cicd', label: 'CI/CD & deployment maturity', weight: 0.08 },
+  { dimension: 'requirements', label: tr('Requirements coverage'), weight: 0.25 },
+  { dimension: 'security', label: tr('Security & governance'), weight: 0.2 },
+  { dimension: 'scalability', label: tr('Scalability & performance'), weight: 0.12 },
+  { dimension: 'cost', label: tr('Cost efficiency'), weight: 0.15 },
+  { dimension: 'operations', label: tr('Operational simplicity'), weight: 0.1 },
+  { dimension: 'maintainability', label: tr('Maintainability & design integrity'), weight: 0.1 },
+  { dimension: 'cicd', label: tr('CI/CD & deployment maturity'), weight: 0.08 },
 ];
 
 /** Credit each severity contributes to its dimension (passed = full credit). */
@@ -88,6 +89,7 @@ function requirementsScore(reqs: RequirementResult[]): number | null {
   return (100 * met) / total;
 }
 
+// i18n: Production-ready | Solid | Needs work | Not viable | Not started | high | medium | low
 export function grade(score: number): Scorecard['grade'] {
   if (score >= 90) return 'Production-ready';
   if (score >= 75) return 'Solid';
@@ -97,14 +99,14 @@ export function grade(score: number): Scorecard['grade'] {
 
 export function scoreArchitecture(validation: ValidationReport, cost: CostReport, nodeCount: number): Scorecard {
   const method = [
-    'Each validation check contributes to one dimension: passed = 100%, recommendation = 85%, warning = 45%, error = 0%, weighted by importance.',
-    'Checks are averaged per rule first, then rules are averaged within the dimension, so a rule that checks every component does not outweigh one that checks the whole design.',
-    'Adding components does not raise the score by itself: a satisfied dependency earns no credit, and a finding caused by another open finding (for example "needs a catalog" when there is no catalog) is shown with its cause and counted once.',
-    'Requirements coverage weights scenario requirements by priority (must 3, should 2, could 1).',
-    'Cost efficiency blends budget fit (60%) with the other cost checks (40%) when a budget exists; the budget finding itself is not counted twice.',
-    `The overall score is the weighted average of the dimensions that apply (${DIMENSIONS.map((d) => `${d.label} ${Math.round(d.weight * 100)}%`).join(', ')}).`,
-    'Caps then apply: unmet mandatory security requirement → max 55; security error → max 59; any other error → max 74; any unmet mandatory requirement → max 79.',
-    'Checks marked "decision needed" are left out of the score. They lower the coverage indicator instead, so a high score with many open decisions reads as less certain.',
+    tr('Each validation check contributes to one dimension: passed = 100%, recommendation = 85%, warning = 45%, error = 0%, weighted by importance.'),
+    tr('Checks are averaged per rule first, then rules are averaged within the dimension, so a rule that checks every component does not outweigh one that checks the whole design.'),
+    tr('Adding components does not raise the score by itself: a satisfied dependency earns no credit, and a finding caused by another open finding (for example "needs a catalog" when there is no catalog) is shown with its cause and counted once.'),
+    tr('Requirements coverage weights scenario requirements by priority (must 3, should 2, could 1).'),
+    tr('Cost efficiency blends budget fit (60%) with the other cost checks (40%) when a budget exists; the budget finding itself is not counted twice.'),
+    tx`The overall score is the weighted average of the dimensions that apply (${DIMENSIONS.map((d) => `${d.label} ${Math.round(d.weight * 100)}%`).join(', ')}).`,
+    tr('Caps then apply: unmet mandatory security requirement → max 55; security error → max 59; any other error → max 74; any unmet mandatory requirement → max 79.'),
+    tr('Checks marked "decision needed" are left out of the score. They lower the coverage indicator instead, so a high score with many open decisions reads as less certain.'),
   ];
 
   if (nodeCount === 0) {
@@ -112,12 +114,12 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
       overall: 0,
       uncapped: 0,
       grade: 'Not started',
-      dimensions: DIMENSIONS.map((d) => ({ ...d, score: null, explanation: 'Nothing to assess yet.', passed: 0, issues: 0 })),
+      dimensions: DIMENSIONS.map((d) => ({ ...d, score: null, explanation: tr('Nothing to assess yet.'), passed: 0, issues: 0 })),
       caps: [],
       strengths: [],
       risks: [],
       failedRequirements: validation.requirements.filter((r) => !r.met).map((r) => r.title),
-      improvements: ['Add components from the library to start designing.'],
+      improvements: [tr('Add components from the library to start designing.')],
       method,
       coverage: coverageOf([]),
     };
@@ -135,7 +137,7 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     if (dimension === 'requirements') {
       score = requirementsScore(validation.requirements);
       const met = validation.requirements.filter((r) => r.met).length;
-      explanation = score === null ? 'No scenario requirements (free mode).' : `${met} of ${validation.requirements.length} scenario requirements met, weighted by priority.`;
+      explanation = score === null ? tr('No scenario requirements (free mode).') : tx`${met} of ${validation.requirements.length} scenario requirements met, weighted by priority.`;
       return { dimension, label, weight, score, explanation, passed: met, issues: validation.requirements.length - met };
     }
     // With a budget, budget fit is scored directly; the budget findings would count it twice.
@@ -143,13 +145,13 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
     if (dimension === 'cost' && cost.utilization !== null) {
       const b = budgetScore(cost.utilization);
       score = fromFindings === null ? b : 0.6 * b + 0.4 * fromFindings;
-      explanation = `Budget utilisation ${Math.round(cost.utilization * 100)}% (fit ${Math.round(b)}/100) combined with ${plural(fs.length, 'cost check')}.`;
+      explanation = tx`Budget utilisation ${Math.round(cost.utilization * 100)}% (fit ${Math.round(b)}/100) combined with ${plural(fs.length, 'cost check')}.`;
     } else {
       score = fromFindings;
       const open = fs.length - passed - issues;
       explanation = score === null
-        ? open ? `${plural(open, 'decision')} needed before this can be assessed.` : 'No checks apply yet.'
-        : `${passed} passed, ${plural(issues, 'issue')} across ${plural(fs.length - open, 'check')}${open ? `; ${plural(open, 'decision')} needed` : ''}.`;
+        ? open ? tx`${plural(open, 'decision')} needed before this can be assessed.` : tr('No checks apply yet.')
+        : tx`${passed} passed, ${plural(issues, 'issue')} across ${plural(fs.length - open, 'check')}${open ? tx`; ${plural(open, 'decision')} needed` : ''}.`;
     }
     return { dimension, label, weight, score, explanation, passed, issues };
   });
@@ -162,10 +164,10 @@ export function scoreArchitecture(validation: ValidationReport, cost: CostReport
   const unmetMust = validation.requirements.filter((r) => !r.met && r.priority === 'must');
   const securityMust = unmetMust.filter((r) => r.kind === 'security');
   const errors = validation.findings.filter((f) => f.severity === 'error');
-  if (securityMust.length) caps.push({ limit: 55, reason: `Mandatory security requirement unmet: ${securityMust.map((r) => r.title).join('; ')}` });
-  if (errors.some((f) => f.dimension === 'security')) caps.push({ limit: 59, reason: 'Critical security or governance error present.' });
-  if (errors.some((f) => f.dimension !== 'security')) caps.push({ limit: 74, reason: `${errors.filter((f) => f.dimension !== 'security').length} critical architectural error(s).` });
-  if (unmetMust.length) caps.push({ limit: 79, reason: `${unmetMust.length} mandatory requirement(s) unmet.` });
+  if (securityMust.length) caps.push({ limit: 55, reason: tx`Mandatory security requirement unmet: ${securityMust.map((r) => r.title).join('; ')}` });
+  if (errors.some((f) => f.dimension === 'security')) caps.push({ limit: 59, reason: tr('Critical security or governance error present.') });
+  if (errors.some((f) => f.dimension !== 'security')) caps.push({ limit: 74, reason: tx`${errors.filter((f) => f.dimension !== 'security').length} critical architectural error(s).` });
+  if (unmetMust.length) caps.push({ limit: 79, reason: tx`${unmetMust.length} mandatory requirement(s) unmet.` });
 
   const limit = Math.min(100, ...caps.map((c) => c.limit));
   const overall = Math.round(Math.min(uncapped, limit));
